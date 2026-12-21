@@ -2,7 +2,7 @@ import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import { BackgroundRunning } from "../src/desktop/background-running.js";
+import { BackgroundRunning } from "../src/desktop/services/background-running.js";
 
 let directory: string;
 let file: string;

@@ -12,7 +12,7 @@ import {
   signOut,
   startOAuth,
   verifyEmailCode,
-} from "../src/renderer/auth.js";
+} from "../src/renderer/features/auth/auth.js";
 import { t } from "../src/renderer/i18n.js";
 
 describe("renderer auth", () => {

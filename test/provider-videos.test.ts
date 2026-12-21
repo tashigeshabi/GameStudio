@@ -1,6 +1,6 @@
 import type { ModelRuntime } from "@earendil-works/pi-coding-agent";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { ProviderVideos } from "../src/daemon/provider-videos.js";
+import { ProviderVideos } from "../src/daemon/modules/model/provider-videos.js";
 
 describe("ProviderVideos", () => {
   afterEach(() => { vi.useRealTimers(); vi.restoreAllMocks(); });
@@ -71,7 +71,7 @@ describe("ProviderVideos", () => {
   it("keeps an accepted OpenRouter video through status checks that fail in passing", async () => {
     vi.useFakeTimers();
     const timeout = vi.spyOn(AbortSignal, "timeout");
-    // Two failures, a good answer, then two more: only failures in a row count.
+    // 两个失败，一个好的答案，然后两个又：只有一个连续数中的失败。
     const request = acceptedVideo()
       .mockResolvedValueOnce(Response.json({ error: { message: "Slow down" } }, { status: 429 }))
       .mockResolvedValueOnce(new Response("Bad gateway", { status: 502 }))
@@ -86,7 +86,7 @@ describe("ProviderVideos", () => {
     await settled;
 
     expect(request).toHaveBeenCalledTimes(9);
-    // Each status check has a limit of its own, whether or not the caller can cancel.
+    // 每次状态检查都有自己的限制，无论呼叫者能否取消。
     expect(timeout.mock.calls.filter(([milliseconds]) => milliseconds === 60_000)).toHaveLength(6);
     expect(request.mock.calls[2]?.[1]?.signal).toBeInstanceOf(AbortSignal);
   });
@@ -182,7 +182,7 @@ function videoInput() {
   return { prompt: "A cinematic game trailer", model: { provider: "openrouter", id: "bytedance/seedance-2.0-mini" }, duration: 5, resolution: "720p", aspectRatio: "16:9" } as const;
 }
 
-/** The model list and an accepted job; what follows answers the status checks. */
+/** 模型清单和一份被接受的工作；以下内容可回答状况检查。 */
 function acceptedVideo() {
   return vi.fn<typeof fetch>()
     .mockResolvedValueOnce(Response.json({ data: [videoModel()] }))

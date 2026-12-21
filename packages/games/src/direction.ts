@@ -1,6 +1,6 @@
 import { isRecord, type RealtimeInput } from "@ohmygame/game-sdk/protocol";
 
-/** The input arena and roam read: a direction from -1 to 1 on each axis. */
+/** 输入竞技场和漫游读取：每个轴上从 -1 到 1 的方向。 */
 export interface DirectionInput {
   x: number;
   y: number;
@@ -13,8 +13,7 @@ export function validateDirection(input: RealtimeInput): void {
 }
 
 /**
- * Moves a seat up to unitsPerSecond for dt seconds, inside the 100 by 100 world. Input below
- * full tilt moves slower, and diagonals are no faster than straight lines.
+ * 将一个座位移动到 unitsPerSecond 秒，以百倍的距离在100 个世界之内。完全倾斜下输入的速度要慢，对角线不会比直线快。
  */
 export function moveToward(
   player: { x: number; y: number },

@@ -6,12 +6,12 @@ import path from "node:path";
 import sharp from "sharp";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createApp } from "../src/daemon/app.js";
-import { ffmpegExecutable } from "../src/daemon/media-tools.js";
-import { projectAssetAt, readProjectAssets, registerProjectAsset } from "../src/daemon/project-assets.js";
-import { LIBRARY_UPLOAD_MAX_BYTES } from "../src/shared/media-files.js";
-import type { CanvasBoardDetail } from "../src/shared/canvas-workspace.js";
-import type { ProjectState, WorkspaceFile } from "../src/shared/contracts.js";
-import type { ProjectAsset } from "../src/shared/project-assets.js";
+import { ffmpegExecutable } from "../src/daemon/modules/media/media-tools.js";
+import { projectAssetAt, readProjectAssets, registerProjectAsset } from "../src/daemon/modules/project/project-assets.js";
+import { LIBRARY_UPLOAD_MAX_BYTES } from "../src/shared/media/media-files.js";
+import type { CanvasBoardDetail } from "../src/shared/canvas/canvas-workspace.js";
+import type { ProjectState, WorkspaceFile } from "../src/shared/contracts/contracts.js";
+import type { ProjectAsset } from "../src/shared/project/project-assets.js";
 
 const record = (workspace: string, file: string, fields: Partial<ProjectAsset>) => registerProjectAsset(workspace, { name: path.posix.basename(file), path: file, ...fields });
 const recorded = async (workspace: string) => Object.values((await readProjectAssets(workspace)).assets);
@@ -63,7 +63,7 @@ describe("project file management", () => {
     await writeFile(path.join(project.workspacePath, "landscape.png"), portrait);
     expect(await sharp((await raw("landscape.png")).rawPayload).metadata()).toMatchObject({ width: 180, height: 320 });
 
-    // Two 360 × 2 APNG frames; PNG thumbnail decoders may expose only the first.
+    // 2个360×2 APNG 帧； PNG 缩略图解码器可能只曝光第一个。
     const apng = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAWgAAAACCAYAAAB1/UZdAAAACGFjVEwAAAACAAAAAPONk3AAAAAaZmNUTAAAAAAAAAFoAAAAAgAAAAAAAAAAAAEAAgAAlbk3tgAAACFJREFUeJztzqEBAAAIA6D9//R8wK6BQCdNCsA/uQ4AsBvax5qs1TXfRAAAABpmY1RMAAAAAQAAAWgAAAACAAAAAAAAAAAAAQACAAAOyt1iAAAAJWZkQVQAAAACeJztzqEBAAAIA6D9//R8wK6BQCdJC8BH5wEANgNAHJqshPvx4wAAAABJRU5ErkJggg==", "base64");
     for (const [name, source] of Object.entries({ "animation.png": apng, "animation.webp": animation, "drawing.svg": Buffer.from("<svg/>"), "unreadable.jpg": Buffer.from("invalid original") })) {
       await writeFile(path.join(project.workspacePath, name), source);
@@ -92,7 +92,7 @@ describe("project file management", () => {
     expect(await sharp(resized.rawPayload).metadata()).toMatchObject({ width: 320, height: 240, format: "webp" });
     expect((await app.inject(original)).rawPayload.equals(lossless)).toBe(true);
 
-    // A compact but large image still needs a small decoded surface on the grid.
+    // 紧凑但大型的图像仍然需要网格上一个小的解码面。
     const solid = await sharp({ create: { width: 1024, height: 1024, channels: 3, background: "black" } }).webp({ lossless: true }).toBuffer();
     await writeFile(file, solid);
     const solidTile = await app.inject(tile);
@@ -116,7 +116,7 @@ describe("project file management", () => {
     const { app, project, base } = await setup();
     const frame = path.join(project.workspacePath, "frame.png");
     await sharp({ create: { width: 640, height: 360, channels: 3, background: "red" } }).png().toFile(frame);
-    const { composeVideo } = await import("../src/daemon/media-tools.js");
+    const { composeVideo } = await import("../src/daemon/modules/media/media-tools.js");
     const clip = await composeVideo({ framePaths: [frame, frame], format: "mp4" });
     const file = path.join(project.workspacePath, "movie.mp4");
     await writeFile(file, clip.bytes);
@@ -126,7 +126,7 @@ describe("project file management", () => {
     expect(poster.headers["content-type"]).toBe("image/jpeg");
     expect(poster.rawPayload.byteLength).toBeLessThanOrEqual(256 * 1024);
     expect(await sharp(poster.rawPayload).metadata()).toMatchObject({ width: 320, height: 180 });
-    // 720 by 576 samples displayed as widescreen PAL (16:9).
+    // 720 by 576 标本显示为宽屏 PAL (16：9)。
     const widescreen = path.join(project.workspacePath, "widescreen.mp4");
     execFileSync(ffmpegExecutable(), [
       "-nostdin", "-hide_banner", "-loglevel", "error", "-i", frame,
@@ -208,7 +208,7 @@ describe("project file management", () => {
     expect(await readFile(path.join(project.workspacePath, "game", "main.ts"), "utf8")).toBe("original");
     expect((await app.inject({ method: "DELETE", url: `${base}?path=game/main.ts` })).statusCode).toBe(204);
     expect((await app.inject({ method: "DELETE", url: `${base}?path=game` })).statusCode).toBe(204);
-    // What is left is the file that names the project's type.
+    // 剩下的是项目类型命名的文件。
     expect((await app.inject({ method: "GET", url: base })).json()).toEqual([{ path: "ohmygame.json", size: expect.any(Number) }]);
   });
 
@@ -234,7 +234,7 @@ describe("project file management", () => {
     await link(file("readme.md"), file("copy.md"));
     await symlink("readme.md", file("alias.md"));
     for (const name of ["copy.md", "alias.md"]) expect((await app.inject({ method: "PATCH", url: `${base}?path=readme.md`, payload: { name } })).statusCode).toBe(409);
-    // Only a case-insensitive file system resolves README.md to the existing readme.md.
+    // 只有不敏感大小写的文件系统才能将 README.md 解决到现有的 readme.md。
     const caseInsensitive = await stat(file("README.md")).then(() => true, () => false);
     expect((await app.inject({ method: "PATCH", url: `${base}?path=notes.md`, payload: { name: "README.md" } })).statusCode).toBe(caseInsensitive ? 409 : 200);
     expect(await readFile(file("readme.md"), "utf8")).toBe("readme");
@@ -247,7 +247,7 @@ describe("project file management", () => {
     const source = path.join(root, "readme.md");
     await writeFile(source, "readme");
     const names = ["copy.md"];
-    // A case-sensitive filesystem can also hold two case-only hard-link names.
+    // 一个对大小写敏感的文件系统也可以持有两个只写大小写硬链接的名称。
     if (!await stat(path.join(root, "README.md")).then(() => true, () => false)) names.push("README.md");
     for (const name of names) {
       const target = path.join(root, name);
@@ -313,14 +313,14 @@ describe("project file management", () => {
         expect((await app.inject({ method: "PATCH", url: `${base}?path=${encodeURIComponent(entry)}`, payload: { name: "new.ts" } })).statusCode).toBe(400);
       }
       expect((await app.inject({ method: "POST", url: base, payload: { parent: ".ohmygame", name: "new.txt", kind: "file" } })).statusCode).toBe(400);
-      // The plugins the project carries show in the file browser, and change there like any other file.
+      // 项目的插件在文件浏览器中显示，并在那里像其他文件一样更改。
       await mkdir(path.join(project.workspacePath, ".ohmygame", "plugins", "acme", "tiles"), { recursive: true });
       expect((await app.inject({ method: "POST", url: base, payload: { parent: ".ohmygame/plugins/acme/tiles", name: "notes.md", kind: "file" } })).statusCode).toBe(201);
-      // A plugin may have a canvas folder, which only the project's own Canvas folder is kept for.
+      // 一个插件可能有一个画布目录，只保留项目自己的 Canvas 目录。
       expect((await app.inject({ method: "POST", url: base, payload: { parent: ".ohmygame/plugins/acme/tiles", name: "canvas", kind: "folder" } })).statusCode).toBe(201);
       expect((await app.inject({ method: "DELETE", url: `${base}?path=${encodeURIComponent(".ohmygame/plugins/acme/tiles/notes.md")}` })).statusCode).toBe(204);
       expect((await app.inject({ method: "PATCH", url: `${base}?path=${encodeURIComponent(".ohmygame/plugins")}`, payload: { name: "extensions" } })).statusCode).toBe(400);
-      // Panels from before them no longer do.
+      // 之前的小组已经不再这样了。
       await mkdir(path.join(project.workspacePath, ".ohmygame", "panels", "board"), { recursive: true });
       expect((await app.inject({ method: "POST", url: base, payload: { parent: ".ohmygame/panels/board", name: "index.html", kind: "file" } })).statusCode).toBe(400);
       expect((await app.inject({ method: "POST", url: base, payload: { parent: "linked", name: "new.txt", kind: "file" } })).statusCode).toBe(400);

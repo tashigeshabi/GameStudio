@@ -8,11 +8,11 @@ OhMyGame's tools for one conversation.
 
 | Part               | Code                                                                                      | Tests                                       |
 | ------------------ | ----------------------------------------------------------------------------------------- | ------------------------------------------- |
-| Daemon MCP server  | `src/daemon/external-mcp.ts`                                                              | `test/external-mcp.test.ts`                 |
-| Launcher           | `src/desktop/external-mcp-launcher.ts`, `external-mcp-main.ts`, `external-mcp-install.ts` | `test/external-mcp-launcher.test.ts`        |
-| Settings           | `src/renderer/external-agents-settings.tsx`                                               | `test/external-agents-settings-ui.test.tsx` |
+| Daemon MCP server  | `src/daemon/modules/mcp/external-mcp.ts`                                                              | `test/external-mcp.test.ts`                 |
+| Launcher           | `src/desktop/services/external-mcp-launcher.ts`, `external-mcp-main.ts`, `external-mcp-install.ts` | `test/external-mcp-launcher.test.ts`        |
+| Settings           | `src/renderer/pages/settings/external-agents-settings.tsx`                                               | `test/external-agents-settings-ui.test.tsx` |
 | Skill              | `integrations/skills/ohmygame-studio/SKILL.md`                                            | Manual                                      |
-| Shared contract    | `src/shared/external-mcp.ts`                                                              |                                             |
+| Shared contract    | `src/shared/contracts/external-mcp.ts`                                                              |                                             |
 
 ## Goal and scope
 

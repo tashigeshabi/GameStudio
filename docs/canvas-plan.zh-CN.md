@@ -19,12 +19,12 @@
 
 | 问题 | 位置 | 后果 |
 | --- | --- | --- |
-| 素材登记有两份：画布 ID → 路径的 `canvas/assets.json`，按路径记 prompt、来源、朝向的 `.ohmygame/assets.json` | `src/daemon/canvas-assets.ts`、`src/daemon/asset-metadata.ts` | 直接工具只写后一份（`projects.addGeneratedAsset`），画布看不见 |
-| 生成请求拼了两遍：画布节点在 `CanvasStore.generateNode`，直接工具在 `agent-tools.ts` | `src/daemon/canvas-workspace.ts`、`src/daemon/agent-tools.ts` | 两边能力不一样：`generate_image` 不能带参考图，`animate-3d` 节点只收动作 ID（Meshy 要数字，Agent 查不到），直接工具收动作名 |
-| 节点既是配方又是唯一的产物，重新生成就覆盖 `assetId` | `src/shared/asset-canvas-schema.ts` | 没有版本。#767 里画布上是第一版 11 个模型，游戏用的是重新生成的那批 |
+| 素材登记有两份：画布 ID → 路径的 `canvas/assets.json`，按路径记 prompt、来源、朝向的 `.ohmygame/assets.json` | `src/daemon/modules/canvas/canvas-assets.ts`、`src/daemon/asset-metadata.ts` | 直接工具只写后一份（`projects.addGeneratedAsset`），画布看不见 |
+| 生成请求拼了两遍：画布节点在 `CanvasStore.generateNode`，直接工具在 `agent-tools.ts` | `src/daemon/modules/canvas/canvas-workspace.ts`、`src/daemon/modules/agent/agent-tools.ts` | 两边能力不一样：`generate_image` 不能带参考图，`animate-3d` 节点只收动作 ID（Meshy 要数字，Agent 查不到），直接工具收动作名 |
+| 节点既是配方又是唯一的产物，重新生成就覆盖 `assetId` | `src/shared/canvas/asset-canvas-schema.ts` | 没有版本。#767 里画布上是第一版 11 个模型，游戏用的是重新生成的那批 |
 | Agent 改画布要手写 JSON（必填字段、ID、引用），再跑 `canvas_check` | `canvas/AGENTS.md`（`CANVAS_INSTRUCTIONS`） | 比直接工具难得多，Agent 一调参就离开画布；`canvas/AGENTS.md` 也没写 `model-3d`、`animate-3d` 节点 |
-| 预设的专用字段在核心 schema 里，生成时再展开：`presetId`、`promptExpanded`、`pixelStyle`、`effect*`、`quickReskinMode`、`generationMode`、`actionDescription`、`materialStyle`、`sourceInput*`、`exampleImage` | `asset-canvas-schema.ts`、`CanvasStore.generateNode`、`src/shared/canvas-pixel-prompts.ts` | 节点存的不是真正发给模型的内容；插件预设（`canvasPresets`）和内置像素包是两条路 |
-| 编辑器集中在 `CanvasBoardEditor` 一个组件（`asset-canvas-workspace.tsx` 4,149 行，86 个 `useState`），没有 store，节点不做 memo | `src/renderer/asset-canvas-workspace.tsx` | 拖动一帧就重建整份文档；状态来源约 9 处；画板、文档、表格各有一套草稿、三方合并和冲突界面 |
+| 预设的专用字段在核心 schema 里，生成时再展开：`presetId`、`promptExpanded`、`pixelStyle`、`effect*`、`quickReskinMode`、`generationMode`、`actionDescription`、`materialStyle`、`sourceInput*`、`exampleImage` | `asset-canvas-schema.ts`、`CanvasStore.generateNode`、`src/shared/canvas/canvas-pixel-prompts.ts` | 节点存的不是真正发给模型的内容；插件预设（`canvasPresets`）和内置像素包是两条路 |
+| 编辑器集中在 `CanvasBoardEditor` 一个组件（`asset-canvas-workspace.tsx` 4,149 行，86 个 `useState`），没有 store，节点不做 memo | `src/renderer/features/canvas/asset-canvas-workspace.tsx` | 拖动一帧就重建整份文档；状态来源约 9 处；画板、文档、表格各有一套草稿、三方合并和冲突界面 |
 | 每次保存整板 PUT，客户端三方合并；外部改动靠文件监听 | `canvas-board-storage.ts`、`canvas-sync.ts`、`canvas-watch.ts` | 2026-10 以来画布相关文件改了 240 次，其中约 93 次是修复，很多在同步、合并和冲突上；`jobs.json` 曾涨到 146 MB 卡住画布锁（#1145、#1151） |
 
 已经做掉的部分，本计划直接沿用：Library 已移除，素材以项目路径为准（#1166–#1190）；画布任务是唯一的任务列表（#1153、#1151）；产物写盘经过项目写入门（#1150）；图片模型能声明自己的参数（`modelParams`）；画布文本走 `TextModels`，可用封闭的 Agent CLI（#1208、#1210）；素材画布支持多画板（#1235）；`scripts/bench-canvas/` 能量拖动性能（#1267）。
@@ -113,7 +113,7 @@
 
 **3b 做什么**
 
-- 新增 `src/daemon/media-generation.ts`：`mediaRequest` 把配方（工具、参数、输入素材的项目路径）拼成请求，`saveGeneratedMedia` 保存产物（按 prompt 命名，登记 prompt、音频和 3D 信息、3D 预览图）。
+- 新增 `src/daemon/modules/media/media-generation.ts`：`mediaRequest` 把配方（工具、参数、输入素材的项目路径）拼成请求，`saveGeneratedMedia` 保存产物（按 prompt 命名，登记 prompt、音频和 3D 信息、3D 预览图）。
 - `CanvasStore.generateNode`、`regenerateFrom` 和 `agent-tools.ts` 的六个直接工具都改用它；拼请求的代码只留一份（参考图、视频引用、3D 源模型、动画源模型、音频设置）。
 - `generate_image` 补上参考图（`imagePaths`），和图片节点一致；直接工具的 3D 参考图也接受 WebP。
 - 「已过期」（`upstream`）和复用（`inputRevision`）的判断留在 `CanvasStore`，行为不变。
@@ -208,11 +208,11 @@
 
 **8a 实现**（`feat/canvas-editor-v2`）：开关在开发版的画板菜单里，按项目记在本机。`CanvasBoardStore` 存 daemon 确认过的画板和本窗口还没确认的改动；React Flow 摆放节点，节点主体按 ID 拿到自己的节点对象，没变就不重画。编辑器的改动先用原来的分组、拖放规则算出新画板，再用 `canvasDiffOps` 算出操作；连线和删除的引用规则和 `canvas_edit` 共用 `src/shared/canvas-core/references.ts`。视口走 `PUT .../boards/:boardId/view`。
 
-**8b 实现**：分两个 PR。8b-1（`feat/canvas-editor-v2-generation`）：生成节点和文本节点直接用旧编辑器的节点和表单，节点和表单数据的互转从旧编辑器移到 `src/renderer/canvas-node-flow.ts` 两边共用；表单改动算成 `update-node`，连续打字合成一次撤销。生成先把 store 里的改动发完再调生成接口；任务按节点存在 `CanvasJobs`，节点只在自己的任务变了时重画。等待开始和失败显示在节点标题行，已过期沿用原来的标记（从这里重新生成在 8d）。选中节点时画布平移到表单完整可见、不压在工具栏下。8b-2（`feat/canvas-editor-v2-versions`）：任务可选记下 `by: "agent"`（只有 Agent 的工具会替画布节点发起运行，插件不会，所以不需要别的值）；`GET .../boards/:boardId/versions` 按节点列出成功任务生成的文件，不受任务列表只留最近 80 条的限制；节点标题行在有多个版本时显示「‹ 2/3 ›」，切换只改 `assetId`，可撤销；当前版本由 Agent 生成时标「Agent」。
+**8b 实现**：分两个 PR。8b-1（`feat/canvas-editor-v2-generation`）：生成节点和文本节点直接用旧编辑器的节点和表单，节点和表单数据的互转从旧编辑器移到 `src/renderer/features/canvas/canvas-node-flow.ts` 两边共用；表单改动算成 `update-node`，连续打字合成一次撤销。生成先把 store 里的改动发完再调生成接口；任务按节点存在 `CanvasJobs`，节点只在自己的任务变了时重画。等待开始和失败显示在节点标题行，已过期沿用原来的标记（从这里重新生成在 8d）。选中节点时画布平移到表单完整可见、不压在工具栏下。8b-2（`feat/canvas-editor-v2-versions`）：任务可选记下 `by: "agent"`（只有 Agent 的工具会替画布节点发起运行，插件不会，所以不需要别的值）；`GET .../boards/:boardId/versions` 按节点列出成功任务生成的文件，不受任务列表只留最近 80 条的限制；节点标题行在有多个版本时显示「‹ 2/3 ›」，切换只改 `assetId`，可撤销；当前版本由 Agent 生成时标「Agent」。
 
 **8c 实现**：分两个 PR。8c-1（`feat/canvas-editor-v2-nodes`）：文档、表格、文件和插件节点用旧编辑器的组件；文档和表格仍按原来的方式各自存文件。工作区每次重绘都会新建文档和表格对象，所以新编辑器把它们放进 `CanvasContent`，节点只跟着自己显示的那份文档重画，在一个文档里打字不会让别的节点重画。添加菜单加上文档、表格和项目插件的节点。8c-2（`feat/canvas-document-line-merge`）：2026-12-04 决定文档和表格不改走操作同步，仍各自存文件。表格已经按行和单元格合并；文档原来只能整篇合并，两边都改了正文就算冲突，现在按行三方合并：改了不同的行都保留，两边改成一样的只留一份，改了同一行或相邻的行才算冲突。改动范围太大（比对超过四百万格）时仍按冲突处理。
 
-**8d 实现**：分四个 PR。8d-1（`feat/canvas-editor-v2-clipboard`）：添加菜单和右键菜单从旧编辑器移到 `src/renderer/canvas-menus.tsx` 两边共用；复制、剪切、粘贴、创建副本、按住 Option 拖出副本，剪贴板格式和旧编辑器相同；选中的节点告诉对话。8d-2a（`feat/canvas-editor-v2-import`）：导入从旧编辑器移到 `src/renderer/canvas-file-import.ts` 两边共用；新编辑器可拖入、粘贴、上传文件和文件夹，CSV 成表格，Markdown 成文档，可从项目素材添加，一次导入是一次改动。8d-2b（`feat/canvas-editor-v2-ports`）：点端口弹出能接上的节点类型，加出的节点和连线是一次改动；从输入端口可进入选引用，点节点连上或断开；插件节点的每个输入各有自己的连线和端口（8c-1 时连不上插件输入）。8d-3：节点菜单的查看、下载、存进项目，媒体工具，封面。8d-4：组运行、从这里重新生成、多图运行，和 `dev` 比 `bench-canvas`。
+**8d 实现**：分四个 PR。8d-1（`feat/canvas-editor-v2-clipboard`）：添加菜单和右键菜单从旧编辑器移到 `src/renderer/features/canvas/canvas-menus.tsx` 两边共用；复制、剪切、粘贴、创建副本、按住 Option 拖出副本，剪贴板格式和旧编辑器相同；选中的节点告诉对话。8d-2a（`feat/canvas-editor-v2-import`）：导入从旧编辑器移到 `src/renderer/features/canvas/canvas-file-import.ts` 两边共用；新编辑器可拖入、粘贴、上传文件和文件夹，CSV 成表格，Markdown 成文档，可从项目素材添加，一次导入是一次改动。8d-2b（`feat/canvas-editor-v2-ports`）：点端口弹出能接上的节点类型，加出的节点和连线是一次改动；从输入端口可进入选引用，点节点连上或断开；插件节点的每个输入各有自己的连线和端口（8c-1 时连不上插件输入）。8d-3：节点菜单的查看、下载、存进项目，媒体工具，封面。8d-4：组运行、从这里重新生成、多图运行，和 `dev` 比 `bench-canvas`。
 
 **测试**：按功能把现有的组件测试搬到新编辑器上（`test/canvas-*.test.tsx`、`test/editor-canvas*.test.tsx`），旧编辑器的测试在 PR 9 删掉。
 

@@ -4,19 +4,19 @@ import { act } from "react";
 import { createRoot } from "react-dom/client";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import type { Node } from "@xyflow/react";
-import type { EditorCanvas } from "../src/renderer/editor-canvas.js";
-import type { CanvasBoardStorage } from "../src/renderer/canvas-board-storage.js";
-import type { CanvasDocuments } from "../src/renderer/canvas-document-node.js";
-import type { PluginSlots } from "../src/renderer/project-plugin-contributions.js";
-import type { ProjectState } from "../src/shared/contracts.js";
-import type { CanvasAssetCatalogEntry } from "../src/shared/canvas-assets.js";
+import type { EditorCanvas } from "../src/renderer/features/canvas/editor-canvas.js";
+import type { CanvasBoardStorage } from "../src/renderer/features/canvas/canvas-board-storage.js";
+import type { CanvasDocuments } from "../src/renderer/features/canvas/canvas-document-node.js";
+import type { PluginSlots } from "../src/renderer/features/project/project-plugin-contributions.js";
+import type { ProjectState } from "../src/shared/contracts/contracts.js";
+import type { CanvasAssetCatalogEntry } from "../src/shared/canvas/canvas-assets.js";
 import {
   createAssetCanvasDocument,
   createAssetGenerationNode,
-} from "../src/shared/asset-canvas.js";
+} from "../src/shared/canvas/asset-canvas.js";
 import { t } from "../src/renderer/i18n.js";
 
-/** happy-dom lays nothing out and its observer never reports; here everything is on screen. */
+/** 幸福的境界一无所有，其观察者从不报告；这里一切在屏幕上。 */
 class OnScreen {
   readonly #callback: IntersectionObserverCallback;
   constructor(callback: IntersectionObserverCallback) { this.#callback = callback; }
@@ -35,26 +35,26 @@ const getWorkspaceAsset = vi.fn(
       type: assets.find((asset) => asset.path === filePath)!.contentType,
     }),
 );
-vi.doMock(path.resolve("src/renderer/editor-canvas.tsx"), async (original) => ({
-  ...(await original<typeof import("../src/renderer/editor-canvas.js")>()),
+vi.doMock(path.resolve("src/renderer/features/canvas/editor-canvas.tsx"), async (original) => ({
+  ...(await original<typeof import("../src/renderer/features/canvas/editor-canvas.js")>()),
   EditorCanvas: (value: CanvasProps) => {
     props = value;
     return <div />;
   },
 }));
-// Viewers need WebGL; these tests only follow the files.
-vi.doMock(path.resolve("src/renderer/model-preview.tsx"), () => ({
+// 查看者需要 WebGL；这些测试只跟随文件。
+vi.doMock(path.resolve("src/renderer/features/model/model-preview.tsx"), () => ({
   ModelPreview: ({ source }: { source: string }) => <span data-model={source} />,
 }));
 vi.doMock(
-  path.resolve("src/renderer/model-selector.tsx"),
+  path.resolve("src/renderer/features/model/model-selector.tsx"),
   async (original) => ({
-    ...(await original<typeof import("../src/renderer/model-selector.js")>()),
+    ...(await original<typeof import("../src/renderer/features/model/model-selector.js")>()),
     useAgentModels: () => ({ models: [], status: "ready" }),
   }),
 );
-vi.doMock(path.resolve("src/renderer/api.ts"), async (original) => ({
-  ...(await original<typeof import("../src/renderer/api.js")>()),
+vi.doMock(path.resolve("src/renderer/api/api.ts"), async (original) => ({
+  ...(await original<typeof import("../src/renderer/api/api.js")>()),
   listImageModelCatalog: async () => ({ models: [], providers: [] }),
   listVideoModelCatalog: async () => ({ models: [], providers: [] }),
   listAudioModelCatalog: async () => ({ models: [], providers: [] }),
@@ -63,13 +63,13 @@ vi.doMock(path.resolve("src/renderer/api.ts"), async (original) => ({
   getWorkspaceAsset,
 }));
 const { CanvasBoardEditor } =
-  await import("../src/renderer/asset-canvas-workspace.js");
+  await import("../src/renderer/features/canvas/asset-canvas-workspace.js");
 const { CanvasTableStorage } =
-  await import("../src/renderer/canvas-table-storage.js");
+  await import("../src/renderer/features/canvas/canvas-table-storage.js");
 const { CanvasAssetProvider, canvasAssetSources } =
-  await import("../src/renderer/use-workspace-asset-url.js");
+  await import("../src/renderer/hooks/use-workspace-asset-url.js");
 const { PluginSlotsContext } =
-  await import("../src/renderer/project-plugin-contributions.js");
+  await import("../src/renderer/features/project/project-plugin-contributions.js");
 let pluginSlots: PluginSlots;
 let root: ReturnType<typeof createRoot>,
   container: HTMLDivElement,
@@ -374,7 +374,7 @@ it("keeps the name when renaming is cancelled and copies the node ID", async () 
 });
 
 it("uses the visible header and leaves a name updated by another editor untouched on blur", async () => {
-  const { CanvasNodeLabel } = await import("../src/renderer/canvas-node-label.js");
+  const { CanvasNodeLabel } = await import("../src/renderer/features/canvas/canvas-node-label.js");
   const { Type } = await import("../src/renderer/icons.js");
   const finish = vi.fn();
   const draw = (title: string) => act(async () => root.render(
@@ -390,7 +390,7 @@ it("uses the visible header and leaves a name updated by another editor untouche
   await act(async () => input.blur());
   expect(finish).toHaveBeenCalledExactlyOnceWith(undefined);
 
-  // Deleting part of a long source name can still leave more than 200 characters.
+  // 删除部分长源名称仍可留下200多个字符。
   const long = "图".repeat(199) + "😀ab";
   await act(async () => root.render(null));
   await draw(long);
@@ -436,7 +436,7 @@ it("downloads a node's file only once the node comes near the screen", async () 
 
 it("waits for the person before it downloads a large 3D file", async () => {
   const large = assets.map((asset) => asset.id === "model-output" ? { ...asset, size: 100 * 1024 * 1024 } : asset);
-  // An imported model is an asset node.
+  // 进口的型号是素材节点。
   const node = await renderNode("audio", large, { assetId: "model-output", mediaType: "model" });
   expect(getWorkspaceAsset).not.toHaveBeenCalled();
   expect(node.host.textContent).toContain(t("assetCanvas.largeModel", { size: "100.0 MB" }));
@@ -447,7 +447,7 @@ it("waits for the person before it downloads a large 3D file", async () => {
 });
 
 it("waits for the person while a 3D file's size isn't known yet", async () => {
-  // Just added: not in the canvas's assets yet.
+  // 刚刚补充：还没有在画布上找到。
   const node = await renderNode("audio", assets, { assetId: "new-model", mediaType: "model", assetSize: undefined });
   expect([...node.host.querySelectorAll("button")].map((button) => button.textContent)).toContain(t("assetCanvas.loadModel"));
   expect(getWorkspaceAsset).not.toHaveBeenCalled();
@@ -464,7 +464,7 @@ it("keeps a plugin node's large 3D output waiting for the person", async () => {
   await node.unmount();
 });
 
-// Both menu changes must survive: grouped built-in actions and plugin node commands.
+// 两种菜单修改必须存活下来：分组内置动作和插件节点命令。
 it("runs a plugin action for the selected node alongside grouped copy and download actions", async () => {
   const command = {
     id: "test/media:inspect",

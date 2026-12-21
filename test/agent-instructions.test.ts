@@ -1,14 +1,14 @@
-import { PluginServices } from "../src/daemon/plugin-services.js";
+import { PluginServices } from "../src/daemon/modules/plugin/plugin-services.js";
 import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { AgentInstructionsStore, conversationInstructions } from "../src/daemon/agent-instructions.js";
-import { appendSystemPromptForProject } from "../src/daemon/agent-prompts.js";
+import { AgentInstructionsStore, conversationInstructions } from "../src/daemon/modules/agent/agent-instructions.js";
+import { appendSystemPromptForProject } from "../src/daemon/modules/agent/agent-prompts.js";
 import { ensureOhMyGamePiEnvironment } from "../src/daemon/pi-agent.js";
 import { createApp } from "../src/daemon/app.js";
-import { USER_INSTRUCTIONS_MAX_CHARACTERS, type AgentInstructionsView, type ConversationInstructions } from "../src/shared/agent-instructions.js";
-import type { ConversationSummary, ProjectState } from "../src/shared/contracts.js";
+import { USER_INSTRUCTIONS_MAX_CHARACTERS, type AgentInstructionsView, type ConversationInstructions } from "../src/shared/agent/agent-instructions.js";
+import type { ConversationSummary, ProjectState } from "../src/shared/contracts/contracts.js";
 
 const cleanup: Array<() => Promise<unknown>> = [];
 afterEach(async () => {
@@ -84,7 +84,7 @@ describe("a conversation's instructions", () => {
         timestamp: 1,
       },
       { role: "user", content: "Make a game", timestamp: 2 },
-      // A later message changes one section, removes another and drops a tool.
+      // 后端消息更改一个段落，删除另一个段落并丢弃一个工具。
       { role: "system", content: "", sections: { addendum: "<addendum>\nBuild browser games.\n\nReply in Chinese.\n</addendum>", cwd: null }, toolsRemoved: [{ name: "bash" }], timestamp: 3 },
     ] as never);
 
@@ -129,7 +129,7 @@ describe("agent instructions API", () => {
     const saved = await call<AgentInstructionsView>("PUT", "/settings/agent-instructions", { custom: " Reply in Chinese. " });
     expect(saved.status).toBe(200);
     expect(saved.body.custom).toBe("Reply in Chinese.");
-    // Settings shows OhMyGame's own instructions; the person's are shown where they write them.
+    // 设置显示 OhMyGame 的指令；人物的指令显示在他们写的地方。
     expect(saved.body.builtIn.every((entry) => !entry.text.includes("Reply in Chinese."))).toBe(true);
     expect((await call<AgentInstructionsView>("GET", "/settings/agent-instructions")).body.custom).toBe("Reply in Chinese.");
 

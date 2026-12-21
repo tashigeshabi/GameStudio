@@ -1,5 +1,3 @@
-appId: ai.ohmygame.desktop
-productName: OhMyGame
 asar: true
 beforePack: scripts/prepare-desktop-typebox.mjs
 afterPack: scripts/check-packaged-desktop.mjs
@@ -18,6 +16,11 @@ releaseInfo:
   releaseNotesFile: .runtime/release-notes.md
 
 files:
+  - config/brand.json
+  - config/features.json
+  - config/project-types.json
+  - config/platforms/wechat.json
+  - build/icon.ico
   - dist/desktop/**/*.js
   - dist/desktop/**/*.cjs
   - dist/daemon/**/*.js
@@ -74,7 +77,6 @@ win:
   icon: build/icon.ico
   target:
     - nsis
-  artifactName: OhMyGame-${version}-${arch}.${ext}
 
 nsis:
   include: build/installer.nsh
@@ -91,6 +93,3 @@ publish:
   provider: generic
   url: ${env.DESKTOP_UPDATE_URL}
   channel: latest
-
-dmg:
-  artifactName: OhMyGame-${version}-${arch}.${ext}

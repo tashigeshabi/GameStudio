@@ -94,8 +94,7 @@ describe.skipIf(process.platform !== "win32" || !makensis)("Windows installer pr
     const targetExit = once(target, "exit");
     const file = path.join(old, "locked.txt");
     await writeFile(file, "old payload");
-    // The locker is outside the install tree. fs.open on Windows shares deletes,
-    // so hold a handle using a child PowerShell process with FileShare.Read.
+    // 储物柜位于安装树外。 Windows 上的 fs.open 共享删除，因此使用带有 FileShare.Read 的子 PowerShell 进程握住一个手柄。
     const locker = spawn("powershell.exe", [
       "-NoProfile", "-NonInteractive", "-Command",
       '$file = [IO.File]::Open($env:OHMYGAME_TEST_LOCK_FILE, "Open", "Read", "Read"); Write-Output ready; Start-Sleep -Seconds 90',

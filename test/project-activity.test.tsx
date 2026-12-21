@@ -3,12 +3,12 @@ import path from "node:path";
 import { act } from "react";
 import { createRoot } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { AgentNoticesResponse } from "../src/shared/agent-notices.js";
-import type { ProjectActivitySnapshot, ProjectAgentActivity, ProjectState } from "../src/shared/contracts.js";
+import type { AgentNoticesResponse } from "../src/shared/agent/agent-notices.js";
+import type { ProjectActivitySnapshot, ProjectAgentActivity, ProjectState } from "../src/shared/contracts/contracts.js";
 
 let activity: ProjectAgentActivity[] = [];
 let names: ProjectActivitySnapshot["names"] = [];
-// Each stream starts with the current snapshot, as the daemon's does; push() sends a change to every open stream.
+// 每个流以当前快照开始，如守护进程所做的；push () 向每个开源流发送更改。
 const streams = new Set<{ signal: AbortSignal; onSnapshot: (snapshot: ProjectActivitySnapshot) => void }>();
 const streamActivity = vi.fn(async (signal: AbortSignal, onSnapshot: (snapshot: ProjectActivitySnapshot) => void) => {
   const stream = { signal, onSnapshot };
@@ -20,32 +20,32 @@ const streamActivity = vi.fn(async (signal: AbortSignal, onSnapshot: (snapshot: 
 let notices: AgentNoticesResponse;
 const requestNotices = vi.fn(async () => notices);
 const listProjects = vi.fn<() => Promise<ProjectState[]>>();
-vi.doMock(path.resolve("src/renderer/api.ts"), async original => ({
-  ...(await original<typeof import("../src/renderer/api.js")>()),
+vi.doMock(path.resolve("src/renderer/api/api.ts"), async original => ({
+  ...(await original<typeof import("../src/renderer/api/api.js")>()),
   listProjects,
-  request: requestNotices,
+  getAgentNotices: requestNotices,
   streamProjectActivity: streamActivity,
   waitForRuntime: async () => undefined,
   getProjectCover: async () => undefined,
 }));
 const publishSidebarProjects = vi.fn();
-vi.doMock(path.resolve("src/renderer/sidebar-projects.ts"), async original => ({
-  ...(await original<typeof import("../src/renderer/sidebar-projects.js")>()),
+vi.doMock(path.resolve("src/renderer/layouts/sidebar-projects.ts"), async original => ({
+  ...(await original<typeof import("../src/renderer/layouts/sidebar-projects.js")>()),
   publishSidebarProjects,
 }));
-vi.doMock(path.resolve("src/renderer/page-frame.tsx"), () => ({ PageFrame: ({ children }: { children: React.ReactNode }) => <>{children}</> }));
-vi.doMock(path.resolve("src/renderer/project-prompt-creator.tsx"), () => ({ ProjectPromptCreator: () => null }));
-// Home's Community shelf has its own test (home-explore); here it would need a signed-in state.
-vi.doMock(path.resolve("src/renderer/home-community.tsx"), () => ({ HomeCommunity: () => null }));
-vi.doMock(path.resolve("src/renderer/examples.tsx"), () => ({
+vi.doMock(path.resolve("src/renderer/layouts/page-frame.tsx"), () => ({ PageFrame: ({ children }: { children: React.ReactNode }) => <>{children}</> }));
+vi.doMock(path.resolve("src/renderer/features/project/project-prompt-creator.tsx"), () => ({ ProjectPromptCreator: () => null }));
+// 家庭社区架有自己的测试（家庭-开发）；在这里，它需要一种签字状态。
+vi.doMock(path.resolve("src/renderer/pages/home/home-community.tsx"), () => ({ HomeCommunity: () => null }));
+vi.doMock(path.resolve("src/renderer/features/project/examples.tsx"), () => ({
   useExamples: () => ({ examples: [], covers: {} }),
   ExampleShelf: () => null,
 }));
-const { Home } = await import("../src/renderer/home.js");
-const { ProjectsPage } = await import("../src/renderer/projects.js");
-const { ProjectAttentionProvider, useViewedProjectResult } = await import("../src/renderer/project-attention.js");
-const { useProjectActivity } = await import("../src/renderer/use-project-activity.js");
-const { runtimeConnection, updateRuntimeConnection } = await import("../src/renderer/runtime-connection.js");
+const { Home } = await import("../src/renderer/pages/home/home.js");
+const { ProjectsPage } = await import("../src/renderer/pages/projects/projects.js");
+const { ProjectAttentionProvider, useViewedProjectResult } = await import("../src/renderer/features/project/project-attention.js");
+const { useProjectActivity } = await import("../src/renderer/hooks/use-project-activity.js");
+const { runtimeConnection, updateRuntimeConnection } = await import("../src/renderer/features/desktop/runtime-connection.js");
 
 let root: ReturnType<typeof createRoot>, container: HTMLDivElement;
 let snapshot: ReturnType<typeof useProjectActivity>;
@@ -105,7 +105,7 @@ describe("project activity on project lists", () => {
     await push();
     expect(container.querySelector(".project-card-name")?.textContent).toBe("Moon Garden");
     expect(container.querySelector(".project-card-preview")!.innerHTML).toBe(cover);
-    // The sidebar's recent projects get the new name too.
+    // 侧边栏最近的项目也得到了新名称。
     expect(publishSidebarProjects.mock.lastCall?.[0].map((item: ProjectState) => item.name)).toEqual(["Moon Garden"]);
     const calls = listProjects.mock.calls.length;
     await push();

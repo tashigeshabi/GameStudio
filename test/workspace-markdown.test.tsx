@@ -2,10 +2,10 @@
 import { act } from "react";
 import { createRoot } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { cachedSourceBrowse, runSourceSearch, updateSourceBrowse } from "../src/renderer/library-source-searches.js";
-import * as api from "../src/renderer/api.js";
-import { AssetsView, WorkspaceCodeView, WorkspaceFileBrowser } from "../src/renderer/coding-workspace.js";
-import { announceProjectPluginsChanged } from "../src/renderer/project-plugin-contributions.js";
+import { cachedSourceBrowse, runSourceSearch, updateSourceBrowse } from "../src/renderer/features/asset/library-source-searches.js";
+import * as api from "../src/renderer/api/api.js";
+import { AssetsView, WorkspaceCodeView, WorkspaceFileBrowser } from "../src/renderer/pages/workspace/coding-workspace.js";
+import { announceProjectPluginsChanged } from "../src/renderer/features/project/project-plugin-contributions.js";
 
 let root: ReturnType<typeof createRoot>;
 let container: HTMLDivElement;
@@ -172,19 +172,19 @@ describe("workspace Markdown preview", () => {
     expect(tab("This project").getAttribute("aria-selected")).toBe("true");
     await act(async () => tab("Shapes").click());
     await act(async () => { await new Promise((resolve) => setTimeout(resolve, 350)); });
-    // The project's own sources, searched in that project.
+    // 这个项目的消息来源，在这个项目中搜索。
     expect(api.listLibrarySources).toHaveBeenCalledWith("project");
     expect(search).toHaveBeenCalledWith("project", { source: source.id, query: "", media: "image" });
     await act(async () => container.querySelector<HTMLButtonElement>('button[aria-label^="circle.png"], .library-tiles button')!.click());
     const button = (label: string) => [...document.querySelectorAll<HTMLButtonElement>("button")].find((candidate) => candidate.textContent === label);
     await act(async () => button("Add to project")!.click());
     expect(add).toHaveBeenCalledWith("project", source.id, expect.objectContaining({ id: "circle", author: "Acme", license: "CC0" }));
-    // Once added, it opens among the project's own media.
+    // 加入后，它会在项目自己的媒体中打开。
     await draw([logo, added]);
     await act(async () => button("Show in project")!.click());
     expect(tab("This project").getAttribute("aria-selected")).toBe("true");
     expect(document.querySelector('[role="dialog"]')?.textContent).toContain("circle.png");
-    // Deleted since, it is offered to add again.
+    // 删去后，提议再次增加。
     await draw([logo]);
     await act(async () => tab("Shapes").click());
     await act(async () => { await new Promise((resolve) => setTimeout(resolve, 350)); });
@@ -193,7 +193,7 @@ describe("workspace Markdown preview", () => {
     expect(button("Show in project")).toBeUndefined();
     expect(button("Add to project")).toBeDefined();
 
-    // Turned off in the project, its plugin's tab goes.
+    // 在项目中关闭，其插件的标签会关闭。
     vi.mocked(api.listLibrarySources).mockResolvedValue([]);
     await act(async () => announceProjectPluginsChanged());
     expect(container.querySelector("[role=tab]")).toBeNull();
@@ -236,7 +236,7 @@ describe("workspace Markdown preview", () => {
     });
     await clickTab("Shapes");
     const scroller = container.querySelector<HTMLElement>(".assets-view")!;
-    // Browsers report zero after detaching a scroller. happy-dom keeps its old value.
+    // 浏览器在解开滚动器后报告零。幸福度保持其旧值。
     let offset = 0;
     Object.defineProperty(scroller, "scrollTop", {
       get: () => scroller.isConnected ? offset : 0,

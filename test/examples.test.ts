@@ -5,9 +5,9 @@ import path from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { ZipFile } from "yazl";
 import { createApp } from "../src/daemon/app.js";
-import type { PreparedExampleCatalog } from "../src/shared/examples.js";
-import { EXAMPLE_DOWNLOAD_UNAVAILABLE, isPreparedExampleCatalog } from "../src/shared/examples.js";
-import { createCanvasBoard } from "../src/shared/canvas-workspace.js";
+import type { PreparedExampleCatalog } from "../src/shared/types/examples.js";
+import { EXAMPLE_DOWNLOAD_UNAVAILABLE, isPreparedExampleCatalog } from "../src/shared/types/examples.js";
+import { createCanvasBoard } from "../src/shared/canvas/canvas-workspace.js";
 
 const apps: Array<Pick<ReturnType<typeof createApp>, "close">> = [];
 
@@ -39,7 +39,7 @@ async function writeExamples(): Promise<string> {
       play: "pond/play",
     }],
   };
-  // A web game without a build, such as an interactive story, plays from its own files.
+  // 一种没有构建的网页游戏，如互动故事，从自己的文件中播放。
   const story = path.join(directory, "train", "files");
   await mkdir(story, { recursive: true });
   await writeFile(path.join(story, "index.html"), "<title>Night Train</title>");
@@ -134,14 +134,14 @@ describe("examples", () => {
       const url = `/projects/${project.id}/canvas/boards/${id}`;
       const detail = (await app.inject({ method: "GET", url })).json();
       expect(detail.board.nodes[0].position).toEqual({ x: 96, y: 576 });
-      // The example's view was made on another screen, where it may hide the board; it opens fitted to its nodes.
+      // 示例的视角是在另一个屏幕上作出的，可以隐藏板子；它打开时适合它的节点。
       expect(detail.board.editorLayout.fitView).toBe(true);
       expect(detail.board.editorLayout.nodes).toEqual(layout.nodes);
-      // The remix moved the layout into the board file; the example keeps its own.
+      // 重混将布局移到棋盘文件；示例保留了自己的版面。
       expect(JSON.parse(await readFile(path.join(project.workspacePath, `canvas/boards/${id}.json`), "utf8")).nodes[0].position).toEqual({ x: 96, y: 576 });
       await expect(readFile(path.join(project.workspacePath, `canvas/editor/${id}.json`))).rejects.toMatchObject({ code: "ENOENT" });
       expect(JSON.parse(await readFile(path.join(canvas, `editor/${id}.json`), "utf8"))).toEqual(layout);
-      // As the editor does once the fitted view is shown, or the person moves it.
+      // 编辑器在显示安装的视图时会这样做，或者人员移动它。
       delete detail.board.editorLayout.fitView;
       detail.board.editorLayout.viewport = { x: 64, y: 32, zoom: 0.3 };
       const saved = await app.inject({ method: "PUT", url, payload: detail });
@@ -179,7 +179,7 @@ describe("examples", () => {
     expect(JSON.parse(await readFile(path.join(project.workspacePath, "canvas/jobs.json"), "utf8"))).toEqual(history);
     const response = await app.inject({ method: "GET", url: `/projects/${project.id}/canvas/jobs` });
     expect(response.statusCode).toBe(200);
-    // History in the project's folder is the project's.
+    // 项目目录中的历史就是项目的历史。
     expect(response.json()).toEqual(history.map(({ input: _input, ...job }) => ({ ...job, context: { ...job.context, projectId: project.id } })));
     expect(JSON.parse(await readFile(path.join(canvas, "jobs.json"), "utf8"))).toEqual(history);
   });
@@ -270,7 +270,7 @@ describe("examples", () => {
     const { calls, serve } = mockExampleDownloads({ "train/files": files });
     const good = serve.getMockImplementation()!;
     const archive = `${files.sha256}.zip`;
-    // Same size, wrong digest.
+    // 大小相同，文摘错误。
     serve.mockImplementation((name, init) => name === archive
       ? Promise.resolve(new Response(new Uint8Array(files.bytes)))
       : good(name, init));

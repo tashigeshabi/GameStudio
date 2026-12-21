@@ -1,6 +1,6 @@
 import { File } from "node:buffer";
 import { describe, expect, it, vi } from "vitest";
-import { createComposerDraftStore } from "../src/renderer/composer-drafts.js";
+import { createComposerDraftStore } from "../src/renderer/features/chat/composer-drafts.js";
 
 function memoryStorage() {
   const values = new Map<string, string>();
@@ -50,12 +50,12 @@ describe("conversation composer drafts", () => {
     expect(restored.focusRequestId).toBeUndefined();
     expect([...storage.values.values()][0]).not.toContain("attachment");
 
-    // Plugins chosen after a removed lead are a draft of their own.
+    // 在删除铅后选择的插件是自己的草稿。
     const extras = createComposerDraftStore(storage).get({ ...scope, conversationId: "chat-b" });
     extras.update({ extraPlugins: [plugin] });
     expect(createComposerDraftStore(storage).get({ ...scope, conversationId: "chat-b" }).getSnapshot().extraPlugins).toEqual([plugin]);
 
-    // A Skill saved in a slot of its own, before Skills sat in the text, comes back in the text.
+    // 在技能坐在文本中之前，在文本中又回到了它自己的一个插槽中保存的技能。
     storage.setItem([...storage.values.keys()][0]!, JSON.stringify({ version: 1, prompt: "revise this", mentions: [], selectedSkill: "writer", planning: false }));
     expect(createComposerDraftStore(storage).get(scope).getSnapshot().prompt).toBe("$writer revise this");
   });
@@ -257,7 +257,7 @@ describe("conversation composer drafts", () => {
     session.update({ prompt: "a draft", planning: true, submitting: true });
     store.get({ ...scope, conversationId: "chat-b" }).update({ prompt: "another draft" });
     store.get({ ...scope, projectId: "project-ab" }).update({ prompt: "keep other project" });
-    // Also remove a stored conversation that has not been opened this run.
+    // 也删除此运行尚未打开的存储的对白。
     createComposerDraftStore(storage).get({ ...scope, conversationId: "closed-chat" }).update({ prompt: "closed draft" });
 
     store.deleteProject(scope.projectId);

@@ -3,8 +3,7 @@ import { mergeConfig } from "vitest/config";
 import { BaseSequencer, type TestSpecification } from "vitest/node";
 import baseConfig from "./vite.config.js";
 
-// The default path hash left one shard with most of the long suites.
-// File sizes are available on a cold checkout and agree across every shard.
+// 默认路径散列与大部分长套房一起留下了一个硬盘。文件大小可以在冷检中找到，并会在所有硬盘上达成一致。
 class SizeBalancedSequencer extends BaseSequencer {
   override async shard(
     files: TestSpecification[],

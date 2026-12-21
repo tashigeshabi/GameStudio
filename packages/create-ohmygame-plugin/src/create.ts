@@ -1,11 +1,9 @@
-// `npm create ohmygame-plugin [folder]`: a new plugin package from the same
-// template the Plugin Builder exports with, which passes OhMyGame's checks as
-// it is. Asks for what it isn't told; `--yes` takes the defaults.
+// `npm create ohmygame-plugin [folder]`：从插件构建器导出时所用的同一模板中的新插件包，它将通过 OhMyGame 的检查。询问它没有被告知什么； `--yes` 将默认操作。
 import { mkdir, readdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { createInterface } from "node:readline/promises";
 import { parseArgs } from "node:util";
-import { PLUGIN_TEMPLATE_PARTS, pluginTemplate, pluginTemplateIssue, type PluginTemplatePart } from "../../../src/shared/plugin-template.js";
+import { PLUGIN_TEMPLATE_PARTS, pluginTemplate, pluginTemplateIssue, type PluginTemplatePart } from "../../../src/shared/plugins/plugin-template.js";
 
 const USAGE = `Usage: npm create ohmygame-plugin [folder] -- [options]
 

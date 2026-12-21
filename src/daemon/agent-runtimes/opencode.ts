@@ -5,7 +5,7 @@ import { setTimeout as delay } from "node:timers/promises";
 import type {
   ApprovalDecision,
   ApprovalRequestDetails,
-} from "../../shared/agent-runtimes.js";
+} from "../../shared/agent/agent-runtimes.js";
 import type {
   NativeDriver,
   NativeToolResult,
@@ -34,23 +34,21 @@ import {
 } from "./compatibility.js";
 
 const START_TIMEOUT_MS = 30_000;
-/** How long OpenCode may take to register every provider's models after it listens. */
+/** OpenCode 在收听后可能需要多长时间才能注册每个提供者的模型。 */
 const CATALOG_SETTLE_TIMEOUT_MS = 5_000;
-/** How often to re-read the catalog while it loads. */
+/** 装货时如何经常重读目录。 */
 const CATALOG_POLL_INTERVAL_MS = 250;
-/** OpenCode lists models before it lists their providers, so never trust an early read. */
+/** OpenCode 在列出其供应商之前列出模型，因此从不相信一个早期读取。 */
 const CATALOG_MIN_WAIT_MS = 1_500;
-/** Reads that must agree after the minimum wait before the catalog is trusted. */
+/** 读数在目录可信之前，在最小值之后必须达成一致。 */
 const CATALOG_STABLE_READS = 3;
-/** The "allow" mode: a session rule after OpenCode's own that allows everything. */
+/** "允许"模式：在 OpenCode 自身之后的会话规则允许一切。 */
 const ALLOW_ALL = { action: "*", resource: "*", effect: "allow" };
 const SESSION_PREFIX = "opencode-v2:";
-/** The agent a sealed turn runs as: the bridge's tools and nothing of OpenCode's own. */
+/** 密闭的轮次是：桥的工具，和 OpenCode 的任何东西。 */
 const SEALED_AGENT = "ohmygame-sealed";
 /**
- * OpenCode's own tools and permissions, which a sealed agent denies by name:
- * OpenCode 2.1 drops every MCP tool, OhMyGame's too, once a rule denies "*".
- * Tools a later version adds that ask permission are still refused.
+ * OpenCode 的自有工具和权限，一个被封的智能体以名称否认： OpenCode 2.1 一旦规则否认"*"，则会将每个 MCP 工具， OhMyGame 也丢掉。工具后版本添加到请求权限仍然被拒绝。
  */
 const OPENCODE_OWN_TOOLS = [
   "shell", "bash", "read", "write", "edit", "multiedit", "patch", "apply_patch",
@@ -75,7 +73,7 @@ interface OpenCodeTurn {
   sink: NativeTurnSink;
   signal: AbortSignal;
   resolve: (outcome: NativeTurnOutcome) => void;
-  /** Parts already reported, by part id. */
+  /** 已报告部分，按编号。 */
   parts: Map<
     string,
     { length: number; done: boolean }
@@ -87,17 +85,13 @@ interface OpenCodeTurn {
 }
 
 /**
- * OpenCode through `opencode serve`, one server per conversation on a
- * loopback port with a password of its own. Messages go to the session's
- * prompt endpoint, everything that happens comes back on its event stream,
- * and permission requests are answered on the server. OpenCode's own
- * permission rules decide what it asks; OhMyGame shows the question and
- * returns the person's answer. OhMyGame's tools are
- * a remote MCP server on the daemon whose token only works while a turn of
- * this conversation runs.
+ * OpenCode 通过 `opencode serve`，每对接一个带有自己密码的回转端口上的服务器。
+ * 消息会到会话的即时端点，发生的一切都会在其事件流中回落，权限请求会在服务器上得到回答。
+ * OpenCode 的自许可规则决定它询问什么； OhMyGame 显示问题并返回个人的答案。
+ * OhMyGame 的工具是守护进程上的远程 MCP 服务器，其信使只在本次对话的轮次时起作用。
  */
 export class OpenCodeDriver implements NativeDriver {
-  /** Probe the same server used by real turns, without a session or inference. */
+  /** 探测真实轮次时使用的相同服务器，没有会话或推论。 */
   static async discover(
     context: Pick<
       DriverContext,
@@ -128,15 +122,15 @@ export class OpenCodeDriver implements NativeDriver {
   }
 
   #disposed = false;
-  /** The session this driver made, the only one an ephemeral turn deletes. */
+  /** 这个驱动程序所做的会议，唯一一个 ephemeral turn 删除。 */
   #created?: string;
   #server?: OpenCodeServer;
   #launching?: AgentProcess;
   #starting?: Promise<OpenCodeServer>;
   #sessionId?: string;
-  /** The session rules last applied, so a turn changes them only when its mode differs. */
+  /** 最后一次应用的会话规则，所以一个轮次只有在其模式不同时才会改变它们。 */
   #sessionRules?: string;
-  // compat: since beta.4.14, remove from beta.6 and 2026-11-25. OpenCode v1 sessions.
+  // compat：自β.4.14起，从β.6和2026-11-25。 OpenCode v1会话中移除。
   #legacyResume = false;
   #turn?: OpenCodeTurn;
   #bridge?: { url: string; token: string; revoke: () => void };
@@ -144,7 +138,7 @@ export class OpenCodeDriver implements NativeDriver {
     string,
     { name: string; input: Record<string, unknown> }
   >();
-  /** What bridged OhMyGame tools returned, by tool and arguments: OpenCode's record of the call has only MCP's text. */
+  /** 哪些桥接 OhMyGame 工具返回，通过工具和参数： OpenCode 的调用记录只有 MCP 的文本。 */
   #bridged = new Map<
     string,
     Array<{ result: NativeToolResult; isError: boolean }>
@@ -258,7 +252,7 @@ export class OpenCodeDriver implements NativeDriver {
     this.#turn = undefined;
     this.#bridge?.revoke();
     this.#bridge = undefined;
-    // An ephemeral turn leaves no session of its own in OpenCode's history.
+    // 瞬间转动在 OpenCode 的历史上没有留下任何自己的会话。
     if (this.context.sealed?.ephemeral && this.#created && this.#server)
       await bounded(this.#api("DELETE", `/session/${this.#created}`).catch(() => {}), 2_000);
     this.#server?.events.abort();
@@ -267,7 +261,7 @@ export class OpenCodeDriver implements NativeDriver {
     this.#server = undefined;
   }
 
-  /** Whether a turn of this conversation is running, which is when its tool token works. */
+  /** 是否正在运行此对话的转折，也就是当其工具符号起作用时。 */
   get active(): boolean {
     return Boolean(this.#turn);
   }
@@ -295,7 +289,7 @@ export class OpenCodeDriver implements NativeDriver {
       agent: this.context.sealed ? SEALED_AGENT : input.readOnly ? "plan" : "build",
     });
     signal.throwIfAborted();
-    // OpenCode loads Skills, the project's own too, with its own tool, so named ones are asked for in words.
+    // OpenCode 载荷技能，项目本身也拥有，拥有自己的工具，所以要求用文字来命名这些工具。
     const skills = [...input.skills ?? [], ...(input.projectSkills ?? []).map((skill) => skill.name)];
     await this.#api("POST", `/session/${sessionId}/prompt`, {
       text: skills.length ? `${skillInstruction(skills)}\n\n${input.text}` : input.text,
@@ -345,11 +339,10 @@ export class OpenCodeDriver implements NativeDriver {
   }
 
   /**
-   * OpenCode's rules for its agents stay as the person configured them. The
-   * session adds that this session's staged Skills are readable, and with
-   * full access, outside planning, that everything is allowed. Sessions made
-   * before carry OhMyGame's former ask-everything rule, which this replaces.
-   * A sealed session denies the tools of the person's other MCP servers.
+   * OpenCode 的智能体规则与配置人员一样。
+   * 培训班还补充道，本班的阶段技能是可读的，在完全可以进入的情况下，在规划之外，一切是允许的。
+   * 在前作的会话带有 OhMyGame 以前的询问- 每件事规则，此规则将替换。
+   * 一个密封的会话否认了该人其他 MCP 服务器的工具。
    */
   async #applySessionRules(sessionId: string, readOnly: boolean): Promise<void> {
     const skills = stagedSkillsRoot("opencode-cli", this.context.privateDirectory);
@@ -370,7 +363,7 @@ export class OpenCodeDriver implements NativeDriver {
     this.#sessionRules = key;
   }
 
-  /** Rules denying every MCP server's tools but OhMyGame's. */
+  /** 规则拒绝 MCP 服务器的每个工具，但 OhMyGame 的工具。 */
   async #otherServerRules(): Promise<Array<Record<string, string>>> {
     const servers = await this.#api("GET", "/mcp");
     const names = new Set<string>();
@@ -414,7 +407,7 @@ export class OpenCodeDriver implements NativeDriver {
               )
                 listening(info.url);
             } catch {
-              /* Logs are not server announcements. */
+              /* 日志不是服务器通知。 */
             }
           },
           onExit: (code, signal, stderr) =>
@@ -493,8 +486,7 @@ export class OpenCodeDriver implements NativeDriver {
             "OpenCode did not report its location and project identity.",
             "location.directory / project.id",
           );
-        // V2 can return the built-in catalog before configuration transforms finish.
-        // Do not send a prompt until the build and plan agents are there.
+        // V2 在配置转换完成前可以返回内置目录。在构建和规划智能体到来之前不要发送提示。
         const deadline = Date.now() + 5_000;
         for (;;) {
           const agents = await this.#api("GET", "/agent");
@@ -527,11 +519,8 @@ export class OpenCodeDriver implements NativeDriver {
   }
 
   /**
-   * OpenCode v2 starts answering /model before every provider is registered: a
-   * first read can list a subscription provider's models under `opencode`, or
-   * leave them out, and only later reports them under `opencode-go`. Read the
-   * provider list and catalog until they agree and stop changing, so a probe
-   * never caches a partial list and hides models the person has access to.
+   * OpenCode v2在每个提供者注册前开始回答/模型：第一个读取者可以列出 `opencode` 下的订阅提供者模型，或者把它们排除在外，只有后来在 `opencode-go` 下报告。
+   * 读取提供者列表和目录直到他们同意并停止更改，因此一个探针从不缓存一个部分列表，并隐藏该人可以访问的模型。
    */
   async #modelCatalog(): Promise<unknown> {
     const deadline = Date.now() + CATALOG_SETTLE_TIMEOUT_MS;
@@ -541,7 +530,7 @@ export class OpenCodeDriver implements NativeDriver {
     let latest: unknown;
     for (;;) {
       const [providers, models] = await Promise.all([
-        // A server without a usable /provider list settles on stability alone.
+        // 没有可用/提供列表的服务器仅靠稳定性解决。
         this.#api("GET", "/provider").catch(() => undefined),
         this.#api("GET", "/model"),
       ]);
@@ -556,13 +545,11 @@ export class OpenCodeDriver implements NativeDriver {
     }
   }
 
-  /** V2 uses the person's CLI configuration, with app instructions and staged Skills added. */
+  /** V2采用了人物的 CLI 配置，并增加了应用说明和舞台技能。 */
   async #environment(): Promise<Record<string, string>> {
     const { context } = this;
     if (context.sealed)
-      // An agent of OhMyGame's own, with only the bridge's tools and no
-      // permission to ask for, reading no Claude Code or project files.
-      // The person's global AGENTS.md and plugins still load.
+      // OhMyGame 的智能体，仅拥有桥的工具，没有请求的权限，读取没有 Claude 代码或项目文件。个人的全球 AGENTS.md 和插件仍然在加载。
       return {
         OPENCODE_DISABLE_CLAUDE_CODE: "1",
         OPENCODE_DISABLE_PROJECT_CONFIG: "1",
@@ -660,8 +647,7 @@ export class OpenCodeDriver implements NativeDriver {
           headers: { Authorization: `Bearer ${bridge.token}` },
         },
       });
-      // Registration starts an asynchronous connection in v2. Wait for its
-      // catalog before the first prompt, or the model can miss all app tools.
+      // 注册在 v2 中启动同步连接，在第一个快捷键之前等待其目录，或者模型会错过所有应用工具。
       turn.signal.throwIfAborted();
       await this.#api(
         "POST",
@@ -724,7 +710,7 @@ export class OpenCodeDriver implements NativeDriver {
               },
             );
           } catch {
-            /* An event that cannot be read is skipped. */
+            /* 无法读取的事件被跳过。 */
           }
         }
       }
@@ -831,8 +817,7 @@ export class OpenCodeDriver implements NativeDriver {
         const tokens = record(data.tokens);
         if (tokens) {
           const cache = record(tokens.cache);
-          // Each step is one request and reports only its own tokens.
-          // Reasoning is reported apart from output but is output spent.
+          // 每个步骤都是一个请求，只报告自己的符号。理由除了产出之外，还报告使用的产出。
           sink.spent({
             input: number(tokens.input),
             output: number(tokens.output) + number(tokens.reasoning),
@@ -937,8 +922,7 @@ export class OpenCodeDriver implements NativeDriver {
       : [];
     const metadata = record(request.metadata) ?? {};
     const saved = Array.isArray(request.save) ? request.save.map(String) : [];
-    // V2 file resources are relative to the session location, even inside a Git worktree.
-    // Search patterns are not file paths.
+    // V2 文件资源相对会话位置，甚至在 Git 工作树内。搜索模式不是文件路径。
     const filePermission = [
       "external_directory",
       "edit",
@@ -982,7 +966,7 @@ export class OpenCodeDriver implements NativeDriver {
             })),
           }
         : {}),
-      // OpenCode's "always" saves these patterns, so they are not asked about again.
+      // OpenCode 的"总是"保存这些图案，所以不会再次问起它们。
       ...(saved.length ? { always: { scope: "saved", rules: saved } } : {}),
     };
     const callId =
@@ -990,10 +974,10 @@ export class OpenCodeDriver implements NativeDriver {
         ? String(record(request.source)!.id)
         : undefined;
     let decision: ApprovalDecision;
-    // A rejection with feedback lets OpenCode adjust and continue; a bare one stops its loop.
+    // 带有反馈的拒绝让 OpenCode 调整并持续；一个赤裸的停止其循环。
     let feedback: string | undefined;
     try {
-      // OhMyGame's own tools need no permission; the daemon runs them.
+      // OhMyGame 自己的工具不需要权限；守护进程运行它们。
       if (
         this.context.bridge
           .list()
@@ -1001,7 +985,7 @@ export class OpenCodeDriver implements NativeDriver {
       )
         decision = "allow";
       else if (turn.readOnly) {
-        // Planning never stops to ask: what OpenCode would ask about is not reading.
+        // 计划从不停止问： OpenCode 会问什么是读书。
         decision = "deny";
         feedback = PLANNING_DENIAL;
       } else
@@ -1076,7 +1060,7 @@ class OpenCodeHttpError extends Error {
   }
 }
 
-/** The provider and model ids a catalog read reported, or undefined while they disagree. */
+/** 提供者和模型的ID是已读目录，或者 undefined，而他们不同意。 */
 function catalogSignature(
   providers: unknown,
   models: unknown,
@@ -1092,9 +1076,7 @@ function catalogSignature(
     if (typeof id === "string") modelIds.push(`${providerID}/${id}`);
   }
   if (modelIds.length === 0) return undefined;
-  // `/provider` is the server's authoritative list. A model from a provider
-  // that is not listed yet is from an earlier, merged catalog snapshot. A reply
-  // that is not a list says nothing about providers, so settle without it.
+  // `/provider` 是服务器的权威列表。尚未列出的提供者的模型是早先合并目录快照。不是一个列表的回复对提供者没有任何说明，所以不列出就解决。
   if (Array.isArray(providers)) {
     const known = new Set(
       providers.flatMap((value) => {
@@ -1107,7 +1089,7 @@ function catalogSignature(
   return JSON.stringify([[...modelProviders].sort(), modelIds.sort()]);
 }
 
-/** OpenCode names models `provider/model`; the provider comes first, the rest is the model. */
+/** OpenCode 名称型号为 `provider/model`；提供商先来，其余为型号。 */
 export function splitModel(model: string): [string, string] {
   const index = model.indexOf("/");
   return index < 0
@@ -1115,7 +1097,7 @@ export function splitModel(model: string): [string, string] {
     : [model.slice(0, index), model.slice(index + 1)];
 }
 
-/** OhMyGame's tools by their own names; OpenCode's file and shell tools by Pi's. */
+/** OhMyGame 的工具用他们自己的名字； OpenCode 的工具用 Pi 的文件和 shell 的工具。 */
 export function openCodeToolCall(
   name: string,
   input: Record<string, unknown>,

@@ -3,8 +3,8 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import sharp from "sharp";
 import { describe, expect, it } from "vitest";
-import { canvasAssetCatalog } from "../src/daemon/canvas-assets.js";
-import { readMediaDimensions } from "../src/daemon/media-dimensions.js";
+import { canvasAssetCatalog } from "../src/daemon/modules/canvas/canvas-assets.js";
+import { readMediaDimensions } from "../src/daemon/modules/media/media-dimensions.js";
 
 const image = (format: "png" | "jpeg" | "webp" | "gif", options: object = {}) =>
   sharp({ create: { width: 300, height: 200, channels: 3, background: "#8a6" } })[format](options).withMetadata({ exif: { IFD0: { Copyright: "x".repeat(70_000) } } }).toBuffer();
@@ -21,7 +21,7 @@ function mp4(width: number, height: number, rotated = false): Buffer {
   matrix.forEach((value, index) => tkhd.writeInt32BE(value, 40 + index * 4));
   tkhd.writeUInt32BE(width * 65536, 76); tkhd.writeUInt32BE(height * 65536, 80);
   const audio = box("trak", box("tkhd", Buffer.alloc(84)));
-  // moov after mdat, as in files written without fast start.
+  // 移动后mdat，和文件一样，写不快速开始。
   return Buffer.concat([box("ftyp", Buffer.from("isom")), box("mdat", Buffer.alloc(32)), box("moov", box("mvhd", Buffer.alloc(100)), audio, box("trak", box("tkhd", tkhd)))]);
 }
 
@@ -50,7 +50,7 @@ describe("readMediaDimensions", () => {
       ["lossless.webp", image("webp", { lossless: true })],
       ["a.gif", image("gif")],
       ["a.mp4", mp4(300, 200)],
-      // Signatures decide the format when an extension is wrong.
+      // 扩展名错误时签名决定格式。
       ["jpeg-named.webp", image("jpeg")],
     ];
     for (const [name, contents] of files) {

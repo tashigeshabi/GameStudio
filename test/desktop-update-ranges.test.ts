@@ -68,7 +68,7 @@ it.each(["multipart", "multipart-stalled", "copy-and-single"] as const)(
         .split(",")
         .map((range) => range.trim());
       requests.push(ranges?.length ?? 0);
-      // Reproduce the observed CDN behavior: an oversized request loses Range.
+      // 重现观察到的 CDN 行为：超大小的请求丢失范围。
       if (!ranges || ranges.length > 64) {
         response.writeHead(200, {
           "content-type": "application/zip",

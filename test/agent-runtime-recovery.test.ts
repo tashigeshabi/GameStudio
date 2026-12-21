@@ -26,7 +26,7 @@ import {
   descendantGroups,
   signalProcessTree,
   terminateProjectProcess,
-} from "../src/daemon/process-lifecycle.js";
+} from "../src/daemon/utils/process-lifecycle.js";
 
 vi.mock("node:child_process", async (importOriginal) => {
   const original = await importOriginal<typeof import("node:child_process")>();
@@ -80,7 +80,7 @@ it("keeps runtimes opt-in and persists native defaults independently of Pi", asy
     autoContinue: false,
     permissionMode: ":workspace",
   });
-  // A mode of another agent is not one of Codex's.
+  // 另一种智能体模式不是 Codex 的模式之一。
   await expect(
     store.update("codex-cli", { permissionMode: "acceptEdits" }),
   ).rejects.toThrow("not a permission mode");
@@ -95,7 +95,7 @@ it("keeps runtimes opt-in and persists native defaults independently of Pi", asy
   expect(restarted.get("codex-cli").autoContinue).toBe(false);
   expect(restarted.get("claude-code-cli").autoContinue).toBe(true);
   expect(restarted.get("claude-code-cli").identifyAsOhMyGame).toBe(false);
-  // A choice saved after the move to asking nothing is kept.
+  // 选择在移动后保存到无所求的选项被保留。
   expect(restarted.get("codex-cli").permissionMode).toBe(":workspace");
   expect(restarted.get("opencode-cli").enabled).toBe(false);
   const saved = await readFile(path.join(root, "agent-runtimes.json"), "utf8");
@@ -111,7 +111,7 @@ it("moves settings saved with OhMyGame's former modes to each agent's own", asyn
     "codex-cli": ":danger-full-access",
     "opencode-cli": "allow",
   } as const;
-  // Version 1 saved "standard" with any setting, chosen or not.
+  // 1版本保存了"标准"，有任意设置，是否被选中。
   await writeFile(
     file,
     JSON.stringify({
@@ -128,7 +128,7 @@ it("moves settings saved with OhMyGame's former modes to each agent's own", asyn
   for (const id of ["claude-code-cli", "codex-cli", "opencode-cli"] as const)
     expect(legacy.get(id).permissionMode).toBe(asksNothing[id]);
   expect(legacy.get("claude-code-cli").enabled).toBe(true);
-  // A mode chosen from then on survives restarts.
+  // 选择的模式从此存活下来，重新启动。
   await legacy.update("claude-code-cli", { permissionMode: "auto" });
   for (let restart = 0; restart < 2; restart++) {
     const store = new AgentRuntimeSettingsStore(root);
@@ -136,7 +136,7 @@ it("moves settings saved with OhMyGame's former modes to each agent's own", asyn
     expect(store.get("claude-code-cli").permissionMode).toBe("auto");
     expect(store.get("codex-cli").permissionMode).toBe(":danger-full-access");
   }
-  // A file without a version is as old as version 1.
+  // 没有版本的文件和1版本一样旧。
   await writeFile(
     file,
     JSON.stringify({
@@ -148,7 +148,7 @@ it("moves settings saved with OhMyGame's former modes to each agent's own", asyn
   expect(unversioned.get("codex-cli").permissionMode).toBe(
     ":danger-full-access",
   );
-  // A later file naming the former modes keeps their meaning in each agent's own words.
+  // 一个后期命名前一种模式的文件保留着在每个智能体自己单词中的含义。
   await writeFile(
     file,
     JSON.stringify({
@@ -191,7 +191,7 @@ it.skipIf(process.platform !== "win32")(
 );
 
 describe.skipIf(process.platform === "win32")("force-stopping a process tree", () => {
-  /** A parent whose child leads a process group of its own, as a PTY terminal does. */
+  /** 其孩子领导着自己的流程组的家长，就像 PTY 终端一样。 */
   async function parentOfDetachedChild(parentOnTerm = "") {
     const parent = spawn(
       process.execPath,
@@ -233,7 +233,7 @@ describe.skipIf(process.platform === "win32")("force-stopping a process tree", (
   });
 
   it("leaves a process's descendants alone unless it still leads its own group", async () => {
-    // Not detached, so like a reused PID it leads no group.
+    // 不像 PID 那样无法脱离。
     const parent = spawn(
       process.execPath,
       [
@@ -347,15 +347,14 @@ it("preserves a live daemon's private folders while reclaiming verified orphan f
   await recoverAgentDirectories(root);
   expect((await readdir(root)).sort()).toEqual(["legacy", "live"]);
   expect(await readdir(live)).toEqual([".owner.json"]);
-  // A folder released before its lease is written gets none, so removing it
-  // cannot race the write.
+  // 在其租赁被写入之前发布的目录不会得到任何，所以删除它不能与写入相竞争。
   const released = leaseAgentDirectory(unknown);
   await released.release();
   await released.written;
   expect(await readdir(unknown)).toEqual([]);
 });
 
-// Control lookup completion rather than depending on ps/PowerShell startup speed.
+// 控制搜索完成，而不是依赖于 ps/PowerShell 启动速度。
 async function controlledRecovery() {
   vi.resetModules();
   const lookups = new EventEmitter();
@@ -482,7 +481,7 @@ describe("process ownership with delayed identity lookups", () => {
     const child = Object.assign(new EventEmitter(), { pid: process.pid });
     runtime.trackAgentProcess(root, child as never);
     const started = nextLookup();
-    // Await the async spawn handler, including any journal I/O it might attempt.
+    // 等待动脉产卵处理器，包括它可能尝试的任何日记 I/O。
     const recording = child.listeners("spawn")[0]!();
     const finish = await started;
     child.emit("close", 0, null);
@@ -561,7 +560,7 @@ it("lists the project's own Skills from the folders each agent reads", async () 
     { name: "shared", description: "Shared", userOnly: false },
     { name: "codex-only", description: "Codex", userOnly: false },
   ]);
-  // OpenCode's own folder comes first, so its start is the one listed.
+  // OpenCode 的自有目录是先到的，所以它的起始是列出的。
   expect(await names("opencode-cli")).toEqual([
     { name: "start", description: "OpenCode's own start", userOnly: false },
     { name: "flat", displayName: "Flat skill", description: "", userOnly: false },

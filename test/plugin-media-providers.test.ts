@@ -1,37 +1,37 @@
-import { CanvasStore } from "../src/daemon/canvas-workspace.js";
-import { inspectMediaJobs, readMediaJobs } from "../src/daemon/media-jobs.js";
-import { createAssetGenerationNode } from "../src/shared/asset-canvas.js";
+import { CanvasStore } from "../src/daemon/modules/canvas/canvas-workspace.js";
+import { inspectMediaJobs, readMediaJobs } from "../src/daemon/modules/media/media-jobs.js";
+import { createAssetGenerationNode } from "../src/shared/canvas/asset-canvas.js";
 import { fork } from "node:child_process";
 import sharp from "sharp";
 import { NodeIO } from "@gltf-transform/core";
 import Fastify from "fastify";
-import { ProjectManager } from "../src/daemon/projects.js";
-import { registerCanvasRoutes } from "../src/daemon/canvas-routes.js";
+import { ProjectManager } from "../src/daemon/modules/project/project.service.js";
+import { registerCanvasRoutes } from "../src/daemon/modules/canvas/canvas-routes.js";
 import { link, mkdir, mkdtemp, readFile, readdir, rm, symlink, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { PluginMediaModels } from "../src/shared/plugin-manifest.js";
-import type { ImageModel, VideoModel } from "../src/shared/contracts.js";
-import { GenerationShutdown, inspectMediaTaskJournal, mediaTaskJournal } from "../src/daemon/media-task-journal.js";
-import { MediaTaskReuse } from "../src/daemon/media-task-reuse.js";
-import type { PluginIndexEntry } from "../src/daemon/plugin-index.js";
-import { PluginMediaModelChoices } from "../src/daemon/plugin-media-models.js";
-import { MediaInputFiles } from "../src/daemon/plugin-media-files.js";
-import { runMediaAdapter } from "../src/daemon/plugin-media-sandbox.js";
-import { PluginMediaProviders } from "../src/daemon/plugin-media-providers.js";
-import type { PluginServices } from "../src/daemon/plugin-services.js";
-import { ProviderImages } from "../src/daemon/provider-images.js";
-import { ProviderVideos } from "../src/daemon/provider-videos.js";
-import { ProviderAudio } from "../src/daemon/audio-generation.js";
-import { audioResponseEncoding, readEncodedAudio } from "../src/daemon/plugin-audio-response.js";
-import { PluginValues } from "../src/daemon/plugin-values.js";
+import type { PluginMediaModels } from "../src/shared/plugins/plugin-manifest.js";
+import type { ImageModel, VideoModel } from "../src/shared/contracts/contracts.js";
+import { GenerationShutdown, inspectMediaTaskJournal, mediaTaskJournal } from "../src/daemon/modules/media/media-task-journal.js";
+import { MediaTaskReuse } from "../src/daemon/modules/media/media-task-reuse.js";
+import type { PluginIndexEntry } from "../src/daemon/modules/plugin/plugin-index.js";
+import { PluginMediaModelChoices } from "../src/daemon/modules/plugin/plugin-media-models.js";
+import { MediaInputFiles } from "../src/daemon/modules/plugin/plugin-media-files.js";
+import { runMediaAdapter } from "../src/daemon/modules/plugin/plugin-media-sandbox.js";
+import { PluginMediaProviders } from "../src/daemon/modules/plugin/plugin-media-providers.js";
+import type { PluginServices } from "../src/daemon/modules/plugin/plugin-services.js";
+import { ProviderImages } from "../src/daemon/modules/model/provider-images.js";
+import { ProviderVideos } from "../src/daemon/modules/model/provider-videos.js";
+import { ProviderAudio } from "../src/daemon/modules/media/audio-generation.js";
+import { audioResponseEncoding, readEncodedAudio } from "../src/daemon/modules/plugin/plugin-audio-response.js";
+import { PluginValues } from "../src/daemon/modules/plugin/plugin-values.js";
 import { TEST_GLB, model3DFixture } from "./model3d-fixture.js";
-import { projectToolMedia } from "../src/daemon/canvas-assets.js";
-import { readProjectAssets } from "../src/daemon/project-assets.js";
+import { projectToolMedia } from "../src/daemon/modules/canvas/canvas-assets.js";
+import { readProjectAssets } from "../src/daemon/modules/project/project-assets.js";
 import { projectMedia } from "./project-media.js";
-import { ToolRunner } from "../src/daemon/tools.js";
-import { ProviderModels3D } from "../src/daemon/provider-models3d.js";
+import { ToolRunner } from "../src/daemon/services/tools.js";
+import { ProviderModels3D } from "../src/daemon/modules/model/provider-models3d.js";
 
 const PNG = Buffer.concat([Buffer.from("89504e470d0a1a0a", "hex"), Buffer.alloc(16)]);
 const MP4 = Buffer.concat([Buffer.from("00000018", "hex"), Buffer.from("ftypisom"), Buffer.alloc(16)]);
@@ -59,7 +59,7 @@ async function setup(adapter: string, options: { digest?: string; key?: string |
     },
   } as unknown as PluginIndexEntry;
   const key = "key" in options ? options.key : "sk-test";
-  // Only plugins whose capabilities the person allowed are in `everyProject`.
+  // 仅允许其能力在 `everyProject` 中的插件。
   const services = { everyProject: async () => options.allowed === false ? [] : [entry], values: options.values ?? { secret: () => key } } as unknown as PluginServices;
   const requests: Array<{ url: string; method: string; headers: Record<string, string>; body?: string; form?: FormData }> = [];
   const fetcher = (async (input: string | URL | Request, init?: RequestInit) => {
@@ -106,7 +106,7 @@ describe("plugin media providers", () => {
     expect(image).toEqual({ bytes: PNG, mediaType: "image/png" });
     expect(requests[0]).toMatchObject({ url: "https://api.flow.example/v1/images", method: "POST", headers: { authorization: "Bearer sk-test", "content-type": "application/json" } });
     expect(JSON.parse(requests[0]!.body!)).toEqual({ model: "kolors", prompt: "a fox", ratio: "16:9", refs: 1 });
-    // The result is fetched without the key.
+    // 获取结果时没有键。
     expect(requests[1]).toMatchObject({ url: "https://cdn.flow.example/one.png", method: "GET" });
     expect(requests[1]!.headers.authorization).toBeUndefined();
   });
@@ -125,7 +125,7 @@ describe("plugin media providers", () => {
       { reply: (url) => url.endsWith("/gif") ? new Response(GIF, { headers: { "content-type": "image/gif" } }) : undefined });
     expect(await media.generateImage(await firstModel(media), { prompt: "a fox" })).toEqual({ bytes: GIF, mediaType: "image/gif" });
     expect(requests[0]).toMatchObject({ url: "https://api.flow.example/v1/characters/c1/gif", method: "GET", headers: { authorization: "Bearer sk-test" } });
-    // The key goes only to an approved host.
+    // 键只转到一个经批准的主机。
     const elsewhere = await setup(`export default { image: { start: () => ({ outputs: [{ url: "https://other.example/x.gif", auth: true }] }) } };`);
     await expect(elsewhere.media.generateImage(await firstModel(elsewhere.media), { prompt: "x" })).rejects.toThrow("other.example isn't in the plugin's capabilities.network");
     expect(elsewhere.requests).toEqual([]);
@@ -202,7 +202,7 @@ describe("plugin media providers", () => {
     await expect(images.generate({ prompt: "knight", imageModel: model, resolution: "1K", aspectRatio: "1:1", params: { directions: 12 } })).rejects.toThrow("Directions must be between 4 and 8");
     await expect(images.generate({ prompt: "knight", imageModel: { ...model, id: "plain" }, resolution: "1K", aspectRatio: "1:1", params: { view: "side" } })).rejects.toThrow("plain has no setting view. It has no settings.");
     await images.generate({ prompt: "knight", imageModel: { ...model, id: "plain" }, resolution: "1K", aspectRatio: "1:1" });
-    // Refused requests never reach the adapter; a model without settings gets none.
+    // 拒绝的请求从不到达适配器；没有设置的模型不会得到任何设置。
     expect(requests.filter((request) => request.method === "POST").map((request) => JSON.parse(request.body!))).toEqual([{ params: { view: "side", directions: 8 } }, { params: null }]);
   });
 
@@ -225,7 +225,7 @@ describe("plugin media providers", () => {
     const model = await firstModel(media);
     const controller = new AbortController();
     vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
-    // Node's AbortSignal.timeout uses native timers; route them through the same test clock.
+    // 节点的 AbortSignal.timeout 使用本土定时器；通过相同的测试时钟来引导它们。
     const timeout = vi.spyOn(AbortSignal, "timeout").mockImplementation((ms) => {
       const timed = new AbortController();
       setTimeout(() => timed.abort(new DOMException("Timed out", "TimeoutError")), ms);
@@ -267,7 +267,7 @@ describe("plugin media providers", () => {
     const model = await firstModel(media);
     const started = Date.now();
     expect((await media.generateImage(model, { prompt: "a fox" })).bytes).toEqual(PNG);
-    // retryAfter is kept to at least a second.
+    // retryAfter 至少保存到一秒钟。
     expect(Date.now() - started).toBeGreaterThanOrEqual(1900);
     expect(requests.map((request) => request.url)).toEqual(["https://api.flow.example/v1/tasks/t1", "https://api.flow.example/v1/tasks/t1"]);
   }, 10_000);
@@ -360,7 +360,7 @@ describe("plugin media providers", () => {
     const error = await media.generateImage(await firstModel(media), { prompt: "x" }).catch((cause: Error) => cause.message);
     expect(error).toBe('Flow: https://api.flow.example/v1/images?key=[key] echo [key] "[key]"');
 
-    // JSON may spell it with escapes, which json() would undo.
+    // JSON 可能用逃生符拼写，Json( ) 将取消它。
     const escaped = await setup(`export default { image: { async start(input, host) {
       const response = await host.fetch("https://api.flow.example/v1/images", { method: "POST", auth: true });
       return { error: (await response.json()).token };
@@ -376,7 +376,7 @@ describe("plugin media providers", () => {
       return { error: await response.text() };
     } } };`, { key: "12345", reply: (url) => url.startsWith("https://api.flow.example/") ? new Response('{"id":12345,"token":"\\u0031\\u0032\\u0033\\u0034\\u0035"}') : undefined });
     expect(await numeric.media.generateImage(await firstModel(numeric.media), { prompt: "x" }).catch((cause: Error) => cause.message)).toBe('Flow: {"id":[key],"token":"[key]"}');
-    // Nor through text(), whatever json() would keep of the body.
+    // 也不要通过文本（），不管Json(）会保留身体。
     const twice = await setup(`export default { image: { async start(input, host) {
       const response = await host.fetch("https://api.flow.example/v1/images", { method: "POST", auth: true });
       return { error: await response.text() };
@@ -413,16 +413,16 @@ describe("plugin media providers", () => {
     const catalog = await images.catalog();
     expect(catalog.models.map((model) => `${model.provider}/${model.id}`)).toEqual(["plugin.acme.flow.flow/kolors"]);
     expect(catalog.providers).toEqual([{ provider: "plugin.acme.flow.flow", providerName: "Flow", state: "ready" }]);
-    // Waiting for its key, it lists no models but stays in the menu saying what to set up.
+    // 等待它的键，它列出的没有模型，而是留在菜单中，说要设置什么。
     const waiting = new ProviderImages(async () => { throw new Error("no runtime"); }, fetch, () => undefined, () => true, { pluginImages: (await setup(IMAGE_START, { key: undefined })).media });
     expect(await waiting.catalog()).toMatchObject({ models: [], providers: [{ provider: "plugin.acme.flow.flow", providerName: "Flow", state: "empty", setup: "api-key" }] });
-    // A legacy size becomes the model's nearest resolution and aspect ratio.
+    // 遗留的大小成为模型最接近的分辨率和侧面比。
     const image = await images.generate({ prompt: "a fox", imageModel: { provider: "plugin.acme.flow.flow", id: "kolors" }, size: "1024x1024" });
     expect(image.mediaType).toBe("image/png");
     expect(JSON.parse(requests[0]!.body!)).toMatchObject({ ratio: "1:1" });
     await expect(images.generate({ prompt: "a fox", imageModel: { provider: "plugin.acme.flow.flow", id: "kolors" }, resolution: "4K", aspectRatio: "1:1" }))
       .rejects.toThrow("not supported by the selected model");
-    // Off in Settings, it leaves the catalog.
+    // 设置中，它留下目录。
     const off = new ProviderImages(async () => { throw new Error("no runtime"); }, fetch, () => undefined, () => false, { pluginImages: media });
     expect((await off.catalog()).models).toEqual([]);
   });
@@ -430,7 +430,7 @@ describe("plugin media providers", () => {
 
 const VIDEO_MEDIA = { video: { models: [{ id: "wan", title: "Wan", durations: [5], resolutions: ["720p"], aspectRatios: ["16:9"], maxReferenceImages: 2 }] } } as unknown as Partial<Media>;
 
-// Starts a task, checks it once, then has the result.
+// 开始一个任务，检查一次，然后得到结果。
 const VIDEO_TASK = `export default { video: {
   async start(input, host) {
     const answer = await (await host.fetch("https://api.flow.example/v1/videos", { method: "POST", auth: true, json: { model: input.model, seconds: input.duration, frames: input.references.length, mode: input.referenceMode } })).json();
@@ -501,7 +501,7 @@ describe("opted-in image recovery", () => {
     expect((await next.media.generateImage(model, { prompt: "fox", resolution: "4K", aspectRatio: "21:9" }, undefined, { journal: await journalAt() })).bytes).toEqual(PNG);
     expect(first.requests.map(request => request.method)).toEqual(["POST"]);
     expect(next.requests.map(request => request.method)).toEqual(["GET", "GET"]);
-    // A new job uses current settings and fails before any request if the required workflow is absent.
+    // 新的任务使用当前设置，如果缺少所需的工作流程，则在请求前失败。
     await expect(next.media.generateImage(model, { prompt: "fox" }, undefined, { journal: await journalAt("new-job") })).rejects.toThrow("Configure workflow");
     expect(await inspectMediaTaskJournal(path.join(root, "media-tasks"), "new-job")).toBe("missing");
   });
@@ -713,7 +713,7 @@ describe("plugin media providers: video", () => {
     expect(video).toEqual({ bytes: MP4, mediaType: "video/mp4" });
     expect(JSON.parse(requests[0]!.body!)).toEqual({ model: "wan", seconds: 5, frames: 1, mode: "frame" });
     expect(requests.map((request) => request.url)).toEqual(["https://api.flow.example/v1/videos", "https://api.flow.example/v1/videos/t1", "https://api.flow.example/v1/videos/t1", "https://cdn.flow.example/t1.mp4"]);
-    // The task stays until the caller stores the video: a retry checks it again, for a fresh address, without paying.
+    // 任务一直停留到打电话者存储视频：再重新检查一次，换个新地址，不付费。
     const again = await media.generateVideo(model, { prompt: "a fox runs", duration: 5, references: [{ type: "image", name: "first.png", mediaType: "image/png", absolutePath: path.join(root, "first.png") }] }, undefined, await journalAt());
     expect(again.bytes).toEqual(MP4);
     expect(requests.map((request) => request.url).slice(4).filter((url) => url === "https://api.flow.example/v1/videos")).toEqual([]);
@@ -730,7 +730,7 @@ describe("plugin media providers: video", () => {
     await expect.poll(() => requests.length).toBe(1);
     controller.abort(new GenerationShutdown());
     await expect(first).rejects.toBeInstanceOf(GenerationShutdown);
-    // The vendor isn't told to stop: the task is resumed.
+    // 卖家未被告知停止：任务恢复。
     await new Promise((resolve) => setTimeout(resolve, 50));
     expect(requests.map((request) => request.url)).toEqual(["https://api.flow.example/v1/videos"]);
     const storedTask = await readFile(path.join(root, "media-tasks/job-1.json"), "utf8");
@@ -739,7 +739,7 @@ describe("plugin media providers: video", () => {
     const video = await media.generateVideo(model, { prompt: "a fox" }, undefined, await journalAt());
     expect(video.bytes).toEqual(MP4);
     expect(requests.map((request) => request.url)).toEqual(["https://api.flow.example/v1/videos", "https://api.flow.example/v1/videos/t1", "https://api.flow.example/v1/videos/t1", "https://cdn.flow.example/t1.mp4"]);
-    // A different request under the same id isn't mixed up with it.
+    // 同一身份证明下的不同请求与它没有混淆。
     const changed = await setup(VIDEO_TASK, { media: VIDEO_MEDIA });
     const journal = await journalAt("job-2");
     await journal.begin({ plugin: "acme/flow", provider: "flow", kind: "video", input: { other: true } });
@@ -760,14 +760,14 @@ describe("plugin media providers: video", () => {
     expect(await inspectMediaTaskJournal(path.join(root, "media-tasks"), "job-1")).toBe("unconfirmed");
     await expect(media.generateVideo(model, { prompt: "a fox" }, undefined, await journalAt())).rejects.toThrow("its answer was lost");
     expect(requests).toHaveLength(1);
-    // A start the adapter refused before sending anything can be tried again.
+    // 适配器拒绝启动后，才能再次发送任何文件。
     const refused = await setup(`export default { video: { start: () => { throw new Error("bad input"); } } };`, { media: VIDEO_MEDIA });
     await expect(refused.media.generateVideo(model, { prompt: "a fox" }, undefined, await journalAt("job-3"))).rejects.toThrow("bad input");
     await expect(refused.media.generateVideo(model, { prompt: "a fox" }, undefined, await journalAt("job-3"))).rejects.toThrow("bad input");
   });
 
   it("keeps a task whose start may have gone through, or whose result couldn't be fetched", async () => {
-    // The vendor took the start, but the adapter couldn't read its answer: a retry doesn't pay again.
+    // 卖家开始，但适配器无法读到答案：重试再不付。
     const misread = await setup(`export default { video: { async start(input, host) {
       await host.fetch("https://api.flow.example/v1/videos", { method: "POST", auth: true });
       throw new Error("unexpected answer");
@@ -775,21 +775,21 @@ describe("plugin media providers: video", () => {
     const model = await firstVideo(misread.media);
     await expect(misread.media.generateVideo(model, { prompt: "a fox" }, undefined, await journalAt("job-4"))).rejects.toThrow("unexpected answer");
     await expect(misread.media.generateVideo(model, { prompt: "a fox" }, undefined, await journalAt("job-4"))).rejects.toThrow("its answer was lost");
-    // A read that fails before anything was sent leaves nothing to fear.
+    // 读到失败之前，任何事物被发送留下没有什么可害怕的。
     const lookup = await setup(`export default { video: { async start(input, host) {
       await host.fetch("https://api.flow.example/v1/quota");
       return { error: "unreachable" };
     } } };`, { media: VIDEO_MEDIA, reply: (url) => { if (url.endsWith("/quota")) throw new TypeError("socket hang up"); return undefined; } });
     await expect(lookup.media.generateVideo(model, { prompt: "a fox" }, undefined, await journalAt("job-5"))).rejects.toThrow("could not be reached");
     await expect(lookup.media.generateVideo(model, { prompt: "a fox" }, undefined, await journalAt("job-5"))).rejects.toThrow("could not be reached");
-    // Done, but the download failed: a retry checks the task again instead of starting one.
+    // 完成，但下载失败：重试检查任务而不是启动任务。
     let down = true;
     const { media, requests } = await setup(VIDEO_TASK, { media: VIDEO_MEDIA, reply: (url) => down && url.endsWith(".mp4") ? new Response("busy", { status: 503 }) : undefined });
     await expect(media.generateVideo(model, { prompt: "a fox" }, undefined, await journalAt("job-6"))).rejects.toThrow("answered 503");
     down = false;
     expect((await media.generateVideo(model, { prompt: "a fox" }, undefined, await journalAt("job-6"))).bytes).toEqual(MP4);
     expect(requests.filter((request) => request.url === "https://api.flow.example/v1/videos")).toHaveLength(1);
-    // A vendor that answered at once, with a download that failed: a retry fetches the same result, not a new one.
+    // 一个供应商一次回答，下载失败：重试获得相同的结果，而不是新的结果。
     let gone = true;
     const direct = await setup(`export default { video: { async start(input, host) {
       await host.fetch("https://api.flow.example/v1/videos", { method: "POST", auth: true });
@@ -799,7 +799,7 @@ describe("plugin media providers: video", () => {
     gone = false;
     expect((await direct.media.generateVideo(model, { prompt: "a fox" }, undefined, await journalAt("job-9"))).bytes).toEqual(MP4);
     expect(direct.requests.map((request) => request.url)).toEqual(["https://api.flow.example/v1/videos", "https://cdn.flow.example/now.mp4", "https://cdn.flow.example/now.mp4"]);
-    // A check that failed once (a network blip) is tried again: the task goes on, not cancelled.
+    // 一次失败的检查（网络 blip） 再次尝试：任务继续进行，而不是取消。
     let blips = 0;
     const flaky = await setup(VIDEO_TASK, { media: VIDEO_MEDIA, reply: (url) => {
       if (url === "https://api.flow.example/v1/videos/t1" && blips++ === 0) throw new TypeError("socket hang up");
@@ -854,7 +854,7 @@ describe("plugin media providers: video", () => {
       await expect.poll(() => requests.map((request) => request.url)).toEqual(["https://api.flow.example/v1/videos", "https://api.flow.example/v1/videos/t1/cancel"]);
       await expect(media.generateVideo(model, { prompt: "a fox" }, undefined, await journalAt())).rejects.toThrow("still stopping");
     } finally { releaseCancel(); await stopped; }
-    // A successful cancel call alone does not establish the remote task's terminal state.
+    // 仅成功取消呼叫无法建立远程任务的终端状态。
     expect((await media.generateVideo(model, { prompt: "a fox" }, undefined, await journalAt())).bytes).toEqual(MP4);
     expect(requests.filter((r) => r.url.endsWith("/videos"))).toHaveLength(1);
   });
@@ -886,7 +886,7 @@ describe("plugin media providers: video", () => {
   }, 15_000);
 });
 
-/** A tenth of a second of silence: 16-bit mono PCM at 8 kHz. */
+/** 十分之一的沉默：16位单 PCM 在8位 kHz 位。 */
 function wav(): Buffer {
   const samples = Buffer.alloc(1600);
   const header = Buffer.alloc(44);
@@ -904,7 +904,7 @@ const AUDIO_MEDIA = { audio: { models: [
   { id: "foley", title: "Foley", kinds: ["sound-effect", "music"], formats: ["wav"], minDurationSeconds: 1, maxDurationSeconds: 10, loop: true },
 ] } } as unknown as Partial<Media>;
 
-// Answers at once with the file, saying what it was asked for in the address.
+// 随即随案答，说其地址所求。
 const AUDIO_START = `export default { audio: { async start(input, host) {
   await host.fetch("https://api.flow.example/v1/audio", { method: "POST", auth: true, json: input });
   return { outputs: [{ url: "https://cdn.flow.example/" + input.model + ".wav" }] };
@@ -1194,7 +1194,7 @@ describe("plugin media providers: audio", () => {
     const raw = Buffer.from(lines(ready, { event: "audio", audio: "AQID" }, { event: "audio", audio: "BAUG" }, final));
     const split = new ReadableStream<Uint8Array>({ start(controller) { for (const byte of raw) controller.enqueue(Uint8Array.of(byte)); controller.close(); } });
     expect(await readEncodedAudio(new Response(split), encoding)).toEqual({ bytes: Buffer.from([1, 2, 3, 4, 5, 6]), metadata: { event: "final", session_id: "s-1", is_final: true, reason: "TTS_STREAM_FINAL_REASON_CLOSED" } });
-    // Only audio events carry audio; another event's field of the same name is not audio.
+    // 只有音频事件携带音频；另一个事件同名域不是音频。
     expect((await readEncodedAudio(new Response(lines({ event: "alignment", audio: "BwgJ" }, { event: "audio", audio: "AQID" }, final)), encoding)).bytes).toEqual(Buffer.from([1, 2, 3]));
     await expect(readEncodedAudio(new Response(lines(ready, { event: "audio", audio: "AQID" }, { event: "error", error: { code: "rate_limited", message: "slow down" } }, final)), encoding)).rejects.toThrow("Audio response failed: slow down");
     await expect(readEncodedAudio(new Response(lines(ready, { event: "audio", audio: "AQID" })), encoding)).rejects.toThrow("ended before it finished");
@@ -1748,7 +1748,7 @@ describe("plugin media providers: audio", () => {
     expect(JSON.parse(requests[0]!.body!)).toEqual({ model: "voice", kind: "speech", prompt: "Hello there", format: "wav", voiceId: "amy" });
     await media.generateAudio(voice!, { prompt: "Faster", voiceId: "bo", speed: 50 });
     expect(JSON.parse(requests[2]!.body!)).toMatchObject({ voiceId: "bo", speed: 50 });
-    // A model that makes more than one kind hears which; a loop goes only where the model takes one.
+    // 一个让一个以上的人听到的模型；一个循环只到模型所使用的地方。
     await media.generateAudio(foley!, { prompt: "rain", kind: "music", durationSeconds: 5, loop: true });
     expect(JSON.parse(requests[4]!.body!)).toEqual({ model: "foley", kind: "music", prompt: "rain", format: "wav", durationSeconds: 5, loop: true });
     await expect(media.generateAudio(voice!, { prompt: "x".repeat(101) })).rejects.toThrow("up to 100 characters");
@@ -1802,7 +1802,7 @@ describe("plugin media providers: audio", () => {
     expect(catalog.providers).toEqual([{ provider: "plugin.acme.flow.flow", name: "Flow", defaultVoiceId: "amy", listsVoices: true, configured: true, state: "ready" }]);
     expect(await audio.voices("plugin.acme.flow.flow", {})).toEqual({ voices: [{ id: "amy", name: "Amy" }, { id: "bo", name: "Bo" }] });
     expect((await audio.generate({ prompt: "rain", kind: "sound-effect" })).model).toEqual({ provider: "plugin.acme.flow.flow", id: "foley" });
-    // Switched off in Settings, it leaves the catalog.
+    // 关闭在设置，它留下目录。
     enabled.clear();
     expect((await audio.catalog()).providers[0]!.state).toBe("disabled");
     await expect(audio.generate({ prompt: "Hi" })).rejects.toThrow("No audio model is available");
@@ -1813,7 +1813,7 @@ const MODEL3D_MEDIA = { "3d": { models: [
   { id: "mesh", title: "Mesh", operations: ["text", "image"], maxReferenceImages: 2, polycount: { min: 1000, max: 50000, default: 10000 }, texture: true },
 ] } } as unknown as Partial<Media>;
 
-// Starts a task and has the model on the first check.
+// 启动任务，并在第一次检查时有模型。
 const MODEL3D_TASK = `export default { "3d": {
   async start(input, host) {
     const answer = await (await host.fetch("https://api.flow.example/v1/meshes", { method: "POST", auth: true, json: { ...input, references: input.references.length } })).json();
@@ -1906,7 +1906,7 @@ describe("plugin media providers: 3D", () => {
     await expect(changed.media.removeModel3D(provider, "manual", current.editor!.revision, true)).rejects.toMatchObject({ statusCode: 409 });
     expect(await readFile(path.join(root, "plugin-media-models.json"), "utf8")).toBe(snapshot);
     const removed = await changed.media.removeModel3D(provider, "manual", current.editor!.revision);
-    // A new manifest preset with the same ID must not become enabled by deleting the old custom definition.
+    // 使用相同的 ID 的新显示预设不能通过删除旧的自定义而实现。
     expect(removed.models.find(value => value.id === "manual")).toMatchObject({ custom: false, shown: false, definition: { data: { contract: 2 } } });
     const cloned = await changed.media.saveModel3D(provider, { revision: removed.editor!.revision, templateId: "manual", model: { ...edit.model, id: "new-version" } });
     expect(cloned.models.find(value => value.id === "new-version")!.definition!.data).toEqual({ contract: 2 });
@@ -2132,14 +2132,14 @@ describe("plugin media providers: listing the vendor's models", () => {
     const flux = (await media.imageProviders())[0]!.models[0]!;
     expect(flux.generationOptions).toEqual([{ resolution: "1K", aspectRatio: "1:1" }, { resolution: "1K", aspectRatio: "16:9" }]);
     await media.generateImage(flux, { prompt: "a fox" });
-    // The model's data goes back to the adapter.
+    // 该模型的数据可以追溯到适配器。
     expect(JSON.parse(requests.find((request) => request.url.endsWith("/v1/images"))!.body!)).toEqual({ model: "flux", data: { size: "image_size" } });
 
-    // What's on is kept whole, so a restarted app has it without listing again.
+    // 上面的都是完整的所以一个重启的应用不再列出。
     const again = (await setup(LISTING, { media: discovering, choices: new PluginMediaModelChoices(root) })).media;
     expect(await ids(again)).toEqual(["flux"]);
     expect((await again.listModels(provider, "image")).models.map((model) => [model.id, model.shown])).toEqual([["kolors", false], ["flux", true]]);
-    // One not listed in this session can't be turned on.
+    // 无法打开会议未列出的。
     await expect(again.setModelsShown(provider, "image", ["other"], true)).rejects.toMatchObject({ statusCode: 409 });
     await again.setModelsShown(provider, "image", ["flux"], false);
     await again.setModelsShown(provider, "image", ["kolors"], true);
@@ -2519,7 +2519,7 @@ describe("host-owned media input files", () => {
     GLB.copy(bytes);
     const reference = files.add(bytes, "model/gltf-binary", "source.glb");
     expect(JSON.stringify(reference).length).toBeLessThan(200);
-    bytes.fill(9); // The caller no longer owns the upload snapshot.
+    bytes.fill(9); // 呼叫者不再拥有上传快照。
     const result = await runMediaAdapter({
       source: `export default { "3d": { async start(input, host) {
         const response = await host.fetch("https://api.flow.example/upload", { method: "POST", multipart: [{ name: "file", file: input.source.file }] });
@@ -2710,7 +2710,7 @@ describe("plugin 3D animation", () => {
 
   it("reuses one paid rig across separate animation jobs for the same source and height", async () => {
     const clips = [await model3DFixture({ rigged: true, clips: ["Idle"] }), await model3DFixture({ rigged: true, clips: ["Walk"] })];
-    // The host owns the rig across fresh adapter VMs and independent animation jobs.
+    // 主机拥有跨新适配器 VMs 的钻机和独立动画工作。
     const { media, requests } = await setup(reuseAdapter, { media: animationMedia, reply: url => url.endsWith(".glb") ? new Response(new Uint8Array(clips[url.endsWith("0.glb") ? 0 : 1]!)) : undefined });
     const runner = new ToolRunner(root, { generate: vi.fn() }, router(media), undefined, await projectMedia(root, { "hero.glb": TEST_GLB })); await runner.load();
     const input = { path: "hero.glb", model: { provider: "plugin.acme.flow.flow", id: "connection" }, heightMeters: 1.6 };
@@ -2771,7 +2771,7 @@ describe("plugin 3D animation", () => {
     const model = (await router(first.media).operationModels())[0]!;
     await first.media.animate3D(model, { model: TEST_GLB, actionIds: [0], journal: await journalAt("first") });
     await first.media.close();
-    // A status response with an unknown/missing task ID must never mean expiry.
+    // unknown/missing 任务 ID 状态响应绝不意味着过期。
     const second = await setup(reuseAdapter, { media: animationMedia, reply: url => status === 503 && url.includes("/status/") ? new Response("unavailable", { status }) : reply(url, undefined) });
     try {
       status = 503;
@@ -2938,7 +2938,7 @@ describe("shared reusable media tasks", () => {
       await expect.poll(() => paid.mock.calls.length).toBe(1);
       cancelled.abort(new Error("waiter stopped"));
       await rejected;
-      // There are now no waiters, but a new job must join the existing owner.
+      // 现在没有服务员，但必须重新找一份工作加入现有的业主。
       const second = shared.use(scope, async () => true, create(paid));
       finish({ id: "rig-1" });
       expect(await second).toEqual({ id: "rig-1" });
@@ -3174,7 +3174,7 @@ describe("plugin 3D account balance", () => {
 
 
 describe("plugin background removal", () => {
-  // Two-frame APNG; libvips reports only its default PNG frame.
+  // 两帧 APNG；libvips只报告它的默认 PNG 帧。
   const animatedPng = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAYAAABytg0kAAAACGFjVEwAAAACAAAAAPONk3AAAAAaZmNUTAAAAAAAAAACAAAAAgAAAAAAAAAAAGQD6AAAAVWPHQAAABVJREFUeJxj/M/A0MDAwMDABCJAGAAYJQGDnf1UaAAAABpmY1RMAAAAAQAAAAIAAAACAAAAAAAAAAAAZAPoAACaJmXJAAAAGWZkQVQAAAACeJxjZPjP8J+BgYGBCUSAMAAeGAICRb04jgAAAABJRU5ErkJggg==", "base64");
   const processingMedia = { image: { models: [{ id: "draw", resolutions: ["1K"], aspectRatios: ["1:1"] }], backgroundRemoval: { id: "cutout", title: "Cutout" } } } as unknown as Partial<Media>;
   const model = { provider: "plugin.acme.flow.flow", id: "cutout" };

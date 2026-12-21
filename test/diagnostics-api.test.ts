@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 import { afterEach, expect, it, vi } from "vitest";
-import { exportDiagnostics } from "../src/renderer/api.js";
+import { exportDiagnostics } from "../src/renderer/api/api.js";
 
 afterEach(() => {
   Reflect.deleteProperty(window, "ohMyGameDesktop");

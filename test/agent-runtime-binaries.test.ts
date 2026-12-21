@@ -50,7 +50,7 @@ printf '__OHMYGAME_PATH__%s__OHMYGAME_PATH__' "$(/bin/cat '${shellPathFile}')"
   vi.spyOn(os, "homedir").mockReturnValue(home);
   vi.spyOn(environment, "commonBinaryDirectories").mockReturnValue([]);
   vi.spyOn(environment, "windowsStorePackageRoots").mockResolvedValue([]);
-  // Keep the real app-relative paths, but never inspect the developer's installs.
+  // 保留真实的应用相关路径，但绝不检查开发商的安装。
   bundled = AGENT_RUNTIME_DEFINITIONS["codex-cli"].bundledPaths!.darwin!.map(
     (entry) => ({
       ...entry,
@@ -115,7 +115,7 @@ it.each([0, 1, 2, 3])(
   },
 );
 
-// These cases execute POSIX script fixtures; Windows cannot start them as native CLIs.
+// 这些案件执行 POSIX 脚本定着； Windows 无法以本地 CLIs 开头。
 it.skipIf(process.platform === "win32")("selects the newest CLI, keeps discovery order for ties, and respects manual selection", async () => {
   const onPath = await install(path.join(root, "bin", "codex"), "2.0.0");
   const app = await install(bundledPath(0), "3.0.0");
@@ -282,7 +282,7 @@ it.skipIf(process.platform !== "win32").each([
     expect(
       await resolveBinary("codex-cli", path.join(root, "missing", "codex.cmd")),
     ).toBeUndefined();
-    // A package without its native optional dependency remains unavailable.
+    // 没有本地可选依赖的一揽子方案仍然没有。
     await rm(binary);
     expect(await resolveBinary("codex-cli", shim)).toBeUndefined();
   },
@@ -390,7 +390,7 @@ it.skipIf(process.platform !== "win32")(
     const bin = path.join(root, "npm prefix with spaces");
     const shim = path.join(bin, "claude.cmd");
     await mkdir(bin, { recursive: true });
-    // The package's own launcher, as older releases ship instead of an .exe.
+    // 包的自发发射器，因为旧的释放船而不是.exe。
     await copyFile(process.execPath, path.join(bin, "node.exe"));
     const entry = path.join(
       bin,

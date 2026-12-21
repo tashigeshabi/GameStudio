@@ -1,15 +1,14 @@
 import { spawn } from "node:child_process";
 import { createInterface } from "node:readline";
-import { EXTERNAL_MCP_DISABLED_ENV } from "../shared/external-mcp.js";
+import { EXTERNAL_MCP_DISABLED_ENV } from "../shared/contracts/external-mcp.js";
 import {
   appStartCommand,
   ExternalMcpLauncher,
   type Message,
-} from "./external-mcp-launcher.js";
+} from "./services/external-mcp-launcher.js";
 
 /**
- * The `ohmygame-mcp` command: the app's executable runs this as Node
- * (`ELECTRON_RUN_AS_NODE=1`) with `--data-dir`, and in development `--app`.
+ * `ohmygame-mcp` 命令：该应用的可执行文件以带有 `--data-dir` 的节点（`ELECTRON_RUN_AS_NODE=1`）运行，在开发中则运行 `--app`。
  */
 function argument(name: string): string | undefined {
   const index = process.argv.indexOf(name);
@@ -37,7 +36,7 @@ async function main(): Promise<void> {
     startApp: () => {
       const environment = { ...process.env };
       delete environment.ELECTRON_RUN_AS_NODE;
-      // The app's executable is the one running this script as Node.
+      // 应用的可执行性是作为节点运行此脚本的。
       const { command, args } = appStartCommand(process.execPath, appPath);
       spawn(command, args, {
         detached: true,

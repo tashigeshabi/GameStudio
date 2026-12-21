@@ -5,7 +5,7 @@ import path from "node:path";
 import { pipeline } from "node:stream/promises";
 import { isDeepStrictEqual } from "node:util";
 import { ZipFile } from "yazl";
-import { compressArchiveFile } from "../src/daemon/archive-compression.js";
+import { compressArchiveFile } from "../src/daemon/storage/archive-compression.js";
 import {
   EXAMPLE_ARCHIVE_MAX_BYTES,
   EXAMPLE_ARCHIVE_MAX_ENTRIES,
@@ -14,7 +14,7 @@ import {
   isPreparedExampleCatalog,
   type ExampleArchive,
   type ExampleArchiveManifest,
-} from "../src/shared/examples.js";
+} from "../src/shared/types/examples.js";
 import { replaceDirectory } from "./runtime-directory.js";
 
 const root = path.resolve(import.meta.dirname, "..");

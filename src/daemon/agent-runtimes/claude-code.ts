@@ -8,8 +8,8 @@ import {
   isAgentPermissionMode,
   type ApprovalDecision,
   type ApprovalRequestDetails,
-} from "../../shared/agent-runtimes.js";
-import type { AgentUsageLimit } from "../../shared/contracts.js";
+} from "../../shared/agent/agent-runtimes.js";
+import type { AgentUsageLimit } from "../../shared/contracts/contracts.js";
 import type {
   NativeDriver,
   NativeTurnInput,
@@ -18,8 +18,8 @@ import type {
 } from "./native-session.js";
 import { AgentProcess, processFailure } from "./process.js";
 import { BRIDGE_SERVER_NAME } from "./tool-bridge.js";
-import { GENERATION_TOOL_NAMES } from "../agent-tools.js";
-import { EXTERNAL_MCP_SERVER_NAME } from "../../shared/external-mcp.js";
+import { GENERATION_TOOL_NAMES } from "../modules/agent/agent-tools.js";
+import { EXTERNAL_MCP_SERVER_NAME } from "../../shared/contracts/external-mcp.js";
 import {
   BridgeResults,
   number,
@@ -30,20 +30,17 @@ import {
   type DriverContext,
 } from "./driver-context.js";
 import { skillInstruction, stageSkills, stagedSkillsRoot } from "./skills.js";
-import { skillMentionRanges } from "../../shared/skill-mentions.js";
+import { skillMentionRanges } from "../../shared/agent/skill-mentions.js";
 import { NativeSessionExpiredError } from "./native-session.js";
 import { canonicalPath, inside } from "./paths.js";
 import { cliProbeError, runtimeStartupError } from "./compatibility.js";
 
 const CONTROL_TIMEOUT_MS = 30_000;
-// The plugin each session's Skills reach Claude Code in.
+// 插件中的每场会话的技巧到达 Claude 代码。
 const SESSION_PLUGIN = "ohmygame";
 
 /**
- * Claude Code can launch subagents and shells in the background, and
- * schedule prompts, that report after its turn has ended. A turn here ends
- * with Claude's result, so later reports would have no turn to land in:
- * keep that work in the foreground.
+ * Claude 代码可以在后台发射子剂和贝壳，并在报告结束后发布时间表提示。此处的轮次以 Claude 的结果结束，因此以后的报告不会转向降落：将工作保留在前方。
  */
 const FOREGROUND_ONLY = {
   CLAUDE_CODE_DISABLE_BACKGROUND_TASKS: "1",
@@ -56,20 +53,18 @@ interface PendingTurn {
   signal: AbortSignal;
   blocks: Map<string, "text" | "thinking">;
   streamed: Set<string>;
-  /** Tool calls Claude Code is about to run; one may begin before its call is reported. */
+  /** 工具呼叫 Claude 代码即将运行；在报告其呼叫之前，可以开始一个。 */
   started: Set<string>;
   readOnly: boolean;
-  /** The latest model request's usage, which is what the context holds; the result's usage adds up every request. */
+  /** 最新的模型请求的用法，即上下文所持的用法；结果的用法将每个请求都加起来。 */
   requestUsage?: Record<string, unknown>;
 }
 
 /**
- * Claude Code over its stream-json protocol, with one long-lived process per
- * session. Messages go in on stdin, which stays open for later turns. OhMyGame's tools are an
- * in-process MCP server answered over the same pipe, and permission requests
- * come back on it too: no port, no token, no file in the workspace. Claude
- * Code's own permission rules decide what it asks; OhMyGame shows the
- * question and returns the person's answer.
+ * Claude 代码在其流-json协议之上，每个会话有一个长寿命的过程。
+ * 消息会按Stdin输入，以后会打开。
+ * OhMyGame 's的工具是一次通过同一管道回答的在进程 MCP 服务器，权限请求也随之出现：没有端口，没有符号，没有工作区的文件。
+ * Claude 代码自己的许可规则决定它询问什么； OhMyGame 显示问题并返回人物的答案。
  */
 export class ClaudeCodeDriver implements NativeDriver {
   #inputRequests = new Map<string, AbortController>();
@@ -77,10 +72,10 @@ export class ClaudeCodeDriver implements NativeDriver {
   #starting?: Promise<AgentProcess>;
   #turn?: PendingTurn;
   #sessionId?: string;
-  /** Whether the running process was asked to continue an existing session rather than start one. */
+  /** 是否要求运行中的进程继续一个现有的会话而不是开始一个会话。 */
   #resuming = false;
   #limits: AgentUsageLimit[] = [];
-  /** The Skills staged in the session's plugin, which Claude Code names `ohmygame:<name>`. */
+  /** 技能在会话插件中上演，该插件的 Claude 代码命名为 `ohmygame:<name>`。 */
   #stagedSkills = new Set<string>();
   #permissionMode?: ClaudePermissionMode;
   #controls = new Map<
@@ -261,8 +256,7 @@ export class ClaudeCodeDriver implements NativeDriver {
       context.model,
       ...(context.sealed
         ? [
-            // Only the bridge's tools: none of Claude Code's own, and none of
-            // the person's MCP servers, settings, hooks, memory or commands.
+            // 只有桥的工具：没有 Claude 代码的自有，也没有一个人的 MCP 服务器，设置，钩子，内存或命令。
             "--system-prompt",
             context.instructions,
             "--tools",
@@ -276,16 +270,15 @@ export class ClaudeCodeDriver implements NativeDriver {
         : ["--append-system-prompt", context.instructions]),
     ];
     if (context.reasoningLevel) args.push("--effort", context.reasoningLevel);
-    // Headless Claude Code leaves fast mode off unless a client opts in.
+    // 无头 Claude 代码离开快速模式关闭，除非客户选择加入。
     if (context.fastMode) args.push("--settings", JSON.stringify({ fastMode: true }));
-    // Planning leaves bypassPermissions for plan mode, and Claude Code
-    // returns to it afterwards only when the session may use it.
+    // 规划留给 bypassPermissions 用于计划模式， Claude 代码在之后只有在会话可能使用时才会返回。
     if (this.#mode(false) === "bypassPermissions")
       args.push("--allow-dangerously-skip-permissions");
-    // Avoid recursively reconnecting to OhMyGame through the person's own MCP config.
+    // 避免通过个人自己的 MCP 配置来递归重联到 OhMyGame。
     args.push("--disallowedTools", `mcp__${EXTERNAL_MCP_SERVER_NAME}`);
     if (!context.sealed && context.skillDirectories.length) {
-      // Skills reach Claude Code as a plugin of this session's own.
+      // 技能作为本会话本身的插件达到了 Claude 代码。
       const skills = stagedSkillsRoot(
         "claude-code-cli",
         context.privateDirectory,
@@ -303,8 +296,7 @@ export class ClaudeCodeDriver implements NativeDriver {
           description: "OhMyGame Skills for this project",
         }),
       );
-      // Its folder is a working directory too, so reading a Skill's files is not
-      // a request to reach outside the project.
+      // 它的目录也是一个工作目录，所以读一个Skill的文件并不是要访问项目以外的请求。
       this.#stagedSkills = new Set(await stageSkills(context.skillDirectories, skills));
       if (this.#stagedSkills.size)
         args.push("--plugin-dir", plugin, "--add-dir", plugin);
@@ -319,14 +311,11 @@ export class ClaudeCodeDriver implements NativeDriver {
   }
 
   /**
-   * Work runs in the Claude Code mode the person chose, planning in Claude
-   * Code's own plan mode. There Claude writes its plan file and proposes the
-   * plan with ExitPlanMode, which the conversation shows; the hook still
-   * refuses edits to the project, and whatever Claude Code would ask about is
-   * refused without asking.
+   * 工作运行于人物选择的 Claude 代码模式，规划在 Claude 代码自己的计划模式中。
+   * 在那里 Claude 写出其计划文件，并用 ExitPlanMode 提出计划，对话显示；钩子仍然拒绝编辑项目， Claude 代码询问的任何问题都会被拒绝而不询问。
    */
   #mode(readOnly: boolean): ClaudePermissionMode {
-    // A sealed turn has only OhMyGame's tools, which need no permission.
+    // 密封轮次仅拥有 OhMyGame 的工具，不需要允许。
     if (this.context.sealed) return "default";
     if (readOnly) return "plan";
     const chosen = this.context.permissionMode;
@@ -340,8 +329,7 @@ export class ClaudeCodeDriver implements NativeDriver {
     try {
       await this.#control({ subtype: "set_permission_mode", mode });
     } catch (cause) {
-      // Auto mode depends on the model. Without it Claude Code stays in
-      // default mode and asks, as it does when it starts in auto mode.
+      // 自动模式取决于模式。如果没有该模式， Claude 代码将保留在默认模式中并询问，因为它在自动模式中开始时也是如此。
       if (mode !== "auto" || !/auto mode unavailable/i.test(String(cause)))
         throw cause;
       mode = "default";
@@ -418,7 +406,7 @@ export class ClaudeCodeDriver implements NativeDriver {
             typeof metadata?.pre_tokens === "number"
               ? metadata.pre_tokens
               : undefined;
-          // A compaction that was asked for is reported once it is over; one Claude Code started itself, here.
+          // 要求的压缩一旦结束就会报告；一个 Claude 代码就从这里开始。
           if (this.#compacting) this.#compacting.tokensBefore = tokensBefore;
           else {
             turn.sink.compaction("start");
@@ -459,7 +447,7 @@ export class ClaudeCodeDriver implements NativeDriver {
         this.#result(message);
         return;
       case "rate_limit_event": {
-        // An event may carry one window; the others keep their last value.
+        // 事件可能带有一个窗口；其他则保留其最后一个值。
         const reported = claudeLimits(record(message.rate_limit_info));
         if (!reported.length) return;
         const ids = new Set(reported.map((limit) => limit.id));
@@ -515,7 +503,7 @@ export class ClaudeCodeDriver implements NativeDriver {
       : [];
     content.forEach((block, index) => {
       const key = `${id}:${index}`;
-      // Text that streamed in is already there; text that did not is added whole.
+      // 流进的文本已经存在；没有添加的文本是完整的。
       if (
         block.type === "text" &&
         typeof block.text === "string" &&
@@ -529,7 +517,7 @@ export class ClaudeCodeDriver implements NativeDriver {
       )
         turn.sink.thinkingDone(key, block.thinking);
       else if (block.type === "tool_use" && typeof block.id === "string" && block.name === "ExitPlanMode") {
-        // The plan Claude proposes in plan mode, shown as the turn's plan.
+        // Claude 计划以计划模式提出，显示为轮次计划。
         const plan = record(block.input)?.plan;
         if (typeof plan === "string" && plan.trim()) turn.sink.proposedPlan(block.id, plan);
       } else if (
@@ -603,8 +591,7 @@ export class ClaudeCodeDriver implements NativeDriver {
         lastInput || undefined,
       );
     }
-    // The result's usage adds up this turn's requests; its modelUsage, by
-    // contrast, keeps counting from when the process started.
+    // 结果的用法加起来就是这个转折的要求；相比之下，它的 modelUsage 则从进程开始算起。
     const spent = record(message.usage);
     if (spent) {
       const models = Object.keys(record(message.modelUsage) ?? {});
@@ -619,9 +606,7 @@ export class ClaudeCodeDriver implements NativeDriver {
       );
     }
     if (turn.signal.aborted) {
-      // Claude Code reported the stopped turn's end, so nothing of it is still
-      // running. A failure that raced the stop, such as a spent quota, still
-      // resets the context as it would have without the stop.
+      // Claude 代码报告停轮次的结束，所以没有运行。停止的失败，如一个用完的配额，仍然会重新显示没有停转的上下文。
       turn.resolve({ status: "aborted", resumable: endedByStop(message) });
       return;
     }
@@ -700,7 +685,7 @@ export class ClaudeCodeDriver implements NativeDriver {
       if (tool === "AskUserQuestion") return {
         hookSpecificOutput: { hookEventName: "PreToolUse", permissionDecision: "ask", permissionDecisionReason: "The user must answer this question." },
       };
-      // No decision: Claude Code's own permission rules apply.
+      // 否決： Claude 代码本身的许可规则适用。
       return {};
     }
     if (request.subtype === "mcp_message") {
@@ -721,7 +706,7 @@ export class ClaudeCodeDriver implements NativeDriver {
       if (!turn || turn.signal.aborted)
         return { behavior: "deny", message: "No turn is running" };
       const mcp = record(request.mcp_server);
-      // OhMyGame's own tools need no permission; the daemon runs them.
+      // OhMyGame 自己的工具不需要权限；守护进程运行它们。
       if (mcp?.name === BRIDGE_SERVER_NAME)
         return { behavior: "allow", updatedInput: input };
       if (this.context.sealed) return { behavior: "deny", message: SEALED_DENIAL };
@@ -745,7 +730,7 @@ export class ClaudeCodeDriver implements NativeDriver {
           if (this.#inputRequests.get(requestId) === controller) this.#inputRequests.delete(requestId);
         }
       }
-      // Planning never stops to ask: what Claude Code would ask about is not reading.
+      // 计划从不停止问： Claude 代码会问什么是读不出来。
       if (turn.readOnly) return { behavior: "deny", message: PLANNING_DENIAL };
       const toolId =
         typeof request.tool_use_id === "string"
@@ -768,15 +753,12 @@ export class ClaudeCodeDriver implements NativeDriver {
       );
       return claudeAnswer(decision, input, suggestions);
     }
-    // Nothing else is asked of a host here; an empty success keeps the CLI going.
+    // 这里没有其他任何主机要求；空洞的成功使 CLI 继续运行。
     return {};
   }
 
   /**
-   * Claude Code reports a tool call and then its result, with nothing when the
-   * tool begins. It runs a tool as soon as OhMyGame allows it, so that is when
-   * the call is shown as running: a long command or build is visible, and can
-   * be stopped, while it runs.
+   * Claude 代码报告一个工具调用，然后是结果，工具开始时没有结果。一旦 OhMyGame 允许它运行，它就会运行一个工具，所以在显示调用为运行时：一个长的命令或构建是可见的，可以在运行时被停止。
    */
   #started(turn: PendingTurn, callId: string): void {
     turn.started.add(callId);
@@ -815,25 +797,23 @@ export class ClaudeCodeDriver implements NativeDriver {
   }
 }
 
-/** Claude Code's own bookkeeping, such as loading the schemas of deferred tools, which is not work to show. */
+/** Claude 代码本身的账务，例如加载延迟工具的计数器，这并非工作显示。 */
 const HIDDEN_TOOLS = new Set(["ToolSearch"]);
 
 const PRE_TOOL_HOOK = "ohmygame-pre-tool";
-/** What a sealed turn answers a tool of Claude Code's own, should one still be offered. */
+/** 如何密封的轮次回答 Claude 代码的工具，如果仍然提供。 */
 const SEALED_DENIAL = "Only the tools OhMyGame provides are available here.";
 
-/** A mode the person may choose, or plan mode, which planning turns use. */
+/** 人可以选择一种模式，或者计划模式，计划会转而使用。 */
 type ClaudePermissionMode =
   | (typeof AGENT_PERMISSION_MODES)["claude-code-cli"][number]
   | "plan";
 
 /**
- * Marks the generation tools in a tool listing as ones Claude Code may run at
- * once. It runs an MCP tool beside others only when the tool says it is
- * read-only, and otherwise one at a time: eight sounds wait behind three
- * animations that take minutes each. These tools are not read-only; the hint
- * is the only switch there is. Claude Code's plan mode then lets them
- * through too, but a planning turn's bridge refuses them itself.
+ * 在列表中将生成工具标为 Claude 代码可以同时运行。
+ * 它运行一个 MCP 工具，与其他工具一起运行，只有当工具说它只读，否则一次一个：八声在三部动画后面等待，每部动画需要几分钟时间。
+ * 这些工具不只读；提示是那里唯一的切换。
+ * Claude 代码的计划模式随后也让他们通过，但一个规划轮次的桥拒绝他们自己。
  */
 function mayRunTogether(
   answer: Record<string, unknown> | undefined,
@@ -853,7 +833,7 @@ function mayRunTogether(
   };
 }
 
-/** Claude Code's file-changing tools, which a planning turn refuses in the project whatever the person's rules allow. */
+/** Claude 代码的文档更改工具，计划回合拒绝项目中任何个人规则允许的。 */
 const CLAUDE_CHANGE_TOOLS = new Set([
   "Edit",
   "MultiEdit",
@@ -861,7 +841,7 @@ const CLAUDE_CHANGE_TOOLS = new Set([
   "NotebookEdit",
 ]);
 
-/** Whether a stopped turn's result is the stop itself, or a clean finish that raced it. */
+/** 停止轮次的结果是停止本身，还是一个完全结束它比赛的结果。 */
 function endedByStop(result: Record<string, unknown>): boolean {
   return (
     (typeof result.terminal_reason === "string" &&
@@ -871,10 +851,7 @@ function endedByStop(result: Record<string, unknown>): boolean {
 }
 
 /**
- * Why OhMyGame refuses a tool before Claude Code's permission rules decide, if
- * it does. ExitPlanMode would switch Claude Code to working; the conversation
- * has already shown its plan, and the person carries it out in a later turn.
- * Planning may write Claude's own plan file, never the project.
+ * OhMyGame 为何在 Claude 代码的许可规则决定之前拒绝一个工具，如果它这样做了。 ExitPlanMode 会将 Claude 代码切换为工作；对话已经显示其计划，而人会随后执行。计划可能写 Claude 自己的计划文件，而不会写项目。
  */
 function refusedTool(tool: string, input: Record<string, unknown> | undefined, readOnly: boolean, workspace: string): string | undefined {
   if (tool === "ExitPlanMode")
@@ -885,12 +862,8 @@ function refusedTool(tool: string, input: Record<string, unknown> | undefined, r
 }
 
 /**
- * A staged Skill is asked for by its name in the session's plugin, any other
- * Skill by its own name. Claude Code starts a project Skill itself, as the
- * person would type it, only from a `/name` that opens the message's last
- * block, and only one; so the last one named goes there with the text after
- * it, and any other is asked for by its file, which works for one only the
- * person may start too.
+ * 舞台技能在会话插件中被要求名称，任何其他技能都由自己的名字。
+ * Claude 代码启动一个项目Skill本身，因为个人会打字，只从打开消息最后一个块的 `/name` 开始，只有一个；所以最后一个名字随后面的文字去到那里，其他的都是由其文件要求的，它只对一个人也可以开始的其中的一个有效。
  */
 function userMessage(input: NativeTurnInput, staged: ReadonlySet<string>): Record<string, unknown> {
   const skills = (input.skills ?? []).map((name) => staged.has(name) ? `${SESSION_PLUGIN}:${name}` : name);
@@ -903,7 +876,7 @@ function userMessage(input: NativeTurnInput, staged: ReadonlySet<string>): Recor
   ].join("\n");
   const text = command ? input.text.slice(0, command.start).trimEnd() : input.text;
   const leading = asked && text ? `${asked}\n\n${text}` : asked || text;
-  // A mention may end at punctuation, but the native command needs a space before its arguments.
+  // 提及可能以标点结束，但本地命令需要在其参数前有一个空格。
   const args = command ? input.text.slice(command.end).replace(/^[.,!?;:)\]}]+/, "").trim() : "";
   return {
     type: "user",
@@ -927,7 +900,7 @@ function userMessage(input: NativeTurnInput, staged: ReadonlySet<string>): Recor
   };
 }
 
-/** OhMyGame's tools by their own names; Claude Code's file and shell tools by Pi's. */
+/** OhMyGame 的工具用自己的名称； Claude 代码的文件和 shell 工具用 Pi 的名。 */
 export function claudeToolCall(
   name: string,
   input: Record<string, unknown>,
@@ -987,9 +960,7 @@ function claudeApproval(
 }
 
 /**
- * What Claude Code suggests in place of asking again: rules such as
- * `Bash(npm run build:*)` and folders it may work in. They last for its
- * session, or are saved in its settings when any suggestion says so.
+ * Claude 代码建议用什么来代替再次询问：比如 `Bash(npm run build:*)` 的规则和它可能工作的目录。它们会话持续，或者在任何建议都这么说时保存在它的设置中。
  */
 export function claudeAlways(
   suggestions: Record<string, unknown>[],
@@ -1027,7 +998,7 @@ export function claudeAlways(
     : undefined;
 }
 
-/** The person's answer as Claude Code's permission result; always allowing applies its own suggestions. */
+/** 该人的回答作为 Claude 代码的许可结果；总是允许应用自己的建议。 */
 export function claudeAnswer(
   decision: ApprovalDecision,
   input: Record<string, unknown>,
@@ -1063,9 +1034,7 @@ const CLAUDE_WINDOWS: Record<string, number> = {
 };
 
 /**
- * Claude Code's subscription windows from a `rate_limit_event`: every window
- * it tracks when it reports them, otherwise the one currently limiting.
- * Utilization is a fraction of the window, and may pass 1.
+ * Claude 代码的订阅窗口从一个 `rate_limit_event` 中：每个窗口在报告时都会跟踪，否则就是目前限制的窗口。使用是窗口的一小部分，并且可能通过 1。
  */
 export function claudeLimits(
   info: Record<string, unknown> | undefined,

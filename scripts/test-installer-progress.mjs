@@ -42,7 +42,7 @@ assert.ok(
   makensis && archive && plugin,
   "Package for Windows first, or set MAKENSIS and SEVEN_ZIP; NSIS plugins must be cached.",
 );
-// Nsis7z has several architecture variants. The Unicode NSIS wizard uses x86.
+// Nsis7z有多个架构变体，Unicode NSIS 向导使用x86。
 const pluginDir = path.join(path.dirname(path.dirname(plugin)), "x86-unicode");
 await mkdir(output, { recursive: true });
 await writeFile(path.join(output, "payload.bin"), randomBytes(8 * 1024 * 1024));

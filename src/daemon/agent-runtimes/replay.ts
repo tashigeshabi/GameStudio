@@ -1,14 +1,14 @@
 import type { Message, TranscriptContext, UserMessage } from "@earendil-works/pi-ai";
-import { isAgentRuntimeId } from "../../shared/agent-runtimes.js";
+import { isAgentRuntimeId } from "../../shared/agent/agent-runtimes.js";
 import { findAgentRuntimeDefinition } from "./definitions.js";
 import { collapseSystemMessages } from "@earendil-works/pi-ai/utils/transcript";
-import { normalizeAssistantText } from "../assistant-thinking.js";
+import { normalizeAssistantText } from "../modules/agent/assistant-thinking.js";
 import { record } from "./driver-context.js";
 
-/** The `api` of assistant messages a coding agent's turn recorded in the shared session. */
+/** 编码智能体的助理消息的 `api` 在共享会话中录制。 */
 export const NATIVE_API = "ohmygame-native";
 
-/** Starts a turn the coding agent began by itself, with no message of the person's, in the shared session. */
+/** 开始一个轮次，编码智能体器在共享会话中由自己开始，没有人物的消息。 */
 export const AGENT_TURN_ENTRY = "ohmygame-agent-turn";
 
 const MAX_RECENT_ITEMS = 12;
@@ -16,7 +16,7 @@ const DEFAULT_HANDOFF_CHARS = 12_000;
 const MAX_HANDOFF_CHARS = 24_000;
 const HANDOFF_BUDGET_STEP = 2_000;
 
-/** Spend at most one handoff character per estimated remaining token. */
+/** 估计剩下的每个符号最多花一个交割字符。 */
 export function handoffCharacterBudget(window: number | undefined, maxOutput: number, input: number): number {
   if (!window || !Number.isFinite(window)) return DEFAULT_HANDOFF_CHARS;
   const reserve = Math.max(Math.ceil(window / 8), Math.min(maxOutput, Math.ceil(window / 4)));
@@ -40,8 +40,9 @@ export interface NativeHandoffMemo {
   entry?: { key: string; replies: NativeReply[]; rendered: RenderedHandoff };
 }
 
-/** Quote native replies as historical context for Pi. Native tool calls and their
- * results never become assistant examples or tool messages in a Pi request. */
+/**
+ * 引用本地回复作为 Pi 的历史背景。本地工具调用及其结果在 Pi 请求中从未成为助手实例或工具消息。
+ */
 export function replayNativeMessages<Message>(
   messages: readonly Message[],
   handoff: (budget: number, included: ReadonlySet<string>) => string,
@@ -88,12 +89,12 @@ export function replayNativeMessages<Message>(
     previous.replies.length === replies.length &&
     replies.every((reply, index) => reply.agent === previous.replies[index]?.agent &&
       reply.text === previous.replies[index]?.text && reply.timestamp === previous.replies[index]?.timestamp);
-  // Leave slack when shrinking the cached prefix in a long conversation.
+  // 在长长的交谈中缩小缓存前缀时留下松懈。
   const renderBudget = budget < HANDOFF_BUDGET_STEP ? budget : Math.floor(budget / HANDOFF_BUDGET_STEP) * HANDOFF_BUDGET_STEP;
   const rendered = canReuse ? previous.rendered : renderHandoff(replies, renderBudget, handoff);
   if (reuse && key !== undefined && !canReuse) reuse.memo.entry = { key, replies, rendered };
 
-  // Leave each CLI reply where it originally occurred, including across later switches.
+  // 将每个 CLI 回复保留在最初发生的地方，包括跨越后期开关。
   const output: Array<Message | UserMessage> = [];
   let nextExcerpt = 0;
   const quote = (text: string, timestamp: number): UserMessage => ({
@@ -116,7 +117,7 @@ function renderHandoff(
   budget: number,
   handoff: (budget: number, included: ReadonlySet<string>) => string,
 ): RenderedHandoff {
-  // Leave room for the handoff facts and the index of omitted records.
+  // 留有时间交割事实和省略记录索引。
   const factsBudget = Math.floor(budget / 2);
   let remaining = budget - factsBudget;
   const excerpts: RenderedHandoff["excerpts"] = [];
@@ -157,8 +158,9 @@ export function historicalText(text: string, tag: "conversation-history" | "codi
   return `<${tag}>\n${text.replaceAll(end, `<\\/${tag}>`)}\n${end}`;
 }
 
-/** Merge user-role neighbors after attachment preparation. On providers that
- * collapse system updates, fold those updates first so they cannot hide a pair. */
+/**
+ * 附加准备后合并用户- 作用邻位。在崩溃系统更新的提供者上，请先折叠这些更新，以便无法隐藏一对。
+ */
 export function coalesceHandoffUsers(context: TranscriptContext, keepSystemUpdates: boolean): TranscriptContext {
   const projected = keepSystemUpdates ? context : collapseSystemMessages(context);
   const messages: Message[] = [];

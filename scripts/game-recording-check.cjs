@@ -1,5 +1,4 @@
-// Records a real game page in Electron, then reads the file back: what the
-// unit tests can't show, because it depends on this platform's encoders.
+// 在 Electron 中记录一个真实的游戏页面，然后读回文件：单位测试不能显示的，因为它依赖于这个平台的编码器。
 const { app, BaseWindow, BrowserWindow, WebContentsView } = require('electron');
 const assert = require('node:assert/strict');
 const { createServer } = require('node:http');
@@ -18,7 +17,7 @@ const render = () => { window.frames++; g.fillStyle = 'hsl(' + (window.frames % 
 window.startTone = () => { const a = new AudioContext(); const o = a.createOscillator(); o.connect(a.destination); o.start(); return a.state; };
 </script></body>`;
 let server;
-/** What the file holds, as read by the library the trimmer uses. */
+/** 文件所持，如三分机的库所读。 */
 async function readBack(file) {
   const { ALL_FORMATS, FilePathSource, Input } = await import('mediabunny');
   const input = new Input({ source: new FilePathSource(file), formats: ALL_FORMATS });
@@ -29,7 +28,7 @@ async function readBack(file) {
 }
 app.whenReady().then(async () => {
   try {
-    const { GameRecorder } = await import(pathToFileURL(path.join(root, 'dist/desktop/game-recorder.js')).href);
+    const { GameRecorder } = await import(pathToFileURL(path.join(root, 'dist/desktop/windows/game-recorder.js')).href);
     server = createServer((_request, response) => response.writeHead(200, { 'content-type': 'text/html' }).end(html));
     await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
     const url = `http://127.0.0.1:${server.address().port}/`;
@@ -59,7 +58,7 @@ app.whenReady().then(async () => {
       assert.equal(saved.name, path.basename(file.copy));
       const info = await readBack(file.copy);
       results[name] = { ...info, bytes: (await stat(file.copy)).size, mediaType: file.mediaType };
-      // The video follows the game's rendered pixels, so a high-density screen fills the limit sooner.
+      // 视频沿用游戏的渲染像素，因此高密度屏幕更早地填补了极限。
       assert.ok(Math.max(info.video.width, info.video.height) <= 1280 && Math.max(info.video.width, info.video.height) >= minEdge, `${name}: video is ${info.video.width}x${info.video.height}`);
       assert.ok(info.fps >= 20, `${name}: video has ${info.fps} frames a second`);
       assert.ok(Math.abs(info.video.width / info.video.height - aspect) < 0.02, `${name}: video is ${info.video.width}x${info.video.height}, expected a shape of ${aspect}`);
@@ -69,7 +68,7 @@ app.whenReady().then(async () => {
       assert.ok(file.bytes > 10_000, `${name}: holds real video`);
     };
 
-    // Moving to another window, as Play does, and resizing keep the first size.
+    // 移动到另一个窗口，就像 Play 那样，并重新调整大小。
     console.log('Recording while moving the game...');
     let { outcome } = await recorder.start('moves', view.webContents, { title: 'Check', maxSeconds: 60 });
     await sleep(1500);
@@ -82,7 +81,7 @@ app.whenReady().then(async () => {
     await expectVideo('moved', await outcome, { aspect: 16 / 9, seconds: 3, minEdge: 1280 });
     assert.equal(recorder.isRecording('moves'), false);
 
-    // A second recording in the same process, in the view's new shape.
+    // 同一过程中的第二段录音，在景色的新形状中。
     console.log('Recording again in a new shape, hidden...');
     view.setVisible(false);
     const before = await frames();
@@ -93,7 +92,7 @@ app.whenReady().then(async () => {
     assert.ok(gameFps > 20, `The game kept running while it recorded, at ${gameFps} frames a second`);
     view.setVisible(true);
 
-    // Closing the game keeps what was recorded.
+    // 游戏的结束保留了记录的内容。
     console.log('Recording until the game closes...');
     const contents = view.webContents;
     ({ outcome } = await recorder.start('closes', contents, { title: 'Check', maxSeconds: 60 }));
@@ -101,9 +100,9 @@ app.whenReady().then(async () => {
     contents.close({ waitForBeforeUnload: false });
     await expectVideo('closed', await outcome, { aspect: 1, seconds: 1.5, minEdge: 500 });
 
-    // An agent's playtest window, which is hidden and muted unless watched.
+    // 一个智能体的玩偶窗口，除非被监视，否则它会被隐藏和哑音。
     console.log('Recording an agent playtest...');
-    const { ElectronPlaytestDriver } = await import(pathToFileURL(path.join(root, 'dist/desktop/playtest-driver.js')).href);
+    const { ElectronPlaytestDriver } = await import(pathToFileURL(path.join(root, 'dist/desktop/windows/playtest-driver.js')).href);
     const driver = new ElectronPlaytestDriver(undefined, undefined, recorder);
     const opened = await driver.request({ operation: 'open', target: { runtime: 'web', url }, viewport: { width: 480, height: 640 } });
     const { sessionId } = opened.snapshot;

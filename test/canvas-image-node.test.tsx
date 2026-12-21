@@ -3,9 +3,9 @@ import { ReactFlowProvider } from "@xyflow/react";
 import { act, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import { ImageNode } from "../src/renderer/asset-canvas-nodes.js";
-import type { AssetCanvasFlowData } from "../src/renderer/asset-canvas-flow.js";
-import type { ImageModel } from "../src/shared/contracts.js";
+import { ImageNode } from "../src/renderer/features/canvas/asset-canvas-nodes.js";
+import type { AssetCanvasFlowData } from "../src/renderer/features/canvas/asset-canvas-flow.js";
+import type { ImageModel } from "../src/shared/contracts/contracts.js";
 
 const plugin = { provider: "plugin.ohmygame.pixellab.pixellab", providerName: "PixelLab", protocol: "plugin" as const, sizes: [], generationOptions: [], supportsResolution: false, supportsAspectRatio: false, supportsReferenceImage: true, maxOutputs: 1 as const };
 const character: ImageModel = {
@@ -62,13 +62,13 @@ it("shows a model's settings with its defaults and keeps only what was changed",
   const changed = await renderImage({ prompt: "a knight", model: { provider: character.provider, id: "character" }, resolution: "1K", aspectRatio: "1:1", images: [] });
   expect(host.querySelector('button[aria-label="Directions: 8 directions"]')).not.toBeNull();
   expect(host.querySelector('button[aria-label="Outline: On"]')).not.toBeNull();
-  // The reference slot says what the picture is for.
+  // 参考槽上写着图片的用途。
   expect(host.textContent).toContain("South view");
   await pick("Directions", "4 directions");
   expect(changed).toHaveBeenLastCalledWith(expect.objectContaining({ modelParams: { directions: "4" } }));
   await pick("Outline", "Off");
   expect(changed).toHaveBeenLastCalledWith(expect.objectContaining({ modelParams: { directions: "4", outline: false } }));
-  // Going back to a default drops it, so the plugin's default keeps applying.
+  // 返回默认的状态会降低它，所以插件的默认状态会继续应用。
   await pick("Directions", "8 directions");
   expect(changed).toHaveBeenLastCalledWith(expect.objectContaining({ modelParams: { outline: false } }));
 });

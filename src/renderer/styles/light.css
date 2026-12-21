@@ -1,4 +1,4 @@
-/* Light appearance */
+/* 光亮外观 */
 :root[data-appearance="light"] :is(body, #root) {
   background: var(--color-stage);
 }
@@ -96,7 +96,7 @@
   color: var(--color-text-secondary);
 }
 
-/* With nothing to send it sits back in the box, in either appearance. */
+/* 没有什么可以寄的，它坐回盒子里，无论是外表。 */
 .prompt-box-home .send-button:disabled,
 .prompt-box-project .send-button:disabled {
   background: var(--color-hover);

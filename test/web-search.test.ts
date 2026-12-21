@@ -2,13 +2,13 @@ import { mkdtemp } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import type { UpdateWebSearchSettings } from "../src/shared/web-search.js";
+import type { UpdateWebSearchSettings } from "../src/shared/types/web-search.js";
 import {
   WebSearchService,
   parseMcpSearchResponse,
   selectProvider,
-} from "../src/daemon/web-search.js";
-import { WebSearchSettingsStore } from "../src/daemon/web-search-settings.js";
+} from "../src/daemon/services/web-search.js";
+import { WebSearchSettingsStore } from "../src/daemon/services/web-search-settings.js";
 
 const resultBody = JSON.stringify({
   jsonrpc: "2.0",

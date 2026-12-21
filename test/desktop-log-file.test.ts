@@ -4,13 +4,13 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import Fastify from "fastify";
 import { afterEach, describe, expect, it } from "vitest";
-import { RotatingLogFile } from "../src/desktop/log-file.js";
-import { createLogRedactor } from "../src/shared/log-redaction.js";
-import { daemonLoggerOptions } from "../src/daemon/request-log.js";
+import { RotatingLogFile } from "../src/desktop/services/log-file.js";
+import { createLogRedactor } from "../src/shared/utils/log-redaction.js";
+import { daemonLoggerOptions } from "../src/daemon/middleware/request-log.js";
 import {
   recordConsole,
   recordUncaughtErrors,
-} from "../src/desktop/console-log.js";
+} from "../src/desktop/services/console-log.js";
 
 const directories: string[] = [];
 const now = () => new Date("2026-10-21T08:00:00.000Z");

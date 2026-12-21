@@ -3,7 +3,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import { createApp } from "../src/daemon/app.js";
-import { LOCAL_DEBUG_ACCESS_TOKEN } from "../src/shared/local-debug.js";
+import { LOCAL_DEBUG_ACCESS_TOKEN } from "../src/shared/utils/local-debug.js";
 
 const apps: ReturnType<typeof createApp>[] = [];
 const directories: string[] = [];
@@ -59,7 +59,7 @@ describe("project cover API", () => {
     const uploaded = await app.inject({ method: "PUT", url: logoUrl, headers: { "content-type": "image/webp" }, payload: webp("logo") });
     expect(uploaded.json().appearance).toEqual({ icon: "rocket", tone: 1, cover: "template", logo: true });
     expect((await app.inject({ method: "GET", url: logoUrl })).rawPayload).toEqual(webp("logo"));
-    // Changing the icon or cover keeps the uploaded logo.
+    // 更改图标或封面保留上传的标志。
     expect((await appearance({ icon: "cat" })).json().appearance).toEqual({ icon: "cat", logo: true });
     expect((await app.inject({ method: "GET", url })).rawPayload).toEqual(webp("automatic"));
     expect((await app.inject({ method: "DELETE", url: logoUrl })).json().appearance).toEqual({ icon: "cat" });
@@ -68,7 +68,7 @@ describe("project cover API", () => {
 
     expect((await appearance({ icon: "unknown" })).statusCode).toBe(400);
     expect((await appearance({ tone: 4 })).statusCode).toBe(400);
-    // The logo follows its own upload, so the appearance ignores it.
+    // 标志遵循自己的上传，所以外观忽略了它。
     expect((await appearance({ logo: true })).json().appearance).toBeUndefined();
     expect((await app.inject({ method: "PUT", url: logoUrl, headers: { "content-type": "image/webp" }, payload: Buffer.from("png") })).statusCode).toBe(400);
     expect((await app.inject({ method: "PUT", url: "/projects/missing/appearance", payload: {} })).statusCode).toBe(404);
@@ -76,7 +76,7 @@ describe("project cover API", () => {
 
   it("keeps a logo uploaded while the appearance changes", async () => {
     const { app, project } = await fixture();
-    // Either request may finish first; both changes must survive.
+    // 任何一项请求都可以先完成；两项更改都必须存活下来。
     const [appearance, logo] = await Promise.all([
       app.inject({ method: "PUT", url: `/projects/${project.id}/appearance`, payload: { icon: "moon" } }),
       app.inject({ method: "PUT", url: `/projects/${project.id}/logo`, headers: { "content-type": "image/webp" }, payload: webp("logo") }),

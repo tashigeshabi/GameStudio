@@ -4,9 +4,9 @@ import path from "node:path";
 import { createHash } from "node:crypto";
 import { describe, expect, it, onTestFinished, vi } from "vitest";
 import { getGlobalDispatcher, type Dispatcher } from "undici/index.js";
-import { RemotePublisher, RemotePublishError } from "../src/daemon/publish/client.js";
-import { ProjectManager } from "../src/daemon/projects.js";
-import type { ProjectState } from "../src/shared/contracts.js";
+import { RemotePublisher, RemotePublishError } from "../src/daemon/clients/publish-client.js";
+import { ProjectManager } from "../src/daemon/modules/project/project.service.js";
+import type { ProjectState } from "../src/shared/contracts/contracts.js";
 
 describe("Publish v1 client contract", () => {
   it("creates, deploys, and lists a game using the hosted HTTP contract", async () => {
@@ -96,7 +96,7 @@ describe("Publish v1 client contract", () => {
     expect(requests.indexOf("build")).toBe(requests.indexOf("PUT /v1/games/game-1") + 1);
     expect(requests.at(-2)).toBe("POST /v1/games/game-1/deployments");
 
-    // A build that fails publishes nothing.
+    // 一座失败的建筑什么都没有出版。
     requests.length = 0;
     await expect(publisher.publish(project(), async () => {
       throw new Error("The build failed.");
@@ -150,7 +150,7 @@ describe("Publish v1 client contract", () => {
     } });
     await expect(publisher.accountProfile("account-token")).resolves.toEqual({ id: "user-1", displayName: "玩家 1234" });
     await expect(publisher.renameAccount("account-token", "Ada")).resolves.toEqual({ id: "user-1", displayName: "Ada" });
-    // The account routes answer errors flat, not nested as the publish routes do.
+    // 帐号路线回答错误是平的，而不是像出版路线那样筑巢。
     await expect(publisher.renameAccount("account-token", "Bo")).rejects.toMatchObject({ statusCode: 429, code: "rate_limited", message: "You can change your name 5 times a day. Try again tomorrow." });
     expect(requests.map(request => `${request.method} ${new URL(request.url).pathname} ${request.headers.get("authorization")}`)).toEqual([
       "GET /api/profile Bearer account-token",
@@ -208,7 +208,7 @@ describe("Publish v1 client contract", () => {
       "POST /v1/community/games/game-1/comments",
       "DELETE /v1/community/comments/comment-1",
     ]);
-    // Reading never sends an account or a visitor.
+    // 阅读从不发送账户或访客。
     expect(requests.slice(0, 2).every((request) => !request.headers.has("authorization") && !request.headers.has("x-community-visitor"))).toBe(true);
     expect(requests.slice(2).every((request) => request.headers.get("authorization") === "Bearer access-token")).toBe(true);
     expect(await requests[2]!.json()).toEqual({ body: "Nice" });
@@ -222,7 +222,7 @@ describe("Publish v1 client contract", () => {
       const saved = await projects.create("Named");
       const first = { gameId: "game-1", deploymentId: "d1", playUrl: "https://g.test/", publishedAt: "2026-11-01T00:00:00Z", name: "old-name" };
       await projects.setPublication(saved.id, first);
-      // A publication saved without a page gets one.
+      // 保存在无页面的刊物会获得一个。
       await projects.fillPublicationPage(saved.id, { gameId: "game-1", name: "old-name", pageUrl: "https://site.test/g/old-name" });
       expect(projects.get(saved.id)!.publication!.pageUrl).toBe("https://site.test/g/old-name");
       await Promise.all([
@@ -230,13 +230,13 @@ describe("Publish v1 client contract", () => {
         projects.renamePublication(saved.id, { gameId: "game-1", name: "new-name", pageUrl: "https://site.test/g/new-name" }),
       ]);
       expect(projects.get(saved.id)!.publication).toMatchObject({ deploymentId: "d2", name: "new-name", pageUrl: "https://site.test/g/new-name" });
-      // A page filled in from an older list doesn't replace the name a rename saved meanwhile.
+      // 从旧列表中填入的页面不会同时替换保存的重命名名称。
       await Promise.all([
         projects.renamePublication(saved.id, { gameId: "game-1", name: "newest", pageUrl: "https://site.test/g/newest" }),
         projects.fillPublicationPage(saved.id, { gameId: "game-1", name: "stale", pageUrl: "https://site.test/g/stale" }),
       ]);
       expect(projects.get(saved.id)!.publication!.name).toBe("newest");
-      // A rename of a game the project no longer has leaves it alone.
+      // 重命名项目不再有的游戏名称将它单独存在。
       await projects.renamePublication(saved.id, { gameId: "game-2", name: "other" });
       expect(projects.get(saved.id)!.publication!.name).toBe("newest");
     } finally {

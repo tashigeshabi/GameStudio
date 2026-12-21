@@ -2,27 +2,25 @@ import { createHash } from "node:crypto";
 import { isRecord, type MultiplayerManifestConfig } from "@ohmygame/game-sdk/protocol";
 
 /**
- * Publishers register their games' multiplayer deployments with the service when they
- * publish, instead of an operator editing the deployment file. A deployment is only room
- * settings, never code: the rules are built in or run on a player's browser.
+ * 出版商在发布时会用服务来注册游戏的多人部署，而不是由操作员编辑部署文件。部署只是房间设置，从不代码：规则是在玩家浏览器中构建或运行的。
  */
 export interface DeploymentRegistrationOptions {
-  /** This service's public HTTPS origin, which deployments name as their serverUrl. */
+  /** 这个服务是公共的 HTTPS 来源，它部署的名称是他们的 serverUrl。 */
   publicUrl: string;
-  /** Whether the bearer of token owns gameId. See cloudGameOwnerCheck. */
+  /** 是否为代号的持有人拥有 gameId。见 cloudGameOwnerCheck。 */
   verifyOwner(gameId: string, token: string): Promise<boolean>;
-  /** The most deployments one game may register. Defaults to 50. */
+  /** 最多一个游戏可以注册。默认为50。 */
   maxPerGame?: number;
 }
 
-/** The settings a publisher chooses; the service fills in the rest. */
+/** 出版商选择的设置；服务则填写其余的设置。 */
 export interface DeploymentRequest {
   mode: MultiplayerManifestConfig["mode"];
   adapterId: string;
   maxClients: number;
   roomPolicy: MultiplayerManifestConfig["roomPolicy"];
   reconnectSeconds: number;
-  /** Lockstep deployments only: the rules' tick, at which the service numbers frames. */
+  /** 锁定步骤部署只：规则的勾选，其中的服务编号框。 */
   tickMs?: number;
 }
 
@@ -36,21 +34,19 @@ export function isDeploymentRequest(value: unknown): value is DeploymentRequest 
 }
 
 /**
- * The deployment for these settings. Its ID comes from the settings, so registering the
- * same settings again finds the same deployment, and a change makes a new one, as
- * deployments never change once registered.
+ * 用于这些设置的部署。它的 ID 来自于设置，因此注册相同的设置再次找到同样的部署，而一个变化会让新的部署产生，因为部署一旦注册就永远不会改变。
  */
 export function deploymentFor(gameId: string, request: DeploymentRequest, publicUrl: string): MultiplayerManifestConfig {
   const settings = {
     mode: request.mode,
     adapterId: request.adapterId,
     maxClients: request.maxClients,
-    // "public" behaves as invite-or-public; new deployments use the one name.
+    // "公"行为为邀请-或-公；新部署使用一个名称。
     roomPolicy: request.roomPolicy === "public" ? "invite-or-public" : request.roomPolicy,
     reconnectSeconds: request.reconnectSeconds,
-    // Published games let players sign in, and let guests play.
+    // 出版的游戏让玩家报名，让客人玩。
     authPolicy: "guest-or-account" as const,
-    // Only lockstep deployments have one, so other deployments keep their IDs.
+    // 只有锁步部署有1个，所以其他部署保持他们的 IDs。
     ...(request.tickMs === undefined ? {} : { tickMs: request.tickMs }),
   };
   const deploymentId = `d-${createHash("sha256").update(JSON.stringify(settings)).digest("hex").slice(0, 20)}`;
@@ -65,8 +61,7 @@ export function deploymentFor(gameId: string, request: DeploymentRequest, public
 }
 
 /**
- * Owners per OhMyGame's cloud API: GET {cloudApiUrl}/v1/games/{id} with the publisher's
- * token answers 200 only for the game's owner.
+ * 每 OhMyGame 's云 API 的拥有者： GET { cloudApiUrl }/ v1/games/ {id}，发行商的代号只为游戏的拥有者回答200个。
  */
 export function cloudGameOwnerCheck(cloudApiUrl: string, request: typeof fetch = fetch) {
   return async (gameId: string, token: string): Promise<boolean> => {

@@ -2,8 +2,8 @@
 import { act } from "react";
 import { createRoot } from "react-dom/client";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import type { NetworkSettingsState } from "../src/shared/network-settings.js";
-import { NetworkSettingsPanel } from "../src/renderer/network-settings.js";
+import type { NetworkSettingsState } from "../src/shared/types/network-settings.js";
+import { NetworkSettingsPanel } from "../src/renderer/pages/settings/network-settings.js";
 
 let container: HTMLDivElement;
 let root: ReturnType<typeof createRoot>;

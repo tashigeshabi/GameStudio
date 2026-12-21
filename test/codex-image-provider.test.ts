@@ -10,8 +10,8 @@ import {
   CodexImageProvider,
 } from "../src/daemon/agent-runtimes/codex-image-provider.js";
 import { setAgentProcessSpawner } from "../src/daemon/agent-runtimes/process.js";
-import { ProviderImages } from "../src/daemon/provider-images.js";
-import { IMAGE_MAX_REFERENCE_IMAGES } from "../src/shared/contracts.js";
+import { ProviderImages } from "../src/daemon/modules/model/provider-images.js";
+import { IMAGE_MAX_REFERENCE_IMAGES } from "../src/shared/contracts/contracts.js";
 
 type IdentityCallback = (error: Error | null, stdout: string) => void;
 const identityLookup = vi.hoisted(() =>
@@ -59,7 +59,7 @@ function fakeServer(
   options: {
     noImage?: boolean;
     failed?: boolean;
-    /** The turn never ends after the image, as when the model's closing reply waits on a retry. */
+    /** 轮次在图像后从未结束，如当模型的关闭回复等待重试时。 */
     endless?: boolean;
     hold?: string;
     onRequest?: (message: Message) => void;
@@ -274,7 +274,7 @@ describe("Codex CLI image provider", () => {
           const thread = cli.calls.find(
             (call) => call.method === "thread/start",
           )!;
-          // Ownership metadata is optional; reference images must never be staged.
+          // 所有权元数据是可选的；绝不能设置参考图像。
           expect(
             (await readdir(thread.params.cwd)).filter(
               (name) => name !== ".owner.json",

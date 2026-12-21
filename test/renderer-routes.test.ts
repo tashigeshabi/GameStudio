@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { communityProfileHash, communityHash, conversationHash, DEFAULT_SETTINGS_SECTION, gameHash, parseAppRoute, pluginHash, pluginBuilderHash, pluginsSectionHash, pluginsTabHash, projectHash, projectsHash, providersHash, settingsHash, sidebarHash, skillsHash } from "../src/renderer/routes.js";
+import { communityProfileHash, communityHash, conversationHash, DEFAULT_SETTINGS_SECTION, gameHash, parseAppRoute, pluginHash, pluginBuilderHash, pluginsSectionHash, pluginsTabHash, projectHash, projectsHash, providersHash, settingsHash, sidebarHash, skillsHash } from "../src/renderer/app/routes.js";
 
 describe("renderer routes", () => {
   it("uses Home as the default route", () => {
@@ -8,7 +8,7 @@ describe("renderer routes", () => {
     expect(parseAppRoute("#/unknown")).toEqual({ page: "home" });
     expect(parseAppRoute("#/projects")).toEqual({ page: "projects" });
     expect(sidebarHash("projects")).toBe("#/projects");
-    // The studio pages and the Library are gone; their old links open Home.
+    // 工作室的网页和图书馆都不见了；他们的旧链接打开了家园。
     for (const page of ["general", "web-game", "interactive-story", "godot", "asset-canvas", "library"]) {
       expect(parseAppRoute(`#/${page}`)).toEqual({ page: "home" });
     }
@@ -51,7 +51,7 @@ describe("renderer routes", () => {
     const inProject = { scope: "project" as const, name: "pixel-16", project: "a b" };
     expect(skillsHash(inProject)).toBe("#/skills/project/pixel-16?project=a%20b");
     expect(parseAppRoute(skillsHash(inProject))).toEqual({ page: "skills", skill: inProject });
-    // A project's Skill needs its project; a name that isn't a Skill's opens the list.
+    // 一个项目的"技能"需要它的项目；这个名字不是"技能"打开的列表。
     expect(parseAppRoute("#/skills/project/pixel-16")).toEqual({ page: "skills" });
     expect(parseAppRoute("#/skills/global/Bad_Name")).toEqual({ page: "home" });
   });
@@ -65,14 +65,14 @@ describe("renderer routes", () => {
     expect(parseAppRoute("#/plugins/personal%3Agame%20tools")).toEqual({ page: "plugins", pluginId: "personal:game tools" });
     expect(parseAppRoute("#/plugins")).toEqual({ page: "plugins" });
     expect(parseAppRoute("#/settings/plugins")).toEqual({ page: "plugins" });
-    // Discover can open at a group or a section; old links open where what they named went.
+    // 发现可以在一个组或一个区域打开；旧链接打开他们命名的地方。
     expect(parseAppRoute(pluginsSectionHash("agent"))).toEqual({ page: "plugins", section: "agent" });
     expect(parseAppRoute(pluginsSectionHash("models-image"))).toEqual({ page: "plugins", section: "models-image" });
     expect(parseAppRoute("#/plugins?section=image")).toEqual({ page: "plugins", section: "models-image" });
     expect(parseAppRoute("#/plugins?section=unknown")).toEqual({ page: "home" });
     expect(parseAppRoute("#/plugins?adds=projectType")).toEqual({ page: "plugins", section: "engine" });
     expect(parseAppRoute(pluginsTabHash("installed"))).toEqual({ page: "plugins", tab: "installed" });
-    // Mine holds the person's own plugins and drafts.
+    // 矿山持有个人自己的插件和草稿。
     expect(parseAppRoute("#/plugins?tab=mine")).toEqual({ page: "plugins", tab: "mine" });
     expect(parseAppRoute(pluginHash("personal:notes", "mine"))).toEqual({ page: "plugins", pluginId: "personal:notes", tab: "mine" });
     expect(parseAppRoute("#/plugins?tab=skills")).toEqual({ page: "home" });

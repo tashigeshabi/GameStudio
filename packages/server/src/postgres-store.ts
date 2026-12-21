@@ -3,8 +3,7 @@ import { MATCH_BOARD_PREFIX, type LeaderboardOrder } from "@ohmygame/game-sdk/cl
 import { better, ConflictError, orderConflict, publicPlayerId, QuotaError, type ServerStore } from "./game-data.js";
 
 /**
- * Each migration runs once, in order, inside a transaction; ohmygame_schema records the
- * last one applied. Add new steps at the end and never change an applied one.
+ * 每次迁移都会在交易中运行一次，顺序是交易内部； ohmygame_schema 记录了最后一个应用的。在结尾处添加新的步骤，并且永远不要更改应用的步骤。
  */
 const MIGRATIONS = [
   `CREATE TABLE ohmygame_saves (
@@ -29,11 +28,11 @@ const MIGRATIONS = [
 ];
 
 export interface PostgresGameDataStoreOptions {
-  /** A postgres:// connection string, or an existing pool the store will not close. */
+  /** 邮箱/ 连接字符串，或商店不会关闭。 */
   connection: string | pg.Pool;
 }
 
-/** Cloud saves and leaderboards in Postgres, for a hosted game service. */
+/** 云在Postgres中保存和领导板，用于托管游戏服务。 */
 export class PostgresGameDataStore implements ServerStore {
   private readonly pool: pg.Pool;
   private readonly ownsPool: boolean;
@@ -44,10 +43,10 @@ export class PostgresGameDataStore implements ServerStore {
     this.pool = typeof options.connection === "string" ? new pg.Pool({ connectionString: options.connection, max: 10 }) : options.connection;
   }
 
-  /** Creates or upgrades the tables. Every other call waits for it. */
+  /** 创建或升级表格。其他的呼叫都会等待。 */
   migrate(): Promise<void> {
     this.ready ??= this.transaction(async (client) => {
-      // One service instance migrates at a time.
+      // 一个服务案例一次迁移。
       await client.query("SELECT pg_advisory_xact_lock(4207311)");
       await client.query("CREATE TABLE IF NOT EXISTS ohmygame_schema (version integer NOT NULL)");
       const { rows } = await client.query<{ version: number }>("SELECT version FROM ohmygame_schema");
@@ -82,7 +81,7 @@ export class PostgresGameDataStore implements ServerStore {
   async putSave(gameId: string, playerId: string, key: string, value: string, options: { maxKeys: number; ifVersion?: number; now: number }) {
     await this.migrate();
     return this.transaction(async (client) => {
-      // Serializes writes by one player to one game, so the key count holds.
+      // 串行化由一位玩家写到一款游戏，因此键数维持。
       await client.query("SELECT pg_advisory_xact_lock(hashtext($1 || ' ' || $2))", [gameId, playerId]);
       const { rows } = await client.query<{ version: number }>(
         "SELECT version FROM ohmygame_saves WHERE game_id = $1 AND player_id = $2 AND key = $3",
@@ -122,7 +121,7 @@ export class PostgresGameDataStore implements ServerStore {
       const order = rows[0]!.rank_order;
       if (score.order && order !== score.order) throw orderConflict(order);
       const better = order === "desc" ? "EXCLUDED.score > s.score" : "EXCLUDED.score < s.score";
-      // The best score and its time stay unless this one beats it; the name and visibility follow the player.
+      // 最佳分数及其时间除非这名击败它，否则会停留；名字和知名度跟随玩家。
       const result = await client.query<{ improved: boolean }>(
         `INSERT INTO ohmygame_scores AS s VALUES ($1, $2, $3, $4, $5, $6, $7)
          ON CONFLICT (game_id, board, player_id) DO UPDATE SET
@@ -188,8 +187,7 @@ export class PostgresGameDataStore implements ServerStore {
   async mergeGuest(gameId: string, guestId: string, account: { playerId: string; name: string }, options: { maxKeys: number; now: number }) {
     await this.migrate();
     return this.transaction(async (client) => {
-      // The same locks as the account's and the guest's own writes, so the account's key
-      // count holds and a guest save written meanwhile is neither lost nor moved half-way.
+      // 与账户的同一锁和客人自己的写作，所以账户的键计数和同时写的一位客人保存的不丢失，也不移动半程。
       await client.query("SELECT pg_advisory_xact_lock(hashtext($1 || ' ' || $2))", [gameId, account.playerId]);
       await client.query("SELECT pg_advisory_xact_lock(hashtext($1 || ' ' || $2))", [gameId, guestId]);
       const count = await client.query<{ count: string }>(
@@ -206,8 +204,7 @@ export class PostgresGameDataStore implements ServerStore {
          RETURNING key`,
         [gameId, guestId, account.playerId, room],
       );
-      // Only what moved leaves the guest: a save the account already had, or had no room
-      // for, stays theirs.
+      // 惟动之物留客：存户已存，或无所容，留其人。
       const keys = moved.rows.map((row) => row.key);
       await client.query("DELETE FROM ohmygame_saves WHERE game_id = $1 AND player_id = $2 AND key = ANY($3)", [gameId, guestId, keys]);
       const kept = await client.query<{ key: string }>(
@@ -237,7 +234,7 @@ export class PostgresGameDataStore implements ServerStore {
         );
       }
       await client.query("DELETE FROM ohmygame_scores WHERE game_id = $1 AND player_id = $2", [gameId, guestId]);
-      // A guest who kept saves is still pruned by when they last played.
+      // 保持保存的客人在最后一次演奏时仍然被挤压。
       if (!kept.rows.length) await client.query("DELETE FROM ohmygame_players WHERE game_id = $1 AND player_id = $2", [gameId, guestId]);
       return { saves: keys.length, scores: rows.length, kept: kept.rows.map((row) => row.key) };
     });

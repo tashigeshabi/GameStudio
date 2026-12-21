@@ -1,5 +1,4 @@
-// Commands for the gallery's command buttons: one that reports progress for a
-// few seconds, and one that fails.
+// 图片库命令按钮的指令：一个报告进展几秒钟，一个失败。
 const pause = (ms, signal) =>
   new Promise((resolve, reject) => {
     const timer = setTimeout(resolve, ms);

@@ -9,7 +9,7 @@ import { createBuiltInAdapters } from "@ohmygame/games";
 import type { AccountEnvironment } from "../packages/game-sdk/src/account.js";
 import { createMultiplayerServer, MemoryGameDataStore } from "@ohmygame/server";
 import { localPlayerId } from "../packages/server/src/local-accounts.js";
-import { LocalMultiplayerRuntime } from "../src/daemon/local-multiplayer.js";
+import { LocalMultiplayerRuntime } from "../src/daemon/modules/multiplayer/local-multiplayer.js";
 
 const PREVIEW = "http://127.0.0.1:5173";
 
@@ -67,8 +67,7 @@ afterAll(async () => {
 });
 
 /**
- * One browser with the game open in a local preview. Popups are blocked, so sign-in goes to
- * the local sign-in page and back, which the test does as the player would.
+ * 一个在本地预览中打开游戏的浏览器，弹出器被屏蔽，所以签入到本地的登录页面和回，测试时会按照玩家的意愿进行。
  */
 function browser() {
   const storage = browserStorage();
@@ -101,7 +100,7 @@ function browser() {
       storage,
       accountEnvironment: env,
     });
-  /** Signs in as name on the local sign-in page; resolves with the game after it comes back. */
+  /** 在当地登录页面上以名称表示；返回后与游戏解决。 */
   const signIn = async (name: string, decision = "continue") => {
     const game = await open();
     void game.auth.signIn();
@@ -123,7 +122,7 @@ function browser() {
     });
     expect(submitted.status).toBe(302);
     page.href = submitted.headers.get("location")!;
-    // The page loads again at the address the sign-in page returned to.
+    // 页面再次在返回的登录页面地址加载。
     return open();
   };
   return { page, open, signIn };
@@ -140,10 +139,10 @@ describe("local test accounts", () => {
     const game = await laptop.signIn("Ada");
     expect(game.auth.player).toEqual({ id: localPlayerId("Ada"), name: "Ada" });
     expect(laptop.page.href).toBe(`${PREVIEW}/`);
-    // The guest's progress moves into the test account, which follows the name to another browser.
+    // 嘉宾的进步进入测试账户，该账户跟随名称到另一个浏览器。
     expect(await game.storage.get("progress")).toEqual({ level: 3 });
     expect(await game.leaderboard.submit("points", 120)).toMatchObject({ rank: 1, public: true });
-    // In a room, a signed-in player who names no one shows as their account.
+    // 在一间房间里，一个签入的玩家谁谁都不要显示为他们的账户。
     const room = createMultiplayerClient({ ...game, multiplayer: { ...rooms, serverUrl: base } }, {}, { storage: browserStorage(), identityStorage: browserStorage() });
     try {
       await room.createRoom();
@@ -161,7 +160,7 @@ describe("local test accounts", () => {
     await (await browser().open()).leaderboard.submit("points", 500);
     expect((await bo.leaderboard.top("points")).map(({ name, score }) => [name, score])).toEqual([["Ada", 120], ["Bo", 90]]);
 
-    // The local viewer shows every score, guests' too, and who keeps saves.
+    // 当地观众会显示每个分数，客人也一样，谁一直保存。
     const viewer = await (await fetch(`${base}/dev/games/puzzle`)).text();
     expect(viewer).toContain("Ada (" + localPlayerId("Ada") + ")");
     expect(viewer).toContain("to the player only (guest)");
@@ -194,7 +193,7 @@ describe("local test accounts", () => {
       await game.storage.set("progress", 1);
       await game.leaderboard.submit("points", 7);
       expect(await (await fetch(`${services.cloud.serverUrl}dev/games/project-1`)).text()).toContain("points");
-      // Multiplayer and game data share the one service.
+      // 多人和游戏数据共享一个服务。
       const rooms = await runtime.configure("project-1", "stones");
       expect(rooms.serverUrl).toBe(services.account.issuer);
     } finally {

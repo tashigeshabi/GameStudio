@@ -2,8 +2,8 @@ import { mkdtemp, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { describe, expect, it, vi } from "vitest";
-import { seedanceModel } from "../src/daemon/seedance-models.js";
-import { SeedanceProvider } from "../src/daemon/seedance-provider.js";
+import { seedanceModel } from "../src/daemon/providers/volcengine/seedance-models.js";
+import { SeedanceProvider } from "../src/daemon/providers/volcengine/seedance-provider.js";
 
 describe("Seedance provider", () => {
   it("creates, polls, and downloads a Volcengine first-and-last-frame video", async () => {

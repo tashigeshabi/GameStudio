@@ -6,9 +6,9 @@ import {
   ensureOhMyGamePiEnvironment,
   withoutOhMyGameManagedPiPackages,
 } from "../src/daemon/pi-agent.js";
-import { pluginCreatorSkill } from "../src/daemon/plugin-authoring.js";
-import { inspectPluginDraft } from "../src/daemon/plugin-draft.js";
-import { PLUGIN_TEMPLATE_PARTS, pluginPackageFiles } from "../src/shared/plugin-template.js";
+import { pluginCreatorSkill } from "../src/daemon/modules/plugin/plugin-authoring.js";
+import { inspectPluginDraft } from "../src/daemon/modules/plugin/plugin-draft.js";
+import { PLUGIN_TEMPLATE_PARTS, pluginPackageFiles } from "../src/shared/plugins/plugin-template.js";
 
 describe("OhMyGame Pi environment", () => {
   it("removes only the legacy app-managed MCP adapter package", () => {

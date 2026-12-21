@@ -115,14 +115,14 @@ describe("multiplayer connection failures", () => {
       serverTime: new Date().toISOString(),
       state: { phase: "lobby", ownerId: "", currentPlayerId: "", winnerPlayerId: "", turnDeadline: 0, players: [] },
     };
-    // An older or newer room protocol, and a snapshot for another deployment.
+    // 旧的或新的房间协议还有另一个部署的快照。
     handlers.get("snapshot")!({ ...snapshot, state: { ...snapshot.state, phase: "voting" } });
     handlers.get("snapshot")!({ ...snapshot, deploymentId: "v2" });
     expect(errors).toHaveLength(1);
     expect(isOhMyGameError(errors[0], "invalid_response")).toBe(true);
     expect(client.snapshot).toBeUndefined();
     handlers.get("snapshot")!(snapshot);
-    // An out-of-date snapshot is normal and stays quiet.
+    // 过时的快照是正常的，保持安静。
     handlers.get("snapshot")!({ ...snapshot, sequence: 0 });
     expect(snapshots).toEqual([snapshot]);
     expect(errors).toHaveLength(1);
@@ -191,7 +191,7 @@ describe("multiplayer connection failures", () => {
     await client.createRoom();
     const serverTime = new Date().toISOString();
     const delta = (base: number, x: number) => ({ roomId: "room-1", sequence: base + 1, base, serverTime, changes: [[["players", 0, "x"], x]] });
-    // Changes that arrive before the first snapshot wait for the one the join asked for.
+    // 在第一次快照之前到达的更改等待加入请求的更改。
     handlers.get("snapshot.delta")!(delta(4, 9));
     expect(send).not.toHaveBeenCalledWith("snapshot.request");
     handlers.get("snapshot")!({
@@ -210,12 +210,12 @@ describe("multiplayer connection failures", () => {
     expect(client.snapshot?.sequence).toBe(6);
     expect(client.snapshot?.state.players[0]).toMatchObject({ x: 3, y: 2 });
     expect(snapshots).toHaveLength(2);
-    // A tick went missing: ask for the whole room once, and drop changes until it comes.
+    // 一只滴滴不见了：问一次整个房间，并放下变化直到它来。
     handlers.get("snapshot.delta")!(delta(7, 5));
     handlers.get("snapshot.delta")!(delta(8, 6));
     expect(send.mock.calls.filter(([type]) => type === "snapshot.request")).toHaveLength(1);
     expect(client.snapshot?.sequence).toBe(6);
-    // Changes older than the snapshot held are simply stale.
+    // 比所持快照更老的改变只是僵化的。
     handlers.get("snapshot.delta")!(delta(2, 0));
     expect(send.mock.calls.filter(([type]) => type === "snapshot.request")).toHaveLength(1);
     client.dispose();
@@ -223,7 +223,7 @@ describe("multiplayer connection failures", () => {
 
   it("accepts a realtime input only as a small plain object without inputId", () => {
     const client = new MultiplayerClient({ manifest: { ...manifest, mode: "realtime", adapterId: "arena" } });
-    // Before a room is joined, a valid input is ignored rather than queued.
+    // 在一个房间被加入之前，一个有效的输入会被忽略而不是排队。
     expect(() => client.sendInput({ x: 1, y: 0, boost: true, aim: [0.5, -1] })).not.toThrow();
     for (const input of [
       { inputId: 3, x: 1 },
@@ -272,18 +272,18 @@ describe("multiplayer connection failures", () => {
       };
       const start = performance.now();
       frames(330, () => ({ x: 1, y: 0 }));
-      // Held: at once, then once a tick.
+      // 持有：一次，然后一次一滴。
       expect(sentAt.map((at) => at - start)).toEqual([0, 50, 100, 150, 200, 250, 300]);
       sentAt.length = 0;
       const pressed = performance.now();
       frames(16, () => ({ x: 0, y: 1 }));
-      // A new direction 36 ms after the last send does not wait for the one due at 350.
+      // 上次发送后的新方向36ms 不需要等待350分到期的。
       expect(pressed - start).toBe(336);
       expect(sentAt[0]).toBe(pressed);
       expect(inputs().at(-1)!.value).toMatchObject({ x: 0, y: 1 });
 
       sentAt.length = 0;
-      // An analog input that changes every frame for two seconds.
+      // 一个模拟输入，每个帧修改两秒。
       frames(2000, (frame) => ({ x: Math.sin(frame / 10), y: 0 }));
       expect(sentAt.length).toBeGreaterThanOrEqual(39);
       expect(sentAt.length).toBeLessThanOrEqual(40 + 2 * 4 + 2);
@@ -335,7 +335,7 @@ describe("multiplayer connection failures", () => {
     expect(create).not.toHaveBeenCalled();
     client.dispose();
 
-    // A service that speaks none of the SDK's protocol versions says which side to update.
+    // 一个服务，说 SDK 协议版本中没有任何一个说到哪一边要更新。
     const outdated = new Client(manifest.serverUrl);
     const refused = vi.spyOn(outdated, "create").mockRejectedValue(Object.assign(new Error("Update the service."), { code: 426 }));
     const newer = new MultiplayerClient({ manifest, transport: outdated, identity: { getToken: async () => "account-token" } });
@@ -420,7 +420,7 @@ describe("playtest snapshot", () => {
           game: { board: [[0, 1], [0, 0]] },
         },
       });
-      // What the agent reads must survive JSON, as game_use copies it.
+      // JSON 必须保存在 game_use 的复制品上。
       expect(JSON.parse(JSON.stringify(scope.__OHMYGAME_PLAYTEST__!.snapshot!()))).toMatchObject({ multiplayer: { sequence: 3 } });
       client.dispose();
       expect(scope.__OHMYGAME_PLAYTEST__).toBeUndefined();
@@ -464,7 +464,7 @@ describe("playtest snapshot", () => {
 
 describe("smoothing other players between updates", () => {
   const walk = (smoother: Smoother) => {
-    // Updates every 50 ms, moving 5 units each.
+    // 每50米更新一次，每移动5个单元。
     for (const at of [0, 50, 100]) smoother.push("p", { x: at / 10, y: 1 }, at);
   };
 
@@ -473,7 +473,7 @@ describe("smoothing other players between updates", () => {
     walk(smoother);
     expect(smoother.get("p", 125)).toEqual({ x: 7.5, y: 1 });
     expect(smoother.get("p", 0)).toEqual({ x: 0, y: 1 });
-    // The update due at 150 is late: carry on along the last movement, at most one interval.
+    // 150岁时的更新时间已经迟：沿着最后的移动，最多一个间隔。
     expect(smoother.get("p", 175)).toEqual({ x: 12.5, y: 1 });
     expect(smoother.get("p", 400)).toEqual({ x: 15, y: 1 });
     expect(smoother.get("other", 100)).toBeUndefined();
@@ -502,7 +502,7 @@ describe("smoothing other players between updates", () => {
     const turning = new Smoother({ intervalMs: 50, delayMs: 0, angles: ["a"] });
     turning.push("p", { a: 3.1 }, 0);
     turning.push("p", { a: -3.1 }, 50);
-    // Halfway from 3.1 to -3.1 the short way is pi, not 0.
+    // 从3.1到 -3.1的半程路程短是pii，而不是0。
     expect(Math.abs(turning.get("p", 25)!.a!)).toBeCloseTo(Math.PI);
   });
 
@@ -518,7 +518,7 @@ describe("smoothing other players between updates", () => {
 });
 
 describe("timing sends to the service's tick", () => {
-  /** A clock whose service ticks reach the page at `phase` within each 50 ms, with a 30 ms round trip. */
+  /** 服务滴答的时钟每50ms内达到 `phase` 的页面，往返30ms。 */
   const learned = (phase: number) => {
     const clock = new TickClock(() => 50);
     for (let tick = 0; tick < 10; tick++) clock.arrived(1000 + tick * 50 + phase + (tick % 3));
@@ -527,11 +527,11 @@ describe("timing sends to the service's tick", () => {
   };
 
   it("sends a whole round trip and a margin before a tick's message arrives", () => {
-    // Tick messages arrive about 21 ms into each 50; send 30 + 8 ms earlier, at 33 into the cycle.
+    // 滴答留言到达每条约21米；提前30+8米，33秒进入周期。
     const at = learned(20).nextSend(2000)!;
     expect(at).toBeGreaterThanOrEqual(2000);
     expect(at - 2000).toBeCloseTo(33, -0.5);
-    // Arrivals either side of the cycle's wrap still average to its edge, not its middle.
+    // 到达周期的两边的包装仍平均到边缘，而不是中间。
     const edge = new TickClock(() => 50);
     for (const at of [1049, 1100, 1151, 1199, 1250, 1301]) edge.arrived(at);
     edge.pong(0, 10);
@@ -544,7 +544,7 @@ describe("timing sends to the service's tick", () => {
     clock.arrived(1050);
     clock.arrived(1100);
     expect(clock.nextSend(2000)).toBeUndefined();
-    clock.pong(1200, 1100); // an answer from before it was sent is not a trip
+    clock.pong(1200, 1100); // 寄出之前的答案不是旅行
     expect(clock.nextSend(2000)).toBeUndefined();
     clock.pong(1200, 1230);
     expect(clock.nextSend(2000)).toBeDefined();
@@ -565,7 +565,7 @@ describe("timing sends to the service's tick", () => {
       vi.advanceTimersByTime(1000);
       unknown.wake();
       vi.advanceTimersByTime(500);
-      // Without a tick to time to, once a tick from the first send; it stops with nothing left.
+      // 一次一滴，一次从第一次发送；一滴一滴，一滴一滴，一滴一滴。
       expect(sent).toEqual([1000, 1050, 1100]);
       expect(unknown.running).toBe(false);
 
@@ -575,13 +575,13 @@ describe("timing sends to the service's tick", () => {
         sent.push(performance.now());
         return true;
       });
-      vi.advanceTimersByTime(500); // now 2000
+      vi.advanceTimersByTime(500); // 现在2000年
       paced.wake();
-      for (let i = 0; i < 20; i++) paced.wake(); // waking while running sends nothing extra
+      for (let i = 0; i < 20; i++) paced.wake(); // 跑步时醒来，没有多余的东西
       vi.advanceTimersByTime(200);
       paced.stop();
       expect(sent[0]).toBe(2000);
-      // Then at 33 ms into each 50 ms cycle.
+      // 然后每50米循环33米。
       const cycle = (at: number) => ((at - 2033) % 50 + 50) % 50;
       for (const at of sent.slice(1)) expect(Math.min(cycle(at), 50 - cycle(at))).toBeLessThan(3);
       for (let i = 1; i < sent.length; i++) expect(sent[i]! - sent[i - 1]!).toBeGreaterThanOrEqual(25);
@@ -605,25 +605,25 @@ describe("owner rooms connected straight between pages", () => {
     const owner = new OwnerSession(hooks());
     const other = () => owner.game().players.b;
     owner.sync({ round: 1, players: { b: { x: 0 } }, shared: {}, seqs: { b: 3 } });
-    // Straight from the page: newer than the service's version 3.
+    // 从页面直接看：比服务版3更新。
     owner.direct("b", { round: 1, seq: 5, state: { x: 5, y: 1 } });
     expect(other()).toEqual({ x: 5, y: 1 });
-    // The service's frame for version 4 is older: skipped.
+    // 服务版本4的帧更老：跳过。
     owner.frame({ round: 1, players: { b: { set: { x: 4 }, seq: 4 } } });
     expect(other()).toEqual({ x: 5, y: 1 });
-    // Version 7 builds on the service's previous frame, which version 5 is newer than: applied on top.
+    // 版本7基于服务之前的框架，其中版本5比：应用在上方更新。
     owner.frame({ round: 1, players: { b: { set: { x: 7 }, delete: ["y"], seq: 7 } } });
     expect(other()).toEqual({ x: 7 });
-    // A late or out-of-order direct state is older: dropped.
+    // 晚期或超序直接状态更老：已放弃。
     owner.direct("b", { round: 1, seq: 6, state: { x: 6 } });
     expect(other()).toEqual({ x: 7 });
-    // Wrong round, malformed, too large, or from this page: dropped.
+    // 错误的回合，畸形，太大，或者从此页：已掉。
     owner.direct("b", { round: 2, seq: 9, state: { x: 9 } });
     owner.direct("b", { round: 1, seq: "9", state: { x: 9 } });
     owner.direct("b", { round: 1, seq: 9, state: { big: "x".repeat(5000) } });
     owner.direct("me", { round: 1, seq: 9, state: { x: 9 } });
     expect(owner.game().players).toEqual({ me: {}, b: { x: 7 } });
-    // A player who left stays gone, even if a direct state of theirs arrives late.
+    // 离开的玩家仍然不见踪影，即使他们的直接状态到来较晚。
     owner.frame({ round: 1, left: ["b"] });
     owner.direct("b", { round: 1, seq: 20, state: { x: 20 } });
     expect(owner.game().players).toEqual({ me: {} });
@@ -642,10 +642,10 @@ describe("owner rooms connected straight between pages", () => {
       expect(direct).toEqual([{ round: 2, seq: 1, state: { x: 1 } }]);
       vi.advanceTimersByTime(OWNER_DIRECT_INTERVAL_MS);
       expect(direct).toEqual([{ round: 2, seq: 1, state: { x: 1 } }, { round: 2, seq: 3, state: { x: 3 } }]);
-      // The service's copy carries the same version, so a page that has both keeps the newer.
+      // 服务副本带有相同的版本，因此一个页面既保留了更新的版本。
       vi.advanceTimersByTime(200);
       expect(sent.find((entry) => entry.type === "owner.state")?.value).toMatchObject({ seq: expect.any(Number) });
-      // Back in the same round after a reload, versions continue past what the service had.
+      // 重装后，版本会继续过服务所拥有。
       const again: unknown[] = [];
       const reloaded = new OwnerSession(hooks([], again));
       reloaded.sync({ round: 2, players: { me: { x: 3 } }, shared: {}, seqs: { me: 3 } });
@@ -683,14 +683,13 @@ describe("owner rooms connected straight between pages", () => {
     await vi.waitFor(() => expect(got).toHaveLength(2));
     expect(got).toContainEqual({ to: "b", channel: "states", from: "a", packet: { round: 1, seq: 1, state: { x: 1 } } });
     expect(got).toContainEqual({ to: "a", channel: "messages", from: "b", packet: { id: "m1", message: { hit: true } } });
-    // A player who left is dropped. The other side sees its connection end at once, and
-    // forgets the player once its own room shows them gone.
+    // 离开的玩家被丢弃，对方看到其连接结束，一旦自己的房间显示他们消失，就会忘记玩家。
     a.update(["a"]);
     expect(a.status()).toEqual({});
     await vi.waitFor(() => expect(b.status()).toEqual({ a: "failed" }));
     b.update(["b"]);
     expect(b.status()).toEqual({});
-    // Rooms larger than P2P_MAX_PLAYERS connect none.
+    // 大于 P2P_MAX_PLAYERS 的室连接无。
     a.update(Array.from({ length: P2P_MAX_PLAYERS }, (_, index) => `p${index}`).concat("a"));
     expect(a.status()).toEqual({});
   });
@@ -716,7 +715,7 @@ describe("owner rooms connected straight between pages", () => {
       b.update(["a", "b"]);
       await vi.advanceTimersByTimeAsync(P2P_CONNECT_TIMEOUT_MS + 10);
       expect([a.status(), b.status()]).toEqual([{ b: "failed" }, { a: "failed" }]);
-      // Not before the retry time; then the offering page tries again.
+      // 重试时间之前不行；然后，献礼页又试了一次。
       a.update(["a", "b"]);
       expect(a.status()).toEqual({ b: "failed" });
       FakePeerConnection.reachable = true;
@@ -731,7 +730,7 @@ describe("owner rooms connected straight between pages", () => {
   });
 
   it("is only for owner deployments, and does nothing where the browser has no WebRTC", () => {
-    // Elsewhere the option is ignored with a warning, and the game still connects through the service.
+    // 在其他地方，选项会以警告被忽略，游戏仍然通过服务连接。
     const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
     const client = new MultiplayerClient({ manifest, p2p: true });
     expect(warn).toHaveBeenCalledWith("p2p is for owner deployments; this game connects through the service only.");

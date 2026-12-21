@@ -61,7 +61,7 @@
   grid-template-columns: minmax(0, 1fr) minmax(120px, 0.6fr);
   gap: 10px;
 }
-/* :where keeps the specificity; ui kit fields (Field, Input) style themselves. */
+/* ：保存特性；ui kid 字段（字段，输入） 样式本身。 */
 .project-settings-dialog label:where(:not(.ui-field-label)) {
   display: grid;
   gap: 8px;
@@ -128,7 +128,7 @@
   opacity: 0.45;
 }
 
-/* Project settings: the preview switches, startup, playtest defaults and the folds below */
+/* 项目设置：预览开关、启动、播放测试默认和下面的折叠 */
 .project-settings {
   outline: 0;
 }
@@ -184,7 +184,7 @@
   border-top: 1px solid var(--color-border);
 }
 
-/* Appearance: the icon (an uploaded logo or a default one) and the cover. */
+/* 外观：图标（上传的标志或默认标志）和封面。 */
 .project-appearance-row {
   display: flex;
   align-items: center;
@@ -320,7 +320,7 @@
   gap: var(--space-1);
 }
 
-/* File history: how much the project's undo history takes, and a way to free the older part of it. */
+/* 文件历史：项目撤销历史需要多少，以及释放旧部分的方法。 */
 .project-file-history {
   margin-top: var(--space-2);
 }
@@ -633,12 +633,9 @@
 }
 .sign-in-heading img {
   width: 22px;
-  height: 17px;
+  height: 22px;
   flex-shrink: 0;
   object-fit: contain;
-}
-:root[data-appearance="light"] .sign-in-heading img {
-  filter: brightness(0) saturate(100%);
 }
 .sign-in-body {
   display: grid;
@@ -679,7 +676,7 @@
   display: grid;
   gap: 10px;
 }
-/* Full-width controls sized to the provider buttons above. */
+/* 全宽控制大小为上面的提供方按钮。 */
 .sign-in-email :is(.ui-input, .sign-in-submit) {
   width: 100%;
   height: 38px;
@@ -690,12 +687,13 @@
   gap: 8px;
 }
 
-/* The canvases' dialogs: their fields stacked, a note under them. Here, not in
-   game-design.css, since the asset canvas opens them without that sheet. */
+/*
+ * 画布对话框：画布的字段堆叠，下面有条便条。这里，不是 game-design.css，因为没有这张工作表的素材画布就打开了。
+ */
 .canvas-dialog-form { display: grid; gap: var(--space-3); }
 .canvas-dialog-note { margin: 0; color: var(--color-text-secondary); font-size: var(--text-sm); line-height: 1.6; }
 
-/* Publish: the cover, name and description, then the published game's link */
+/* 发布：封面，名称和描述，然后发布游戏链接 */
 .publish-dialog {
   outline: 0;
 }
@@ -987,7 +985,7 @@
   white-space: nowrap;
 }
 
-/* Mixed toward the text colour, so the small success line stays readable in light palettes. */
+/* 向文字颜色混合，所以小的成功线仍可用光调色板读取。 */
 .publication-summary p {
   margin: 0;
   color: color-mix(in srgb, var(--color-success) 80%, var(--color-text));
@@ -1206,7 +1204,7 @@
   width: 100%;
   height: min(64dvh, 640px);
 }
-/* A video with handles to keep part of it, in an asset preview. */
+/* 带手柄的视频，以保留部分，在素材预览中。 */
 .video-trimmer {
   display: grid;
   width: 100%;
@@ -1261,7 +1259,7 @@
   position: relative;
   height: 48px;
   flex: 1;
-  /* Room for the handles, which sit just outside the kept part. */
+  /* 手柄的房间，它坐在保留部分外面。 */
   margin: 0 10px;
   overflow: visible;
   border-radius: var(--radius-sm);
@@ -1284,7 +1282,7 @@
   pointer-events: none;
   user-select: none;
 }
-/* The parts left out, shaded; the kept part is framed with a handle at each end. */
+/* 残存的部分，遮蔽；保存的部分，每端都用一个手柄框定。 */
 .video-trimmer-cut {
   position: absolute;
   top: 0;
@@ -1541,3 +1539,6 @@
 .plugin-try-popover .project-switcher-item > svg:last-child {
   color: var(--color-text-tertiary);
 }
+
+.wechat-path { overflow-wrap: anywhere; }
+.wechat-form { display: grid; gap: var(--space-3); }

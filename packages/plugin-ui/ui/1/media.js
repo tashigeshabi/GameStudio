@@ -1,12 +1,12 @@
-// Media: a picture, and a tile that shows one with its name.
+// 媒体：一张图片，还有一张砖块，上面有它的名字。
 import "./overlays.js";
 import { connect } from "../../plugin-ui.js";
 import { OmgElement, css, define, text } from "./base.js";
 
-// Listens for the app's port from the start, for pictures of the project's files.
+// 从一开始就听应用的端口，听其拍摄项目文件的照片。
 const connection = connect();
 
-/** The `blob:` address each picture of a project file was given, released once it is drawn or failed. */
+/** `blob:` 地址是项目文件的每个图片，一旦绘制或失败，就会发布。 */
 const addresses = new WeakMap();
 
 function release(image) {
@@ -16,7 +16,7 @@ function release(image) {
   URL.revokeObjectURL(address);
 }
 
-/** The `w/h` or number in a `ratio` attribute, as CSS `aspect-ratio`, when it is a positive one. */
+/** `ratio` 属性中的 `w/h` 或数字，作为 CSS `aspect-ratio`，当它是正的。 */
 function aspect(value) {
   const match = /^\s*(\d+(?:\.\d+)?|\.\d+)\s*(?:\/\s*(\d+(?:\.\d+)?|\.\d+)\s*)?$/.exec(value ?? "");
   if (!match) return undefined;
@@ -25,7 +25,7 @@ function aspect(value) {
   return width > 0 && height > 0 ? `${width} / ${height}` : undefined;
 }
 
-// A picture that couldn't load: a frame with a slash through it.
+// 无法装弹的图片：一个通过它被斜拉的帧。
 const BROKEN = `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><path d="m3.5 16 4.5-4.5 3 3"/><path d="m4 4 16 16"/></svg>`;
 
 const IMAGE = css(`
@@ -53,27 +53,23 @@ const IMAGE = css(`
 `);
 
 /**
- * `<omg-image src file alt ratio fit pixelated checker>`: a picture, on a raised
- * surface until it loads and with a mark when it can't. With `ratio` it fills
- * a frame of that shape; without, it is drawn at its own size, at most as wide
- * as its place.
- *
- * @attr {string} src - The picture's address: a file in the plugin's package, or a `data:` or `blob:` URL.
- * @attr {string} file - A picture in the project, by its path there, in place of `src`; the plugin needs the `project.files` capability. Set it again to show the file as it is now.
- * @attr {string} alt - What it shows, for people who can't see it; leave it empty for a decoration.
- * @attr {string} ratio - The frame's shape, such as `16/9` or `1`; the picture's own by default.
- * @attr {"contain" | "cover"} fit - How the picture fills a frame of another shape: whole, or cropped to fill it. Whole by default.
- * @attr {boolean} pixelated - Scales pixel art without smoothing it.
- * @attr {boolean} checker - Draws a checkerboard behind it, to show where it is transparent.
- * @readonly {boolean} complete - It has loaded, or failed to.
- * @readonly {number} naturalWidth - The picture's own width in pixels; 0 until it loads.
- * @readonly {number} naturalHeight - The picture's own height in pixels; 0 until it loads.
- * @fires load - The picture loaded.
- * @fires error - The picture couldn't load.
- * @part frame - The surface the picture is drawn on.
- * @part image - The picture.
- * @part broken - The mark shown when it couldn't load.
- * @cssprop --omg-image-radius - The frame's corners; the app's large radius by default.
+ * `<omg-image src file alt ratio fit pixelated checker>`：一张图片，在升起的表面直到加载，在无法加载时还带有标记。用 `ratio`，它可以填充这个形状的框；没有，它被画成自己的尺寸，最多可以和它的位置一样宽。
+ * @attr {string} src - 图片地址：插件包中的文件，或 `data:` 或 `blob:` URL。
+ * @attr {string} file - 项目中的图片，以路径代替 `src`；插件需要 `project.files` 能力。重新设置以显示文件的当前状态。
+ * @attr {string} alt - 所显示的，对于看不到它的人；留空去装饰。
+ * @attr {string} ratio - 帧的形状，如 `16/9` 或 `1`；默认情况下，图片是自己的。
+ * @attr {"contain" | "cover"} fit - 图片如何填充另一个形状的框：完整，或者裁剪以填充。默认情况下，完整。
+ * @attr {boolean} pixelated - 缩放像素艺术而不使其平滑。
+ * @attr {boolean} checker - 在其后面绘制一个跳棋，以显示其透明之处。
+ * @readonly {boolean} complete - 图片已加载完毕或没有待加载的图片。
+ * @readonly {number} naturalWidth - 图片原始宽度（像素），加载前为 0。
+ * @readonly {number} naturalHeight - 图片原始高度（像素），加载前为 0。
+ * @fires load - 照片上膛了。
+ * @fires error - 照片无法装填。
+ * @part frame - 绘制图像的表面。
+ * @part image - 图片。
+ * @part broken - 无法加载时显示的标记。
+ * @cssprop --omg-image-radius - 帧角；默认情况下，该应用的大半径。
  */
 class OmgImage extends OmgElement {
   static observedAttributes = ["src", "file", "alt", "ratio"];
@@ -85,11 +81,10 @@ class OmgImage extends OmgElement {
     </div>`;
 
   #status = "empty";
-  /** The `src` or `file` attribute was set, to the same value too, which loads it again. */
+  /** `src` 或 `file` 属性被设定，也设定到相同的值，这又加载它。 */
   #reload = true;
   /**
-   * Its connectedCallback has run. Markup upgraded in a page reports each attribute
-   * first, already connected, and drawing then would read a file once per attribute.
+   * 它的 connectedCallback 已经运行。在页面中升级了 Markup，每一个属性先报告，已经连接，然后绘图将读取一个文件。
    */
   #inPage = false;
 
@@ -99,11 +94,11 @@ class OmgImage extends OmgElement {
   }
 
   attributeChangedCallback(name, previous, value) {
-    // While there's a file, `src` isn't the picture, so setting it changes nothing.
+    // 虽然有文件，但 `src` 不是图片，所以设定它不会改变任何东西。
     const source = name === "file" || (name === "src" && !this.getAttribute("file"));
     if (source) this.#reload = true;
     super.attributeChangedCallback(name, previous, value);
-    // Out of the page, the old picture goes at once, so its late load or error doesn't count; the new one loads once in the page.
+    // 出页，旧图一时而去，故其迟载或误载不计；新载者于页中一次。
     if (source && !this.#inPage) this.#replace();
   }
 
@@ -114,7 +109,7 @@ class OmgImage extends OmgElement {
 
   disconnectedCallback() {
     this.#inPage = false;
-    // A file still loading might never finish out of the page, and would keep its address. It loads again if it comes back.
+    // 仍在加载的文件可能永远不会完成页面，并且会保留其地址。如果返回，它会再次加载。
     if (this.#status !== "loading" || !this.getAttribute("file")) return;
     this.#reload = true;
     this.#replace();
@@ -156,13 +151,13 @@ class OmgImage extends OmgElement {
       return;
     }
     void connection
-      // A picture replaced by now, as setting several attributes at once does, has nothing to read.
+      // 现在替换的图片，因为同时设置几个属性，是没有读的。
       .then((host) => (next === this.#image() ? host.files.url(file) : undefined))
       .then(
         (address) => {
           if (address === undefined) return;
           addresses.set(next, address);
-          // Replaced while the file was read: its address isn't needed.
+          // 读取文件时已替换：不需要其地址。
           if (next !== this.#image()) release(next);
           else next.src = address;
         },
@@ -172,7 +167,7 @@ class OmgImage extends OmgElement {
       );
   }
 
-  /** Each address gets a picture of its own, so the old one's late load or error is told apart. */
+  /** 每个地址都得到自己的照片，所以旧地址的晚负载或错误被分开告知。 */
   #replace() {
     const image = this.#image();
     const next = /** @type {HTMLImageElement} */ (image.cloneNode(false));
@@ -187,7 +182,7 @@ class OmgImage extends OmgElement {
   #listen(image) {
     for (const type of ["load", "error"])
       image.addEventListener(type, () => {
-        // Drawn or not, the picture no longer needs its file's address.
+        // 画的或没有，图片不再需要其文件地址。
         release(image);
         if (image === this.#image() && this.#status === "loading") this.#settle(type);
       });
@@ -206,32 +201,28 @@ class OmgImage extends OmgElement {
 }
 
 /**
- * `<omg-tile heading description badge src file ratio selected disabled>`: a
- * picture with its name and a line under it, such as an asset in a grid. It
- * is a button: a click on it is the person picking it, and `selected` marks
- * the one picked.
- *
- * @attr {string} heading - Its name, on one line.
- * @attr {string} description - A line under the name, such as its size or kind.
- * @attr {string} badge - A few words over the picture's corner, such as a duration.
- * @attr {string} src - The picture, as for `omg-image`.
- * @attr {string} file - A picture in the project, as for `omg-image`.
- * @attr {string} alt - What the picture shows, when the name doesn't say; empty by default.
- * @attr {string} ratio - The picture's shape, as for `omg-image`; `4/3` by default.
- * @attr {"contain" | "cover"} fit - As for `omg-image`; cropped to fill by default.
- * @attr {boolean} pixelated - As for `omg-image`.
- * @attr {boolean} checker - As for `omg-image`.
- * @attr {boolean} selected - It is the one picked.
- * @attr {boolean} disabled - It can't be picked.
- * @prop {boolean} disabled - The `disabled` attribute.
- * @prop {boolean} selected - The `selected` attribute.
- * @slot media - Drawn in place of the picture, such as a video or a canvas.
- * @part tile - The button.
- * @part preview - The picture's frame.
- * @part image - The `omg-image`, when there's no `media`.
- * @part badge - The badge; hidden when empty.
- * @part heading - The name.
- * @part description - The line under the name; hidden when empty.
+ * `<omg-tile heading description badge src file ratio selected disabled>`：一张图片，上面有它的名字和一条线，例如网格中的素材。它是一个按钮：点击它就是选中它的人， `selected` 标记选中的人。
+ * @attr {string} heading - 其名，一线之。
+ * @attr {string} description - 名下一行，如其大小或种类。
+ * @attr {string} badge - 几字过照角，如续篇。
+ * @attr {string} src - 照片，还有 `omg-image`。
+ * @attr {string} file - 照片显示在 `omg-image` 项目上。
+ * @attr {string} alt - 图片显示的，当名称不表示；默认为空。
+ * @attr {string} ratio - 图片的形状，如 `omg-image`； `4/3` 默认。
+ * @attr {"contain" | "cover"} fit - 至于 `omg-image`；默认情况下被裁剪以填充。
+ * @attr {boolean} pixelated - 至于 `omg-image`，则"。
+ * @attr {boolean} checker - 至于 `omg-image`，则"。
+ * @attr {boolean} selected - 选的那一个。
+ * @attr {boolean} disabled - 不可拣取。
+ * @prop {boolean} disabled - `disabled` 属性。
+ * @prop {boolean} selected - `selected` 属性。
+ * @slot media - 画成图片的替代，如视频或画布。
+ * @part tile - 按钮。
+ * @part preview - 图片的框。
+ * @part image - `omg-image`，当没有 `media` 时。
+ * @part badge - 徽章；空时隐藏。
+ * @part heading - 这个名字。
+ * @part description - 名称下的行；空时隐藏。
  */
 class OmgTile extends OmgElement {
   static observedAttributes = ["heading", "description", "badge", "src", "file", "alt", "ratio", "fit", "pixelated", "checker", "selected", "disabled"];
@@ -281,14 +272,14 @@ class OmgTile extends OmgElement {
       </span>
     </button>`;
 
-  /** The picture's attributes set since it was last drawn, to the same value too. */
+  /** 图片自上次绘制以来的属性设置，也与上次绘制时相同。 */
   #reload = new Set();
-  /** Its connectedCallback has run; see `omg-image`. */
+  /** 其 connectedCallback 运行；参见 `omg-image`。 */
   #inPage = false;
 
   constructor() {
     super();
-    // A disabled tile reports no click, not even one a script sends it.
+    // 禁用的瓦片报告没有点击，甚至一个脚本也没有发送它。
     this.addEventListener(
       "click",
       (event) => {
@@ -339,15 +330,14 @@ class OmgTile extends OmgElement {
     else button.removeAttribute("aria-current");
     const heading = this.getAttribute("heading");
     text(this.part("heading"), heading);
-    // The name may be cut short; its whole shows on hover.
+    // 名字可能缩短；其整个节目在徘徊。
     if (heading) this.part("heading").title = heading;
     else this.part("heading").removeAttribute("title");
     text(this.part("description"), this.getAttribute("description"));
     text(this.part("badge"), this.getAttribute("badge"));
     this.part("preview").style.aspectRatio = aspect(this.getAttribute("ratio")) ?? "4 / 3";
     const image = this.part("image");
-    // Only the source in use, so a tile with both reads its file once. It's set again
-    // only when it changed, or was set again, which loads it again.
+    // 只有使用中的源，所以一个同时同时读取其文件的瓦片，只有在修改时才再次设定，或者再次设定，这又会重新加载它。
     const [source, unused] = this.getAttribute("file") ? ["file", "src"] : ["src", "file"];
     image.removeAttribute(unused);
     const value = this.getAttribute(source);
@@ -362,7 +352,7 @@ class OmgTile extends OmgElement {
       else image.setAttribute(name, value);
     }
     image.setAttribute("fit", this.getAttribute("fit") === "contain" ? "contain" : "cover");
-    // A framed picture fills its frame, which fills the preview, whatever shape the tile gives it.
+    // 框架图片填充其框架，它填充预览，无论瓷砖给它什么形状。
     image.setAttribute("ratio", "1");
   }
 }
@@ -371,26 +361,23 @@ define("omg-image", OmgImage);
 define("omg-tile", OmgTile);
 
 /**
- * `<omg-image-preview src file alt>`: an image button that opens the whole
- * picture in a modal. Reuses omg-image loading and omg-dialog focus/closing.
- * It never changes a selection or uploads a file.
- *
- * @attr {string} src - Same sources as omg-image.
- * @attr {string} file - A project image; requires project.files and takes precedence over src.
- * @attr {string} alt - Image description and default preview title.
- * @attr {string} label - Trigger's accessible name; defaults to alt or Preview image.
- * @attr {string} close-label - Close button name; defaults to Close.
- * @attr {string} ratio - Thumbnail aspect ratio; image's own by default.
- * @attr {"contain" | "cover"} fit - Thumbnail fit; contain by default. The modal always shows the whole image.
- * @attr {boolean} pixelated - Preserve pixel-art edges in both views.
- * @attr {boolean} checker - Show transparency in both views.
- * @attr {boolean} open - Show the preview modal.
- * @prop {boolean} open - Preview visibility.
- * @fires {{ reason: "escape" | "backdrop" | "button" }} omg-close - Cancelable close request, forwarded from omg-dialog.
- * @part trigger - Image button.
- * @part thumbnail - The omg-image in the page.
- * @part dialog - The omg-dialog holding the full image.
- * @part image - The full omg-image, loaded only while open.
+ * `<omg-image-preview src file alt>`：一个图像按钮，在模式中打开整个图片。Reuses omg-image 加载和omg-dialog focus/closing. 它从不修改选择或上传文件。
+ * @attr {string} src - 和OMG-影像相同的来源。
+ * @attr {string} file - 项目图像；需要 project.files 并优先于 src。
+ * @attr {string} alt - 图像描述和默认预览标题。
+ * @attr {string} label - 触发器的可访问名称；默认为alt或预览图像。
+ * @attr {string} close-label - 关闭按钮名称；默认关闭。
+ * @attr {string} ratio - 缩略图宽比；默认图像为自有。
+ * @attr {"contain" | "cover"} fit - 缩略图符合；默认情况下包含。模式总是显示整个图像。
+ * @attr {boolean} pixelated - 在两种视图中保留像素艺术边缘。
+ * @attr {boolean} checker - 显示两种视图的透明度。
+ * @attr {boolean} open - 显示预览模式。
+ * @prop {boolean} open - 预览可见度。
+ * @fires {{ reason: "escape" | "backdrop" | "button" }} omg-close - 可取消的近距离请求，由 omg- dialog 转发。
+ * @part trigger - 图像按钮。
+ * @part thumbnail - 页面中的omg-image。
+ * @part dialog - omg-dialog 持有完整的图像。
+ * @part image - 完整的 omg- image，只在打开时加载。
  */
 class OmgImagePreview extends OmgElement {
   static observedAttributes = ["src", "file", "alt", "label", "close-label", "ratio", "fit", "pixelated", "checker", "open"];
@@ -408,7 +395,7 @@ class OmgImagePreview extends OmgElement {
     super();
     this.part("trigger").addEventListener("click", () => { this.open = true; });
     this.part("dialog").addEventListener("omg-close", (event) => {
-      // Let outer listeners cancel the shared dialog's close before reflecting it.
+      // 让外部的听众在反射之前取消共享对话框的关闭。
       queueMicrotask(() => { if (!event.defaultPrevented) this.open = false; });
     });
   }

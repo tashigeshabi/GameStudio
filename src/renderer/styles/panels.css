@@ -1,4 +1,4 @@
-/* Like the sidebar's: the line darkens once the pointer rests on it. */
+/* 和侧边栏一样：线在指针停留在它上后会暗化。 */
 .file-explorer-resizer:hover::after {
   background: var(--color-border-strong);
   transition-delay: 150ms;
@@ -217,7 +217,7 @@
   box-shadow: var(--shadow-float);
 }
 
-/* As in the lab: a short labelled list, one line per conversation. */
+/* 如实验室：一个贴有标签的短名单，每段对话一行。 */
 .conversation-menu-label {
   padding: var(--space-1) var(--space-2) 2px;
   color: var(--color-text-tertiary);
@@ -314,7 +314,7 @@
   color: var(--color-text);
 }
 
-/* A row's actions cover its time and check mark while it is hovered. */
+/* 一列的动作覆盖了它的时间和检查标记，同时它被徘徊。 */
 .conversation-row-actions {
   position: absolute;
   top: 2px;
@@ -337,8 +337,9 @@
   background: none;
 }
 
-/* Only where the row's actions show: the list focuses the open conversation's
-   row when it opens, and that row keeps its mark. */
+/*
+ * 仅当行的动作显示时：列表在打开时将焦点放在开放的对话的行上，而该行则保持其标记。
+ */
 .conversation-row:hover .conversation-option-mark,
 .conversation-row:hover .conversation-option-meta,
 .conversation-row:has(.conversation-row-actions:focus-within) .conversation-option-mark,
@@ -412,7 +413,7 @@
   font-size: var(--text-sm);
 }
 
-/* One rule above the links, not one per link. */
+/* 一条规则在链接之上，不是每个链接一条。 */
 .conversation-archive-link + .conversation-archive-link {
   margin-top: 0;
   box-shadow: none;
@@ -486,7 +487,7 @@
   padding: 18px var(--chat-inset) 24px;
 }
 
-/* A conversation with nothing in it yet: its question sits in the middle of the column. */
+/* 谈话中还没有任何内容：它的问题坐在栏目的中间。 */
 .timeline:has(> .chat-start) {
   display: flex;
   flex-direction: column;

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { isLaterCommand, laterCommand, parseLaterCommand } from "../src/renderer/later-command.js";
+import { isLaterCommand, laterCommand, parseLaterCommand } from "../src/renderer/utils/later-command.js";
 
 const now = new Date(2026, 10, 3, 14, 0, 0).getTime();
 const MINUTE = 60_000;

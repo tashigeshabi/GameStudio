@@ -7,17 +7,17 @@ import { createApp, type AppOptions } from "../src/daemon/app.js";
 import {
   CheckpointStore,
   checkpointDirectory,
-} from "../src/daemon/checkpoints.js";
+} from "../src/daemon/modules/history/checkpoints.js";
 import {
   CHECKPOINT_ENTRY,
   CHECKPOINT_UNDONE_ENTRY,
   TURN_END_ENTRY,
-} from "../src/daemon/checkpoint-extension.js";
-import type { ProjectState } from "../src/shared/contracts.js";
+} from "../src/daemon/modules/history/checkpoint-extension.js";
+import type { ProjectState } from "../src/shared/contracts/contracts.js";
 import {
   readWorkspaceNotice,
   readWorkspaceVersion,
-} from "../src/daemon/workspace-notice.js";
+} from "../src/daemon/modules/project/workspace-notice.js";
 
 const cleanup: Array<() => unknown | Promise<unknown>> = [];
 afterEach(async () => {

@@ -11,7 +11,7 @@ function inventory(records, entry) {
     const path = record.slice(tab + 1);
     const { blob, usable } = entry(record.slice(0, tab).split(" "));
     paths.add(path);
-    // Count every occurrence, including unchanged files and conflict stages.
+    // 计数每起事件，包括未更改的文件和冲突阶段。
     uniqueByBlob.set(blob, uniqueByBlob.has(blob) ? null : { path, usable });
   }
   return { paths, uniqueByBlob };
@@ -27,7 +27,7 @@ function missing(path) {
   }
 }
 
-/** Find unambiguous, byte-identical regular files moved between base and the index. */
+/** 查找在基数和索引之间移动的毫不含糊的字节-同位素正则文件。 */
 export function loadRenames(root, base) {
   const git = (...args) =>
     execFileSync("git", args, {
@@ -52,7 +52,7 @@ export function loadRenames(root, base) {
   const after = inventory(
     git("ls-files", "--stage", "-v", "-z"),
     ([tag, mode, blob, stage]) => ({
-      // Git can suppress worktree changes on skip-worktree and assume-unchanged entries.
+      // Git 可以在跳过-worktree上压制工作树的改变，并假设-未更改条目。
       blob,
       usable: tag === "H" && stage === "0" && mode.startsWith("100"),
     }),

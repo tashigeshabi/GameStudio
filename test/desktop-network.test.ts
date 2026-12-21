@@ -3,14 +3,14 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { getGlobalDispatcher } from "undici/index.js";
-import { NetworkSettingsStore } from "../src/daemon/network-settings.js";
+import { NetworkSettingsStore } from "../src/daemon/services/network-settings.js";
 import {
   electronProxyConfig,
   prepareDesktopNetwork,
   proxyCredentials,
-} from "../src/desktop/network.js";
-import { networkBypassList, resolveNetworkProxy } from "../src/daemon/proxy.js";
-import { DEFAULT_NETWORK_SETTINGS } from "../src/shared/network-settings.js";
+} from "../src/desktop/services/network.js";
+import { networkBypassList, resolveNetworkProxy } from "../src/daemon/services/proxy.js";
+import { DEFAULT_NETWORK_SETTINGS } from "../src/shared/types/network-settings.js";
 
 const directories: string[] = [];
 const automaticSettings = { ...DEFAULT_NETWORK_SETTINGS, mode: "auto" as const };

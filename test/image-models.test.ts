@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import type { ImageModel } from "../src/shared/contracts.js";
-import { imageModelsForProvider, preferredImageModelId } from "../src/daemon/image-models.js";
+import type { ImageModel } from "../src/shared/contracts/contracts.js";
+import { imageModelsForProvider, preferredImageModelId } from "../src/daemon/modules/media/image-models.js";
 
 const CATALOG: ImageModel[] = [
   catalogModel("openai/gpt-image-2", "OpenAI: GPT Image 2", ["1:1", "16:9", "9:16"], 16),

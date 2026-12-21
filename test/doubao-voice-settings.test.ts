@@ -4,13 +4,13 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { inspectDoubaoMigration } from "../scripts/inspect-doubao-migration.js";
-import { snapshot, same } from "../src/daemon/media-settings-snapshot.js";
-import { DOUBAO_MIGRATION_FILES, proposeDoubaoSettings } from "../src/daemon/doubao-migration-settings.js";
-import { DoubaoVoiceSettingsStore } from "../src/daemon/doubao-voice-settings.js";
+import { snapshot, same } from "../src/daemon/modules/media/media-settings-snapshot.js";
+import { DOUBAO_MIGRATION_FILES, proposeDoubaoSettings } from "../src/daemon/providers/doubao/doubao-migration-settings.js";
+import { DoubaoVoiceSettingsStore } from "../src/daemon/providers/doubao/doubao-voice-settings.js";
 
 import { rehearseDoubaoMigration } from "../scripts/rehearse-doubao-migration.js";
-import { snapshot as doubaoSnapshot } from "../src/daemon/doubao-settings-snapshot.js";
-import { prepareSettingsTransaction, resumeSettingsTransaction, rollbackSettingsTransaction, forgetSettingsTransaction, recoverInterruptedDoubaoSettings, commitSettingsTransaction, hasCommittedSettingsTransaction, SETTINGS_TRANSACTION_FILE, SETTINGS_TRANSACTION_BACKUP } from "../src/daemon/doubao-settings-transaction.js";
+import { snapshot as doubaoSnapshot } from "../src/daemon/providers/doubao/doubao-settings-snapshot.js";
+import { prepareSettingsTransaction, resumeSettingsTransaction, rollbackSettingsTransaction, forgetSettingsTransaction, recoverInterruptedDoubaoSettings, commitSettingsTransaction, hasCommittedSettingsTransaction, SETTINGS_TRANSACTION_FILE, SETTINGS_TRANSACTION_BACKUP } from "../src/daemon/providers/doubao/doubao-settings-transaction.js";
 import { killAt } from "./fixtures/settings-transaction-process.js";
 
 const directory = (name: string) =>

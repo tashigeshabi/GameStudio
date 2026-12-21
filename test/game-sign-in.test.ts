@@ -24,7 +24,7 @@ function memoryStorage(): Storage {
   };
 }
 
-/** A browser for one page of the game, sharing storage and an account service with other pages. */
+/** 游戏一个页面的浏览器，与其他页面共享存储和账户服务。 */
 function browser(
   storage: Storage,
   service: (body: Record<string, string>) => Response,
@@ -42,11 +42,11 @@ function browser(
     now: 1_000_000,
     popup: { closed: false, postMessage() {} },
     parent: { postMessage: (message: unknown, origin: string) => void page.sentToParent.push({ message, origin }) },
-    /** Delivers a message to this page, as window.postMessage would. */
+    /** 向此页面发送信息，如 window.postMessage 所愿。 */
     receive(data: unknown, origin: string, source: unknown) {
       for (const listener of [...listeners]) listener({ data, origin, source });
     },
-    /** Tells this page another tab changed storage, as the storage event would. */
+    /** 告诉此页面另一个标签已更改存储，如存储事件那样。 */
     storageChanged(key: string | null) {
       for (const watcher of [...watchers]) watcher(key);
     },
@@ -90,7 +90,7 @@ function browser(
   return { page, env };
 }
 
-/** An account service that checks PKCE and rotates refresh tokens. */
+/** 一个检查 PKCE 并旋转刷新符的账户服务。 */
 function accountService() {
   const challenges = new Map<string, { challenge: string; redirectUri: string }>();
   let issued = 0;
@@ -101,7 +101,7 @@ function accountService() {
     return Response.json({ access_token: `token-${issued}`, token_type: "Bearer", expires_in: 900, refresh_token: refresh, player });
   };
   return {
-    /** What the sign-in page does: remembers the challenge and returns a code. */
+    /** 登录页面所做的：记住挑战并返回代码。 */
     authorize(url: string) {
       const request = new URL(url);
       expect(request.origin + request.pathname).toBe(`${ISSUER}/v1/game-auth/authorize`);
@@ -155,7 +155,7 @@ describe("game sign-in in the SDK", () => {
     await vi.waitFor(() => expect(page.opened).toHaveLength(1));
     const { code, state, redirectUri } = service.authorize(page.opened[0]!);
     expect(redirectUri).toBe(`${GAME}/`);
-    // Neither another origin nor another window can answer the popup.
+    // 无论是来自哪个来源还是窗口都无法回答弹出。
     page.receive({ type: "ohmygame:sign-in", code, state }, "https://evil.example.test", page.popup);
     page.receive({ type: "ohmygame:sign-in", code, state }, GAME, {});
     page.receive({ type: "ohmygame:sign-in", code, state }, GAME, page.popup);
@@ -163,13 +163,13 @@ describe("game sign-in in the SDK", () => {
     expect(game.auth.player).toEqual(player);
     expect(await game.auth.getToken()).toBe("token-1");
 
-    // Near expiry the token renews, and the rotated session is what a reload finds.
+    // 符号续签即将到期，旋转会话是重新加载时所发现的。
     page.now += 890_000;
     expect(await game.auth.getToken()).toBe("token-2");
     const reloaded = await init({ manifest, accountEnvironment: browser(storage, (body) => service.handle(body)).env });
     expect(reloaded.auth.player).toEqual(player);
 
-    // Signing out of OhMyGame ends the game's session at the next renewal.
+    // OhMyGame 的签名在下次续约时结束游戏的会话。
     service.revokeAll();
     page.now += 900_000;
     expect(await game.auth.getToken()).toBeUndefined();
@@ -192,11 +192,11 @@ describe("game sign-in in the SDK", () => {
     first.page.receive({ type: "ohmygame:sign-in", code, state }, GAME, first.page.popup);
     await signingIn;
     expect(heard).toEqual([player]);
-    // The other tab hears of it through storage.
+    // 另一个标签通过存储听到它。
     second.page.storageChanged(`ohmygame:account:${ISSUER}`);
     expect(other.auth.player).toEqual(player);
     expect(otherHeard).toEqual([player]);
-    // A renewal is the same player: nobody hears of it.
+    // 续作是同一个玩家：没人听说过。
     first.page.now += 890_000;
     expect(await game.auth.getToken()).toBe("token-2");
     expect(heard).toEqual([player]);
@@ -205,13 +205,13 @@ describe("game sign-in in the SDK", () => {
     expect(game.auth.player).toBeUndefined();
     expect(await game.auth.getToken()).toBeUndefined();
     expect(heard).toEqual([player, undefined]);
-    // The other tab is signed out too; a listener that stopped hears nothing.
+    // 另一个标签也被签了出来；一个停止听任何声音的听众。
     stopOther();
     second.page.storageChanged(`ohmygame:account:${ISSUER}`);
     expect(other.auth.player).toBeUndefined();
     expect(otherHeard).toEqual([player]);
 
-    // A renewal that was on its way when the player signed out does not sign them back in.
+    // 玩家签出时正在续约的续约，不会重新签入。
     const slow = accountService();
     let release!: () => void;
     const gate = new Promise<void>((resolve) => (release = resolve));
@@ -276,7 +276,7 @@ describe("game sign-in in the SDK", () => {
     const other = await init({ manifest, accountEnvironment: second.env });
     const token = other.auth.getToken();
     await game.auth.signOut();
-    // No session was stored, so only the sign-out marker produces a storage event.
+    // 没有存储会话，所以只有签出标记产生存储事件。
     second.page.storageChanged(`ohmygame:account:${ISSUER}:signed-out`);
     second.page.receive({ type: "ohmygame:account", session: { accessToken: "handed", expiresAt: 1_900_000, player } }, ISSUER, second.page.parent);
     expect(await token).toBeUndefined();
@@ -315,7 +315,7 @@ describe("game sign-in in the SDK", () => {
       if (body.grant_type === "refresh_token") renewals.push(body.refresh_token!);
       return service.handle(body);
     };
-    // navigator.locks, shared by every tab of the browser.
+    // navigator.locks，由浏览器的每个标签共享。
     const held = new Map<string, Promise<unknown>>();
     const exclusive = <T>(name: string, task: () => Promise<T>): Promise<T> => {
       const run = (held.get(name) ?? Promise.resolve()).then(task, task);
@@ -335,7 +335,7 @@ describe("game sign-in in the SDK", () => {
     const other = await init({ manifest, accountEnvironment: second.env });
     expect(other.auth.player).toEqual(player);
 
-    // Both tabs find the token about to expire at the same moment.
+    // 两页都找到即将在同时到期的符号。
     first.page.now += 890_000;
     second.page.now += 890_000;
     const [a, b] = await Promise.all([tab.auth.getToken(), other.auth.getToken()]);
@@ -367,7 +367,7 @@ describe("game sign-in in the SDK", () => {
     const returned = await init({ manifest, accountEnvironment: back.env });
     expect(returned.auth.player).toEqual(player);
     expect(back.page.href).toBe(`${GAME}/?level=2`);
-    // A response this page did not ask for is ignored.
+    // 页面未要求的答复被忽略。
     const forged = browser(memoryStorage(), (body) => service.handle(body), { href: `${GAME}/?code=${code}&state=${state}` });
     expect((await init({ manifest, accountEnvironment: forged.env })).auth.player).toBeUndefined();
   });
@@ -406,12 +406,11 @@ describe("game sign-in in the SDK", () => {
     const { page, env } = browser(memoryStorage(), (body) => service.handle(body), { parent: true });
     const game = await init({ manifest, accountEnvironment: env });
     const signingIn = game.auth.signIn();
-    // No OhMyGame page answers from above, so the game opens the popup once it stops waiting.
+    // 没有 OhMyGame 页从上面回答，所以游戏一旦停止等待就会打开弹出。
     await vi.waitFor(() => expect(page.opened).toHaveLength(1), { timeout: 3000 });
     const { code, state } = service.authorize(page.opened[0]!);
 
-    // The popup is a top-level page, so the browser gives it other storage than the frame's,
-    // perhaps with a sign-in started there and abandoned.
+    // 弹出是顶级页面，因此浏览器会给它除帧外的其他存储，也许可以有一个开始在那里的登录并被废弃。
     const popupStorage = memoryStorage();
     popupStorage.setItem(`ohmygame:account:${ISSUER}:pending`, JSON.stringify({ state: "abandoned", verifier: "v", redirectUri: `${GAME}/`, popup: true, createdAt: page.now }));
     const popup = browser(popupStorage, (body) => service.handle(body), { href: `${GAME}/?code=${code}&state=${state}`, opener: true });
@@ -452,7 +451,7 @@ describe("game sign-in in the SDK", () => {
     expect(await game.auth.getToken()).toBe("handed");
     expect(game.auth.player).toEqual(player);
 
-    // Signed out, a reload no longer asks the embedding page, until the player signs in again.
+    // 签名出局，重新加载不再询问嵌入页面，直到玩家再次签名。
     await game.auth.signOut();
     const reloaded = browser(storage, () => Response.json({}), { parent: true });
     const again = await init({ manifest, accountEnvironment: reloaded.env });
@@ -494,7 +493,7 @@ describe("game tokens on the multiplayer service", () => {
       await sign({ sub: "../admin" }),
     ])
       await expect(auth.authenticate(token, board)).rejects.toThrow("invalid, expired or for another game");
-    // Another key, even with the right claims, is not the account service's.
+    // 另一种关键，即使有正确的债权，也不是账户服务。
     await expect(auth.authenticate(await (await keys()).sign(), board)).rejects.toThrow("invalid");
     await expect(auth.authenticate(await sign(), { ...board, authPolicy: "anonymous" })).rejects.toThrow("only accepts guests");
   });

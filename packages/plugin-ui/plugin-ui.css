@@ -1,9 +1,9 @@
-/* OhMyGame plugin page styles, built on the app's design tokens
-   (src/renderer/ui/tokens.css). When the page connects, and whenever the
-   theme changes, the app sets each token in PAGE_TOKENS
-   (src/renderer/plugin-frame.tsx) on :root. Until then these defaults, the
-   app's own, keep the page readable. The page's root is transparent, so the
-   panel's surface shows through it. */
+/*
+ * OhMyGame 插件页面样式，基于该应用的设计符（src/renderer/ui/tokens.css）而建。
+ * 当页面连接时，每当主题发生变化时，应用会在：root上设置 PAGE_TOKENS ( src/renderer/features/plugin/plugin-frame.tsx )中的每个令牌。
+ * 在此之前，这些默认，应用的自身，保持页面可读性。
+ * 页面根部透明，所以面板表面通过它显示。
+ */
 :root {
   --gray-0: #141414;
   --gray-1: #181818;
@@ -112,7 +112,7 @@
   --color-border-strong: rgb(0 0 0 / 16%);
   color-scheme: light;
 }
-/* Keep page width stable when tabs or disclosures change its scroll height. */
+/* 当标签或披露改变其滚动高度时，保持页面宽度的稳定。 */
 html { scrollbar-gutter: stable; }
 * { box-sizing: border-box; }
 body { margin: 0; padding: var(--space-4); }
@@ -125,8 +125,9 @@ body { margin: 0; padding: var(--space-4); }
 .omg-row + .omg-row { border-top: 1px solid var(--color-border); }
 .omg-muted { color: var(--color-text-secondary); }
 
-/* Filled, no outline, as the app's buttons: secondary is a step up from the
-   surface, primary is ink. */
+/*
+ * 填充，无大纲，作为应用的按钮：二级是从表面向上的一个步骤，一级是墨水。
+ */
 a { color: var(--omg-accent, var(--color-accent)); }
 
 .omg-button {
@@ -142,8 +143,9 @@ a { color: var(--omg-accent, var(--color-accent)); }
 .omg-button[data-variant="danger"] { color: var(--color-danger); }
 .omg-button:disabled { opacity: 0.4; cursor: default; }
 
-/* Fields sit below the surface, outlined by a hairline that firms up on
-   hover and while typing. */
+/*
+ * 田间坐落在地表以下，由一条毛线概括，在盘旋和打字时会不断上升。
+ */
 .omg-input, .omg-select {
   height: 32px; padding: 0 var(--space-2); border: 0; border-radius: var(--radius-md); min-width: 0;
   background: var(--color-stage); color: var(--color-text); font: inherit;
@@ -151,7 +153,7 @@ a { color: var(--omg-accent, var(--color-accent)); }
   transition: box-shadow var(--duration-fast);
 }
 .omg-input:hover, .omg-select:hover { box-shadow: inset 0 0 0 1px var(--color-border-strong); }
-/* The caret shows where typing goes; a select keeps its keyboard ring. */
+/* 注意显示打字的去向；选择保留其键盘环。 */
 .omg-input:focus { outline: none; }
 
 .omg-menu {

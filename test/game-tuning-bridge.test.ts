@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { previewBridgeScript } from "../src/daemon/preview-proxy.js";
+import { previewBridgeScript } from "../src/daemon/modules/preview/preview-proxy.js";
 
 class FakeEvents {
   static latest: FakeEvents;
@@ -38,7 +38,7 @@ describe("the preview bridge's tuning", () => {
     events.deliver({ reload: 0, tuning: { jump: 420, fly: false } });
     expect(reports(sent)).toBe(0);
 
-    // Games define the setter when they have loaded, which can take a while.
+    // 游戏在加载时定义定点器，需要一段时间。
     const set = vi.fn();
     (window as { __OHMYGAME_TUNING__?: unknown }).__OHMYGAME_TUNING__ = { set };
     await vi.advanceTimersByTimeAsync(500);
@@ -119,7 +119,7 @@ describe("the preview bridge's gamepad map", () => {
     window.addEventListener("keydown", listen);
     window.addEventListener("keyup", listen);
     const { events } = await bridge();
-    // Fake timers run animation frames too.
+    // 假时机也运行动画帧。
     const frame = () => vi.advanceTimersByTimeAsync(17);
     return { events, keys, frame, blur: (value: boolean) => { focused = !value; if (value) window.dispatchEvent(new Event("blur")); }, stop: () => { window.removeEventListener("keydown", listen); window.removeEventListener("keyup", listen); } };
   }
@@ -140,14 +140,14 @@ describe("the preview bridge's gamepad map", () => {
     pad.axes[0] = 0.9;
     await frame();
     expect(keys.slice(2)).toEqual(["keyup Space   32", "keyup ArrowLeft ArrowLeft 37", "keydown KeyD d 68"]);
-    // Losing focus lets every key go, and nothing is pressed until it is back.
+    // 失去焦点让每把钥匙都消失，任何东西都压不下去直到它回来。
     blur(true);
     await frame();
     expect(keys.slice(5)).toEqual(["keyup KeyD d 68"]);
     blur(false);
     await frame();
     expect(keys.slice(6)).toEqual(["keydown KeyD d 68"]);
-    // Turning the map off lets go too.
+    // 关掉地图，也走吧。
     events.deliver({ reload: 0, inputMap: null });
     await frame();
     expect(keys.slice(7)).toEqual(["keyup KeyD d 68"]);

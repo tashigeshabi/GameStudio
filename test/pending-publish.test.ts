@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { forgetPendingPublish, rememberPendingPublish, takePendingPublish } from "../src/renderer/pending-publish.js";
+import { forgetPendingPublish, rememberPendingPublish, takePendingPublish } from "../src/renderer/features/publish/pending-publish.js";
 
 describe("pending Web publish", () => {
   it("resumes the matching project once", () => {

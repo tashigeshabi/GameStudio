@@ -5,10 +5,10 @@ import path from "node:path";
 import Fastify from "fastify";
 import { afterEach, describe, expect, it } from "vitest";
 import { ZipFile } from "yazl";
-import { SkillLibrary } from "../src/daemon/skill-library.js";
-import { SkillMarket, skillReleaseMessage } from "../src/daemon/skill-market.js";
-import { registerSkillRoutes } from "../src/daemon/skill-routes.js";
-import type { InstalledSkill, SkillMarketListing, SkillUpdate, SkillsView } from "../src/shared/skills.js";
+import { SkillLibrary } from "../src/daemon/modules/skills/skill-library.js";
+import { SkillMarket, skillReleaseMessage } from "../src/daemon/modules/skills/skill-market.js";
+import { registerSkillRoutes } from "../src/daemon/modules/skills/skill-routes.js";
+import type { InstalledSkill, SkillMarketListing, SkillUpdate, SkillsView } from "../src/shared/agent/skills.js";
 
 const cleanup: string[] = [];
 afterEach(async () => {
@@ -36,8 +36,7 @@ const { privateKey, publicKey } = generateKeyPairSync("ed25519");
 const keys = { "test-1": { publicKey: publicKey.export({ type: "spki", format: "der" }).toString("base64"), publishers: "*" as const } };
 
 /**
- * A market as the ohmygame-skills job publishes it, served from memory: its
- * pointer, index, pictures and archives. `publish` replaces what it lists.
+ * 一个市场作为Ohmygame-技能工作出版它，服务于记忆：它的指针，索引，图片和档案。 `publish` 取代它列出的内容。
  */
 function mirror() {
   const files = new Map<string, Buffer>();
@@ -84,8 +83,7 @@ async function setup() {
   const project = await temporary();
   await writeFile(path.join(project, "ohmygame.json"), `${JSON.stringify({ type: "general" }, null, 2)}\n`);
   const library = new SkillLibrary(path.join(data, "skill-library"));
-  // The market reads its index once a half hour, and shows the copy it saved first, so each change to it
-  // comes with a new market, saving elsewhere, and app.
+  // 市场每半小时读一次指数，先显示它保存的复制品，所以每次更改都会带来一个新的市场，在别处保存，还有应用。
   let markets = 0;
   const refresh = () => {
     markets += 1;
@@ -107,7 +105,7 @@ describe("the Skills market", () => {
     await network.publish([
       { name: "pixel-16", files: { "SKILL.md": skill("pixel-16") }, cover: "png" },
       { name: "forged", files: { "SKILL.md": skill("forged") }, signature: Buffer.alloc(64).toString("base64"), cover: "forged png" },
-      // Signed, but its archive is on another host: the index isn't signed, so it can't send downloads elsewhere.
+      // 已签名，但其存档内容在另一个主机上：索引没有签名，因此无法发送下载到别处。
       { name: "elsewhere", files: { "SKILL.md": skill("elsewhere") }, host: "https://elsewhere.example/skills" },
       { name: "lead", files: { "SKILL.md": skill("lead") }, collection: "kit", links: ["helper"] },
     ]);
@@ -116,7 +114,7 @@ describe("the Skills market", () => {
     expect(listing.status).toBe("ok");
     expect(listing.categories).toEqual([{ id: "assets", name: "资产制作" }]);
     expect(listing.skills.map(({ name }) => name)).toEqual(["pixel-16", "lead"]);
-    // Helper isn't in the index, so the collection lists only Lead.
+    // 帮助者不在索引中，所以收藏列表中只列出铅。
     expect(listing.collections).toEqual([{ id: "kit", title: "Kit", description: "Two Skills.", skills: ["lead"] }]);
 
     const cover = listing.skills[0]!.cover!;
@@ -124,8 +122,7 @@ describe("the Skills market", () => {
     expect(picture.statusCode).toBe(200);
     expect(picture.headers["content-type"]).toBe("image/png");
     expect(picture.body).toBe("png");
-    // A picture the index doesn't list, or lists only for a Skill whose signature fails, isn't served,
-    // though the mirror has it; nor one that doesn't match its name.
+    // 一张索引没有列出，或者只列出一个签名失败的Skill，没有送达，尽管镜子有；或者一个名字不匹配。
     const unlisted = `assets/${sha256("unlisted")}.png`;
     network.files.set(`${BASE}/v1/${unlisted}`, Buffer.from("unlisted"));
     expect((await app.inject({ method: "GET", url: `/skills/market/asset?path=${encodeURIComponent(unlisted)}` })).statusCode).toBe(404);
@@ -161,13 +158,13 @@ describe("the Skills market", () => {
     expect(installed.json<{ installed: InstalledSkill[] }>().installed.map(({ name, collection, source }) => ({ name, collection, type: source?.type })))
       .toEqual([{ name: "helper", collection: "kit", type: "market" }, { name: "lead", collection: "kit", type: "market" }]);
     expect(await readFile(path.join(project, ".agents/skills/helper/SKILL.md"), "utf8")).toBe(skill("helper"));
-    // Installed already: refused unless replaced, and a Skill it links to that's there is left as it is.
+    // 已经安装了：除非被替换，拒绝，而一个技能它链接到那里，它就剩下它了。
     expect((await install({ name: "lead", scope: "project", project: "p1" })).statusCode).toBe(409);
     network.requested.length = 0;
     expect((await install({ name: "lead", scope: "project", project: "p1", replace: true })).statusCode).toBe(201);
     expect(network.requested.filter((url) => url.endsWith(".zip")).map((url) => url.split("/")[5])).toEqual(["lead"]);
 
-    // A mirror that serves something else installs nothing.
+    // 镜子能为其他东西服务却一无所获。
     const url = [...network.files.keys()].find((file) => file.includes("/packages/pixel-16/"))!;
     const signed = network.files.get(url)!;
     network.files.set(url, Buffer.alloc(signed.length, 1));
@@ -231,7 +228,7 @@ describe("the Skills market", () => {
     await writeFile(path.join(project, ".agents/skills/lead/notes.md"), "mine");
     expect(await updates()).toMatchObject([{ name: "helper", modified: false }, { name: "lead", modified: true }]);
 
-    // Whatever the page last saw, changed files are replaced only once confirmed.
+    // 无论上次看到什么页面，修改的文件只被确认一次才被替换。
     const refused = await update({ name: "lead", scope: "project", project: "p1" });
     expect(refused.statusCode).toBe(409);
     expect(refused.json()).toMatchObject({ code: "skill-changed" });
@@ -239,12 +236,12 @@ describe("the Skills market", () => {
     const updated = await update({ name: "lead", scope: "project", project: "p1", confirmed: true });
     expect(updated.statusCode, updated.body).toBe(200);
     expect(await read("lead")).toBe(skill("lead", "Read `../helper/SKILL.md` closely."));
-    // Alone: the Skill it links to keeps its version until it's updated itself.
+    // 独行侠：它链接到的Skill 保持其版本直到更新。
     expect(await read("helper")).toBe(skill("helper"));
     expect(await updates()).toMatchObject([{ name: "helper" }]);
     expect((await updates()).length).toBe(1);
 
-    // A Skill of a market Skill's name, installed another way, isn't updated from the market.
+    // 一种市场技能的特性，安装了另一种方式，并没有从市场中更新。
     const folder = await temporary();
     await mkdir(path.join(folder, "pixel-16"));
     await writeFile(path.join(folder, "pixel-16/SKILL.md"), skill("pixel-16"));

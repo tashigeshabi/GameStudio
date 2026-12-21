@@ -28,8 +28,8 @@ and successful tool output stay out. Error text is kept as reported, so it can
 quote what failed, such as a file name or a line of code in a failed preview's
 output.
 
-In `daemon.log` (`src/daemon/activity-log.ts`, `src/daemon/request-log.ts`,
-`src/daemon/tools.ts`):
+In `daemon.log` (`src/daemon/services/activity-log.ts`, `src/daemon/middleware/request-log.ts`,
+`src/daemon/services/tools.ts`):
 
 - Agent turns: start (with image, attachment and plugin counts), completion,
   cancellation and failure, with the duration and the error. Model request
@@ -51,7 +51,7 @@ In `daemon.log` (`src/daemon/activity-log.ts`, `src/daemon/request-log.ts`,
   everything else.
 - Startup and load failures the daemon already reported.
 
-In `main.log` (`src/desktop/console-log.ts`):
+In `main.log` (`src/desktop/services/console-log.ts`):
 
 - Background service status changes, such as a crash and its recovery.
 - Update failures, with the details the About page shows.
@@ -60,7 +60,7 @@ In `main.log` (`src/desktop/console-log.ts`):
 ## Redaction and rotation
 
 Each line is timestamped and redacted before it is written
-(`src/shared/log-redaction.ts`):
+(`src/shared/utils/log-redaction.ts`):
 
 - The diagnostic sanitizer from the Pi patch replaces `sk-` and `pk-` keys,
   bearer and basic tokens, and values after `api_key`, `access_token`,
@@ -79,7 +79,7 @@ Each line is timestamped and redacted before it is written
   or preview error cannot separate a credential from its field name.
 
 The daemon's log lines carry the process ID but not the computer name
-(`src/daemon/request-log.ts`).
+(`src/daemon/middleware/request-log.ts`).
 
 Lines are written in the background, so logging never blocks the Electron main
 thread; an uncaught error writes its lines synchronously, as the process may
@@ -87,7 +87,7 @@ end first. A multi-line entry, such as a service error with the daemon's
 output, is written one timestamped line at a time. Each file rotates at 5 MB,
 and the newest three are kept (`daemon.log`, `daemon.1.log`, `daemon.2.log`).
 A log that cannot be written stops quietly; logging never fails the app
-(`src/desktop/log-file.ts`).
+(`src/desktop/services/log-file.ts`).
 
 A daemon started on its own (`bun run dev`, `bun run start`) writes no log
 files; its output stays in the terminal.
@@ -111,7 +111,7 @@ passes the logs folder to the daemon in `OHMYGAME_LOG_DIR`. The ZIP contains:
   valid JSON.
 
 When the background service is not running, the desktop app builds the same
-ZIP itself (`src/desktop/diagnostics-export.ts`), with the service's status
+ZIP itself (`src/desktop/services/diagnostics-export.ts`), with the service's status
 in place of providers, agents and plugins. The service's address and access
 token stay out, and its error is redacted like a log line.
 The service request, including reading the ZIP response, has a 15-second timeout;

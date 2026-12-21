@@ -5,16 +5,16 @@ import { createRoot } from "react-dom/client";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import type { Node } from "@xyflow/react";
 import { ReactFlowProvider } from "@xyflow/react";
-import type { EditorCanvas } from "../src/renderer/editor-canvas.js";
-import type { Model3DOptions, ModelRef, ProjectState } from "../src/shared/contracts.js";
-import { createAssetCanvasDocument } from "../src/shared/asset-canvas.js";
-import type { CanvasBoardDetail, CanvasSyncScope, CanvasWorkspaceDetail } from "../src/shared/canvas-workspace.js";
-import type { CanvasDocumentDetail } from "../src/shared/canvas-document.js";
-import { createCanvasTable, type CanvasTableDetail } from "../src/shared/canvas-table.js";
-import { desktopSave } from "../src/renderer/desktop-save.js";
-import { MODEL_3D_MODELS } from "../src/shared/generation-config.js";
-import { MODEL3D_CONNECTION_ID, tripoActions } from "../src/shared/model3d-operations.js";
-import type { CanvasDocuments } from "../src/renderer/canvas-document-node.js";
+import type { EditorCanvas } from "../src/renderer/features/canvas/editor-canvas.js";
+import type { Model3DOptions, ModelRef, ProjectState } from "../src/shared/contracts/contracts.js";
+import { createAssetCanvasDocument } from "../src/shared/canvas/asset-canvas.js";
+import type { CanvasBoardDetail, CanvasSyncScope, CanvasWorkspaceDetail } from "../src/shared/canvas/canvas-workspace.js";
+import type { CanvasDocumentDetail } from "../src/shared/canvas/canvas-document.js";
+import { createCanvasTable, type CanvasTableDetail } from "../src/shared/canvas/canvas-table.js";
+import { desktopSave } from "../src/renderer/features/desktop/desktop-save.js";
+import { MODEL_3D_MODELS } from "../src/shared/media/generation-config.js";
+import { MODEL3D_CONNECTION_ID, tripoActions } from "../src/shared/media/model3d-operations.js";
+import type { CanvasDocuments } from "../src/renderer/features/canvas/canvas-document-node.js";
 
 type FlowNode = Node & { title?: string };
 type CanvasProps = Parameters<typeof EditorCanvas<FlowNode>>[0];
@@ -41,8 +41,8 @@ const api = {
       ) => Promise<CanvasBoardDetail>
     >(),
 };
-vi.doMock(path.resolve("src/renderer/editor-canvas.tsx"), async (original) => ({
-  ...(await original<typeof import("../src/renderer/editor-canvas.js")>()),
+vi.doMock(path.resolve("src/renderer/features/canvas/editor-canvas.tsx"), async (original) => ({
+  ...(await original<typeof import("../src/renderer/features/canvas/editor-canvas.js")>()),
   EditorCanvas: (props: CanvasProps) => {
     captured.props = props;
     return <ReactFlowProvider>{props.nodes.filter((node) => node.type === "animate-3d").map((node) => {
@@ -52,14 +52,14 @@ vi.doMock(path.resolve("src/renderer/editor-canvas.tsx"), async (original) => ({
   },
 }));
 vi.doMock(
-  path.resolve("src/renderer/model-selector.tsx"),
+  path.resolve("src/renderer/features/model/model-selector.tsx"),
   async (original) => ({
-    ...(await original<typeof import("../src/renderer/model-selector.js")>()),
+    ...(await original<typeof import("../src/renderer/features/model/model-selector.js")>()),
     useAgentModels: () => ({ models: [], status: "ready" }),
   }),
 );
-vi.doMock(path.resolve("src/renderer/api.ts"), async (original) => ({
-  ...(await original<typeof import("../src/renderer/api.js")>()),
+vi.doMock(path.resolve("src/renderer/api/api.ts"), async (original) => ({
+  ...(await original<typeof import("../src/renderer/api/api.js")>()),
   streamSnapshots: async (_path: string, _signal: AbortSignal, notify: typeof canvasChanged) => { canvasChanged = notify; },
   listImageModelCatalog: async () => ({ models: [], providers: [] }),
   listVideoModelCatalog: async () => ({ models: [], providers: [] }),
@@ -76,8 +76,8 @@ vi.doMock(path.resolve("src/renderer/api.ts"), async (original) => ({
     truncated: false,
   }),
 }));
-vi.doMock(path.resolve("src/renderer/canvas-api.ts"), async (original) => ({
-  ...(await original<typeof import("../src/renderer/canvas-api.js")>()),
+vi.doMock(path.resolve("src/renderer/features/canvas/canvas-api.ts"), async (original) => ({
+  ...(await original<typeof import("../src/renderer/features/canvas/canvas-api.js")>()),
   getCanvasBoard: api.getBoard,
   getCanvasWorkspace: api.getWorkspace,
   getCanvasTable: api.getTable,
@@ -87,19 +87,19 @@ vi.doMock(path.resolve("src/renderer/canvas-api.ts"), async (original) => ({
 }));
 
 const { createCanvasBoardStorage } =
-  await import("../src/renderer/canvas-board-storage.js");
+  await import("../src/renderer/features/canvas/canvas-board-storage.js");
 const { CanvasTableStorage } =
-  await import("../src/renderer/canvas-table-storage.js");
+  await import("../src/renderer/features/canvas/canvas-table-storage.js");
 const { CanvasBoardEditor } =
-  await import("../src/renderer/asset-canvas-workspace.js");
-const { CanvasWorkspace } = await import("../src/renderer/canvas-workspace.js");
-const { useCanvasDocuments } = await import("../src/renderer/use-canvas-documents.js");
+  await import("../src/renderer/features/canvas/asset-canvas-workspace.js");
+const { CanvasWorkspace } = await import("../src/renderer/features/canvas/canvas-workspace.js");
+const { useCanvasDocuments } = await import("../src/renderer/hooks/use-canvas-documents.js");
 let currentDocs: ReturnType<typeof useCanvasDocuments>;
 function DocumentHarness() { currentDocs = useCanvasDocuments("p"); return null; }
-const { useCanvasTables } = await import("../src/renderer/use-canvas-tables.js");
+const { useCanvasTables } = await import("../src/renderer/hooks/use-canvas-tables.js");
 let currentTables: ReturnType<typeof useCanvasTables>;
 function TableHarness() { const docs = useCanvasDocuments("p"); currentTables = useCanvasTables("p", docs.workspace); return null; }
-const { ApiError } = await import("../src/renderer/api.js");
+const { ApiError } = await import("../src/renderer/api/api.js");
 
 let boardDisk: CanvasBoardDetail;
 let workspaceDisk: CanvasWorkspaceDetail;
@@ -257,7 +257,7 @@ it("applies a disk notification after a pending save and merges subsequent typin
   await changed("workspace");
   expect(api.getWorkspace).toHaveBeenCalledTimes(reads);
   Object.assign(workspaceDisk.documents[0]!, { markdown: "Submitted", title: "External title", revision: "external" });
-  // The save response describes the instant before the external rename.
+  // 保存回复描述外部重命名之前的瞬间。
   await act(async () => finish({ document: { id: "rules", title: "Rules", markdown: "Submitted" }, revision: "saved" }));
   await act(async () => currentDocs.update("rules", { markdown: "More typing" }));
   expect(currentDocs.workspace?.documents[0]).toMatchObject({ title: "External title", markdown: "More typing" });

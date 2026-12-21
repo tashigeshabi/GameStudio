@@ -6,7 +6,7 @@ import {
   BrowserSettingsStore,
   DEFAULT_BROWSER_SETTINGS,
   ProjectBrowserStore,
-} from "../src/daemon/browser-store.js";
+} from "../src/daemon/modules/preview/browser-store.js";
 import { createApp } from "../src/daemon/app.js";
 import { ensureOhMyGamePiEnvironment } from "../src/daemon/pi-agent.js";
 import {
@@ -17,8 +17,8 @@ import {
   isBrowserUrl,
   type BrowserSettings,
   type ProjectBrowser,
-} from "../src/shared/browser.js";
-import type { ProjectState } from "../src/shared/contracts.js";
+} from "../src/shared/contracts/browser.js";
+import type { ProjectState } from "../src/shared/contracts/contracts.js";
 
 const cleanup: Array<() => Promise<unknown>> = [];
 afterEach(async () => {
@@ -52,7 +52,7 @@ describe("the address box", () => {
       "https://www.baidu.com/s?wd=phaser",
     );
     expect(browserAddress("  ", "bing")).toBe("");
-    // Not a web page, so it's a search, never a navigation.
+    // 不是网页，所以是搜索，永远不导航。
     expect(browserAddress("javascript:alert(1)", "duckduckgo")).toBe(
       "https://duckduckgo.com/?q=javascript%3Aalert(1)",
     );
@@ -200,7 +200,7 @@ describe("browser records", () => {
       { url: "https://other.example/", title: "Other", count: 1 },
       { url: "https://example.com/", title: "Example", count: 2 },
     ]);
-    // Saving tabs keeps the visits, and an active tab that isn't there is dropped.
+    // 保存标签会保存访问，并且没有被删除的激活标签。
     await store.setTabs(storage, { tabs: [], active: "a" });
     expect(await store.get(storage)).toMatchObject({
       tabs: [],
@@ -358,7 +358,7 @@ describe("browser API", () => {
     expect((await call<ProjectBrowser>("GET", `/projects/${other.id}/browser`)).body.visits).toEqual([
       expect.objectContaining({ ...newVisit, count: 1 }),
     ]);
-    // Never in the project's own folder.
+    // 从未在项目自己的目录中出现过。
     await expect(
       readFile(path.join(project.workspacePath, "browser.json"), "utf8"),
     ).rejects.toMatchObject({ code: "ENOENT" });

@@ -1,17 +1,17 @@
-import { observeWorkspaceVersion } from "../src/renderer/workspace-version.js";
+import { observeWorkspaceVersion } from "../src/renderer/features/workspace/workspace-version.js";
 import { fileURLToPath } from "node:url";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { AssetCanvasDocument } from "../src/shared/contracts.js";
-import { createAssetCanvasDocument, isAssetCanvasDocument } from "../src/shared/asset-canvas.js";
-import type { CanvasBoardDetail } from "../src/shared/canvas-workspace.js";
-import { sameJson } from "../src/shared/same-json.js";
+import type { AssetCanvasDocument } from "../src/shared/contracts/contracts.js";
+import { createAssetCanvasDocument, isAssetCanvasDocument } from "../src/shared/canvas/asset-canvas.js";
+import type { CanvasBoardDetail } from "../src/shared/canvas/canvas-workspace.js";
+import { sameJson } from "../src/shared/utils/same-json.js";
 
 const api = {
   getCanvasBoard: vi.fn(), saveCanvasBoard: vi.fn(), generateCanvasMedia: vi.fn(),
   listCanvasJobs: vi.fn(), cancelCanvasJob: vi.fn(),
 };
-vi.doMock(fileURLToPath(new URL("../src/renderer/canvas-api.ts", import.meta.url)), () => api);
-const { createCanvasBoardStorage } = await import("../src/renderer/canvas-board-storage.js");
+vi.doMock(fileURLToPath(new URL("../src/renderer/features/canvas/canvas-api.ts", import.meta.url)), () => api);
+const { createCanvasBoardStorage } = await import("../src/renderer/features/canvas/canvas-board-storage.js");
 
 const recoveryKey = "canvas-board:project:board";
 let entries: Map<string, string>;

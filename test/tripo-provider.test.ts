@@ -5,10 +5,10 @@ import path from "node:path";
 import { ModelRuntime } from "@earendil-works/pi-coding-agent";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createApp } from "../src/daemon/app.js";
-import { MediaProviderKeyStore } from "../src/daemon/media-provider-settings.js";
-import { TripoProvider } from "../src/daemon/tripo-provider.js";
-import { defaultModel3DSettings, normalizeModelUsages } from "../src/shared/custom-models.js";
-import { MODEL_3D_MODELS } from "../src/shared/generation-config.js";
+import { MediaProviderKeyStore } from "../src/daemon/modules/media/media-provider-settings.js";
+import { TripoProvider } from "../src/daemon/providers/tripo-provider.js";
+import { defaultModel3DSettings, normalizeModelUsages } from "../src/shared/media/custom-models.js";
+import { MODEL_3D_MODELS } from "../src/shared/media/generation-config.js";
 import { canvasReference, generateOnCanvas } from "./canvas-generation.js";
 
 const directories: string[] = [];

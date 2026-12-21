@@ -11,15 +11,14 @@ export interface JsonRpcHandlers {
   exit?: (failure: string) => void;
 }
 
-/** A request the other side refused, with its JSON-RPC error code. */
+/** 对方拒绝了一项请求，请求中附有其 JSON - RPC 错误代码。 */
 export function rpcErrorCode(cause: unknown): number | undefined {
   const code = (cause as { rpcCode?: unknown } | undefined)?.rpcCode;
   return typeof code === "number" ? code : undefined;
 }
 
 /**
- * A JSON-RPC 2.0 connection to a CLI over its stdio, one message per line
- * each way, as Codex's app server and the Agent Client Protocol speak it.
+ * JSON - RPC 2.0 连接到一个 CLI 的 stdio，每行每条消息一个，因为 Codex 的应用服务器和 Agent 客户端协议都会说。
  */
 export class JsonRpcProcess {
   readonly process: AgentProcess;
@@ -61,7 +60,7 @@ export class JsonRpcProcess {
     });
   }
 
-  /** A request; `Infinity` waits as long as it takes, as for a turn that ends when the agent says. */
+  /** 请求； `Infinity` 等得随时，如同智能体说时结束的轮次。 */
   request<T = Record<string, unknown>>(
     method: string,
     params: unknown,
@@ -157,7 +156,7 @@ export class JsonRpcProcess {
     else pending.resolve(message.result);
   }
 
-  /** What a request the other side refused rejects with. */
+  /** 对方拒绝了什么要求。 */
   protected requestError(failure: Error, code: number | undefined): Error {
     return code === undefined ? failure : Object.assign(failure, { rpcCode: code });
   }

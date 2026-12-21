@@ -1,8 +1,8 @@
 import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
-import { COMMUNITY_COMMENT_MAX_LENGTH, GAME_NAME_MAX_LENGTH, hasGamePage, PUBLISH_GAME_TITLE_MAX_LENGTH } from "../../shared/publish-v1.js";
-import { accountNameProblem, normalizeAccountName } from "../../shared/account-names.js";
-import type { ProjectManager } from "../projects.js";
-import { RemotePublisher, RemotePublishError } from "./client.js";
+import { COMMUNITY_COMMENT_MAX_LENGTH, GAME_NAME_MAX_LENGTH, hasGamePage, PUBLISH_GAME_TITLE_MAX_LENGTH } from "../../shared/contracts/publish-v1.js";
+import { accountNameProblem, normalizeAccountName } from "../../shared/utils/account-names.js";
+import type { ProjectManager } from "../modules/project/project.service.js";
+import { RemotePublisher, RemotePublishError } from "../clients/publish-client.js";
 import type { LocalPublisher } from "./local.js";
 
 export function registerCommunityRoutes(
@@ -25,7 +25,7 @@ export function registerCommunityRoutes(
         .code(cause instanceof RemotePublishError ? cause.statusCode : 502)
         .send({
           error: cause instanceof Error ? cause.message : String(cause),
-          // Lets the app explain a refused name in the person's language.
+          // 让应用用个人语言解释一个被拒绝的名字。
           ...(cause instanceof RemotePublishError && cause.code
             ? { code: cause.code }
             : {}),
@@ -113,8 +113,7 @@ export function registerCommunityRoutes(
     respond(reply, async () => {
       const token = requiredToken(request);
       const profile = await publisher.myGames(token);
-      // Publications saved before the Cloud gave games a page get it. One that has a page keeps
-      // it: this list may have been read before a rename that finished meanwhile.
+      // 在云给游戏一个页面之前保存的出版物会得到它。一个有页面保存它：此列表可能已经在完成的重命名之前读过。
       for (const game of profile.games) {
         if (!hasGamePage(game)) continue;
         for (const project of projects.list()) {
@@ -203,7 +202,7 @@ export function registerCommunityRoutes(
           required: ["accessToken", "body"],
           properties: {
             ...authenticatedBody,
-            // Cloud checks the length after normalizing the text.
+            // 云检查文本正常化后的长度。
             body: { type: "string", minLength: 1, maxLength: COMMUNITY_COMMENT_MAX_LENGTH * 2 },
           },
         },
@@ -345,7 +344,7 @@ export function registerCommunityRoutes(
           request.body.accessToken,
           request.body.name,
         );
-        // Merged when each project saves, so a publish finishing meanwhile keeps its deployment.
+        // 每个项目保存时合并，完成的发布会保持其部署。
         for (const project of projects.list()) {
           if (project.publication?.gameId === request.params.gameId) {
             await projects.renamePublication(project.id, { gameId: game.id, name: game.name, pageUrl: game.pageUrl });

@@ -1,0 +1,57 @@
+/* 发现卡打开了多少，在卡片上，见 discover-dialog.tsx。 */
+
+/*
+ * 在窗口中间，只要一个大小的，只要打开，就打开里面的东西或者踩到下一个卡片，什么也动不了；不与卷轴相匹配的，就立刻显示，没有运动：经常打开。
+ */
+.discover-dialog-backdrop {
+  padding: 40px;
+  animation: none;
+}
+
+.discover-dialog {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: min(960px, 100%);
+  height: min(600px, calc(100vh - 80px));
+  border-radius: var(--radius-xl);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-overlay);
+  container-type: inline-size;
+  outline: none;
+}
+
+.discover-dialog-controls {
+  position: absolute;
+  z-index: var(--z-above);
+  top: var(--space-3);
+  right: var(--space-3);
+  display: flex;
+  gap: 2px;
+  padding: 2px;
+  border-radius: var(--radius-pill);
+  background: color-mix(in srgb, var(--color-surface) 82%, transparent);
+  backdrop-filter: blur(12px);
+}
+
+.discover-dialog-body {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: var(--space-6);
+  outline: none;
+  overscroll-behavior: contain;
+  /* 描述中的长路径或地址包，而不是在侧柱下运行。 */
+  overflow-wrap: anywhere;
+}
+
+/* 插件的页面：它的头部清除了控件，而一个列在窄处。 */
+.discover-dialog .plugin-head {
+  padding-right: 104px;
+}
+
+@container (max-width: 640px) {
+  .discover-dialog .plugin-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

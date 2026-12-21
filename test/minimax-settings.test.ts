@@ -6,26 +6,26 @@ import { promisify } from "node:util";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { migrateMinimaxSettings } from "../src/daemon/minimax-settings-migration.js";
-import { MINIMAX_MIGRATION_PACKAGES, minimaxMigrationPackageIssue } from "../src/daemon/minimax-migration-package.js";
-import { capabilityGrants } from "../src/daemon/project-plugins.js";
-import { SeedanceSettingsStore } from "../src/daemon/seedance-settings.js";
-import { SettingsWrites } from "../src/daemon/settings-writes.js";
-import { ProviderModelSettingsStore } from "../src/daemon/provider-model-settings.js";
-import { PluginValues } from "../src/daemon/plugin-values.js";
-import { PluginIndex, type PluginIndexEntry } from "../src/daemon/plugin-index.js";
-import { MinimaxSettingsStore } from "../src/daemon/minimax-settings.js";
-import { createAssetGenerationNode } from "../src/shared/asset-canvas.js";
-import { createCanvasBoard } from "../src/shared/canvas-workspace.js";
+import { migrateMinimaxSettings } from "../src/daemon/providers/minimax/minimax-settings-migration.js";
+import { MINIMAX_MIGRATION_PACKAGES, minimaxMigrationPackageIssue } from "../src/daemon/providers/minimax/minimax-migration-package.js";
+import { capabilityGrants } from "../src/daemon/modules/project/project-plugins.js";
+import { SeedanceSettingsStore } from "../src/daemon/providers/volcengine/seedance-settings.js";
+import { SettingsWrites } from "../src/daemon/storage/settings-writes.js";
+import { ProviderModelSettingsStore } from "../src/daemon/modules/model/provider-model-settings.js";
+import { PluginValues } from "../src/daemon/modules/plugin/plugin-values.js";
+import { PluginIndex, type PluginIndexEntry } from "../src/daemon/modules/plugin/plugin-index.js";
+import { MinimaxSettingsStore } from "../src/daemon/providers/minimax/minimax-settings.js";
+import { createAssetGenerationNode } from "../src/shared/canvas/asset-canvas.js";
+import { createCanvasBoard } from "../src/shared/canvas/canvas-workspace.js";
 import { rehearseMinimaxMigration } from "../scripts/rehearse-minimax-migration.js";
 import { inspectMinimaxMigration } from "../scripts/inspect-minimax-migration.js";
-import { ToolRunner } from "../src/daemon/tools.js";
-import { PluginServices } from "../src/daemon/plugin-services.js";
-import { PluginMediaProviders } from "../src/daemon/plugin-media-providers.js";
-import { mediaTaskJournal } from "../src/daemon/media-task-journal.js";
+import { ToolRunner } from "../src/daemon/services/tools.js";
+import { PluginServices } from "../src/daemon/modules/plugin/plugin-services.js";
+import { PluginMediaProviders } from "../src/daemon/modules/plugin/plugin-media-providers.js";
+import { mediaTaskJournal } from "../src/daemon/modules/media/media-task-journal.js";
 
-import { snapshot as settingsSnapshot } from "../src/daemon/minimax-settings-snapshot.js";
-import { prepareSettingsTransaction, resumeSettingsTransaction, rollbackSettingsTransaction, forgetSettingsTransaction, recoverInterruptedMinimaxSettings, commitSettingsTransaction, hasCommittedSettingsTransaction, SETTINGS_TRANSACTION_BACKUP, SETTINGS_TRANSACTION_FILE } from "../src/daemon/minimax-settings-transaction.js";
+import { snapshot as settingsSnapshot } from "../src/daemon/providers/minimax/minimax-settings-snapshot.js";
+import { prepareSettingsTransaction, resumeSettingsTransaction, rollbackSettingsTransaction, forgetSettingsTransaction, recoverInterruptedMinimaxSettings, commitSettingsTransaction, hasCommittedSettingsTransaction, SETTINGS_TRANSACTION_BACKUP, SETTINGS_TRANSACTION_FILE } from "../src/daemon/providers/minimax/minimax-settings-transaction.js";
 
 const rehearsalHooks = vi.hoisted(() => ({
   beforeRead: undefined as ((target: string) => void) | undefined,
@@ -404,7 +404,7 @@ describe("MiniMax migration inspection", () => {
       expect(report).toMatchObject({ status: "failed", checks: { rollback: !failRollback, sourceUnchanged: true, cleanup: true } });
       expect(report.blockers).toContain("apply-copy-failed");
       if (!failRollback) {
-        // The staging directory may remain, but an originally absent target file must not.
+        // 中转目录可能保留，但一个原本没有的目标文件必须保留。
         expect(restored?.[path.normalize(pluginFile)]).toBeUndefined();
         expect(restored?.["minimax.json"]).toBe(await readFile(path.join(directory, "minimax.json"), "utf8"));
         expect(restored?.["model-visibility.json"]).toBe(await readFile(path.join(directory, "model-visibility.json"), "utf8"));
@@ -595,7 +595,7 @@ describe("MiniMax migration inspection", () => {
 
   it("recovers actual process termination after either settings write or the completion receipt", async () => {
     for (const boundary of [pluginFile, "model-visibility.json", "applied"]) await transaction(async (directory, before, changes) => {
-      expect(await settingsSnapshot(directory)).toEqual(before); // write-ahead intent changes no settings
+      expect(await settingsSnapshot(directory)).toEqual(before); // 写入前端意图不更改设置
       await killAt(directory, "resume", boundary);
       await recoverInFreshProcess(directory);
       expect(await resumeSettingsTransaction(directory)).toBe("applied");
@@ -629,7 +629,7 @@ describe("MiniMax migration inspection", () => {
         if (change === "version") receipt.version = 2;
         if (change === "unknown") receipt.future = true;
         if (change === "phase") receipt.phase = "future-phase";
-        // Prove schema/version rejection independently of checksum rejection.
+        // 独立于验收拒绝，证明 schema/version 拒绝。
         if (change !== "checksum") {
           const { checksum: _, ...payload } = receipt;
           receipt.checksum = createHash("sha256").update(JSON.stringify(payload)).digest("hex");
@@ -747,7 +747,7 @@ describe("MiniMax settings preservation", () => {
         await expect(settings.clear("minimax-video-global")).rejects.toThrow("unreadable");
         expect(await readFile(file, "utf8")).toBe(text);
       }
-      // Explicitly reloading a repaired file restores normal writes.
+      // 明确重装已修复的文件可以恢复正常的写法。
       const settings = new MinimaxSettingsStore(directory);
       await settings.load().catch(() => {});
       await writeFile(file, JSON.stringify({ version: 1, globalApiKey: "keep" }));
@@ -803,7 +803,7 @@ describe("application settings write ownership", () => {
       pending.push(loaded);
       const second = update(true);
       pending.push(second);
-      // No reload may start while the preceding atomic write is still pending.
+      // 在前一个原子写入尚未完成时，无法开始重载。
       expect(events).toEqual(["save"]);
       release.resolve();
       await Promise.all([first, loaded, second]);
@@ -839,7 +839,7 @@ describe("application settings write ownership", () => {
     expect(await readFile(file, "utf8")).toBe(future);
     const repaired = { version: 1, future: "keep", ...(kind === "models" ? { hidden: {} } : kind === "plugins" ? { plugins: {} } : {}) };
     await writeFile(file, JSON.stringify(repaired));
-    // The write is requested before the repair load finishes; checks must use its result.
+    // 要求写字时，修理负荷完成；检查必须使用结果。
     await Promise.all([store.load(), update()]);
     expect(JSON.parse(await readFile(file, "utf8"))).toMatchObject({ version: 1, future: "keep" });
   });
@@ -939,7 +939,7 @@ describe.each(MINIMAX_MIGRATION_PACKAGES)("startup MiniMax settings migration ($
       for (const [file, text] of untouched) expect(await readFile(path.join(directory, file), "utf8")).toBe(text);
       await expect(access(path.join(directory, SETTINGS_TRANSACTION_FILE))).rejects.toMatchObject({ code: "ENOENT" });
       expect(await hasCommittedSettingsTransaction(directory)).toBe(true);
-      // A deliberate removal after migration must never be undone on restart.
+      // 移民后蓄意迁移，在重新开始时绝不能取消。
       delete config.plugins["ohmygame/minimax"].cnApiKey;
       const changed = JSON.stringify(config);
       await writeFile(path.join(directory, "plugin-store/configuration.json"), changed);

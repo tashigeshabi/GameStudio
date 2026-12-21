@@ -2,8 +2,8 @@ import { access, mkdir, mkdtemp, readFile, symlink, writeFile } from "node:fs/pr
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { getWorkspaceMedia, listWorkspaceFiles, readWorkspaceFile } from "../src/daemon/workspace.js";
-import { readProjectAssets, registerProjectAsset, removeProjectAssets, renameProjectAssets } from "../src/daemon/project-assets.js";
+import { getWorkspaceMedia, listWorkspaceFiles, readWorkspaceFile } from "../src/daemon/modules/project/workspace.js";
+import { readProjectAssets, registerProjectAsset, removeProjectAssets, renameProjectAssets } from "../src/daemon/modules/project/project-assets.js";
 
 describe("workspace inspection", () => {
   it("lists immediate children without descending into nonempty or excluded folders", async () => {
@@ -35,7 +35,7 @@ describe("workspace inspection", () => {
     await mkdir(path.join(workspace, ".ohmygame", "local"), { recursive: true });
     await writeFile(path.join(workspace, ".ohmygame", "settings.json"), "{}");
     await writeFile(path.join(workspace, ".ohmygame", "cover.webp"), "cover");
-    // Panels from before plugins a project carries stay on disk, out of sight.
+    // 插件前的面板一个项目在磁盘上挂载，无法看见。
     await mkdir(path.join(workspace, ".ohmygame", "panels", "board"), { recursive: true });
     await writeFile(path.join(workspace, ".ohmygame", "panels", "board", "panel.json"), "{}");
     await expect(listWorkspaceFiles(workspace, "")).resolves.toEqual([]);
@@ -130,13 +130,13 @@ describe("workspace inspection", () => {
       "{ \"version\": 2, <<<<<<< HEAD",
     ]) {
       await writeFile(file, unreadable);
-      // Each change still goes through, recording nothing, so nothing around it is left half done.
+      // 每一变迁都持续，记录不到任何情况，所以周围没有东西可以做一半。
       await expect(registerProjectAsset(workspace, { name: "other.webp", path: "assets/other.webp", prompt: "A lake" }, true)).resolves.toBeUndefined();
       await renameProjectAssets(workspace, "assets/image.webp", "assets/moved.webp");
       await expect(removeProjectAssets(workspace, "assets/image.webp")).resolves.toEqual({ ids: [], previews: [] });
       await expect(readProjectAssets(workspace)).rejects.toThrow(".ohmygame/assets.json");
       expect(await readFile(file, "utf8")).toBe(unreadable);
-      // Reading still works; it only knows nothing of the file's records.
+      // 阅读仍然有效；它只知道文件的记录。
       await expect(listWorkspaceFiles(workspace, "assets")).resolves.toEqual([{ path: "assets/image.webp", size: 5, mediaType: "image" }]);
     }
   });
@@ -148,7 +148,7 @@ describe("workspace inspection", () => {
     expect(again).toEqual({ id: first.id, asset: { name: "Hero", path: "art/hero.png", prompt: "A knight in red", origin: "generated" } });
     await renameProjectAssets(workspace, "art", "media");
     expect((await readProjectAssets(workspace)).assets[first.id]).toMatchObject({ name: "Hero", path: "media/hero.png" });
-    // A long new name is cut to fit, and a record left at the destination by a file deleted outside the app goes.
+    // 一个长的新名字被切换为适合，一个在目的地留下的纪录被删除的应用外的文件去掉。
     const stale = await registerProjectAsset(workspace, { name: "old.glb", path: "media/old.glb", model3d: { forwardAxis: "+X" } });
     await expect(renameProjectAssets(workspace, "media/hero.png", "media/old.glb")).resolves.toBe(true);
     await expect(renameProjectAssets(workspace, "media/unrecorded.png", "media/other.png")).resolves.toBe(false);
@@ -262,7 +262,7 @@ describe("workspace inspection", () => {
 
   it("keeps bounded text readable when the limit splits a multi-byte character", async () => {
     const workspace = await mkdtemp(path.join(tmpdir(), "ohmygame-workspace-"));
-    // The 256 KB limit falls inside a character in these text files.
+    // 256 KB 限制在这些文本文件中属于字符内。
     await writeFile(path.join(workspace, "accent.md"), `x${"é".repeat(150_000)}`);
     await writeFile(path.join(workspace, "story.md"), "中".repeat(100_000));
     await writeFile(path.join(workspace, "emoji.md"), `xx${"😀".repeat(80_000)}`);

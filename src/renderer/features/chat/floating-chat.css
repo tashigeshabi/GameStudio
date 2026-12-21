@@ -1,0 +1,165 @@
+/*
+ * 移动指令栏在聊天面板关闭时横跨中区。移植自设计实验室的 shell.css ( AgentBar )；作曲家和里面的卡片保留着自己的风格。
+ */
+
+.floating-chat {
+  position: absolute;
+  z-index: 10;
+  bottom: var(--space-4);
+  left: 50%;
+  display: flex;
+  flex-direction: column;
+  width: min(640px, calc(100% - 48px));
+  max-height: calc(100% - 2 * var(--space-4));
+  border-radius: 14px;
+  background: var(--color-surface-raised);
+  box-shadow: var(--shadow-float);
+  transform: translateX(-50%);
+}
+
+.floating-chat.is-folded {
+  width: auto;
+  background: transparent;
+  box-shadow: none;
+}
+
+/* 上边缘：拖动栏，并按住打开和折叠 */
+.floating-chat-grip {
+  position: relative;
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 2px;
+  height: 24px;
+  padding: 4px 6px 0;
+  cursor: grab;
+  touch-action: none;
+}
+
+.floating-chat-grip:active {
+  cursor: grabbing;
+}
+
+.floating-chat-grip .ui-icon-button {
+  width: 22px;
+  height: 22px;
+  color: var(--color-text-tertiary);
+  opacity: 0;
+  transition: opacity var(--duration-fast);
+}
+
+.floating-chat:hover .floating-chat-grip .ui-icon-button,
+.floating-chat:focus-within .floating-chat-grip .ui-icon-button {
+  opacity: 1;
+}
+
+.floating-chat-handle {
+  position: absolute;
+  top: 8px;
+  left: 50%;
+  width: 32px;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--color-border-strong);
+  transform: translateX(-50%);
+}
+
+.floating-chat-thread.timeline {
+  flex: 0 1 auto;
+  min-height: 0;
+  max-height: min(46vh, 420px);
+  padding: var(--space-2) var(--space-4) var(--space-3);
+  overflow-y: auto;
+}
+
+/*
+ * 它在面积短时会用卡片收缩，卡片卷轴和作曲保持高度。
+ */
+.floating-chat-input {
+  display: flex;
+  flex: 0 1 auto;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.floating-chat-input[hidden] {
+  display: none;
+}
+
+.has-thread .floating-chat-input {
+  box-shadow: inset 0 1px 0 var(--color-border);
+}
+
+/*
+ * 在酒吧里，作曲家和卡片坐在自己的表面，而不是面板上。这里没有任何剪辑，所以作曲家的菜单可以打开在酒吧上方；而是由高的卡片卷轴在自己内部进行。
+ */
+.floating-chat-input > .chat-input > .composer {
+  position: static;
+  padding: 6px 10px 10px;
+  background: transparent;
+}
+
+.floating-chat-input > .chat-input > .questionnaire-card {
+  flex: 0 1 auto;
+  min-height: 0;
+  max-height: min(40vh, 360px);
+  margin: var(--space-2) var(--space-3) 0;
+  overflow-y: auto;
+}
+
+.floating-chat-input > .chat-input > .composer {
+  flex: none;
+}
+
+/* 折叠：中下方的药丸 */
+.floating-chat-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  height: 36px;
+  padding: 0 var(--space-4);
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--color-surface-raised);
+  box-shadow: var(--shadow-float);
+  color: var(--color-text-secondary);
+  font: inherit;
+  font-size: var(--text-md);
+  cursor: pointer;
+}
+
+.floating-chat-pill:hover {
+  color: var(--color-text);
+}
+
+.floating-chat-pill:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.floating-chat-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: var(--radius-pill);
+  background: var(--color-accent);
+  animation: floating-chat-pulse 1.2s ease-in-out infinite;
+}
+
+@keyframes floating-chat-pulse {
+  50% {
+    opacity: 0.35;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .floating-chat-dot {
+    animation: none;
+  }
+}
+
+/* 板底工具栏坐落在栏杆上方，栏杆则坐在那里。 */
+.has-float .canvas-toolbar {
+  /* 栏杆从下方起伏（--space-4）；上方保持 var( --space-3） */
+  margin-bottom: calc(var(--space-4) + var(--floating-chat-clearance, 0px) + var(--space-3));
+}

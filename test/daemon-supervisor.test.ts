@@ -2,12 +2,12 @@ import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { DaemonSupervisor } from "../src/desktop/daemon-supervisor.js";
-import { startDaemon } from "../src/desktop/daemon-process.js";
-import type { DesktopRuntimeState } from "../src/shared/desktop-runtime.js";
+import { DaemonSupervisor } from "../src/desktop/ipc/daemon-supervisor.js";
+import { startDaemon } from "../src/desktop/ipc/daemon-process.js";
+import type { DesktopRuntimeState } from "../src/shared/contracts/desktop-runtime.js";
 
 const cleanups: (() => Promise<void>)[] = [];
-// Windows CI can take more than two seconds to start the fixture subprocess.
+// Windows CI 可以花费超过两秒的时间开始固定子进程。
 const fixtureHealthTimeoutMs = 5_000;
 const recoveryTimeoutMs = fixtureHealthTimeoutMs + 1_000;
 afterEach(async () => {
@@ -115,7 +115,7 @@ describe("background service recovery", () => {
   });
 
   it("restarts with plugins off and back, keeping the mode through an automatic restart", async () => {
-    // An inherited setting doesn't decide it.
+    // 继承的设定不能决定。
     const { supervisor, directory } = await fixture({ environment: { OHMYGAME_SAFE_MODE: "1" } });
     const mode = () => readFile(path.join(directory, "safe-mode"), "utf8");
     expect(await mode()).toBe("");

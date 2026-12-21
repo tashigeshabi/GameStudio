@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import { DesktopUpdateCheckScheduler } from "../src/desktop/update-check-scheduler.js";
-import type { DesktopUpdateCheckOutcome } from "../src/desktop/updater.js";
+import { DesktopUpdateCheckScheduler } from "../src/desktop/updater/update-check-scheduler.js";
+import type { DesktopUpdateCheckOutcome } from "../src/desktop/updater/updater.js";
 
 const FOCUS_INTERVAL_MS = 30 * 60_000;
 const PERIODIC_INTERVAL_MS = 4 * 60 * 60_000;

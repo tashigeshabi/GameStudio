@@ -3,13 +3,13 @@ import path from "node:path";
 import { act } from "react";
 import { createRoot } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { ProjectState } from "../src/shared/contracts.js";
+import type { ProjectState } from "../src/shared/contracts/contracts.js";
 
 const saveProjectDownload = vi.fn<(kind: "project" | "web", projectId: string, fileName: string) => Promise<boolean>>();
 const importProject = vi.fn<(file: File) => Promise<ProjectState>>();
 const listProjects = vi.fn<() => Promise<ProjectState[]>>();
-vi.doMock(path.resolve("src/renderer/api.ts"), async (original) => ({
-  ...(await original<typeof import("../src/renderer/api.js")>()),
+vi.doMock(path.resolve("src/renderer/api/api.ts"), async (original) => ({
+  ...(await original<typeof import("../src/renderer/api/api.js")>()),
   saveProjectDownload,
   importProject,
   listProjects,
@@ -17,14 +17,14 @@ vi.doMock(path.resolve("src/renderer/api.ts"), async (original) => ({
   waitForRuntime: async () => undefined,
   getProjectCover: async () => undefined,
 }));
-vi.doMock(path.resolve("src/renderer/page-frame.tsx"), () => ({
+vi.doMock(path.resolve("src/renderer/layouts/page-frame.tsx"), () => ({
   PageFrame: ({ children }: { children: React.ReactNode }) => <>{children}</>,
 }));
-const { ProjectCard } = await import("../src/renderer/project-card.js");
-const { archiveProjectName } = await import("../src/renderer/api.js");
-const { ProjectsPage } = await import("../src/renderer/projects.js");
+const { ProjectCard } = await import("../src/renderer/features/project/project-card.js");
+const { archiveProjectName } = await import("../src/renderer/api/api.js");
+const { ProjectsPage } = await import("../src/renderer/pages/projects/projects.js");
 const { runtimeConnection, updateRuntimeConnection } =
-  await import("../src/renderer/runtime-connection.js");
+  await import("../src/renderer/features/desktop/runtime-connection.js");
 
 const project: ProjectState = {
   id: "project-1",
@@ -117,7 +117,7 @@ describe("project import", () => {
     return container.querySelector<HTMLInputElement>('input[type="file"]')!;
   }
 
-  /** The archive import in the New project menu, opening the menu first. */
+  /** 将归档导入到新项目菜单，先打开菜单。 */
   async function importItem(): Promise<HTMLButtonElement | undefined> {
     if (!document.querySelector('[role="menu"]')) {
       const trigger = [...container.querySelectorAll("button")].find(
@@ -249,15 +249,15 @@ describe("project import", () => {
     const pathForFile = vi.fn((file: File) => `/work/${file.name}`);
     listProjects.mockResolvedValue([{ ...project, workspacePath: "/work/moon.zip" }]);
     await act(async () => root.render(<ProjectsPage onNavigate={() => {}} onOpenProject={(id) => opened.push(id)} onFiltersChange={() => {}} />));
-    // Without the desktop app there is no path to a dropped folder.
+    // 没有桌面应用，无法找到已丢弃的目录。
     await drag("drop", [new File([], "moon.zip")], undefined, true);
-    expect(container.querySelector('[role="alert"]')?.textContent).toBe("Drop folders in the OhMyGame desktop app");
+    expect(container.querySelector('[role="alert"]')?.textContent).toBe("Drop folders in the GameStudio desktop app");
     vi.stubGlobal("ohMyGameDesktop", { pathForFile });
-    // What the new-project dialog reads about the folder.
+    // 新项目对话框读到的目录内容。
     vi.stubGlobal("fetch", vi.fn(async (url: string) => Response.json(
       url.includes("/project-types") ? [] : url.includes("/composer/capabilities") ? { plugins: [] } : {},
     )));
-    // A folder named like a ZIP is still a folder, here one a project uses.
+    // 以 ZIP 命名的目录仍然是目录，这里有一个项目使用。
     await drag("drop", [new File([], "moon.zip")], undefined, true);
     expect(opened).toEqual([project.id]);
     expect(importProject).not.toHaveBeenCalled();

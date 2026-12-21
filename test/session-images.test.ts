@@ -11,7 +11,7 @@ import { convertMessages as convertCompletionsMessages } from "@earendil-works/p
 import { convertMessages as convertGoogleMessages } from "@earendil-works/pi-ai/api/google-shared";
 import type { ImageContent, Message } from "@earendil-works/pi-ai";
 import { afterEach, describe, expect, it } from "vitest";
-import { IMAGE_OFFLOAD_ENTRY, ImageBudgetError, SessionImages, wireImages } from "../src/daemon/session-images.js";
+import { IMAGE_OFFLOAD_ENTRY, ImageBudgetError, SessionImages, wireImages } from "../src/daemon/modules/agent/session-images.js";
 
 const dirs: string[] = [];
 afterEach(async () => { await Promise.all(dirs.splice(0).map((dir) => rm(dir, { recursive: true, force: true }))); });

@@ -3,13 +3,13 @@ import { act, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import type { ReactNode } from "react";
-import type { AgentModel } from "../src/shared/contracts.js";
+import type { AgentModel } from "../src/shared/contracts/contracts.js";
 import {
   CanvasTextarea,
   CanvasTextComposer,
-} from "../src/renderer/canvas-text-composer.js";
-import { CanvasChipSelect } from "../src/renderer/canvas-chip-select.js";
-import { VideoReferencePrompt } from "../src/renderer/video-reference-prompt.js";
+} from "../src/renderer/features/canvas/canvas-text-composer.js";
+import { CanvasChipSelect } from "../src/renderer/features/canvas/canvas-chip-select.js";
+import { VideoReferencePrompt } from "../src/renderer/features/asset/video-reference-prompt.js";
 
 const model: AgentModel = {
   provider: "test",
@@ -201,7 +201,7 @@ it("keeps the prompt and settings when expanded, traps focus and restores the ex
   last.focus();
   await act(async () => last.dispatchEvent(new KeyboardEvent("keydown", { key: "Tab", bubbles: true, cancelable: true })));
   expect(document.activeElement).toBe(dialog.querySelector("button"));
-  // A picker opened here is portaled out of the dialog, and Tab stays in it.
+  // 打开的拾取器从对话框中打开，Tab 留在其中。
   const tab = async (target: HTMLElement, shiftKey = false) => {
     target.focus();
     await act(async () => target.dispatchEvent(new KeyboardEvent("keydown", { key: "Tab", shiftKey, bubbles: true, cancelable: true })));

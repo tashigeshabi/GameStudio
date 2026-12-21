@@ -18,13 +18,13 @@ import { createApp } from "../src/daemon/app.js";
 import {
   listWorkspaceGitChanges,
   readWorkspaceGitFile,
-} from "../src/daemon/workspace-git.js";
-import type { ProjectState } from "../src/shared/contracts.js";
+} from "../src/daemon/modules/project/workspace-git.js";
+import type { ProjectState } from "../src/shared/contracts/contracts.js";
 
 vi.mock("node:child_process", async (importOriginal) => {
   const actual = await importOriginal<typeof import("node:child_process")>();
   const wrapped = vi.fn(actual.execFile);
-  // Keep Node's custom promisify behavior for real Git fixture commands.
+  // 保留节点的自定义的 mombynizing行为，用于真正的 Git 固定命令。
   for (const key of Object.getOwnPropertySymbols(actual.execFile)) {
     Object.defineProperty(
       wrapped,
@@ -334,7 +334,7 @@ describe("read-only workspace Git changes", () => {
               args.includes("--others") &&
               stdout.toString().split("\0").includes("game.txt")
             ) {
-              // Deliver the real Git snapshot after the working file changes.
+              // 工作文件更改后，发送真实的 Git 快照。
               rmSync(path.join(workspace, "game.txt"));
               if (replacement === "directory")
                 mkdirSync(path.join(workspace, "game.txt"));
@@ -460,7 +460,7 @@ describe("read-only workspace Git changes", () => {
       ":[glob]*.txt",
       "[glob].txt",
     ].filter(
-      // Windows file names cannot contain tabs, newlines, colons or asterisks.
+      // Windows 文件名不能包含标签，新行，结号或星号。
       (name) => process.platform !== "win32" || !/[\t\n:*]/.test(name),
     );
     for (const name of names) await write(name, "before\n");

@@ -3,21 +3,21 @@ import { Writable } from "node:stream";
 import { dirname } from "node:path";
 import { rm } from "node:fs/promises";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { GAME_RECORDING_MAX_BYTES, gameRecordingFileName, type GameRecordingSaved } from "../src/shared/game-recording.js";
-import type { GameRecordingFile } from "../src/desktop/game-recorder.js";
+import { GAME_RECORDING_MAX_BYTES, gameRecordingFileName, type GameRecordingSaved } from "../src/shared/contracts/game-recording.js";
+import type { GameRecordingFile } from "../src/desktop/windows/game-recorder.js";
 
 const electron = vi.hoisted(() => {
   const state = {
     hosts: [] as FakeHost[],
     channels: new Map<string, (event: { sender: { id: number } }, value: unknown) => void | Promise<void>>(),
     displayHandler: undefined as undefined | ((request: { frame?: unknown }, callback: (streams: unknown) => void) => void),
-    /** What the page does when told to start. */
+    /** 页面在命令开始时会做什么。 */
     onStart: (() => ({ mediaType: "video/mp4", extension: "mp4" })) as () => unknown,
-    /** Replaces the file being written. */
+    /** 替换正在写入的文件。 */
     sink: undefined as undefined | (() => unknown),
-    /** How loading the page goes. */
+    /** 如何加载页面。 */
     onLoad: (async () => {}) as () => Promise<void>,
-    /** Whether the page answers when told to stop. */
+    /** 页面是否在被命令停止时回答。 */
     answersStop: true,
     nextId: 1,
   };
@@ -61,7 +61,7 @@ vi.mock("electron", () => ({
   webContents: { fromFrame: (frame: { contents?: unknown }) => frame.contents },
 }));
 
-import { GameRecorder } from "../src/desktop/game-recorder.js";
+import { GameRecorder } from "../src/desktop/windows/game-recorder.js";
 
 const { state } = electron;
 function target() {
@@ -169,8 +169,7 @@ describe("game recorder", () => {
   });
 
   it.each([0, 1])("stops at the Library boundary with %i bytes of overshoot", async (overshoot) => {
-    // Exercise the production limit without writing 190 MiB to a CI runner's disk.
-    // The file-content and failed-write cases above still exercise disk ownership.
+    // 执行生产限制而不将 190 MiB 写入 CI 跑步器的磁盘。上面的文件内容和失败的写框仍然行使磁盘所有权。
     let written = 0;
     state.sink = () => new Writable({ write: (chunk, _encoding, done) => { written += chunk.length; done(); } });
     const game = recorder(async (file) => ({ path: "game.mp4", name: "game.mp4", duration: file.duration, bytes: file.bytes }));
@@ -329,7 +328,7 @@ describe("game recorder", () => {
     send("chunk", host.webContents.id, new TextEncoder().encode("play"));
     game.stop("project");
     await vi.waitFor(() => expect(save).toHaveBeenCalledOnce());
-    // Its window keeps the app alive, and a new recording can't overlap the old one's result.
+    // 它的窗口让应用保持活力，而新的录音不能与旧的操作结果重叠。
     expect(host.destroyed).toBe(false);
     expect(game.isRecording("project")).toBe(true);
     await expect(game.start("project", target() as never, options)).rejects.toThrow("already recording");

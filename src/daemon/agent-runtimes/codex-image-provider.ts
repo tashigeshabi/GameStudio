@@ -3,14 +3,14 @@ import type {
   ImageModel,
   ImageModelCatalog,
   ProviderSummary,
-} from "../../shared/contracts.js";
-import type { AgentRuntimeAuthStatus } from "../../shared/agent-runtimes.js";
+} from "../../shared/contracts/contracts.js";
+import type { AgentRuntimeAuthStatus } from "../../shared/agent/agent-runtimes.js";
 import {
   ImageGenerationError,
   type GeneratedImage,
   type ImageGenerationInput,
-} from "../openai-image.js";
-import { sniffImageType } from "../image-format.js";
+} from "../providers/openai/openai-image.js";
+import { sniffImageType } from "../modules/media/image-format.js";
 import {
   CodexAppServer,
   requireCodexPermissionProfile,
@@ -48,7 +48,7 @@ interface CodexImageStatus {
   message?: string;
 }
 
-/** Uses the installed CLI and its credential store, independently of conversation settings. */
+/** 使用已安装的 CLI 及其证书存储，独立于对话设置。 */
 export class CodexImageProvider {
   #statusSnapshot: CodexImageStatus = { authStatus: "unknown" };
   #statusCheckedAt = 0;
@@ -64,7 +64,7 @@ export class CodexImageProvider {
     return this.summary(enabled, true);
   }
 
-  /** Settings and onboarding must never wait for a local CLI to respond. */
+  /** 设置和登机绝不能等待本地 CLI 响应。 */
   summarySnapshot(enabled: boolean): ProviderSummary {
     if (enabled && Date.now() - this.#statusCheckedAt >= STATUS_TTL)
       void this.#refreshStatus();
@@ -72,14 +72,14 @@ export class CodexImageProvider {
   }
 
   close(): void {
-    // Ignore login discovery that finishes after daemon shutdown.
+    // 忽略守护进程关闭后完成的登录发现。
     this.#closed = true;
   }
 
   #refreshStatus(recheck = false): Promise<CodexImageStatus> {
     if (this.#closed) return Promise.resolve(this.#statusSnapshot);
     if (this.#refresh) {
-      // An explicit recheck must observe login changes after an older check.
+      // 重新检查必须看到旧的检查后登录的更改。
       return recheck
         ? this.#refresh.then(() => this.#refreshStatus(true))
         : this.#refresh;
@@ -200,17 +200,17 @@ export class CodexImageProvider {
       resolve = yes;
       reject = no;
     });
-    // Startup can fail before this promise is awaited.
+    // 启动可能失败，否则就等待这一承诺。
     void completed.catch(() => {});
     const onAbort = () => {
       reject(abort.reason);
-      // This process belongs only to this image job; stopping it also cancels startup.
+      // 此进程只属于此图像任务；停止它也会取消启动。
       void server?.stop();
     };
     abort.addEventListener("abort", onAbort, { once: true });
     try {
       abort.throwIfAborted();
-      // The macOS image sandbox may reject the Codex helper when the CLI starts through a symlink.
+      // macOS 图像沙盒可能拒绝 Codex 帮助器，当 CLI 通过一个连锁连接开始。
       const executable = process.platform === "darwin" ? connection.realPath : connection.path;
       server = new CodexAppServer(
         executable,
@@ -238,9 +238,7 @@ export class CodexImageProvider {
                     );
               void image.catch(() => {});
               images.set(item.id, image);
-              // The image is the whole result: the model's closing reply after it can wait
-              // minutes on a capacity retry, past the generation timeout, and add nothing.
-              // An image that can't be read leaves the turn's end to report the failure.
+              // 图像是整个结果：模型在能力重试后可以等待几分钟，经过一代超时，再不添加任何内容，一个无法读取的图像会让轮次的结束来报告失败。
               void image.then(resolve, () => {});
             }
             if (method === "turn/completed") {
@@ -279,7 +277,7 @@ export class CodexImageProvider {
         REQUEST_TIMEOUT,
       );
       const profile = "ohmygame-image";
-      // Windows' sandbox requires `:root` read access; `:minimal` is rejected.
+      // Windows ' 沙盒需要 `:root` 读取访问； `:minimal` 被拒绝。
       const filesystemPermissions: Record<string, unknown> =
         process.platform === "win32"
           ? { ":root": "read", ":workspace_roots": { ".": "read" } }
@@ -324,7 +322,7 @@ export class CodexImageProvider {
       finished = true;
       abort.removeEventListener("abort", onAbort);
       await server?.stop();
-      // File-only results must be read before removing temporary state.
+      // 仅文件结果在删除临时状态前必须读取。
       await Promise.allSettled(images.values());
       await folder.remove();
     }

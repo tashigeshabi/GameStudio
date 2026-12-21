@@ -1,11 +1,11 @@
 import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
 import { homedir, tmpdir } from "node:os";
 import path from "node:path";
-import { createLogRedactor } from "../src/shared/log-redaction.js";
+import { createLogRedactor } from "../src/shared/utils/log-redaction.js";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import yauzl from "yauzl";
 import { createApp } from "../src/daemon/app.js";
-import { PluginGrants } from "../src/daemon/project-plugins.js";
+import { PluginGrants } from "../src/daemon/modules/project/project-plugins.js";
 import {
   diagnosticSection,
   diagnosticsArchive,
@@ -129,7 +129,7 @@ describe("diagnostics export", () => {
       const response = await app.inject({ method: "POST", url: "/diagnostics/export" });
       const { plugins } = JSON.parse((await unzip(response.rawPayload))["system.json"]!);
       expect(plugins).toContainEqual(expect.objectContaining({ id: "ohmygame/game-studio", enabled: true, everyProject: true }));
-      // One that names the files it is for waits for a folder that has them.
+      // 一个给文件起名的，它要等待一个有它们的目录。
       expect(plugins).toContainEqual(expect.objectContaining({ id: "ohmygame/blender", enabled: true, everyProject: false }));
       expect(plugins).toContainEqual(expect.objectContaining({ id: "ohmygame/godot", enabled: true, everyProject: false }));
       expect(plugins).toContainEqual(expect.objectContaining({ id: "ohmygame/unity", enabled: true, everyProject: false }));
@@ -209,7 +209,7 @@ describe("diagnostics export", () => {
     const files = await unzip(response.rawPayload);
     expect(files["logs/daemon.log"]).toBe("service starting\n");
     const system = JSON.parse(files["system.json"]!);
-    // Keys in the test environment can configure other providers too.
+    // 测试环境中的键也可以配置其他提供者。
     expect(system.providers).toContainEqual({
       id: "meshy",
       enabled: true,

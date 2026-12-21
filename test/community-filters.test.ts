@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
-import type { CommunityGame } from "../src/shared/contracts.js";
+import type { CommunityGame } from "../src/shared/contracts/contracts.js";
 import {
   DEFAULT_COMMUNITY_FILTERS,
   filterCommunityGames,
-} from "../src/renderer/community-filters.js";
+} from "../src/renderer/pages/community/community-filters.js";
 
 const games: CommunityGame[] = [
   {

@@ -31,7 +31,7 @@ afterEach(() => {
 });
 
 async function loadAnalytics() {
-  return import("../src/renderer/analytics.js");
+  return import("../src/renderer/utils/analytics.js");
 }
 
 async function settle(): Promise<void> {

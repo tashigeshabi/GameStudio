@@ -22,7 +22,7 @@ afterEach(async () => {
   setAgentProcessSpawner(undefined);
 });
 
-/** What the adapter reported, without the streamed pieces: the shape a change to an adapter shows in review. */
+/** 适配器所报道的，没有流线片段：形状改变为适配器在回顾中显示。 */
 interface Reported {
   outcome: unknown;
   texts: string[];
@@ -105,7 +105,7 @@ describe("recorded Claude Code turns", () => {
     expect(reported.outcome).toEqual({ status: "completed" });
     expect(reported.plans).toHaveLength(1);
     expect(reported.plans[0]).toMatch(/score/i);
-    // Claude Code writes its plan file in its own folder; nothing in the project changes.
+    // Claude 代码在自己的目录中写出其计划文件；项目中没有任何变化。
     const changed = reported.tools.filter(({ name }) => name === "edit" || name === "write").map(({ args }) => String(args.path));
     expect(changed.filter((file) => file.includes("ohmygame-transcript/workspace"))).toEqual([]);
   });

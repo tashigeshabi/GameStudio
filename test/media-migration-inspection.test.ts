@@ -14,17 +14,17 @@ import { promisify } from "node:util";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { inspectMediaMigrations } from "../scripts/inspect-media-migrations.js";
 import * as model3D from "../scripts/rehearse-model3d-migration.js";
-import { snapshot } from "../src/daemon/minimax-settings-snapshot.js";
+import { snapshot } from "../src/daemon/providers/minimax/minimax-settings-snapshot.js";
 import {
   inspectMinimaxMigration,
   proposeMinimaxSettings,
-} from "../src/daemon/minimax-migration-settings.js";
+} from "../src/daemon/providers/minimax/minimax-migration-settings.js";
 import {
   prepareSettingsTransaction,
   resumeSettingsTransaction,
   commitSettingsTransaction,
   SETTINGS_TRANSACTION_BACKUP,
-} from "../src/daemon/minimax-settings-transaction.js";
+} from "../src/daemon/providers/minimax/minimax-settings-transaction.js";
 
 const secret = "secret-must-never-appear-in-a-migration-report";
 const directories: string[] = [];
@@ -153,7 +153,7 @@ describe("combined media migration preflight", () => {
     await prepareSettingsTransaction(directory, original, changes);
     await resumeSettingsTransaction(directory);
     await commitSettingsTransaction(directory);
-    // Removing the installed plugin or resetting its settings does not undo ownership.
+    // 删除已安装的插件或重设其设置不会取消所有者。
     await rm(path.join(directory, "plugin-store/configuration.json"));
     const before = await bytes(directory);
     const report = await inspectMediaMigrations(directory);

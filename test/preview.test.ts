@@ -9,12 +9,12 @@ import {
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { isPreviewSourceChange, PreviewManager } from "../src/daemon/preview.js";
-import type { ProjectState } from "../src/shared/contracts.js";
-import { RuntimeEventBus } from "../src/shared/events.js";
-import * as projects from "../src/daemon/projects.js";
+import { isPreviewSourceChange, PreviewManager } from "../src/daemon/modules/preview/preview.js";
+import type { ProjectState } from "../src/shared/contracts/contracts.js";
+import { RuntimeEventBus } from "../src/shared/contracts/events.js";
+import * as projects from "../src/daemon/modules/project/project.service.js";
 
-// npm must launch the fixture's Node process before the first HTTP probe can succeed.
+// 首次 HTTP 探测成功前，npm 必须先启动测试用的 Node 进程。
 const processReadiness = { readinessTimeoutMs: 10_000 };
 const managers: PreviewManager[] = [];
 
@@ -61,7 +61,7 @@ describe("PreviewManager", () => {
     expect(project.preview.logs).toContain("Exporting the web build");
     expect(url).not.toContain("game.html");
     expect(await (await fetch(url)).text()).toContain("built game");
-    // Its package scripts never ran.
+    // 它的软件包脚本从未运行过。
     await expect(readFile(path.join(workspacePath, "server.pid"))).rejects.toThrow();
   });
 
@@ -177,8 +177,7 @@ describe("PreviewManager", () => {
       vi.stubEnv("PATH", `${bin}${path.delimiter}${process.env.PATH}`);
       const project = createProject(workspacePath);
       const events = new RuntimeEventBus();
-      // A readiness timeout well beyond process startup under parallel load
-      // shows that the failure, not the timeout, ended the start.
+      // 并行负载下，准备时间远超出进程启动，这表明失败而不是超时结束启动。
       const manager = new PreviewManager(events, { readinessTimeoutMs: 10_000 });
       managers.push(manager);
       const before = Date.now();
@@ -214,9 +213,9 @@ describe("PreviewManager", () => {
     managers.push(manager);
     const url = await manager.start(project);
     await fetch(`${url}/crash`).catch(() => {});
-    // The npm wrapper may report the child's exit after the default 1s window on Windows.
+    // npm 包装器可以在 Windows 上的默认 1s 窗口后报告孩子退出。
     await vi.waitFor(() => expect(project.preview.status).toBe("error"), { timeout: processReadiness.readinessTimeoutMs });
-    // Let the log debounce expire: the failure snapshot must consume its pending flush.
+    // 让日志解析过期：失败快照必须消耗其待冲的冲浪。
     await new Promise((resolve) => setTimeout(resolve, 300));
     expect(project.preview.logs).toContain("preview is exiting");
     expect(
@@ -502,8 +501,7 @@ describe("PreviewManager", () => {
   it("cleans up the process when readiness fails", async () => {
     const workspacePath = await createWorkspace(true);
     const project = createProject(workspacePath);
-    // Give npm the same launch budget as successful process fixtures. The
-    // non-listening server must actually start before we can assert its cleanup.
+    // 给 npm 同样的启动预算，与成功的进程定点器相同。不输入服务器必须实际启动，才能确认它的清理。
     const manager = new PreviewManager(new RuntimeEventBus(), processReadiness);
     managers.push(manager);
 
@@ -648,7 +646,7 @@ describe("preview source changes", () => {
     for (const file of ["index.html", "src/main.js", "src/canvas/renderer.ts", "canvas/game.js", "canvas/levels/one.json", "canvas/editor/index.html", "canvas/editor/game.js", "canvas/boards/game.ts", "canvas/boards/level/one.json", "assets/hero.png", "src\\style.css"]) {
       expect(isPreviewSourceChange(file), file).toBe(true);
     }
-    // Tuned values reach the running game without restarting it.
+    // 已训练的值到达运行中的游戏而不重新启动它。
     for (const file of ["tuning.json", "public/tuning.json", "public\\tuning.json"])
       expect(isPreviewSourceChange(file), file).toBe(false);
     expect(isPreviewSourceChange("levels/tuning.json")).toBe(true);

@@ -2,13 +2,13 @@
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { CanvasMarkdown } from "../src/renderer/canvas-document-node.js";
-import { MarkdownContent } from "../src/renderer/markdown-content.js";
-import * as api from "../src/renderer/api.js";
-import type { CanvasMarkdownDocument } from "../src/shared/canvas-document.js";
-import { DesignDocumentPanel } from "../src/renderer/design-document-panel.js";
-import { useCanvasDocuments, type CanvasDocumentsState } from "../src/renderer/use-canvas-documents.js";
-import * as canvasApi from "../src/renderer/canvas-api.js";
+import { CanvasMarkdown } from "../src/renderer/features/canvas/canvas-document-node.js";
+import { MarkdownContent } from "../src/renderer/components/markdown-content.js";
+import * as api from "../src/renderer/api/api.js";
+import type { CanvasMarkdownDocument } from "../src/shared/canvas/canvas-document.js";
+import { DesignDocumentPanel } from "../src/renderer/features/workspace/design-document-panel.js";
+import { useCanvasDocuments, type CanvasDocumentsState } from "../src/renderer/hooks/use-canvas-documents.js";
+import * as canvasApi from "../src/renderer/features/canvas/canvas-api.js";
 
 const canvasDocument: CanvasMarkdownDocument = {
   id: "rules",

@@ -1,11 +1,11 @@
 import net from "node:net";
 import { afterEach, describe, expect, it } from "vitest";
-import { socksDestination, SwitchableProxy } from "../src/desktop/playtest-network.js";
+import { socksDestination, SwitchableProxy } from "../src/desktop/windows/playtest-network.js";
 
 const closers: (() => void)[] = [];
 afterEach(() => { for (const close of closers.splice(0)) close(); });
 
-/** An echo server standing in for the game's. */
+/** 游戏的回声服务器。 */
 async function echoServer(): Promise<{ port: number; sockets: Set<net.Socket> }> {
   const sockets = new Set<net.Socket>();
   const server = net.createServer((socket) => {
@@ -19,7 +19,7 @@ async function echoServer(): Promise<{ port: number; sockets: Set<net.Socket> }>
   return { port: (server.address() as net.AddressInfo).port, sockets };
 }
 
-/** Connects through the proxy as Chromium does, and returns the socket once the tunnel is up, or the reply code it got. */
+/** 通过代理连接到Chrimium，一旦隧道打开，或它得到的回复代码返回套接字。 */
 function tunnel(proxyPort: number, port: number): Promise<{ socket: net.Socket; reply: number }> {
   return new Promise((resolve, reject) => {
     const socket = net.connect(proxyPort, "127.0.0.1");
@@ -57,7 +57,7 @@ describe("a playtest window's proxy", () => {
     const closed = new Promise((resolve) => socket.once("close", resolve));
     proxy.setOnline(false);
     await closed;
-    // The game's server sees its end go too, as when a player's network drops.
+    // 游戏服务器也看到它的结束，就像玩家的网络下降一样。
     await expect.poll(() => server.sockets.size).toBe(0);
     await expect(tunnel(port, server.port)).rejects.toThrow();
 
@@ -88,7 +88,7 @@ describe("SOCKS5 requests", () => {
     ipv6.writeUInt16BE(1, 18);
     ipv6.writeUInt16BE(443, 20);
     expect(socksDestination(ipv6)).toEqual({ host: "0:0:0:0:0:0:0:1", port: 443 });
-    // Anything but CONNECT, such as BIND, isn't taken.
+    // 除了 CONNECT，如 BIND，其它东西都不被带走。
     expect(socksDestination(Buffer.from([5, 2, 0, 1, 127, 0, 0, 1, 0, 80]))).toBeUndefined();
   });
 });

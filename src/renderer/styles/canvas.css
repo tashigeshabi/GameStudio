@@ -1,6 +1,6 @@
-/* The light grey ramp peaks at white, so surface-raised there is an inset fill
-   for controls inside a white card, darker than the canvas behind it. Frames
-   on the canvas are white instead. */
+/*
+ * 浅灰色坡顶为白色，所以表面提升后，在白色卡片内有一个控制器的插座，比后面的画布更暗，画布上的框架是白色的。
+ */
 :root[data-appearance="light"] .viewer-pane.canvas-pane {
   --canvas-grid: var(--color-grid-dot);
   --canvas-edge-color: var(--color-text-tertiary);
@@ -62,28 +62,28 @@
   );
 }
 
-/* A canvas loading or failed shows a panel's state on a panel's background. */
+/* 画布加载或失败，显示面板在面板背景上的状态。 */
 .canvas-state {
   display: flex;
   height: 100%;
   background: var(--color-surface);
 }
 
-/* A node's chrome stays the same size on screen at every zoom: its label, the
-   hairline and corners of its frame, the selection ring, and its handles. Only
-   what it shows scales. EditorCanvas sets --canvas-zoom; the corners give way
-   below half size so small nodes don't turn round. */
+/*
+ * 节点的染色体在屏幕上每个缩放时都保持相同的尺寸：它的标签，其框的发线和角，选择环，以及手柄。只有显示大小的。 EditorCanvas 设置 --canvas-zoom；角让在半径以下，所以小节点不会轮次。
+ */
 .canvas-flow {
   --canvas-px: calc(1px / var(--canvas-zoom, 1));
   --canvas-node-radius: calc(var(--radius-lg) / max(var(--canvas-zoom, 1), 0.5));
   --canvas-chrome-scale: calc(1 / var(--canvas-zoom, 1));
 }
 
-/* Zoomed far out, labels drawn at screen size would cover the nodes next to
-   them; the selected node keeps its label. */
-/* What kind a node is and its size sit after the title and give way to it:
-   a tag that doesn't fit wraps onto a hidden second line, whole, rather than
-   being cut. The empty first item holds the visible line at the label's height. */
+/*
+ * 放大得很远，以屏幕大小绘制的标签将覆盖旁边的节点；选定的节点保留其标签。
+ */
+/*
+ * 节点是什么，它的大小在标题之后坐落在标题之后，让位：一个标签不能将包在隐藏的第二行上，而是整条，而不是被剪切。空的第一个项目在标签的高度上保持可见的线条。
+ */
 .canvas-node-meta {
   display: flex;
   flex: 0 1000 auto;
@@ -125,7 +125,7 @@
   border-color: var(--color-border-strong);
 }
 
-/* A selected node is ringed in the accent, two pixels on screen. */
+/* 一个选定的节点在重音中环绕，屏幕上有两个像素。 */
 .canvas-node.is-selected {
   border-color: var(--color-accent);
   box-shadow: 0 0 0 var(--canvas-px, 1px) var(--color-accent);
@@ -271,8 +271,9 @@
   background: var(--color-text-tertiary);
 }
 
-/* Scaled about its centre, so React Flow still finds it where it measured it.
-   A canvas port sizes itself for the zoom already. */
+/*
+ * 缩放到它的中心，所以 React 流仍然能找到它测量它的地方。画布端口大小已经可以显示缩放了。
+ */
 .canvas-node .react-flow__handle:not(.canvas-port) {
   scale: var(--canvas-chrome-scale, 1);
 }
@@ -282,7 +283,7 @@
   background: var(--color-accent);
 }
 
-/* Keep preview anchors stable even when React Flow's styles load after ours. */
+/* 保持预览锚点稳定，即使 React Flow的样式在我们的后加载。 */
 .canvas-node > .canvas-media-input-handle,
 .canvas-node > .canvas-media-output-handle {
   top: calc(var(--canvas-card-title-height, 28px) + var(--canvas-media-height, 280px) / 2);
@@ -415,8 +416,9 @@
   opacity: 0.45;
 }
 
-/* A node's label sits above its content: its category mark, its title, and
-   on the right what kind it is. */
+/*
+ * 一个节点的标签坐落在其内容之上：它的分类标记，标题，以及右边的是什么类型。
+ */
 .canvas-media-node-label {
   display: flex;
   height: var(--canvas-card-title-height, 28px);
@@ -428,9 +430,9 @@
   font-weight: var(--weight-regular);
 }
 
-/* A label above a node's frame is drawn at
-   screen size, standing on the frame and as wide as it, so a long title is cut
-   at the frame's edge. */
+/*
+ * 节点框上方的标签以屏幕大小绘制，站在框上并宽到其边，因此在框边切一个长标题。
+ */
 :is(.canvas-media-node, .design-document-node) > .canvas-node-label {
   width: calc(100% * var(--canvas-zoom, 1));
   transform-origin: left bottom;
@@ -615,7 +617,7 @@
   opacity: 0.4;
 }
 
-/* A plugin's node: one row and port per input, then its output. */
+/* 一个插件的节点：每输入一个行和端口，然后输出。 */
 .canvas-plugin-node {
   width: 320px;
   overflow: visible;
@@ -1031,8 +1033,9 @@
   transition-duration: 60ms;
 }
 
-/* A chip that wraps a select (duration, voice, speed) shows the select's
-   keyboard focus, which the select itself can't draw. */
+/*
+ * 包装一个选择（期限，语音，速度）的芯片，显示选择的键盘焦点，选择本身无法绘制。
+ */
 .canvas-chip:has(> select:focus-visible) {
   outline: 2px solid var(--color-focus);
   outline-offset: 2px;
@@ -1255,7 +1258,7 @@
   app-region: no-drag;
 }
 
-/* A picker dialog: the Dialog look, with a search row and a grid that scrolls. */
+/* 拾取器对话框：对话框外观，有搜索行和滚动网格。 */
 .canvas-video-picker {
   display: grid;
   width: min(720px, 100%);
@@ -1323,7 +1326,7 @@
 .canvas-animation-picker {
   width: min(880px, 100%);
   max-height: min(760px, calc(100dvh - 48px));
-  /* Without a bounded column, the footer's chip row widens the grid past the dialog and clips its right edge. */
+  /* 没有了边框，脚印的芯片行会拓宽通过对话框的网格，并剪断其右边缘。 */
   grid-template-columns: minmax(0, 1fr);
   grid-template-rows: auto auto auto minmax(0, 1fr) auto;
 }
@@ -1640,7 +1643,7 @@
   }
 }
 
-/* Outrank React Flow's .react-flow__pane.draggable/.selection, which load after ours. */
+/* 排在 React Flow的。 react-flow__pane.draggable /.setition，它加载我们之后的加载。 */
 .canvas-flow.canvas-flow-pointer .react-flow__pane {
   cursor: default;
 }
@@ -1649,7 +1652,7 @@
   cursor: grab;
 }
 
-/* Let the hand tool drag through the group selection and connection handles. */
+/* 让手工具拖动通过组选择和连接处理。 */
 .canvas-flow.canvas-flow-pan .react-flow__nodesselection-rect,
 .canvas-flow.canvas-flow-pan .react-flow__handle {
   pointer-events: none;
@@ -1671,7 +1674,7 @@
   cursor: grabbing;
 }
 
-/* A single marquee node stays clickable; the overlay is for moving groups. */
+/* 一个单一的marquee节点仍然可以点击；覆盖是用于移动组。 */
 .canvas-surface.has-single-selection .react-flow__nodesselection {
   display: none;
 }
@@ -1681,8 +1684,8 @@
   cursor: grabbing;
 }
 
-/* The tools and the zoom float over the board in one bar. */
-/* An empty canvas's hint, in its middle; clicks and drops pass through to the canvas. */
+/* 工具和放大器在一个栏杆上浮在板子上。 */
+/* 空画布的提示，位于其中间；点击和下降通过到画布中。 */
 .canvas-flow-empty {
   position: absolute;
   inset: 0;
@@ -1973,7 +1976,7 @@
   app-region: no-drag;
 }
 
-/* The shell is a ui-dialog; this sets its width. */
+/* 壳体是一个ui-dialog；这个设置它的宽度。 */
 .asset-media-tool-dialog {
   width: min(480px, 100%);
   max-height: min(820px, calc(100dvh - 40px));

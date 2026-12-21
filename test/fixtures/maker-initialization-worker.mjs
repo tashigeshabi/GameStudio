@@ -1,5 +1,4 @@
-// Hold the identity rename until the failing CLI has exited. Its caller must
-// still be waiting, so retry/cleanup cannot race the outstanding receipt write.
+// 将身份重命名保存到失败的 CLI 退出。它的呼叫者必须仍在等待，因此 retry/cleanup 无法与未完成的收件写入进行比赛。
 import assert from "node:assert/strict";
 import fs from "node:fs/promises";
 import childProcess from "node:child_process";

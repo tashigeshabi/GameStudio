@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { applyDiscoveredLanguageFields, initialCustomThinkingLevelMap, invalidateCustomModelCapabilities, mergeDiscoveredProviderModels, modelError } from "../src/renderer/custom-provider-models.js";
-import { AGENT_REASONING_LEVELS, type CustomProviderModel } from "../src/shared/contracts.js";
-import { supportedReasoningLevels } from "../src/shared/reasoning.js";
-import { defaultImageSettings, defaultVideoSettings } from "../src/shared/custom-models.js";
+import { applyDiscoveredLanguageFields, initialCustomThinkingLevelMap, invalidateCustomModelCapabilities, mergeDiscoveredProviderModels, modelError } from "../src/renderer/features/model/custom-provider-models.js";
+import { AGENT_REASONING_LEVELS, type CustomProviderModel } from "../src/shared/contracts/contracts.js";
+import { supportedReasoningLevels } from "../src/shared/agent/reasoning.js";
+import { defaultImageSettings, defaultVideoSettings } from "../src/shared/media/custom-models.js";
 
 const model: CustomProviderModel = { id: "model", name: "My renamed model", api: "openai-completions", contextWindow: 32_000, maxTokens: 4_000, reasoning: false, supportsImages: true, thinkingLevelMap: { max: "ultra" } };
 

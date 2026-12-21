@@ -1,16 +1,13 @@
 import { MATCH_BOARD_PREFIX, type LeaderboardEntry, type LeaderboardOrder, type PlayerScore, type SaveRecord, type SaveSummary } from "@ohmygame/game-sdk/cloud-protocol";
 
 /**
- * Where the game service keeps cloud saves and leaderboards. Player IDs are the service's
- * own, "account:<id>" or "guest:<id>". MemoryGameDataStore serves local development and
- * PostgresGameDataStore a hosted service; a self-hosted service may supply its own.
+ * 游戏服务保存云存储和领导板的地方，玩家 IDs 是服务自己的，"账号：<id>或"客人：<id>"。 MemoryGameDataStore 服务于本地开发， PostgresGameDataStore 服务于主机服务；自办服务可能提供自己的服务。
  */
 export interface ServerStore {
   getSave(gameId: string, playerId: string, key: string): Promise<SaveRecord | undefined>;
   listSaves(gameId: string, playerId: string): Promise<SaveSummary[]>;
   /**
-   * Writes a save. value is its JSON. Throws QuotaError when the player already keeps
-   * maxKeys other keys, and ConflictError when ifVersion is not the current version.
+   * 写入保存.值是它的 JSON。当玩家已经保留了 maxKeys 其他键时，丢掉 QuotaError，当 ifVersion 不是当前版本时，丢掉 ConflictError。
    */
   putSave(
     gameId: string,
@@ -21,8 +18,7 @@ export interface ServerStore {
   ): Promise<SaveRecord>;
   deleteSave(gameId: string, playerId: string, key: string): Promise<boolean>;
   /**
-   * Keeps the player's best score on a board. The board takes the order of its first
-   * score, "desc" when it names none; a later score naming another order throws ConflictError.
+   * 将玩家的最佳分数保留在棋盘上。棋盘在命名无时按其第一个分数“desc”的顺序进行；后一个分数则命名另一个顺序，投出 ConflictError。
    */
   submitScore(
     gameId: string,
@@ -30,26 +26,23 @@ export interface ServerStore {
     score: { playerId: string; name: string; value: number; public: boolean; order?: LeaderboardOrder; now: number },
   ): Promise<{ improved: boolean }>;
   /**
-   * Adds delta to the player's score on a board that counts up, such as wins, which the
-   * service keeps for rules it trusts. The board ranks higher scores first.
+   * 在计算得分的棋盘上将三角洲加到玩家的分数中，比如胜负，服务为它所信任的规则而保留，棋盘将更高的分数排在首位。
    */
   addScore(
     gameId: string,
     board: string,
     score: { playerId: string; name: string; delta: number; public: boolean; now: number },
   ): Promise<void>;
-  /** Public entries from rank offset + 1, best first; ties go to the earlier score. */
+  /** 排名中公开的参赛者为+1，最好先；领带则会比分提前。 */
   topScores(gameId: string, board: string, limit: number, offset: number): Promise<LeaderboardEntry[]>;
-  /** The player's best, ranked among public entries. */
+  /** 玩家最优秀，排名在公开条目中。 */
   playerScore(gameId: string, board: string, playerId: string): Promise<PlayerScore | undefined>;
-  /** Records that the player used the game, for pruning. */
+  /** 记录玩家使用游戏，用于打压。 */
   touch(gameId: string, playerId: string, now: number): Promise<void>;
   /**
-   * Gives a guest's saves and scores in one game to an account, when the guest signs in.
-   * A save the account already has stays the account's, and saves past maxKeys stay with
-   * the guest, who can still read them; on a board the account keeps the better score, or
-   * the sum on a board of match results, now public under its name. Only what moved leaves
-   * the guest.
+   * 将嘉宾的储蓄和得分分分一局交给一个账户，当嘉宾签入。
+   * 存账已经保留了账户的，并保存过去 maxKeys 的留守者，仍可看；在一张板上，账户保存的分数更好，或者在匹配结果的板上的总和，现在以它的名义公开。
+   * 惟动之物留客。
    */
   mergeGuest(
     gameId: string,
@@ -57,16 +50,15 @@ export interface ServerStore {
     account: { playerId: string; name: string },
     options: { maxKeys: number; now: number },
   ): Promise<GuestMerge>;
-  /** Removes every save and score of the player, in every game. */
+  /** 在每个游戏中移除玩家的每个保存和分数。 */
   deletePlayer(playerId: string): Promise<void>;
-  /** Removes the data of guests and of accounts that have not used a game since these times. */
+  /** 删除自此以后没有使用过游戏的来宾和账户数据。 */
   prune(before: { guest: number; account: number }): Promise<void>;
   close(): Promise<void>;
 }
 
 /**
- * What mergeGuest gave the account: saves it took over and boards it took a score from, and
- * the keys of the saves that stayed with the guest, sorted.
+ * mergeGuest 给出的账户：保存它接管了它并从它那里取一个分数的板，和留在客人身边的保存键，排序。
  */
 export interface GuestMerge {
   saves: number;
@@ -90,7 +82,7 @@ interface MemoryScore {
   public: boolean;
 }
 
-/** Kept in the process: for local development and tests. */
+/** 坚持进取：为地方发展和试验。 */
 export class MemoryGameDataStore implements ServerStore {
   private readonly saves = new Map<string, Map<string, SaveRecord & { bytes: number }>>();
   private readonly boards = new Map<string, { order: LeaderboardOrder; scores: Map<string, MemoryScore> }>();
@@ -200,7 +192,7 @@ export class MemoryGameDataStore implements ServerStore {
       scores.delete(guestId);
       merged.scores++;
     }
-    // A guest who kept saves is still pruned by when they last played.
+    // 保持保存的客人在最后一次演奏时仍然被挤压。
     if (!merged.kept.length) this.seen.delete(slot(gameId, guestId));
     return merged;
   }
@@ -220,7 +212,7 @@ export class MemoryGameDataStore implements ServerStore {
   }
   async close() {}
 
-  /** Everything kept for a game, for the local viewer: boards best first, and who has saves. */
+  /** 万物保存于游戏，为当地观众：板子最好先，谁有省。 */
   describe(gameId: string): {
     boards: { board: string; order: LeaderboardOrder; entries: { playerId: string; name: string; score: number; public: boolean }[] }[];
     saves: { playerId: string; keys: string[] }[];
@@ -242,7 +234,7 @@ export class MemoryGameDataStore implements ServerStore {
   }
 }
 
-/** Save keys in code-unit order, as Postgres sorts them with COLLATE "C", so both stores move the same ones. */
+/** 以代码单元顺序保存键，因为Postgres将其与 COLLATE "C"排序，所以两个存储器都会移动相同的键。 */
 function compareKeys(left: string, right: string): number {
   return left < right ? -1 : left > right ? 1 : 0;
 }
@@ -256,7 +248,7 @@ function compare(order: LeaderboardOrder, left: { score: number; at: number }, r
   if (left.score !== right.score) return better(order, left.score, right.score) ? -1 : 1;
   return left.at - right.at;
 }
-/** Games see a player by their OhMyGame account ID. */
+/** 游戏通过他们的 OhMyGame 账户 ID 看到玩家。 */
 export function publicPlayerId(playerId: string): string {
   return playerId.startsWith("account:") ? playerId.slice("account:".length) : playerId;
 }

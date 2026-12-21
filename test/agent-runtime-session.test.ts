@@ -1,9 +1,9 @@
 import { SessionManager } from "@earendil-works/pi-coding-agent";
 import { describe, expect, it, vi } from "vitest";
-import { AgentManager, conversationItems } from "../src/daemon/agent.js";
-import { projectPiToolNames } from "../src/daemon/agent-tools.js";
-import { CHECKPOINT_ENTRY } from "../src/daemon/checkpoint-extension.js";
-import type { StoredConversation } from "../src/daemon/conversations.js";
+import { AgentManager, conversationItems } from "../src/daemon/modules/agent/agent.js";
+import { projectPiToolNames } from "../src/daemon/modules/agent/agent-tools.js";
+import { CHECKPOINT_ENTRY } from "../src/daemon/modules/history/checkpoint-extension.js";
+import type { StoredConversation } from "../src/daemon/modules/chat/conversations.js";
 import {
   NATIVE_SESSION_ENTRY,
   NATIVE_USAGE_ENTRY,
@@ -21,8 +21,8 @@ import type {
   ProjectState,
   RuntimeEvent,
   ThreadItem,
-} from "../src/shared/contracts.js";
-import { RuntimeEventBus } from "../src/shared/events.js";
+} from "../src/shared/contracts/contracts.js";
+import { RuntimeEventBus } from "../src/shared/contracts/events.js";
 
 type Script = (
   input: NativeTurnInput,
@@ -30,7 +30,7 @@ type Script = (
   signal: AbortSignal,
 ) => Promise<NativeTurnOutcome>;
 
-/** A protocol adapter that plays a script for each turn and records what it was given. */
+/** 一个协议适配器，为每个轮次播放一个脚本，并记录它给出的东西。 */
 class ScriptedDriver implements NativeDriver {
   readonly inputs: NativeTurnInput[] = [];
   disposed = false;
@@ -55,12 +55,12 @@ class ScriptedDriver implements NativeDriver {
     sink.compaction("start");
     sink.compaction("end", { summary: "compacted" });
   }
-  /** Background work the agent reports, which keeps an idle process alive. */
+  /** 背景工作智能体报告，这让一个闲置的过程保持活力。 */
   background = false;
   hasBackgroundWork(): boolean {
     return this.background;
   }
-  /** Starts a turn of the agent's own, as Codex does when its background work ends; true if the session took it. */
+  /** 开始智能体的自转，如 Codex 结束背景工作时所做的； true 如果会话所占用的。 */
   startAgentTurn?: () => boolean;
   agentScript?: (sink: NativeTurnSink, signal: AbortSignal) => Promise<NativeTurnOutcome>;
   onAgentTurn(handler: (() => boolean) | undefined): void {
@@ -219,7 +219,7 @@ describe("coding agent sessions", () => {
       await vi.waitFor(() => expect(manager.isProjectBusy(project.id)).toBe(false));
       expect(driver.inputs.map((input) => input.text)).toEqual(["Start the worker", "Next"]);
       expect(started().map((event) => event.data.prompt)).toEqual(["Start the worker", "", "Next"]);
-      // On reload the turn stands apart from the one before it, with no message of the person's.
+      // 重新装填时，轮次处与前轮次处隔开，没有发人的信息。
       const turns = new Map<string, ThreadItem[]>();
       for (const item of items(sessionManager)) turns.set(item.turnId, [...turns.get(item.turnId) ?? [], item]);
       expect([...turns.values()].map((turn) => turn.map((item) => item.type === "userMessage" ? `user:${item.text}` : item.type === "agentMessage" ? `agent:${item.text}` : item.type))).toEqual([
@@ -476,7 +476,7 @@ describe("coding agent sessions", () => {
     await expect(session.compact()).rejects.toThrow("Send a message first");
     expect(drivers.every((driver) => driver.compactions === 0)).toBe(true);
     expect(latestNativeSession(sm.getBranch(), "claude-code-cli", "work")).toBeUndefined();
-    // The next message carries the chat to this account; compacting it is then allowed.
+    // 下一个消息将聊天带入此账户；然后将其压缩为允许的。
     await session.prompt("continue");
     expect(drivers.at(-1)!.inputs[0]!.text).toContain("keep the original requirement");
     await session.compact();
@@ -502,7 +502,7 @@ describe("coding agent sessions", () => {
     expect(drivers[1]!.resume).toBe("native-1");
     await session.prompt("second request");
     expect(drivers[0]!.inputs).toHaveLength(1);
-    // The resumed CLI keeps its context, so the message is not wrapped in a handoff.
+    // 恢复的 CLI 保持了上下文，因此消息没有被包在交割中。
     expect(drivers[1]!.inputs.map((input) => input.text)).toEqual([
       "second request",
     ]);
@@ -750,7 +750,7 @@ describe("coding agent sessions", () => {
       };
     const stop = async (session: NativeCodingSession, prompt: string, id = "native-1") => {
       const run = session.prompt(prompt);
-      // Stop only once the agent has named its session: a fixed delay raced a slow runner.
+      // 仅在智能体指定会话时停止：固定延迟会跑慢。
       await vi.waitFor(() =>
         expect(
           session.sessionManager.getBranch().some(
@@ -887,8 +887,7 @@ describe("coding agent sessions", () => {
       const run = session.prompt("first");
       await vi.waitFor(() => expect(drivers[0]!.inputs).toHaveLength(1));
       drivers[0]!.slowDispose = () => new Promise((resolve) => setTimeout(resolve, 60));
-      // Cancelling a turn calls abort twice; the second one times out while the
-      // first is still closing the old driver.
+      // 取消转盘两次呼叫中止；第二次结束，而第一次仍在关闭旧驱动程序。
       const first = session.abort();
       await new Promise((resolve) => setTimeout(resolve, 15));
       await Promise.all([first, session.abort(), run]);
@@ -1017,7 +1016,7 @@ describe("coding agent sessions", () => {
       text: "Done",
       status: "completed",
     });
-    // What the turn spent is kept apart from the messages, for Settings → Usage.
+    // 所花费的轮次时间与消息相隔，用于设置 ~ 用法。
     expect(
       sessionManager
         .getEntries()
@@ -1038,7 +1037,7 @@ describe("coding agent sessions", () => {
         at: expect.any(Number),
       },
     ]);
-    // The checkpoint is taken before the message is stored, as Pi's checkpoint extension does.
+    // 检查点在信息存储前被取下，就像 Pi 的检查点扩展一样。
     const branch = sessionManager.getBranch();
     const checkpoint = branch.findIndex(
       (entry) =>
@@ -1103,8 +1102,7 @@ describe("coding agent sessions", () => {
     await expect.poll(() => drivers[0]?.inputs.length).toBe(1);
     const queued = manager.prompt(project, conversation, "two");
     expect(queued.queued).toBe(true);
-    // Admission reads project context asynchronously; finish it while the
-    // first turn is still held so this actually exercises the same-run queue.
+    // 输入读取项目上下文是同步的；在第一个轮次时完成它，因此这个实际练习的是相同的运行队列。
     await queued.result;
     release();
     await run.result;
@@ -1135,7 +1133,7 @@ describe("coding agent sessions", () => {
       },
     ]);
     const run = manager.prompt(project, conversation, "go");
-    // Stop only once the agent has spoken: a fixed delay raced a slow runner.
+    // 仅在智能体发言后停止：固定延迟会跑慢跑。
     await said;
     await manager.cancel(project.id, conversation.summary.id, run.turnId);
     await expect(run.result).resolves.toBe("cancelled");
@@ -1174,7 +1172,7 @@ describe("coding agent sessions", () => {
             { callId: "call-1" },
           ),
         );
-        // The agent asks again only when its own rules say so; OhMyGame keeps no grants.
+        // 智能体只有在自己的规则说出时才会再次问； OhMyGame 没有赠款。
         decisions.push(
           await sink.requestApproval(
             { kind: "command", tool: "Bash", command: "rm -rf build" },
@@ -1228,7 +1226,7 @@ describe("coding agent sessions", () => {
       "allow-always",
     );
     const second = await next();
-    // Without the agent's offer, the request can only be allowed once.
+    // 没有智能体的报价，请求只能被允许一次。
     expect(() =>
       manager.answerApproval(
         project.id,
@@ -1305,7 +1303,7 @@ describe("coding agent sessions", () => {
     );
     await manager.prompt(project, conversation, "make hello").result;
     await manager.prompt(project, conversation, "again").result;
-    // Editing the first message goes back to before the native session began.
+    // 编辑第一个消息会回到本地会话开始前。
     const first = sessionManager
       .getBranch()
       .find(
@@ -1350,7 +1348,7 @@ describe("coding agent sessions", () => {
       runtime: "codex-cli",
       sessionId: "codex-1",
     });
-    // Codex held the conversation since; Claude Code's session has not seen that.
+    // Codex 自此一直保持对话； Claude 代码的会话没有看到。
     expect(
       latestNativeSession(sessionManager.getBranch(), "claude-code-cli"),
     ).toBeUndefined();
@@ -1369,16 +1367,16 @@ describe("coding agent sessions", () => {
     ]);
     await manager.prompt(project, conversation, "plan it", [], [], "planning")
       .result;
-    // The turn is read-only, and the agent gets only the person's message: it plans in its own mode.
+    // 轮次只读，智能体只获得人物的讯息：它以自己的模式进行规划。
     expect(drivers[0]!.inputs[0]).toMatchObject({ readOnly: true, text: "plan it" });
     const stored = items(sessionManager);
     expect(stored.filter((item) => item.type === "proposedPlan")).toEqual([
       expect.objectContaining({ markdown: "# Boss fight\n1. Add the boss" }),
     ]);
     expect(stored.flatMap((item) => item.type === "userMessage" ? [item.text] : [])).toEqual(["plan it"]);
-    // Another agent that takes the conversation over hears the plan too.
+    // 另一位接过话的探员也听到计划。
     expect(handoffSummary(sessionManager.getBranch())).toContain("Proposed plan: # Boss fight\n1. Add the boss");
-    // The conversation shows it as it arrives.
+    // 谈话显示它到达时。
     expect(received.flatMap((event) => event.type === "item.completed" && event.data.item.type === "proposedPlan" ? [event.data.item.markdown] : []))
       .toEqual(["# Boss fight\n1. Add the boss"]);
   });
@@ -1402,7 +1400,7 @@ it("hands the agent the Skills a message names, leaving the message as written",
   expect(driver.inputs.map(({ text, skills, projectSkills }) => ({ text, skills, projectSkills }))).toEqual([
     { text: "Use $map-design, then $review. It costs $5 and $unknown", skills: ["map-design", "review"], projectSkills: undefined },
     { text: "No Skills here", skills: undefined, projectSkills: undefined },
-    // The project's own go apart, for the agent to start as it reads them.
+    // 计划本身就分道扬镳智能体从读到它们开始。
     { text: "$start with $review", skills: ["review"], projectSkills: [{ name: "start", description: "", file: "/game/.codex/skills/start/SKILL.md", userOnly: false }] },
   ]);
 });

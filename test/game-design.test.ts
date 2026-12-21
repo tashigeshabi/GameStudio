@@ -1,27 +1,27 @@
-import { canvasImagePresetPrompt } from "../src/shared/canvas-image-presets.js";
+import { canvasImagePresetPrompt } from "../src/shared/canvas/canvas-image-presets.js";
 import { lstat, mkdir, mkdtemp, readFile, readdir, rename, rm, symlink, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createApp } from "../src/daemon/app.js";
-import { CanvasStore, readCanvasDocument, removeCanvasAssetReferences } from "../src/daemon/canvas-workspace.js";
-import { canvasViewStorage } from "../src/daemon/canvas-views.js";
-import { inspectMediaJobs, pruneMediaJobs, readMediaJobs, writeMediaJob, type StoredJob } from "../src/daemon/media-jobs.js";
-import { ProjectManager } from "../src/daemon/projects.js";
-import { ProjectWrites } from "../src/daemon/project-writes.js";
-import { ToolRunner } from "../src/daemon/tools.js";
-import { createCanvasWatches } from "../src/daemon/canvas-watch.js";
-import { checkCanvasWorkspace } from "../src/daemon/canvas-check.js";
-import { projectToolMedia } from "../src/daemon/canvas-assets.js";
-import { readProjectAssets } from "../src/daemon/project-assets.js";
-import { CANCEL_GENERATION, createAgentTools } from "../src/daemon/agent-tools.js";
-import { ImageGenerationError, type ImageGenerator } from "../src/daemon/openai-image.js";
+import { CanvasStore, readCanvasDocument, removeCanvasAssetReferences } from "../src/daemon/modules/canvas/canvas-workspace.js";
+import { canvasViewStorage } from "../src/daemon/modules/canvas/canvas-views.js";
+import { inspectMediaJobs, pruneMediaJobs, readMediaJobs, writeMediaJob, type StoredJob } from "../src/daemon/modules/media/media-jobs.js";
+import { ProjectManager } from "../src/daemon/modules/project/project.service.js";
+import { ProjectWrites } from "../src/daemon/modules/project/project-writes.js";
+import { ToolRunner } from "../src/daemon/services/tools.js";
+import { createCanvasWatches } from "../src/daemon/modules/canvas/canvas-watch.js";
+import { checkCanvasWorkspace } from "../src/daemon/modules/canvas/canvas-check.js";
+import { projectToolMedia } from "../src/daemon/modules/canvas/canvas-assets.js";
+import { readProjectAssets } from "../src/daemon/modules/project/project-assets.js";
+import { CANCEL_GENERATION, createAgentTools } from "../src/daemon/modules/agent/agent-tools.js";
+import { ImageGenerationError, type ImageGenerator } from "../src/daemon/providers/openai/openai-image.js";
 import type { ModelRuntime } from "@earendil-works/pi-coding-agent";
-import { createCanvasDocument, canvasDocumentPath, mergeCanvasDocumentContent, mergeCanvasLines } from "../src/shared/canvas-document.js";
-import { createAssetGenerationNode } from "../src/shared/asset-canvas.js";
-import { fitCanvasLayout, mergeCanvasDocument } from "../src/shared/canvas-workspace.js";
-import { isCanvasDocument } from "../src/shared/canvas-document-schema.js";
-import type { AssetCanvasNode, ProjectType, ToolRun, RunToolRequest } from "../src/shared/contracts.js";
+import { createCanvasDocument, canvasDocumentPath, mergeCanvasDocumentContent, mergeCanvasLines } from "../src/shared/canvas/canvas-document.js";
+import { createAssetGenerationNode } from "../src/shared/canvas/asset-canvas.js";
+import { fitCanvasLayout, mergeCanvasDocument } from "../src/shared/canvas/canvas-workspace.js";
+import { isCanvasDocument } from "../src/shared/canvas/canvas-document-schema.js";
+import type { AssetCanvasNode, ProjectType, ToolRun, RunToolRequest } from "../src/shared/contracts/contracts.js";
 
 const directories: string[] = [], stores: CanvasStore[] = [], apps: ReturnType<typeof createApp>[] = [];
 afterEach(async () => {
@@ -29,13 +29,13 @@ afterEach(async () => {
   await Promise.all(apps.splice(0).map((app) => app.close()));
   await Promise.all(directories.splice(0).map((directory) => rm(directory, { recursive: true, force: true })));
 });
-/** A tool run that made one file, which the canvas then reads back and saves. */
+/** 一个工具运行，生成一个文件，然后画布读回并保存。 */
 function stubRun(tools: ToolRunner, run: Omit<ToolRun, "createdAt">, once = false) {
   vi.spyOn(tools, "file").mockResolvedValue({ bytes: Buffer.from("output"), mediaType: run.files[0]!.mediaType });
   const spy = vi.spyOn(tools, "runPrepared");
   return once ? spy.mockResolvedValueOnce({ createdAt: "now", ...run }) : spy.mockResolvedValue({ createdAt: "now", ...run });
 }
-/** Whether a board's nodes name an asset. */
+/** 是否指定了一个棋盘的节点。 */
 async function boardNames(store: CanvasStore, projectId: string, boardId: string, assetId: string) {
   return JSON.stringify((await store.board(projectId, boardId)).board.nodes).includes(assetId);
 }
@@ -52,7 +52,7 @@ async function runtime(generator: ImageGenerator = fakeGenerator, projectType: P
   if (node.type === "image") node.data.prompt = "A gardener";
   detail.board.nodes.push(node); detail.board.editorLayout.nodes[node.id] = node.position;
   await store.saveBoard(project.id, detail.board, detail.revision);
-  // Media put on the canvas, as an upload or a file picked for it is.
+  // 媒体把画布放在上面，作为上传或为它选取的文件。
   const assets = { add: async (name: string, bytes: Uint8Array) => ({ id: (await store.addAsset(project.id, name, { bytes })).id }) };
   return { directory, assets, projects, tools, project, store, boardId, node };
 }
@@ -71,7 +71,7 @@ describe("Markdown design workspace", () => {
       expect(first).toHaveBeenCalledWith(canvasScopes);
       expect(second).toHaveBeenCalledWith(canvasScopes);
 
-      // The initial snapshot is synchronous. Wait for a native event before the one-shot canvas creation.
+      // 初始快照是同步的。在一弹幕创建前等待本地事件。
       await expect.poll(async () => {
         if (second.mock.calls.some(([scopes]) => scopes.length === 1 && scopes[0] === "workspace")) return true;
         await mkdir(assets);
@@ -105,7 +105,7 @@ describe("Markdown design workspace", () => {
     await mkdir(media, { recursive: true });
     const listener = vi.fn(), close = createCanvasWatches()(workspace, listener);
     try {
-      // macOS can replay the folders' creation, which reattaches the watch; let that settle first.
+      // macOS 可以重放目录的创建，它可以重新附在表上；让它先解决。
       await new Promise((resolve) => setTimeout(resolve, 500));
       listener.mockClear();
       await rename(media, `${media}-old`);
@@ -146,7 +146,7 @@ describe("Markdown design workspace", () => {
     local.editorLayout.nodes.notes = node.position;
     const reset = await store.saveBoard(project.id, local, saved.revision);
     expect(reset.board.nodes.at(-1)).not.toHaveProperty("width");
-    // A group an agent sized but didn't place keeps its size.
+    // 一群人是个大智能体但没安排好。
     const boardFile = path.join(project.workspacePath, `canvas/boards/${boardId}.json`), raw = JSON.parse(await readFile(boardFile, "utf8"));
     raw.nodes.push({ id: "area", type: "group", width: 400, height: 300, data: { name: "Area" } }); await writeFile(boardFile, JSON.stringify(raw));
     expect((await store.board(project.id, boardId)).board.editorLayout.nodes.area).toMatchObject({ x: expect.any(Number), y: expect.any(Number), width: 400, height: 300 });
@@ -217,7 +217,7 @@ describe("Markdown design workspace", () => {
         buffer = blocks.pop()!;
         for (const block of blocks) {
           const data = block.match(/^data: (.*)$/m)?.[1];
-          // Scopes to read again come as lists; operations as they were applied.
+          // 重新阅读的范围是清单；适用时的业务。
           if (data && !data.startsWith("[")) events.push(JSON.parse(data));
         }
       }
@@ -227,12 +227,12 @@ describe("Markdown design workspace", () => {
       const send = (ops: unknown[], batch?: string) => app.inject({ method: "POST", url: `${url}/ops`, payload: { ops, ...(batch ? { batch } : {}) } });
       const [first, second] = await Promise.all([send([{ op: "add-node", node: note("left", 0) }], "a1"), send([{ op: "add-node", node: note("right", 400) }], "b1")]);
       expect([first.statusCode, second.statusCode]).toEqual([200, 200]);
-      // Someone edits the file; the next operations build on it.
+      // 有人编辑文件；下一步操作会在其上建立。
       const file = path.join(project.workspacePath, `canvas/boards/${boardId}.json`), raw = JSON.parse(await readFile(file, "utf8"));
       raw.nodes.push(note("outside", 800)); await writeFile(file, JSON.stringify(raw));
       const third = await send([{ op: "update-node", id: "outside", patch: { title: "Edited outside", data: { text: "Kept" } } }, { op: "update-node", id: "left", patch: { position: { y: 200 } } }], "a2");
       expect(third.statusCode).toBe(200);
-      // An operation on a node another client removed fails without writing.
+      // 在另一个删除的客户端上操作失败，不写入。
       expect((await send([{ op: "remove-node", id: "right" }], "b2")).statusCode).toBe(200);
       const stale = await send([{ op: "update-node", id: "right", patch: { title: "Late" } }]);
       expect([stale.statusCode, stale.json().error]).toEqual([409, "The board has no node right"]);
@@ -241,7 +241,7 @@ describe("Markdown design workspace", () => {
       const board = (await app.inject(url)).json();
       expect(board.board.nodes.map((node: AssetCanvasNode) => [node.id, node.position, node.title])).toEqual([["left", { x: 0, y: 200 }, undefined], ["outside", { x: 800, y: 0 }, "Edited outside"]]);
       expect(JSON.parse(await readFile(file, "utf8")).nodes.find((node: AssetCanvasNode) => node.id === "outside").data.text).toBe("Kept");
-      // The stream has the four batches that applied, each from the revision the one before it, or the file edit, left.
+      // 流有应用的四批，每批从它面前的版本中，或者文件编辑，左。
       await expect.poll(() => events.length).toBe(4);
       expect(events.map((event) => event.batch).slice(2)).toEqual(["a2", "b2"]);
       expect(events[1]!.from).toBe(events[0]!.revision);
@@ -249,11 +249,11 @@ describe("Markdown design workspace", () => {
       expect(events[3]!.from).toBe(events[2]!.revision);
       expect(events[3]!.revision).toBe(board.revision);
       expect(third.json()).toEqual({ from: events[2]!.from, revision: events[2]!.revision });
-      // The view is this computer's, kept apart from the board, and doesn't change its revision.
+      // 视图是这台计算机的，与板子分开保存，并且不会改变其修改。
       expect((await app.inject({ method: "PUT", url: `${url}/view`, payload: { x: 12, y: -4, zoom: 0.5 } })).statusCode).toBe(204);
       expect((await app.inject(url)).json()).toMatchObject({ revision: board.revision, board: { editorLayout: { viewport: { x: 12, y: -4, zoom: 0.5 } } } });
       expect((await app.inject({ method: "PUT", url: `${base}/boards/missing/view`, payload: { x: 0, y: 0, zoom: 1 } })).statusCode).toBe(404);
-      // Nothing on the board has run yet, so no node has versions.
+      // 板上还没有运行，所以节点有版本。
       expect((await app.inject(`${url}/versions`)).json()).toEqual({});
     } finally { streaming.abort(); }
   });
@@ -413,7 +413,7 @@ describe("Markdown design workspace", () => {
     const { store, project, boardId, assets } = await runtime({ generate }, "asset-canvas");
     const lore = await store.createDocument(project.id, "Lore");
     await store.save(project.id, { ...lore.document, markdown: "Guards the old orchard" }, lore.revision, lore.document.id);
-    // An earlier version expanded a preset around the text a node linked to when it generated.
+    // 较早的版本扩展了文本周围的预设，一个与生成时相连的节点。
     const file = path.join(project.workspacePath, `canvas/boards/${boardId}.json`);
     const params = { resolution: "1K", aspectRatio: "1:1" };
     await writeFile(file, JSON.stringify({ ...JSON.parse(await readFile(file, "utf8")), edges: [], nodes: [
@@ -426,7 +426,7 @@ describe("Markdown design workspace", () => {
     expect((await store.board(project.id, boardId)).board.nodes.slice(2).map((node) => node.data)).toEqual(prompts.map((prompt) => ({ prompt, params, images: [] })));
     expect((await checkCanvasWorkspace(project.workspacePath)).issues.map((issue) => issue.message)).toEqual(["guardian", "keeper"].map((id) =>
       `Node ${id}: saved with preset settings. It opens with them written into its prompt, which now also holds the text it linked to, and without promptSource; save it that way.`));
-    // The prompt holds the document's text, so changing the document changes the board.
+    // 提示符持有文档的文本，因此修改文档会改变板。
     const before = (await store.board(project.id, boardId)).revision;
     const saved = await store.read(project.id, lore.document.id);
     await store.save(project.id, { ...saved!.document, markdown: "Guards the new orchard" }, saved!.revision, lore.document.id);
@@ -458,12 +458,12 @@ describe("Markdown design workspace", () => {
       nodes: [{ id: "boat", type: "image", data: { prompt: "", resolution: "1K", aspectRatio: "1:1", images: [] } }, { id: "note", type: "text", data: { text: "", instruction: "" } }] }));
     await mkdir(path.dirname(layoutFile), { recursive: true });
     await writeFile(layoutFile, JSON.stringify({ version: 1, nodes: { boat: { x: 40, y: 50, width: 330, height: 320 } }, viewport: { x: 5, y: 6, zoom: 2 }, view: "canvas" }));
-    // A board from before settings moved into `params` also says where they go.
+    // 设置进入 `params` 前的一块板子也写着它们去的地方。
     expect((await checkCanvasWorkspace(project.workspacePath)).issues).toEqual([
       { file: `canvas/boards/${boardId}.json`, message: "Node boat: settings saved at the top of data. They open in data.params; save them there." },
       { file: `canvas/boards/${boardId}.json`, message: expect.stringContaining("Node boat: image nodes size to their content") },
     ]);
-    // The generated lines about layout files, layout and groups, top-level node settings and writing the files by hand are replaced or dropped; the project's own lines stay.
+    // 生成的关于布局文件，布局和组，顶级节点设置以及手写文件的行被替换或删除；项目自己的行会保留。
     const agents = path.join(canvas, "AGENTS.md");
     await writeFile(agents, "# Mine\nCanvas files are the source of truth in both Design and Asset Canvas. Use normal read, edit, and write tools to create and change boards, nodes, documents, and references.\n- Read README.md and schemas/ before changing a contract. Run canvas_check after editing.\n- editor/<board-id>.json stores positions, zoom, and width/height for text, document, table, and group nodes only; media and generation nodes size to their content. fitView requests a one-time fit when a remixed board is first opened; the editor clears it after saving the new viewport. New nodes are placed automatically; layout edits are only needed when the user asks to arrange the canvas.\n- Keep my rule.\n- Group nodes have data.name and a required width/height. A node may have parentId pointing at a group; its position is relative to that group. Parents must exist and cannot form cycles. Removing a group in the editor removes its descendants; ungrouping preserves them.\n- A model-3d node makes a GLB. data.operation is image (from data.images), text (from the prompt), retexture or remesh (of data.source, a model). targetPolycount, texture and pbr must fit the model; inspect_media_models with media 3d gives its range. An animate-3d node rigs data.source, a model-3d node or GLB asset, and bakes the moves in data.actionIds; they belong to the provider and rig version, and inspect_media_models with media animation lists them.\n");
     await store.workspace(project.id);
@@ -478,7 +478,7 @@ describe("Markdown design workspace", () => {
     expect(file.nodes[0]).not.toHaveProperty("width");
     await expect(readdir(path.dirname(layoutFile))).rejects.toMatchObject({ code: "ENOENT" });
     expect((await checkCanvasWorkspace(project.workspacePath)).issues).toEqual([]);
-    // A layout file left beside a version 2 board is no longer read.
+    // 版本 2 板旁边的布局文件已不读。
     await mkdir(path.dirname(layoutFile)); await writeFile(layoutFile, "x".repeat(5 * 1024 * 1024));
     expect((await checkCanvasWorkspace(project.workspacePath)).issues).toEqual([{ file: `canvas/editor/${boardId}.json`, message: expect.stringContaining("No longer read") }]);
     const opened = await store.board(project.id, boardId);
@@ -604,12 +604,11 @@ describe("Markdown design workspace", () => {
     const { store, project, boardId, node } = await runtime({ generate }, "asset-canvas");
     const first = await store.generateNode(project.id, boardId, node.id);
     await expect.poll(() => generate.mock.calls.length).toBe(1);
-    // A file in the folder's place makes every save fail, as a folder held open by another process does on Windows.
+    // 目录位置的文件会让每个保存失败，因为另一个进程所持有的目录会在 Windows 上打开。
     const history = path.join(project.workspacePath, ".ohmygame/jobs");
     await rm(history, { recursive: true }); await writeFile(history, "");
     release();
-    // The output reached the node, so the run succeeded even though the history didn't record it.
-    // Windows tries a refused save again, so reading the history waits longer there.
+    // 输出到达了节点，所以运行成功，尽管历史没有记录。 Windows 再次尝试了拒绝的保存，所以读历史在那里等待的时间更长。
     await expect.poll(async () => (await store.jobs(project.id)).find((job) => job.id === first.id)?.status, { timeout: 5_000 }).toBe("succeeded");
     expect((await store.board(project.id, boardId)).board.nodes.find((candidate) => candidate.id === node.id)).toMatchObject({ data: { assetId: expect.any(String) } });
     await expect(store.generateNode(project.id, boardId, node.id)).rejects.toThrow();
@@ -642,7 +641,7 @@ describe("Markdown design workspace", () => {
     const byId = (nodeId: string) => nodes.nodes.find((candidate) => candidate.id === nodeId)!;
     expect(byId("knight")).toMatchObject({ title: "Knight", parentId: "hero", data: { prompt: "Full body, front view", promptSource: { type: "node", nodeId: "brief" }, images: [{ type: "node", nodeId: "shield" }], params: { resolution: "1K", aspectRatio: "3:4" } } });
     expect(byId("shield").data).toMatchObject({ mediaType: "image", assetId: expect.any(String) });
-    // The group holds its nodes where they were, and comes before them.
+    // 组团守住原地的节点，来到他们的面前。
     const hero = byId("hero"), absolute = (nodeId: string) => ({ x: hero.position.x + byId(nodeId).position.x, y: hero.position.y + byId(nodeId).position.y });
     expect(nodes.nodes.findIndex((candidate) => candidate.id === "hero")).toBeLessThan(nodes.nodes.findIndex((candidate) => candidate.id === "brief"));
     const placed = absolute("knight");
@@ -651,7 +650,7 @@ describe("Markdown design workspace", () => {
     expect(text).toContain(`- ${gardener.id} image: default model: A gardener`);
     expect(text).toContain('- knight image "Knight" in hero: default model: Full body, front view reads shield, brief');
     expect(text).toContain("- shield asset: image asset → art/shield.png");
-    // A document node can bring its new document, written only with edits that apply.
+    // 文档节点可以带出其新文档，只用应用的编辑来写。
     await expect(edit([{ op: "add", type: "document", title: "Lost", markdown: "Gone" }, { op: "connect", from: "knight", to: "missing" }])).rejects.toThrow("The board has no node missing");
     const noted = await edit([{ op: "add", type: "document", id: "lore", title: "Knight lore", markdown: "# Sir Ash\nSworn to the tower." }, { op: "connect", from: "lore", to: "knight" }]);
     expect(noted.details).toMatchObject({ added: ["lore"] });
@@ -661,13 +660,13 @@ describe("Markdown design workspace", () => {
     expect(await read()).toContain(`- lore document "Knight lore": document ${documentId} "Knight lore"`);
     await edit([{ op: "remove", id: "lore" }]);
     expect(await read({ nodeIds: ["knight", "gone"] })).toMatch(/- knight image[^\n]*\n {2}\{"id":"knight".*\nNot on this board: gone/);
-    // A list that fails anywhere changes nothing, and says what to fix.
+    // 一份在任何地方都失败的列表改变不了任何事物，并说要修正什么。
     const before = JSON.stringify(await board());
     await expect(edit([{ op: "add", type: "text", id: "note" }, { op: "connect", from: "note", to: "missing" }])).rejects.toThrow("No edit was applied: The board has no node missing. Fix that edit and send the whole list again.");
     await expect(edit([{ op: "add", type: "image", id: "bad", data: { params: { resolution: "8K" } } }])).rejects.toThrow(/No edit was applied: Node bad \/data\/params\/resolution/);
     await expect(edit([{ op: "connect", from: "knight", to: "brief" }, { op: "connect", from: "brief", to: "shield" }])).rejects.toThrow("A asset node can't read a text node");
     expect(JSON.stringify(await board())).toBe(before);
-    // Removing a node drops what read it; removing a group keeps what it held where it was.
+    // 删除一个节点会将读取的内容丢弃；删除一组会保留它所持有的内容。
     await edit([{ op: "remove", id: "brief" }, { op: "remove", id: "hero" }, { op: "update", id: "knight", data: { prompt: "A knight", params: { aspectRatio: "1:1" } } }]);
     nodes = await board();
     expect(byId("knight")).toMatchObject({ position: placed, data: { prompt: "A knight", images: [{ type: "node", nodeId: "shield" }] } });
@@ -676,7 +675,7 @@ describe("Markdown design workspace", () => {
     expect(byId("knight").data).toMatchObject({ params: { resolution: "1K", aspectRatio: "1:1" } });
     await expect(edit([{ op: "update", id: "knight", data: { params: { aspectRatio: null } } }])).rejects.toThrow("No edit was applied: Node knight /data/params: must have required properties aspectRatio. Fix");
     expect(nodes.nodes.map((candidate) => candidate.id)).not.toContain("hero");
-    // Without a canvas, reading says so instead of making one.
+    // 没有画布，读是这么说的而不是做画。
     const empty = await projects.create("Empty", "web-game");
     expect(await read({}, empty)).toContain("This project has no canvas yet");
     await expect(lstat(path.join(empty.workspacePath, "canvas"))).rejects.toThrow();
@@ -695,20 +694,19 @@ describe("Markdown design workspace", () => {
     expect((await board()).nodes.find((node) => node.id === placed.nodeId)).toMatchObject({
       type: "image", title: "Hero", data: { prompt: "A hero", params: { aspectRatio: "16:9", resolution: "1K" }, images: [], assetId: placed.assetId },
     });
-    // A file a node made is read through that node, so the board shows where the next one came from.
+    // 制作一个节点的文件通过该节点读取，所以板子显示下一个节点来自何处。
     const walk = await named("generate_image").execute("walk", { prompt: "The hero walking", imagePaths: [(hero.details as Made).artifact.path] }, undefined, undefined, {} as never);
     const walking = (await board()).nodes.find((node) => node.id === (walk.details as Made).canvas.nodeId)!;
     expect(walking.data).toMatchObject({ images: [{ type: "node", nodeId: placed.nodeId }] });
     expect(walking.id).not.toBe(placed.nodeId);
-    // Naming the node makes a new version of it: settings left out stay, and both runs are its history.
-    // Its own earlier output is read as a file, since a node can't take itself as input.
+    // 命名节点使其产生一个新版本：设置被忽略了，而两个运行都是它的历史。它自己早期的输出被读作文件，因为节点不能将自己当作输入。
     const again = await named("generate_image").execute("again", { prompt: "A braver hero", nodeId: placed.nodeId, imagePaths: [(hero.details as Made).artifact.path] }, undefined, undefined, {} as never);
     expect((again.details as Made).canvas).toMatchObject({ nodeId: placed.nodeId, assetId: expect.not.stringMatching(placed.assetId) });
     expect((await board()).nodes.find((node) => node.id === placed.nodeId)).toMatchObject({
       title: "Hero", data: { prompt: "A braver hero", params: { aspectRatio: "16:9" }, images: [{ type: "library", assetId: placed.assetId }], assetId: (again.details as Made).canvas.assetId },
     });
     expect((await store.jobs(project.id)).filter((job) => job.context?.nodeId === placed.nodeId).map((job) => job.status)).toEqual(["succeeded", "succeeded"]);
-    // A second call can't change a node while it generates.
+    // 第二调在生成时不能改变节点。
     gate = new Promise<void>((resolve) => { release = resolve; });
     const slow = named("generate_image").execute("slow", { prompt: "A tired hero", nodeId: placed.nodeId }, undefined, undefined, {} as never);
     await expect.poll(() => generate.mock.calls.length).toBe(4);
@@ -721,7 +719,7 @@ describe("Markdown design workspace", () => {
     await expect(named("generate_video").execute("video", { prompt: "Run", nodeId: placed.nodeId }, undefined, undefined, {} as never)).rejects.toThrow("is a image node");
     expect(generate).toHaveBeenCalledTimes(4);
 
-    // A project without a canvas gets one; a plugin's workspace keeps none and names no board.
+    // 没有画布的项目获得一个；插件的工作区保留一个没有，也没有命名的棋盘。
     const fresh = await projects.create("Fresh");
     const freshTool = createAgentTools(fresh, tools, projects, undefined, undefined, undefined, undefined, store).find((tool) => tool.name === "generate_image")!;
     expect((await freshTool.execute("fresh", { prompt: "A tree" }, undefined, undefined, {} as never)).details).toMatchObject({ canvas: { nodeId: expect.any(String) } });
@@ -739,13 +737,13 @@ describe("Markdown design workspace", () => {
     const tool = createAgentTools(project, tools, projects, undefined, undefined, undefined, undefined, store).find((tool) => tool.name === "generate_3d_asset")!;
     const knight = (await tool.execute("text", { operation: "text", prompt: "A knight" }, undefined, undefined, {} as never)).details as { canvas: { nodeId: string } };
     const { id } = await assets.add("knight.png", Buffer.from("png"));
-    // Made from a picture now: the text the node was made from would be refused with it.
+    // 由现在的图片制成：节点的文本将用它来拒绝。
     await tool.execute("pose", { nodeId: knight.canvas.nodeId, operation: "image", imagePath: (await readProjectAssets(project.workspacePath)).assets[id]!.path }, undefined, undefined, {} as never);
     const node = (await store.board(project.id, boardId)).board.nodes.find((candidate) => candidate.id === knight.canvas.nodeId)!;
     expect(node.data).toMatchObject({ operation: "image", images: [{ type: "library" }] });
     expect(node.data).not.toHaveProperty("prompt");
     expect(run.mock.calls.at(-1)![1]).not.toHaveProperty("prompt");
-    // Back to text: the pictures stay with the image operation. A model passed with its description is stored by name.
+    // 回转文字：图片与图像操作保持同步，一个随其描述而传来的模型由名字存储。
     await tool.execute("squire", { nodeId: knight.canvas.nodeId, operation: "text", prompt: "A squire", model: { provider: "test", id: "mesh", name: "Mesh" } }, undefined, undefined, {} as never);
     expect((await store.board(project.id, boardId)).board.nodes.find((candidate) => candidate.id === knight.canvas.nodeId)!.data)
       .toMatchObject({ operation: "text", prompt: "A squire", images: [], model: { provider: "test", id: "mesh" } });
@@ -762,14 +760,14 @@ describe("Markdown design workspace", () => {
     const tool = createAgentTools(project, tools, projects, undefined, undefined, undefined, undefined, store).find((tool) => tool.name === "generate_canvas_media")!;
     const manual = await store.generateNode(project.id, boardId, node.id);
     await expect(store.generateNode(project.id, boardId, node.id)).rejects.toThrow("This node is already generating");
-    // Stopping an agent that followed the user's run ends only its wait.
+    // 停止跟踪用户运行的智能体只结束其等待。
     const stopped = new AbortController();
     const abandoned = tool.execute("stopped", { boardId, nodeIds: [node.id] }, stopped.signal, undefined, {} as never);
     await expect.poll(() => generate.mock.calls.length).toBe(1);
     stopped.abort();
     await expect(abandoned).rejects.toThrow();
     expect((await store.jobs(project.id)).find((job) => job.id === manual.id)).toMatchObject({ status: "running" });
-    // The manual run may finish only once this call has joined it: finishing saves its output to the node.
+    // 手动运行可能只有在此调用加入后才能完成：完成将其输出保存到节点。
     const join = vi.spyOn(store, "generateNode");
     const followed = tool.execute("follow", { boardId, nodeIds: [node.id] }, undefined, undefined, {} as never);
     await expect.poll(() => join.mock.calls.length).toBe(1);
@@ -791,8 +789,7 @@ describe("Markdown design workspace", () => {
     await tool.execute("variation", { boardId, nodeIds: [node.id], regenerate: true }, undefined, undefined, {} as never);
     expect(generate).toHaveBeenCalledTimes(3);
     expect((await store.jobs(project.id))[0]).not.toHaveProperty("inputRevision");
-    // Stopping the agent ends its wait too: a run it started may already be paid for, so it finishes on the canvas,
-    // while a listed node waiting for that output never starts.
+    // 停止智能体也结束了它的等待：它开始的运行可能已经支付，所以它会在画布上完成，而等待该输出的列表节点则永远不会开始。
     gate = new Promise<void>((resolve) => { release = resolve; });
     const waiting = await store.board(project.id, boardId), after = createAssetGenerationNode("image", { x: 0, y: 0 });
     if (after.type !== "image") throw new Error("Expected image node");
@@ -809,7 +806,7 @@ describe("Markdown design workspace", () => {
     release();
     await expect.poll(async () => (await store.jobs(project.id)).find((job) => job.id === started.id)?.status).toBe("succeeded");
     expect(generate).toHaveBeenCalledTimes(4);
-    // Cancelling the call itself, as an external agent's cancel_job does, cancels the run it started.
+    // 取消呼叫本身，如同外部智能体的 cancel_job 所做的那样，取消它开始的运行。
     gate = new Promise<void>((resolve) => { release = resolve; });
     const cancelled = new AbortController();
     const cancelledRun = tool.execute("cancelled", { boardId, nodeIds: [node.id], regenerate: true }, cancelled.signal, undefined, {} as never);
@@ -843,7 +840,7 @@ describe("Markdown design workspace", () => {
     await store.saveBoard(project.id, detail.board, detail.revision);
     const tool = createAgentTools(project, tools, projects, undefined, undefined, undefined, undefined, store).find((tool) => tool.name === "generate_canvas_media")!;
     const batch = tool.execute("batch", { boardId, nodeIds: ["holding", node.id, "seed"] }, undefined, undefined, {} as never);
-    // The two independent nodes run together; the one using the gardener's output waits for it.
+    // 两个独立的节点一起运行；使用园丁输出的节点等待。
     await expect.poll(() => generate.mock.calls.length).toBe(2);
     expect(generate.mock.calls.map(([input]) => input.prompt).sort()).toEqual(["A gardener", "A seed"]);
     release();
@@ -852,12 +849,12 @@ describe("Markdown design workspace", () => {
     expect(generate.mock.calls[2]![0]).toMatchObject({ prompt: "The gardener holding it", images: [{ mediaType: "image/png" }] });
     expect(result.content[0]).toMatchObject({ text: expect.stringMatching(/node holding[\s\S]*node [\w-]+\.[\s\S]*node seed/) });
     expect((result.details as { canvasGenerations: unknown[] }).canvasGenerations).toHaveLength(3);
-    // A failure is reported beside the nodes that worked, and skips the node using its output.
+    // 运行的节点旁边报告失败，然后使用它的输出跳过节点。
     const partial = await tool.execute("partial", { boardId, nodeIds: ["seed", "cracked", "planted"] }, undefined, undefined, {} as never);
     expect(partial.content[0]).toMatchObject({ text: expect.stringContaining("Node cracked failed: Provider refused") });
     expect(partial.content[0]).toMatchObject({ text: expect.stringContaining("Node planted failed: Not generated, because node cracked, whose output it uses, failed") });
     await expect(tool.execute("failed", { boardId, nodeIds: ["cracked"] }, undefined, undefined, {} as never)).rejects.toThrow("Provider refused");
-    // Only the inputs a generation uses order it: a prompt's text node and a name a video keeps for a removed reference don't.
+    // 只有一代人使用输入命令：一个提示的文本节点和一个被删除的引用视频保存的名称不使用。
     const kept = await store.board(project.id, boardId), video = createAssetGenerationNode("video", { x: 0, y: 0 });
     if (video.type !== "video") throw new Error("Expected video node");
     Object.assign(video, { id: "clip" }); video.data.prompt = "Walk"; video.data.referenceMentions = { Image1: { type: "node", nodeId: "cracked" } };
@@ -870,7 +867,7 @@ describe("Markdown design workspace", () => {
     const unordered = await tool.execute("unordered", { boardId, nodeIds: ["note", "cracked", "seed", "clip"], regenerate: true }, undefined, undefined, {} as never);
     expect(unordered.content[0]).toMatchObject({ text: expect.stringContaining("Generated media for node seed.") });
     expect(unordered.content[0]).not.toMatchObject({ text: expect.stringContaining("Not generated, because") });
-    // Nodes that use each other's output cannot be ordered.
+    // 无法命令使用对方输出的节点。
     const looped = await store.board(project.id, boardId), seed = looped.board.nodes.find((candidate) => candidate.id === "seed")!;
     if (seed.type !== "image") throw new Error("Expected image node");
     seed.data.images = [{ type: "node", nodeId: "holding" }];
@@ -921,7 +918,7 @@ describe("Markdown design workspace", () => {
     board.board.nodes[0]!.title = "Still editable";
     await expect(store.saveBoard(project.id, board.board, board.revision)).resolves.toMatchObject({ board: { nodes: [expect.objectContaining({ title: "Still editable" })] } });
     expect(await readFile(path.join(project.workspacePath, ".ohmygame/assets.json"), "utf8")).toBe(manifest);
-    // Only a missing file a board uses is a problem with the canvas.
+    // 画布上的问题只有一张画板使用的文件缺失。
     expect((await checkCanvasWorkspace(project.workspacePath)).ok).toBe(true);
     const saved = await store.board(project.id, boardId);
     if (saved.board.nodes[0]!.type === "image") saved.board.nodes[0]!.data.images = [{ type: "library", assetId: "missing" }];
@@ -1044,14 +1041,14 @@ describe("Markdown design workspace", () => {
     const { store: editor, projects, tools, project, boardId, node } = await runtime({ generate: async () => new Promise((resolve) => { finish = resolve; }) });
     const writes = new ProjectWrites(), store = new CanvasStore(projects, tools, undefined, {}, writes); stores.push(store);
     await store.start(project.id, boardId, node.id, "generate-image", { prompt: "Garden" }); await expect.poll(() => Boolean(finish)).toBe(true);
-    // The provider is still working, and a snapshot goes ahead anyway.
+    // 供应商还在工作，反正快照还在继续。
     await expect(writes.snapshot(project.id, async () => "taken")).resolves.toBe("taken");
     let release!: () => void;
     const snapshot = writes.snapshot(project.id, () => new Promise<void>((resolve) => { release = resolve; }));
     await expect.poll(() => Boolean(release)).toBe(true);
     finish({ bytes: Buffer.from("image"), mediaType: "image/png" });
     await new Promise((resolve) => setTimeout(resolve, 50));
-    // The output waits for the snapshot that is reading the files.
+    // 输出等待正在读取文件的快照。
     expect((await editor.board(project.id, boardId)).board.nodes[0]!.data).not.toHaveProperty("assetId");
     release(); await snapshot;
     const job = await waitForJob(store, project.id);
@@ -1063,7 +1060,7 @@ describe("Markdown design workspace", () => {
     const { projects, tools, project, boardId, node } = await runtime({ generate: async () => new Promise((resolve) => { finish = resolve; }) });
     const writes = new ProjectWrites(), store = new CanvasStore(projects, tools, undefined, {}, writes); stores.push(store);
     await store.start(project.id, boardId, node.id, "generate-image", { prompt: "Garden" }); await expect.poll(() => Boolean(finish)).toBe(true);
-    // Removal holds the workspace, cancels the project's runs and waits for them.
+    // 移除会保留工作区，取消项目运行并等待。
     await writes.exclusive(project.id, async () => {
       finish({ bytes: Buffer.from("image"), mediaType: "image/png" });
       await new Promise((resolve) => setTimeout(resolve, 50));
@@ -1116,16 +1113,16 @@ describe("Markdown design workspace", () => {
     } });
     await writeFile(path.join(project.workspacePath, "canvas/jobs.json"), JSON.stringify([{ id: "interrupted", toolId: "generate-image", context: { projectId: project.id, boardId, nodeId: node.id }, status: "running", createdAt: "now", input: { prompt: "Garden" } }]));
     const before = await readFile(path.join(project.workspacePath, "canvas/jobs.json"), "utf8");
-    // Inspecting history changes nothing.
+    // 探究历史不会改变什么。
     expect((await inspectMediaJobs(project.workspacePath))[0]).toMatchObject({ status: "running", input: { prompt: "Garden" } });
     expect(await readFile(path.join(project.workspacePath, "canvas/jobs.json"), "utf8")).toBe(before);
     expect((await store.jobs(project.id))[0]).toMatchObject({ status: "cancelled", error: expect.stringContaining("interrupted") });
-    // The history moves into one file per job, without the input earlier versions kept for a retry the canvas no longer offers.
+    // 历史移动到每个任务一个文件，没有为重新测试画布而保存的早期版本，不再提供。
     await expect(readFile(path.join(project.workspacePath, "canvas/jobs.json"))).rejects.toMatchObject({ code: "ENOENT" });
     const moved = JSON.parse(await readFile(path.join(project.workspacePath, ".ohmygame/jobs/interrupted.json"), "utf8"));
     expect(moved).toMatchObject({ status: "cancelled" });
     expect(moved).not.toHaveProperty("input");
-    // Quitting stops a running job the same way, and points to generating again rather than a retry.
+    // 放弃以同样的方式停止了运行的工作，并指向再次生成而不是重试。
     await store.start(project.id, boardId, node.id, "generate-image", { prompt: "Garden" }); await expect.poll(() => started).toBe(true);
     await store.close();
     expect((await inspectMediaJobs(project.workspacePath))[0]).toMatchObject({ status: "cancelled", error: "Generation interrupted. Generate again to start a new request." });
@@ -1138,7 +1135,7 @@ describe("Markdown design workspace", () => {
     await writeFile(path.join(folder, "future.json"), "{ \"version\": 3");
     const canvasHistoryFolder = path.join(workspace, "canvas");
     await mkdir(canvasHistoryFolder);
-    // A job already in the folder isn't replaced by the older file's copy, even one this version can't read.
+    // 目录中已经存在的工作并没有被旧文件的复制所取代，甚至这个版本也读不出来。
     await writeFile(path.join(canvasHistoryFolder, "jobs.json"), JSON.stringify([job("kept", "succeeded", 0), job("old", "failed", 1), job("future", "failed", 2)]));
     await expect(inspectMediaJobs(workspace)).rejects.toThrow("future.json can't be read");
     expect((await readMediaJobs(workspace)).map((stored) => [stored.id, stored.title])).toEqual([["old", "old"], ["kept", "Already moved"]]);
@@ -1173,7 +1170,7 @@ describe("Markdown design workspace", () => {
     await expect.poll(() => calls).toBe(1);
     const copy = await projects.duplicate(project.id);
     expect((await store.jobs(copy.id))[0]).toMatchObject({ id: job.id, status: "cancelled", error: expect.stringContaining("interrupted"), context: { projectId: copy.id } });
-    // The copy shares the job ID; cancelling there must leave the original running.
+    // 副本共享任务 ID；取消时必须离开原运行。
     expect((await store.cancel(copy.id, job.id)).status).toBe("cancelled");
     expect((await store.jobs(project.id))[0]!.status).toBe("running"); expect(calls).toBe(1);
     await store.start(copy.id, boardId, node.id, "generate-image", { prompt: "Garden" }); expect((await waitForJob(store, copy.id)).status).toBe("succeeded");
@@ -1316,7 +1313,7 @@ describe("Markdown design workspace", () => {
     await store.saveBoard(project.id, board.board, board.revision); expect(await boardNames(store, project.id, boardId, asset.id)).toBe(true);
     await removeCanvasAssetReferences(project.workspacePath, canvasViewStorage(project), asset.id); expect(await boardNames(store, project.id, boardId, asset.id)).toBe(false);
     expect((await store.board(project.id, boardId)).board.nodes[0]!.id).toBe(node.id);
-    // A version 1 board that the removal rewrites before it is opened keeps its layout and view.
+    // 1版本的棋盘，删除在打开前会重写，保持其布局和视图。
     const other = await assets.add("pond.png", Buffer.from("image")), file = path.join(project.workspacePath, `canvas/boards/${boardId}.json`), layoutFile = path.join(project.workspacePath, `canvas/editor/${boardId}.json`);
     const legacy = JSON.parse(await readFile(file, "utf8"));
     legacy.version = 1; legacy.nodes = legacy.nodes.map(({ position: _position, ...rest }: AssetCanvasNode) => rest); legacy.nodes[0].data.assetId = other.id;
@@ -1477,13 +1474,13 @@ describe("design merge and validation", () => {
     const base = createCanvasDocument("Rules");
     expect(mergeCanvasDocumentContent(base, { ...base, title: "Garden" }, { ...base, markdown: "Plant seeds" })).toMatchObject({ title: "Garden", markdown: "Plant seeds" });
     expect(mergeCanvasDocumentContent(base, { ...base, markdown: "Left" }, { ...base, markdown: "Right" })).toBeUndefined();
-    // Edits to different lines both stay; the same edit on both sides comes in once.
+    // 编辑到不同行都保留；两边相同的编辑会一次出现。
     const rules = { ...base, markdown: "# Rules\n\nPlant seeds.\n\nWater daily.\n\nHarvest in autumn." };
     const ours = rules.markdown.replace("Plant seeds.", "Plant seeds in spring."), theirs = rules.markdown.replace("Harvest in autumn.", "Harvest in autumn.\nSell at the market.");
     expect(mergeCanvasDocumentContent(rules, { ...rules, markdown: ours }, { ...rules, markdown: theirs })?.markdown).toBe("# Rules\n\nPlant seeds in spring.\n\nWater daily.\n\nHarvest in autumn.\nSell at the market.");
     expect(mergeCanvasLines("a\nb\nc", "a\nB\nc", "a\nB\nc")).toBe("a\nB\nc");
     expect(mergeCanvasLines("a\nb\nc", "b\nc", "a\nb\nc\nd")).toBe("b\nc\nd");
-    // Different edits to one line, or to lines next to each other, conflict.
+    // 不同的编辑到一行，或者相互旁边的行，冲突。
     expect(mergeCanvasLines("a\nb\nc", "a\nB\nc", "a\nbee\nc")).toBeUndefined();
     expect(mergeCanvasLines("a\nb\nc\nd", "a\nB\nc\nd", "a\nb\nC\nd")).toBeUndefined();
     expect(isCanvasDocument({ ...base, content: {} })).toBe(false);
@@ -1582,7 +1579,7 @@ describe("prepared 3D canvas model migration", () => {
     expect((await migrating.board(project.id, boardId)).revision).toBe(first.revision);
     expect(await readFile(file, "utf8")).toBe(after);
     await expect(migrating.saveBoard(project.id, before.board, before.revision)).rejects.toMatchObject({ statusCode: 409 });
-    // A client can still send an old provider reference with a current revision.
+    // 客户端仍然可以发送一个旧的提供者参考，同时带有当前版本。
     const editing = first.board.nodes.find(node => node.id === generation.id)!;
     if (editing.type !== "model-3d") throw new Error("Expected 3D node");
     editing.data.model = { provider: "meshy", id: "custom-version" };
@@ -1749,7 +1746,7 @@ describe("Seedance canvas model migration", () => {
     const again = await app.inject(`${base}/boards/${boardId}`);
     expect(again.json().revision).toBe(response.json().revision);
     expect(await readFile(file, "utf8")).toBe(after);
-    // Saving an old selection after migration follows the same mapping.
+    // 迁移后保存旧的选中项遵循相同的映射。
     const editing = response.json();
     editing.board.nodes[0].data.model = { provider: "volcengine-ark", id: "doubao-seedream-5-0-pro-260628" };
     const saved = await app.inject({ method: "PUT", url: `${base}/boards/${boardId}`, payload: editing });

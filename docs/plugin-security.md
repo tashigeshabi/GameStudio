@@ -18,12 +18,12 @@ page's CSP allows no inline scripts, no forms, no other frame ancestors and
 no `connect-src` beyond the files the page server serves it: its plugin's
 panel folders and `assets/` (a Plugin Builder draft's too, which the agent
 may be editing), or the files of a plugin a project carries
-(`src/daemon/plugin-ui-server.ts`). Only a sandboxed page may read a draft's
+(`src/daemon/modules/plugin/plugin-ui-server.ts`). Only a sandboxed page may read a draft's
 or a project's plugin's files (`access-control-allow-origin: null`), and the
 server answers a page's preflight for reading and nothing else. The desktop app keeps the frame within
 its plugin version's files (`src/desktop/window.ts`). A page talks to the app
 only through its MessageChannel; each request is checked against the
-plugin's approved capabilities (`src/shared/plugin-ui-protocol.ts`), and
+plugin's approved capabilities (`src/shared/plugins/plugin-ui-protocol.ts`), and
 toasts and questions are rate limited. Other project files reach a page only
 with `project.files`, never hidden files (a page may read OhMyGame's media
 in `.ohmygame/media/`), agent instructions, `ohmygame.json` or links, and
@@ -168,7 +168,7 @@ within what was allowed; see [updates](plugins.md#updates). Uninstalling a plugi
 ## Credentials and logs
 
 - A plugin's settings, secrets among them, are in one file readable only by
-  the person (`src/daemon/plugin-values.ts`, mode `0600`). The renderer only
+  the person (`src/daemon/modules/plugin/plugin-values.ts`, mode `0600`). The renderer only
   learns whether a secret is set; native code gets secrets only with
   `secrets`. Connections' secrets are encrypted with a private key file (see
   [Connections](plugins.md#connections)).
@@ -177,7 +177,7 @@ within what was allowed; see [updates](plugins.md#updates). Uninstalling a plugi
   `public_repo` scope, from WhiteTowerAI's OAuth App; signing out forgets it,
   and the person revokes it in their GitHub settings (see
   [Making a plugin](plugins.md#making-a-plugin)).
-- A plugin's log (`src/daemon/plugin-logs.ts`) is kept in memory and goes
+- A plugin's log (`src/daemon/modules/plugin/plugin-logs.ts`) is kept in memory and goes
   through `redactCredentials` before the app shows or copies it: the plugin's
   saved secrets, bearer and basic tokens, `token=`-style values, URL passwords,
   and common key formats become `[redacted]`. A failed tool's or command's

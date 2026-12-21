@@ -3,8 +3,7 @@ import { readFile, rm } from "node:fs/promises";
 import path from "node:path";
 import { build } from "esbuild";
 
-// Keep TypeBox's public entry points and package metadata intact while sharing
-// their implementation in a few chunks instead of hundreds of ESM files.
+// 保留 TypeBox 的公开切点和包元数据完整无损，同时共享其执行部分为几个块而不是数百个 ESM 文件。
 export default async function prepareDesktopTypeBox({ packager }) {
   const appDirectory = packager.info.appDir;
   const require = createRequire(path.join(appDirectory, "package.json"));

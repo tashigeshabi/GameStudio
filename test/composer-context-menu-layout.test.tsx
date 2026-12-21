@@ -2,8 +2,8 @@
 import { act, useRef } from "react";
 import { createRoot } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { useComposerContextMenu } from "../src/renderer/composer-context-menu.js";
-import type { PromptInput } from "../src/renderer/prompt-editor.js";
+import { useComposerContextMenu } from "../src/renderer/features/chat/composer-context-menu.js";
+import type { PromptInput } from "../src/renderer/features/chat/prompt-editor.js";
 
 let host: HTMLDivElement;
 let root: ReturnType<typeof createRoot>;
@@ -101,7 +101,7 @@ describe("composer menu viewport boundaries", () => {
             .querySelector<HTMLButtonElement>(".composer-attach-button")!
             .click(),
         );
-        // The + menu opens the "/" list from its last item.
+        // +菜单打开其最后一个项目中的"/"列表。
         await act(async () =>
           [...document.querySelectorAll<HTMLButtonElement>("[role=menuitem]")]
             .find((item) => item.textContent?.includes("Commands and skills"))!
@@ -160,7 +160,7 @@ describe("composer menu viewport boundaries", () => {
     const menu = document.querySelector<HTMLElement>("[role=listbox]")!;
     expect(host.contains(menu)).toBe(false);
     expect(menu.classList.contains("is-floating")).toBe(true);
-    // Above its prompt box, as wide as it, bounded by the window only.
+    // 放在它的快箱上方，宽得像它一样，只以窗口为界。
     expect(menu.style.bottom).toBe(`${window.innerHeight - 450 + 6}px`);
     expect([menu.style.left, menu.style.width]).toEqual(["0px", "800px"]);
     expect(menu.style.maxHeight).toBe("400px");
@@ -169,7 +169,7 @@ describe("composer menu viewport boundaries", () => {
   it("keeps a usable menu inside the composer when neither side has room", async () => {
     promptTop = 100;
     paneBottom = 220;
-    // "@" has nothing to offer without plugins; "/" always has plan mode.
+    // "@"没有插件就没有东西可以提供；"/"总是有计划模式。
     await act(async () => root.render(<Composer prompt="/" agent />));
     const menu = host.querySelector<HTMLElement>("[role=listbox]")!;
     expect(menu.classList.contains("is-inside")).toBe(true);

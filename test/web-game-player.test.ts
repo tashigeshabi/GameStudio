@@ -1,7 +1,7 @@
 import { join } from "node:path";
-import { previewPagePath, previewPageUrl } from "../src/shared/preview-page.js";
+import { previewPagePath, previewPageUrl } from "../src/shared/preview/preview-page.js";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { webGamePlayerUrl } from "../src/shared/web-game-player.js";
+import { webGamePlayerUrl } from "../src/shared/preview/web-game-player.js";
 
 const electron = vi.hoisted(() => {
   class Events {
@@ -65,8 +65,8 @@ const electron = vi.hoisted(() => {
   return { Window, View, windows, views, session, openExternal: vi.fn(), showSaveDialogSync: vi.fn(), screen: { getDisplayMatching: vi.fn(), getDisplayNearestPoint: vi.fn(), getCursorScreenPoint: () => ({ x: 0, y: 0 }) } };
 });
 vi.mock("electron", () => ({ app: { getPath: () => "/Downloads" }, dialog: { showSaveDialogSync: electron.showSaveDialogSync }, BrowserWindow: electron.Window, WebContentsView: electron.View, screen: electron.screen, shell: { openExternal: electron.openExternal } }));
-import { WebGamePlayerWindows } from "../src/desktop/web-game-player.js";
-import { CommunityGameWindows, communityPlayUrl } from "../src/desktop/community-game-windows.js";
+import { WebGamePlayerWindows } from "../src/desktop/windows/web-game-player.js";
+import { CommunityGameWindows, communityPlayUrl } from "../src/desktop/windows/community-game-windows.js";
 
 beforeEach(() => {
   electron.windows.length = 0; electron.views.length = 0;
@@ -222,13 +222,13 @@ describe("shared desktop game", () => {
   it("draws the person's filter over the game, off while it records and again after a crash", async () => {
     const games = create();
     const filter = { colorSpace: "linearRGB" as const, matrix: [[0.5, 0.5, 0], [0.5, 0.5, 0], [0, 0, 1]] };
-    // Chosen before the game starts, it is drawn once the host page loads.
+    // 游戏开始前的选择，一旦主机页面加载，就绘制。
     games.setFilter("game", filter);
     await games.attach("game", "mount", editor(), url, layout, async () => target);
     const contents = electron.views[0]!.webContents;
     const filters = () => contents.executeJavaScript.mock.calls.flatMap(([script]) => script.startsWith("window.setFilter?.(") ? [JSON.parse(script.slice(19, -1))] : []);
     expect(filters()).toEqual([filter]);
-    // The filter is off by the time recording may start capturing.
+    // 过滤器在录制时间关闭可能会开始捕捉。
     await games.setRecording("game", true);
     expect(filters()).toEqual([filter, null]);
     await games.setRecording("game", false);
@@ -347,7 +347,7 @@ describe("shared desktop game", () => {
     electron.session.emit("will-download", {}, saved, contents);
     expect(electron.showSaveDialogSync).toHaveBeenLastCalledWith(window, { defaultPath: join("/Downloads", "meme.png") });
     expect(saved.setSavePath).toHaveBeenCalledWith("/Pictures/meme.png");
-    // Cancelling the dialog cancels the download; another page's download is left to its own.
+    // 取消对话框会取消下载；另一页的下载则留给自己。
     electron.showSaveDialogSync.mockReturnValueOnce("");
     const cancelled = download();
     electron.session.emit("will-download", {}, cancelled, contents);
@@ -406,13 +406,13 @@ describe("community game windows", () => {
     expect(window.options.webPreferences.preload).toBeUndefined();
     expect(window.options.title).toBe("Storm Ruins");
     expect(window.webContents.loadURL).toHaveBeenCalledWith("https://play.example/game-1/");
-    // A second open brings the same window forward.
+    // 第二张门打开了同一扇窗。
     await games.open("game-1", "https://play.example/game-1/", "Storm Ruins");
     expect(electron.windows).toHaveLength(1);
     expect(window.focus).toHaveBeenCalled();
     expect(games.isOpen("game-1")).toBe(true);
     expect(changed.mock.calls).toEqual([["game-1", true]]);
-    // Another site opens in the browser, not in the game's window.
+    // 另一个网站在浏览器中打开，而不是在游戏窗口中打开。
     const navigate = (url: string) => {
       const event = { preventDefault: vi.fn() };
       window.webContents.emit("will-navigate", event, url);

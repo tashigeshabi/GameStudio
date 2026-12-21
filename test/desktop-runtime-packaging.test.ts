@@ -36,7 +36,7 @@ describe("desktop runtime packaging", () => {
     const frame = "node_modules/@test/library/index.js";
     const code = "throw new Error();\n//# sourceMappingURL=index.js.map\n";
     const run = (...args: string[]) => execFileSync("node", [command, ...args], { cwd: root, encoding: "utf8", stdio: "pipe" });
-    // createPackage resolves after end() and before close. Wait for the writer process to finish.
+    // createPackage 结束后和关闭前解决。等待写入进程完成。
     const pack = (source: string, output: string) => execFileSync("node", [require.resolve("@electron/asar/bin/asar.js"), "pack", source, output]);
     async function dependency(parent: string, version: string, original?: string) {
       const dir = path.join(parent, "node_modules", "@test", "library");
@@ -128,9 +128,9 @@ describe("desktop runtime packaging", () => {
       expect(await readFile(path.join(destination, relative), "utf8")).toBe("runtime resources");
       const archive = path.join(directory, "app.asar");
       await createPackage(destination, archive);
-      // ASAR's promise can resolve before its output stream has finished writing.
+      // ASAR 的许诺可以在输出流完成写入之前解决。
       await vi.waitFor(() => {
-        // ASAR looks files up by the system's path separators.
+        // ASAR 查看系统路径分隔器上的文件。
         expect(extractFile(archive, path.join(...relative.split("/"))).toString()).toBe("runtime resources");
       });
     } finally {

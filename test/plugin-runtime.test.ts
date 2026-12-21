@@ -2,9 +2,9 @@ import { mkdtemp } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { pluginSkillFolders } from "../src/daemon/plugin-runtime.js";
+import { pluginSkillFolders } from "../src/daemon/modules/plugin/plugin-runtime.js";
 import { stageSkills } from "../src/daemon/agent-runtimes/skills.js";
-import { BUNDLED_PLUGINS_OFF, PluginServices } from "../src/daemon/plugin-services.js";
+import { BUNDLED_PLUGINS_OFF, PluginServices } from "../src/daemon/modules/plugin/plugin-services.js";
 import { bundledWithStudios } from "./studio-plugins.js";
 
 describe("plugin runtime", () => {
@@ -22,7 +22,7 @@ describe("plugin runtime", () => {
     const services = await bundled();
     const before = await services.everyProjectSkills({ type: "general" });
     expect(before.some(skill => skill.pluginDisplayName === "Unity")).toBe(false);
-    // Blender waits for a folder with its files instead.
+    // Blender 等待一个带有其文件的目录。
     expect(before.some(skill => skill.pluginDisplayName === "Blender")).toBe(false);
 
     await services.setEveryProject("ohmygame/unity", true);

@@ -2,7 +2,7 @@ import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
-import { migrateAzureProviderId } from "../src/daemon/azure-provider-migration.js";
+import { migrateAzureProviderId } from "../src/daemon/providers/azure-provider-migration.js";
 
 const directories: string[] = [];
 afterEach(async () => {

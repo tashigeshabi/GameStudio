@@ -295,7 +295,7 @@
   margin-left: 84px;
 }
 
-/* Agents: OhMyGame's own agent and the coding agent CLIs */
+/* 智能体： OhMyGame 的自有智能体和编码智能体 CLIs 智能体 */
 .agent-usage-inline {
   display: flex;
   flex-wrap: wrap;
@@ -922,7 +922,7 @@ select.settings-search-input {
   color: var(--color-danger);
 }
 
-/* GitHub, the website and feedback, as icons on the app's card. */
+/* GitHub，网站和反馈，作为应用卡上的图标。 */
 .settings-about-links {
   display: flex;
   gap: var(--space-1);
@@ -998,7 +998,7 @@ select.settings-search-input {
 
 }
 
-/* Keep the creation area near the upper middle as project shelves grow below it. */
+/* 随着项目架子在上部生长，将创作区保持在上部附近。 */
 
 .desktop-macos .window-drag-region {
   position: fixed;
@@ -1026,8 +1026,9 @@ select.settings-search-input {
   margin: 0 auto;
 }
 
-/* A page of cards takes the width a big screen gives it, in more columns;
-   a page to read keeps --page-width. The page marks its root while it lists. */
+/*
+ * 一张牌的页面会取大屏幕给它的宽度，在更多栏中；读取保存 --page-width 的页面。页面在列出时会标出其根。
+ */
 .sidebar-page-inner.page-wide,
 .sidebar-page-inner:has(> .page-wide) {
   width: min(var(--page-width-wide), 100%);
@@ -1042,12 +1043,12 @@ select.settings-search-input {
   padding: 40px 0 20px;
 }
 
-/* The page's actions, last after the heading or a way back, keep to the right. */
+/* 页面的动作，最后在标题或回路之后，保持右侧。 */
 .sidebar-page-header > :nth-child(n + 2):last-child {
   margin-inline-start: auto;
 }
 
-/* A type's icon where it is chosen, plain like the menus' other icons. */
+/* 一个类型在选择它的地方的图标，与菜单中的其他图标一样简单。 */
 .project-type-mark {
   display: inline-grid;
   flex: none;

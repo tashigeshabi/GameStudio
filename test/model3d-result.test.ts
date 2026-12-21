@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { readModel3DResult } from "../src/daemon/model3d.js";
+import { readModel3DResult } from "../src/daemon/modules/model3d/model3d.js";
 
 describe("3D artifact downloads", () => {
   it("assembles streamed chunks in order and releases the reader", async () => {
@@ -26,7 +26,7 @@ describe("3D artifact downloads", () => {
   });
 
   it.each([undefined, "1"])("bounds the stream even when content-length is %s", async (length) => {
-    // Reuse one chunk so the test never allocates a complete oversized artifact.
+    // 重用一块块这样测试就永远不会分配出一个完整的超大小的文物。
     const chunk = new Uint8Array(1024 * 1024);
     const pull = vi.fn((controller: ReadableStreamDefaultController<Uint8Array>) => controller.enqueue(chunk));
     const cancel = vi.fn();

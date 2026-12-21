@@ -2,7 +2,7 @@
 import { act } from "react";
 import { createRoot } from "react-dom/client";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import { CanvasNotice } from "../src/renderer/canvas-notice.js";
+import { CanvasNotice } from "../src/renderer/features/canvas/canvas-notice.js";
 
 let root: ReturnType<typeof createRoot>, container: HTMLDivElement;
 beforeEach(() => {

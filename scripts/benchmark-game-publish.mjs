@@ -1,5 +1,4 @@
-// Run this same script from the base and candidate checkouts with
-// node --expose-gc --conditions=ohmygame-source --import tsx /path/to/benchmark-game-publish.mjs
+// 从基数运行此相同的脚本，并使用节点 --expose-gc --conditions =ohmygame- source --import tsx / path/to/benchmark-game-publish.mjs 进行候选人的退出
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { mkdir, mkdtemp, open, rm, writeFile } from "node:fs/promises";

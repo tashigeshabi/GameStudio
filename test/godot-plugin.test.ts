@@ -22,7 +22,7 @@ async function executable(...parts: string[]): Promise<string> {
   return file;
 }
 
-// Windows lookups run on every platform with a stand-in environment; `path` joins with this platform's separator.
+// Windows 的仰望在每一个站台上运行，环境为站台； `path` 与这个平台的分隔器联手。
 const windows = (
   env: Record<string, string>,
   steam = path.join(root, "no-steam"),

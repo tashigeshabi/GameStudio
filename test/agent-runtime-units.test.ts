@@ -57,7 +57,7 @@ describe("Claude Code's own permission suggestions", () => {
       rules: ["/Users/me/assets"],
     });
     expect(claudeAlways([])).toBeUndefined();
-    // Suggestions to deny or ask are not something to offer the person.
+    // 拒绝或要求的建议不是向当事人提供的东西。
     expect(
       claudeAlways([{ ...suggestions[0]!, behavior: "deny" }]),
     ).toBeUndefined();
@@ -270,7 +270,7 @@ describe("conversation handoff", () => {
       assistant(session, [toolCall("new", "bash", { command: "npm run build" }), toolCall("fine", "bash", { command: "ls" })], { stopReason: "toolUse" });
       toolResult(session, "new", "bash", `TS2304 ${"x".repeat(1_000)}`, true);
       toolResult(session, "fine", "bash", "listing");
-      // How a native turn is stored when it is cut off: an empty closing message.
+      // 剪切时如何存储本地转折：空的关闭消息。
       assistant(session, [], { stopReason: "error", errorMessage: "You've hit your session limit" });
 
       const summary = handoffSummary(session.getBranch())!;
@@ -291,7 +291,7 @@ describe("conversation handoff", () => {
       assistant(later, [{ type: "text", text: "Done" }]);
       expect(handoffSummary(later.getBranch())).not.toContain("first failure");
 
-      // A native loop may finish after a denied tool without final text.
+      // 本地循环可以在一个没有最终文本的被拒绝工具后完成。
       const finished = SessionManager.inMemory("/tmp/p");
       user(finished, "go");
       assistant(finished, [toolCall("b", "bash", { command: "two" })], { stopReason: "toolUse" });
@@ -437,7 +437,7 @@ describe("OhMyGame tool bridge", () => {
       type: "object",
       properties: { value: { type: "string" } },
     });
-    // Claude Code would otherwise hide them behind its tool search.
+    // Claude 代码否则会隐藏在它的工具搜索之后。
     expect(bridge.list()[0]!._meta).toEqual({ "anthropic/alwaysLoad": true });
     bridge.setActive(["fail_tool"]);
     expect(bridge.list().map((tool) => tool.name)).toEqual(["fail_tool"]);
@@ -586,8 +586,7 @@ describe("coding agent tool names", () => {
 });
 
 describe("coding agent discovery", () => {
-  // Windows starts only .exe programs, so it cannot run these script stand-ins, and
-  // discovery ignores them there (see docs/agent-runtimes.md).
+  // Windows 只启动.exe程序，因此无法运行这些脚本站点，发现时忽略了那里的程序（参见 docs/agent-runtimes.md）。
   it.skipIf(process.platform === "win32")("uses the newest of several installations, unless one was chosen", async () => {
     const root = await mkdtemp(path.join(os.tmpdir(), "ohmygame-binaries-"));
     const install = async (folder: string, version: string) => {
@@ -597,7 +596,7 @@ describe("coding agent discovery", () => {
       await chmod(file, 0o755);
       return file;
     };
-    // Versions far above any real install, so whatever this computer has does not win.
+    // 版本远远高于任何真正的安装，所以无论这台计算机有什么都没有赢。
     const older = await install("old", "98.0.0");
     const newer = await install("new", "99.1.0");
     const previous = process.env.PATH;
@@ -752,12 +751,12 @@ describe("coding agent discovery", () => {
     expect(env).not.toHaveProperty("ANTHROPIC_API_KEY");
     expect(env).not.toHaveProperty("OPENAI_API_KEY");
     expect(env).not.toHaveProperty("OHMYGAME_DAEMON_TOKEN");
-    // System default uses the CLI's default folder; the service names an account's folder itself.
+    // 系统默认使用 CLI 的默认目录；服务名 a count's目录本身。
     expect(env).not.toHaveProperty("CLAUDE_CONFIG_DIR");
     expect(
       agentEnvironment("codex-cli", "/opt/bin/codex", {}, { CODEX_HOME: "/home/me/.codex-work" }),
     ).not.toHaveProperty("CODEX_HOME");
-    // Another CLI's own folder is not this one's to see.
+    // 另一个 CLI 的目录不是要查看的。
     expect(env).not.toHaveProperty("CODEX_HOME");
     expect(env).not.toHaveProperty("OPENCODE_CONFIG_DIR");
     expect(
@@ -787,14 +786,14 @@ describe("coding agent discovery", () => {
     );
     expect(nativeEnv).not.toHaveProperty("OPENCODE_CONFIG_CONTENT");
     expect(nativeEnv).not.toHaveProperty("OPENAI_API_KEY");
-    // An ohmygame-mcp launcher the CLI may start must not connect back to OhMyGame.
+    // CLI 可能启动的Ohmygame-mcp发射器不得与 OhMyGame 连接回。
     expect(env.OHMYGAME_EXTERNAL_MCP_DISABLED).toBe("1");
   });
 });
 
 describe("JSON-RPC to a CLI", () => {
   it("drops an answer the CLI can no longer read, as its exit reports it going away (Claude Code answers through the same `answer`)", async () => {
-    // A CLI that asks one thing and keeps running, as Codex does while a tool it called settles.
+    // CLI 问一个问题，并不停地运行，就像 Codex 一样，它称之为和解的工具。
     const script = `process.stdout.write(JSON.stringify({ jsonrpc: "2.0", id: 1, method: "item/tool/call", params: {} }) + "\\n"); setInterval(() => {}, 1000);`;
     let answer!: (value: unknown) => void;
     let asked!: () => void;
@@ -807,7 +806,7 @@ describe("JSON-RPC to a CLI", () => {
     });
     try {
       await question;
-      // Its input closes first, as when its turn is interrupted, while it is still running.
+      // 它的输入先关闭，如其轮次中断时，而其仍在运行。
       rpc.process.child.stdin!.destroy();
       expect(rpc.process.running).toBe(true);
       answer({ contentItems: [] });

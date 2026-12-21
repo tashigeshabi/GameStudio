@@ -7,7 +7,7 @@ import {
   promptHistoryDirection,
   recordPrompt,
   saveHomePrompt,
-} from "../src/renderer/prompt-history.js";
+} from "../src/renderer/features/chat/prompt-history.js";
 
 describe("prompt history", () => {
   it("browses older prompts and restores the current draft", () => {

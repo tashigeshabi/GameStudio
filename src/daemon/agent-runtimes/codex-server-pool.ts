@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import { mkdir, rm, stat } from "node:fs/promises";
 import path from "node:path";
-import type { AgentContextUsage } from "../../shared/contracts.js";
+import type { AgentContextUsage } from "../../shared/contracts/contracts.js";
 import { CodexAppServer } from "./codex-app-server.js";
 import { record } from "./driver-context.js";
 import {
@@ -12,7 +12,7 @@ import { stageSkills, stagedSkillsRoot } from "./skills.js";
 
 type Limits = NonNullable<AgentContextUsage["limits"]>;
 
-/** What one conversation's driver answers for its own thread on a shared app server. */
+/** 一个对话的驱动程序在共享的应用服务器上自己对线程的答案是什么。 */
 export interface CodexThreadHandlers {
   notification(method: string, params: Record<string, unknown>): void;
   request(method: string, params: Record<string, unknown>, requestId: string | number): Promise<unknown>;
@@ -20,27 +20,27 @@ export interface CodexThreadHandlers {
 }
 
 export interface CodexServerOptions {
-  /** Conversations with the same key share one app server. */
+  /** 与同一键的交谈共享一个应用服务器。 */
   key: string;
-  /** The server's working folder, where Skills are staged; a shared one is removed with the server. */
+  /** 服务器的工作目录，Swills的舞台；一个共享的目录被与服务器一起删除。 */
   directory: string;
   shared: boolean;
   binaryPath: string;
   env: Record<string, string>;
   processDirectory?: string;
   skillDirectories: readonly string[];
-  /** How long the server waits after its last conversation for another, as sealed turns come one after another. */
+  /** 服务器在最后一次对话之后等待了多久，因为密封的轮次会接连出现。 */
   idleMs?: number;
 }
 
-/** One conversation's use of a pooled app server. */
+/** 一次谈话是使用集合应用服务器。 */
 export interface CodexServerLease {
   readonly server: CodexAppServer;
-  /** Where this server's Skills are staged, when it has any. */
+  /** 服务器的技巧是在哪里上演的，什么时候有。 */
   readonly skillsRoot?: string;
-  /** Quota windows the account reported when the server started. */
+  /** 服务器启动时账户报告的配额窗口。 */
   readonly limits: Limits;
-  /** Routes the thread's notifications and requests to this conversation. */
+  /** 将线程通知和请求都排到这个对话中。 */
   bind(threadId: string): void;
   release(): Promise<void>;
 }
@@ -56,9 +56,9 @@ interface Pooled {
   leases: Set<Lease>;
   threads: Map<string, Lease>;
   limits: Limits;
-  /** The shared folder's ownership record, written in the background. */
+  /** 共享目录的所有权记录，写在后台。 */
   lease?: AgentDirectoryLease;
-  /** Stops the server once it has waited `idleMs` with no conversation. */
+  /** 服务器等待 `idleMs` 时停止，并且没有对话。 */
   idle?: NodeJS.Timeout;
 }
 
@@ -66,12 +66,9 @@ const pool = new Map<string, Pooled>();
 const stopping = new Map<string, Promise<void>>();
 
 /**
- * One Codex app server serves every thread of the conversations that share
- * its executable, environment and staged Skills; the Skill roots are the one
- * server-wide setting. Thread configuration, permission profiles, dynamic
- * tools and turns are all per thread, so routing each message by its thread
- * keeps conversations apart. The server stops with its last conversation,
- * or `idleMs` after it.
+ * 一个 Codex 应用服务器服务于所有对话的线程，共享其可执行性，环境和舞台技能；技能根是一个全服务器的设置。
+ * 线程配置，权限配置，动态工具和转折都是每个线程，因此每个消息通过线程的路由使对话保持了分离。
+ * 服务器会用它最后的谈话停止，或者在它之后的 `idleMs` 停止。
  */
 export async function acquireCodexServer(
   options: CodexServerOptions,
@@ -130,7 +127,7 @@ export async function acquireCodexServer(
       const threads = [...lease.threads].filter((threadId) => entry.threads.get(threadId) === lease);
       for (const threadId of threads) entry.threads.delete(threadId);
       if (pool.get(options.key) !== entry) return;
-      // A server kept for sealed turns lets go of each turn's thread, as it may run for a while.
+      // 一个保存在密封轮次上的服务器会让每个轮次的线程消失，因为它可能会运行一段时间。
       if (options.idleMs)
         for (const threadId of threads)
           void ready.server.request("thread/unsubscribe", { threadId }, 5_000).catch(() => {});
@@ -148,7 +145,7 @@ export async function acquireCodexServer(
   };
 }
 
-/** Stops a pooled server that has no conversation, removing its shared folder. */
+/** 停止一个没有对话的集合服务器，删除其共享目录。 */
 async function stopEntry(options: CodexServerOptions, entry: Pooled, server: CodexAppServer): Promise<void> {
   clearTimeout(entry.idle);
   entry.idle = undefined;
@@ -202,7 +199,7 @@ async function start(
             );
       },
       exit: (failure) => {
-        // One waiting for its next conversation has no lease left to remove its folder.
+        // 等待下次谈话的一位没有留下任何租约可以删除其目录。
         if (pooled.idle) void stopEntry(options, pooled, server);
         if (pool.get(options.key) === pooled) pool.delete(options.key);
         for (const lease of pooled.leases) lease.handlers.exit(failure);
@@ -237,8 +234,7 @@ function threadOf(params: Record<string, unknown>): string | undefined {
   for (const value of [
     params.threadId,
     record(params.thread)?.id,
-    // compat: remove when the oldest supported Codex CLI names the thread in every approval request.
-    // Legacy approval requests name the thread as the conversation.
+    // compat：当最老支持的 Codex CLI 将每个批准请求中的线程命名时删除。遗留批准请求将线程命名为对话。
     params.conversationId,
   ])
     if (typeof value === "string" && value) return value;
@@ -246,10 +242,7 @@ function threadOf(params: Record<string, unknown>): string | undefined {
 }
 
 /**
- * Which pooled server a Codex conversation uses and where it keeps its
- * staged Skills. Conversations differ in workspace, model and permissions,
- * all per thread; what must match is the executable, its environment and the
- * Skills, whose content is part of the key so an updated plugin starts fresh.
+ * Codex 对话使用哪一个集合服务器，并且保留其已上演的技巧。对话在工作区、 模式和权限方面都有所不同，每一个线程都不同；必须匹配的是可执行性、 环境和技能，其内容是键的一部分，因此更新的插件开始新鲜。
  */
 export async function codexServerIdentity(
   root: string,

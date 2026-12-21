@@ -69,7 +69,7 @@ describe("multiplayer protocol", () => {
 
   it("negotiates the newest room protocol both sides speak", () => {
     const service = { min: 2, max: 4 };
-    // A client before negotiation sends only its one version.
+    // 谈判前的客户端只发送其一个版本。
     expect(negotiateProtocolVersion({ protocolVersion: 3 }, service)).toBe(3);
     expect(negotiateProtocolVersion({ protocolVersion: 6, minProtocolVersion: 3 }, service)).toBe(4);
     expect(negotiateProtocolVersion({ protocolVersion: 3, minProtocolVersion: 1 }, service)).toBe(3);
@@ -96,7 +96,7 @@ describe("multiplayer protocol", () => {
     expect(isTurnCommand(command)).toBe(true);
     expect(isTurnCommand({ ...command, expectedSequence: -1 })).toBe(false);
     expect(isTurnCommand({ ...command, type: "action", payload: { action: "take", count: 2 } })).toBe(true);
-    // The room commands carry no game: a game's moves travel as actions.
+    // 房间命令不携带游戏：游戏的动作作为动作进行旅行。
     expect(isTurnCommand({ ...command, type: "take", payload: { count: 2 } })).toBe(false);
     expect(isTurnCommand({ ...command, type: "pass" })).toBe(false);
     const event = {
@@ -136,7 +136,7 @@ describe("multiplayer protocol", () => {
   });
   it("compares states as JSON would serialize them", () => {
     expect(sameJson({ a: 1, b: [1, { c: 2 }] }, { b: [1, { c: 2 }], a: 1 })).toBe(true);
-    // A rule that leaves a key undefined has not changed the state the room would send.
+    // 一条留下 undefined 钥匙的规则并没有改变房间会发送的状态。
     expect(sameJson({ a: undefined, b: 1 }, { b: 1 })).toBe(true);
     expect(sameJson({ b: 1 }, { a: undefined, b: 1 })).toBe(true);
     expect(sameJson({ a: null }, {})).toBe(false);
@@ -159,19 +159,19 @@ describe("multiplayer protocol", () => {
     const changes = stateChanges(before, after);
     expect(changes).toEqual([
       [["players", 0, "x"], 1.5],
-      // Every cell of the snake moved: the whole array is smaller than each change.
+      // 蛇的每个细胞移动：整个阵列比每个变化都小。
       [["game", "snake"], after.game.snake],
       [["game", "score", "b"], 0],
       [["game", "gone"]],
     ]);
     const rebuilt = applyStateChanges(before, changes);
     expect(sameJson(rebuilt, after)).toBe(true);
-    // Only what changed is copied, and the state it started from is left alone.
+    // 惟所变之物，皆抄录，其始之州，则独留之矣。
     expect(rebuilt.players[1]).toBe(before.players[1]);
     expect(rebuilt.game.kept).toBe(before.game.kept);
     expect(before.players[0]!.x).toBe(1);
     expect(stateChanges(before, structuredClone(before))).toEqual([]);
-    // Everyone moving still sends each seat's position, not every seat whole.
+    // 动的每个人都会发出每个座位的位置，而不是每个座位的整体。
     const seats = ["a", "b", "c", "d"].map((id, index) => seat(id, index));
     expect(stateChanges({ players: seats }, { players: seats.map((p) => ({ ...p, x: p.x + 0.6 })) })).toHaveLength(4);
     expect(applyStateChanges(before, [[[], { phase: "lobby" }]])).toEqual({ phase: "lobby" });

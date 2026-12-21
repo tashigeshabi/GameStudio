@@ -10,7 +10,7 @@ import { afterEach, expect, it } from "vitest";
 import { setAgentProcessSpawner } from "../src/daemon/agent-runtimes/process.js";
 import { AgentRuntimeService } from "../src/daemon/agent-runtimes/service.js";
 import type { NativeCodingSession } from "../src/daemon/agent-runtimes/native-session.js";
-import type { ApprovalRequestDetails } from "../src/shared/agent-runtimes.js";
+import type { ApprovalRequestDetails } from "../src/shared/agent/agent-runtimes.js";
 
 const cleanup: Array<() => unknown | Promise<unknown>> = [];
 afterEach(async () => {
@@ -250,7 +250,7 @@ console.log("opencode v2.1.0");
   };
 }
 
-// These cases execute POSIX script fixtures; Windows cannot start them as native CLIs.
+// 这些案件执行 POSIX 脚本定着； Windows 无法以本地 CLIs 开头。
 it.skipIf(process.platform === "win32")(
   "resolves native read patterns relative to the v2 session location inside a Git worktree",
   async () => {

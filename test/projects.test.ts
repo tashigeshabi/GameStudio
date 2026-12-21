@@ -3,8 +3,8 @@ import { existsSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { ProjectManager, projectFolderType } from "../src/daemon/projects.js";
-import { STORY_GUIDES } from "../src/daemon/story-guides.js";
+import { ProjectManager, projectFolderType } from "../src/daemon/modules/project/project.service.js";
+import { STORY_GUIDES } from "../src/daemon/modules/project/story-guides.js";
 
 describe("Web Game project codebase", () => {
   it("persists name ownership and leaves legacy projects unchanged", async () => {
@@ -100,12 +100,12 @@ describe("Web Game project codebase", () => {
       status,
       title: "Original concept",
       context: { projectId: project.id, boardId: "design", nodeId: "concept" },
-      // Retry inputs can hold inline images larger than a board file may be.
+      // 重试输入可以持有大于棋盘文件的内置图像。
       input: { prompt: "Original prompt", images: status === "failed" ? [`data:image/png;base64,${"A".repeat(4 * 1024 * 1024)}`] : [] },
     }));
     await writeFile(path.join(canvas, "jobs.json"), JSON.stringify(history));
     const copy = await manager.duplicate(project.id);
-    // History in a project's folder is that project's, so the copy needs no change.
+    // 一个项目目录中的历史就是该项目的历史，所以副本不需要更改。
     expect(JSON.parse(await readFile(path.join(copy.workspacePath, "canvas/jobs.json"), "utf8"))).toEqual(history);
     expect(JSON.parse(await readFile(path.join(canvas, "jobs.json"), "utf8"))).toEqual(history);
   });
@@ -124,7 +124,7 @@ describe("Web Game project codebase", () => {
   it("starts a General project in an engine's folder with the web preview off", async () => {
     const directory = await mkdtemp(path.join(tmpdir(), "ohmygame-engine-folder-"));
     const manager = new ProjectManager(directory);
-    // As an installed engine plugin's `activation.files` recognize it.
+    // 作为已安装的引擎插件的 `activation.files` 识别器。
     manager.recognizesEngine = async (folder) => existsSync(path.join(folder, "ProjectSettings/ProjectVersion.txt"));
     const folder = async (files: Record<string, string>) => {
       const root = await mkdtemp(path.join(tmpdir(), "ohmygame-engine-workspace-"));
@@ -136,7 +136,7 @@ describe("Web Game project codebase", () => {
     };
     expect((await manager.create("Unity", "general", await folder({ "ProjectSettings/ProjectVersion.txt": "m_EditorVersion: 6000.0" }))).webPreviewEnabled).toBe(false);
     expect((await manager.create("Empty", "general", await folder({ ".gitignore": "Library/" }))).webPreviewEnabled).toBe(true);
-    // A folder no engine's plugin recognizes may still become a web game.
+    // 一个没有引擎插件识别的目录仍然可能成为网页游戏。
     expect((await manager.create("Clone", "general", await folder({ "README.md": "# Game", "web/index.html": "" }))).webPreviewEnabled).toBe(true);
     expect((await manager.create("Unity web", "general", await folder({ "ProjectSettings/ProjectVersion.txt": "m_EditorVersion: 6000.0", "package.json": "{}" }))).webPreviewEnabled).toBe(true);
     expect((await manager.create("Web", "general", await folder({ "package.json": "{}", "src/main.ts": "" }))).webPreviewEnabled).toBe(true);
@@ -149,7 +149,7 @@ describe("Web Game project codebase", () => {
     const project = await manager.create("Native", "general");
     await writeFile(path.join(project.workspacePath, "package.json"), JSON.stringify({ scripts: { dev } }));
     expect(await manager.refreshPreviewReadiness(project.id)).toMatchObject({ webPreviewEnabled: true, preview: { status: "waiting" } });
-    // Projects created before the switch existed must also remain opt-in.
+    // 在开关存在之前创建的项目也必须继续选择使用。
     const metadataPath = path.join(directory, "projects", project.id, "project.json");
     const { settings, ...record } = JSON.parse(await readFile(metadataPath, "utf8"));
     delete settings.webPreviewEnabled;
@@ -220,7 +220,7 @@ describe("Web Game project codebase", () => {
     const restored = new ProjectManager(directory);
     await restored.load();
     expect(restored.get(project.id)?.mediaModelDefaults).toEqual(project.mediaModelDefaults);
-    // A kind is a model or off, not both.
+    // 一种是模型，或关闭，而不是两者。
     await expect(restored.setMediaModelDefaults(project.id, { music: { provider: "studio", id: "music" } }, ["music"])).rejects.toThrow("Invalid");
     await restored.setMediaModelDefaults(project.id, { image: { provider: "studio", id: "latest" } }, ["music", "speech"]);
     const turnedOff = new ProjectManager(directory);
@@ -264,7 +264,7 @@ describe("Web Game project codebase", () => {
       previewViewport,
     });
     expect(updated.preview).toEqual({ status: type === "general" ? "stopped" : "waiting" });
-    // The settings are the folder's; project.json keeps only this computer's record.
+    // 设置是目录的； project.json 只保留此计算机的记录。
     expect(JSON.parse(await readFile(path.join(dataDirectory, "projects", project.id, "project.json"), "utf8"))).not.toHaveProperty("settings");
     expect(JSON.parse(await readFile(path.join(project.workspacePath, ".ohmygame/settings.json"), "utf8"))).toMatchObject({
       startupDirectory: "apps/game",
@@ -320,7 +320,7 @@ describe("Web Game project codebase", () => {
       await new ProjectManager(directory).load();
 
       const read = (file: string) => readFile(path.join(workspace, file), "utf8");
-      // What is already in `.ohmygame/` is kept, and what would replace it stays behind.
+      // `.ohmygame/` 中已经包含的内容被保留，哪些内容将取代它，而它会留在后面。
       expect((await readdir(path.join(workspace, ".data"))).sort()).toEqual(["asset-previews", "notes.txt"]);
       expect(await read(".data/asset-previews/hero.jpg")).toBe("old preview");
       expect(await read(".ohmygame/.gitignore")).toBe("local/\nbuild/\n");
@@ -374,7 +374,7 @@ describe("Web Game project codebase", () => {
       expect(opened.engagedAt).toBe(engagedAt);
       expect((await manager.duplicate(opened.id)).engagedAt).toBe(engagedAt);
 
-      // Only this computer keeps it: the folder's own settings don't carry it to anyone else.
+      // 只有这个电脑保存它：目录自己的设置不会把它携带给别人。
       const settings = await readFile(path.join(existing, ".ohmygame", "settings.json"), "utf8");
       expect(settings).not.toContain("origin");
       expect(settings).not.toContain("engagedAt");
@@ -383,7 +383,7 @@ describe("Web Game project codebase", () => {
       expect(restored.get(opened.id)).toMatchObject({ origin: "opened", engagedAt });
       expect(restored.get(copy.id)?.engagedAt).toBeUndefined();
 
-      // An origin from a newer version still counts as from elsewhere, and saving keeps what it said.
+      // 较新版本的源头仍然与其他地方一样重要，。
       const record = path.join(directory, "projects", copy.id, "project.json");
       await writeFile(record, JSON.stringify({ ...JSON.parse(await readFile(record, "utf8")), origin: "somewhere-new", engagedAt: "not a date" }));
       const older = new ProjectManager(directory);
@@ -439,20 +439,19 @@ describe("Web Game project codebase", () => {
       await writeFile(path.join(folder, "ohmygame.json"), JSON.stringify({ type: godotType.id, plugins: { "ohmygame/godot": "1.0.0" } }));
       expect(await projectFolderType(folder)).toBe("godot-game");
 
-      // Asked for another type, nothing of the folder changes.
+      // 请求另类，目录中没有任何更改。
       const settings = await readFile(path.join(folder, ".ohmygame", "settings.json"), "utf8");
       await expect(manager.create(undefined, "web-game", folder)).rejects.toThrow("says it is ohmygame/godot:godot-game");
       expect(await readFile(path.join(folder, ".ohmygame", "settings.json"), "utf8")).toBe(settings);
       expect(await manager.create(undefined, "godot-game", folder, godotType)).toMatchObject({ type: "godot-game", name: "Moon Garden", appearance: { icon: "leaf" } });
 
-      // The app's types that are General projects keep their kind in the settings.
+      // 应用的类是普通项目，在环境里保留其类型。
       const web = await manager.create("Sky", "web-game", await mkdtemp(path.join(tmpdir(), "ohmygame-web-")));
       await writeFile(path.join(web.workspacePath, "index.html"), "<p>");
       await manager.rename(web.id, "Sky Garden");
       expect(JSON.parse(await readFile(path.join(web.workspacePath, ".ohmygame", "settings.json"), "utf8"))).toMatchObject({ kind: "web-game" });
       expect(await projectFolderType(web.workspacePath)).toBe("web-game");
-      // The folder's file decides the type at the next start. An Interactive
-      // Story's folder becomes a web game's, and the app's record follows.
+      // 目录的文件在下次启动时决定类型。交互式故事目录成为网页游戏的，app的记录随之而来。
       const oldStory = await manager.create("Night Train", "general");
       await writeFile(path.join(oldStory.workspacePath, "ohmygame.json"), JSON.stringify({ type: "interactive-story", plugins: { "acme/notes": true } }));
       const record = path.join(directory, "projects", oldStory.id, "project.json");
@@ -460,12 +459,12 @@ describe("Web Game project codebase", () => {
       await writeFile(record, JSON.stringify({ ...stored, type: "interactive-story" }));
       await mkdir(path.join(oldStory.workspacePath, ".ohmygame"), { recursive: true });
       await writeFile(path.join(oldStory.workspacePath, ".ohmygame", "settings.json"), JSON.stringify({ version: 1, name: "Night Train" }));
-      // A web story's guide OhMyGame wrote stops describing the Story editor.
+      // 一个网络故事的指南 OhMyGame 写下了描述故事编辑器的停止。
       await mkdir(path.join(oldStory.workspacePath, "story"));
       await writeFile(path.join(oldStory.workspacePath, "index.html"), "<p>");
       await writeFile(path.join(oldStory.workspacePath, "graph.json"), "{}");
       await writeFile(path.join(oldStory.workspacePath, "AGENTS.md"), await readFile("test/fixtures/story-guides/AGENTS.md", "utf8"));
-      // Looking at the folder, as the new-project dialog does, names a web game and changes nothing.
+      // 查看目录，就像新项目对话框所做的那样，命名一个网页游戏，而改变什么。
       const before = await readFile(path.join(oldStory.workspacePath, "ohmygame.json"), "utf8");
       expect(await projectFolderType(oldStory.workspacePath)).toBe("web-game");
       expect(await readFile(path.join(oldStory.workspacePath, "ohmygame.json"), "utf8")).toBe(before);
@@ -479,7 +478,7 @@ describe("Web Game project codebase", () => {
       expect(JSON.parse(await readFile(path.join(directory, "projects", oldStory.id, "project.json"), "utf8"))).toMatchObject({ type: "web-game" });
       expect(await readFile(path.join(oldStory.workspacePath, "AGENTS.md"), "utf8")).toBe(STORY_GUIDES["AGENTS.md"]);
 
-      // Settings that can't be read keep the kind the app last knew.
+      // 无法读取的设置保留应用最后知道的那种。
       const canvas = await manager.create("Board", "asset-canvas");
       await manager.rename(canvas.id, "Board game");
       await writeFile(path.join(canvas.workspacePath, ".ohmygame", "settings.json"), "{");
@@ -487,11 +486,11 @@ describe("Web Game project codebase", () => {
       await broken.load();
       expect(broken.get(canvas.id)?.type).toBe("asset-canvas");
       expect(JSON.parse(await readFile(path.join(directory, "projects", canvas.id, "project.json"), "utf8"))).toMatchObject({ type: "asset-canvas" });
-      // A folder that lost its file, as to an older snapshot, gets it back with the next save.
+      // 丢失文件的目录，至于一个更旧的快照，它会用下一个保存来获取。
       await rm(path.join(web.workspacePath, "ohmygame.json"));
       await next.touch(web.id);
       expect(JSON.parse(await readFile(path.join(web.workspacePath, "ohmygame.json"), "utf8"))).toMatchObject({ type: "general" });
-      // The kinds ohmygame.json can't name stay in the settings: a plugin's workspace, given a file by a plugin turned on in it…
+      // ohmygame.json 类型不能在设置中命名：插件的工作区，由插件打开的文件指定..。
       const workspace = await manager.create("Builder", "plugin");
       await writeFile(path.join(workspace.workspacePath, "README.md"), "plugin");
       await manager.rename(workspace.id, "Builder workspace");
@@ -500,7 +499,7 @@ describe("Web Game project codebase", () => {
       const reloaded = new ProjectManager(directory);
       await reloaded.load();
       expect(reloaded.get(workspace.id)?.type).toBe("plugin");
-      // …and a Godot project from before Godot was a plugin, through an export and an import.
+      // ..。和 Godot 之前的 Godot 项目是一个插件，通过导出和导入。
       const legacy = await manager.create("Old Godot", "godot-game");
       await writeFile(path.join(legacy.workspacePath, "project.godot"), "config_version=5\n");
       await manager.rename(legacy.id, "Old Godot game");
@@ -508,7 +507,7 @@ describe("Web Game project codebase", () => {
       const staged = await mkdtemp(path.join(tmpdir(), "ohmygame-staged-"));
       await cp(legacy.workspacePath, staged, { recursive: true });
       expect(await manager.import(staged, JSON.parse(await readFile(path.join(staged, ".ohmygame", "settings.json"), "utf8")))).toMatchObject({ type: "godot-game" });
-      // The dialog names a plugin's type that the app had as its own by the app's name.
+      // 对话框将应用名称命名为该应用拥有的插件类型。
       const godot = await mkdtemp(path.join(tmpdir(), "ohmygame-godot-"));
       await writeFile(path.join(godot, "ohmygame.json"), JSON.stringify({ type: "ohmygame/godot:godot-game", plugins: { "ohmygame/godot": "1.0.0" } }));
       expect(await projectFolderType(godot)).toBe("godot-game");
@@ -518,7 +517,7 @@ describe("Web Game project codebase", () => {
     }
   });
 
-  // Creating symbolic links needs extra privileges on Windows.
+  // 创建符号链接需要 Windows 的额外权限。
   it.skipIf(process.platform === "win32")("never moves or removes OhMyGame's files through a symbolic link", async () => {
     const directory = await mkdtemp(path.join(tmpdir(), "ohmygame-project-links-"));
     const outside = await mkdtemp(path.join(tmpdir(), "ohmygame-outside-"));

@@ -4,7 +4,7 @@ import path from "node:path";
 import { ModelRuntime } from "@earendil-works/pi-coding-agent";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createApp } from "../src/daemon/app.js";
-import { ProviderModelSettingsStore } from "../src/daemon/provider-model-settings.js";
+import { ProviderModelSettingsStore } from "../src/daemon/modules/model/provider-model-settings.js";
 
 const directories: string[] = [];
 const apps: ReturnType<typeof createApp>[] = [];

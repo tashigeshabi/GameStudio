@@ -1,8 +1,8 @@
-import { ProcessBrowserDriver } from "../src/daemon/browser-driver.js";
+import { ProcessBrowserDriver } from "../src/daemon/modules/preview/browser-driver.js";
 import { EventEmitter } from "node:events";
 import { describe, expect, it, vi } from "vitest";
-import { ProcessPlaytestDriver } from "../src/daemon/playtest-driver.js";
-import type { PlaytestIpcMessage } from "../src/shared/playtest.js";
+import { ProcessPlaytestDriver } from "../src/daemon/modules/preview/playtest-driver.js";
+import type { PlaytestIpcMessage } from "../src/shared/preview/playtest.js";
 
 class FakeIpc extends EventEmitter {
   connected = true;

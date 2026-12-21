@@ -9,7 +9,7 @@ import {
   parseStoredCheckpointUndone,
   parseStoredTurnEnd,
   turnRange,
-} from "../src/daemon/checkpoint-extension.js";
+} from "../src/daemon/modules/history/checkpoint-extension.js";
 
 const commit = (digit: string) => digit.repeat(40);
 
@@ -151,7 +151,7 @@ describe("checkpointExtension", () => {
       },
       { customType: CHECKPOINT_ENTRY, data: { version: 1 } },
     ]);
-    // Read back, the second entry is no checkpoint; it only keeps an earlier one from being taken for this message's.
+    // 读回，第二个入口不是检查站；它只防止一个较早的入口被带去接收。
     expect(entries.map((entry) => parseStoredCheckpoint(entry.data))).toEqual([
       { version: 1, commit: commit("a") },
       undefined,
@@ -246,7 +246,7 @@ describe("turnRange", () => {
       }),
     ];
     expect(turnRange(damagedEnd, "c1")).toBeUndefined();
-    // A later end that can be read still closes the turn.
+    // 后一可读之端仍闭关。
     expect(turnRange([...damagedEnd, end("e2", "c1", "c")], "c1")).toEqual({
       before: commit("a"),
       after: commit("c"),
@@ -254,7 +254,7 @@ describe("turnRange", () => {
   });
 
   it("gives each turn of a run its own range when the ends are written together", () => {
-    // Two messages handled in one run: the first turn ends where the second one starts.
+    // 一次处理的两条消息：第一个轮次结束于第二个轮次开始的地方。
     const branch = [
       checkpoint("c1", "a"),
       message("u1", "user"),

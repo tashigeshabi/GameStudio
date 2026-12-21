@@ -14,17 +14,17 @@ import { pathToFileURL } from "node:url";
 import { promisify } from "node:util";
 import { Type } from "typebox";
 import { afterEach, expect, it } from "vitest";
-import { ExternalMcpService } from "../src/daemon/external-mcp.js";
+import { ExternalMcpService } from "../src/daemon/modules/mcp/external-mcp.js";
 import {
   installExternalMcpLauncher,
   markExternalMcpApp,
-} from "../src/desktop/external-mcp-install.js";
+} from "../src/desktop/services/external-mcp-install.js";
 import {
   appStartCommand,
   ExternalMcpLauncher,
   type Message,
-} from "../src/desktop/external-mcp-launcher.js";
-import type { ProjectState } from "../src/shared/contracts.js";
+} from "../src/desktop/services/external-mcp-launcher.js";
+import type { ProjectState } from "../src/shared/contracts/contracts.js";
 
 const cleanup: Array<() => unknown | Promise<unknown>> = [];
 afterEach(async () => {
@@ -37,7 +37,7 @@ async function temporaryDirectory() {
   return directory;
 }
 
-/** A daemon's MCP service, reached through `fetch` as the launcher reaches the real one. */
+/** 一个守护进程 MCP 服务，随着发射机到达真机，通过 `fetch` 达到。 */
 async function fixture(gameName = "game") {
   const root = await temporaryDirectory();
   const game = path.join(root, gameName);
@@ -243,7 +243,7 @@ async function fixture(gameName = "game") {
 
 it("answers the handshake and tool list itself, without starting OhMyGame", async () => {
   const { service, requests, create, ask, starts } = await fixture();
-  // A daemon that was enabled once leaves its tool list behind.
+  // 被启用的守护进程会留下其工具列表。
   await service.listening("http://127.0.0.1:1/external-mcp");
   await service.setEnabled(true);
   await service.close();
@@ -301,7 +301,7 @@ it("starts OhMyGame on the first tool call and binds the folder the client works
   ]);
   expect(JSON.parse(requests[1]!.roots!)).toEqual([game]);
 
-  // The daemon restarts with a new token; the launcher connects again by itself.
+  // 守护进程以新的符符重启；发射机自己再次连接。
   await service.setEnabled(false);
   await service.setEnabled(true);
   expect(await call(launcher, "canvas_read")).toEqual({
@@ -433,7 +433,7 @@ it.each(["cwd", "environment", "roots", "encoded roots"] as const)(
       capabilities: roots ? { roots: {} } : {},
     });
     const encodedUri = pathToFileURL(game).href;
-    // Some clients send Unicode literally, but reserved URI characters stay escaped.
+    // 一些客户端从字面上发送Unicode，但保留 URI 字符仍然逃逸。
     const uri =
       source === "encoded roots"
         ? encodedUri
@@ -585,7 +585,7 @@ it.each([
     const launcher = create();
     await call(launcher, "get_project");
     refuseNext(1, reason);
-    // The old endpoint file is still there when the call is refused; the new daemon writes its own after.
+    // 旧的端点文件在拒绝呼叫时仍然存在；新守护进程在之后会写自己的文件。
     const restarted = new Promise((resolve) => setTimeout(resolve, 100)).then(
       async () => {
         await service.setEnabled(false);
@@ -656,7 +656,7 @@ it.each(["token", "session", "network"])(
       await service.end(`Bearer ${endpoint.token}`, requests.at(-1)!.session);
     } else {
       failNext(1);
-      // A read can reconnect safely; a failed generation dispatch must never be replayed.
+      // 一个读数可以安全地重联；失败的生成调度决不能重播。
       expect(
         JSON.parse((await call(launcher, "get_project")).text),
       ).toMatchObject({ id: "other" });

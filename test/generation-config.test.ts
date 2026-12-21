@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { DEFAULT_MODEL_3D_CONFIG, buildModel3DToolRequest, normalizeModel3DConfig, resolveModel3D } from "../src/shared/generation-config.js";
+import { DEFAULT_MODEL_3D_CONFIG, buildModel3DToolRequest, normalizeModel3DConfig, resolveModel3D } from "../src/shared/media/generation-config.js";
 
 describe("shared generation config", () => {
   it("resolves legacy free references and shares tier capabilities with API-key models", () => {
@@ -55,7 +55,7 @@ describe("shared generation config", () => {
     for (const targetPolycount of [47, 48.5, 2_000_001]) {
       expect(normalizeModel3DConfig({ model, targetPolycount }).targetPolycount).toBe(DEFAULT_MODEL_3D_CONFIG.targetPolycount);
     }
-    // Once the selected model is known, its own range remains authoritative.
+    // 一旦选定模型被了解，其范围仍然具有权威性。
     expect(normalizeModel3DConfig({ model, targetPolycount: 48 }, resolveModel3D({ provider: "tripo", id: "P1-20260311" })).targetPolycount).toBe(4_000);
   });
 

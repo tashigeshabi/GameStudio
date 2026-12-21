@@ -2,7 +2,7 @@
 import { act } from "react";
 import { createRoot } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { DesktopGamePreview, desktopPreviewLayout } from "../src/renderer/desktop-game-preview.js";
+import { DesktopGamePreview, desktopPreviewLayout } from "../src/renderer/features/preview/desktop-game-preview.js";
 
 const roots: ReturnType<typeof createRoot>[] = [];
 
@@ -123,7 +123,7 @@ describe("native preview loading", () => {
     bridge.layout.mockClear();
     const trigger = document.createElement("button");
     document.body.append(trigger);
-    // Typing elsewhere takes no still; pressing a control does.
+    // 在别处打字不会太静；按控件会这样。
     await act(async () => trigger.dispatchEvent(new KeyboardEvent("keydown", { key: "a", bubbles: true })));
     expect(bridge.capture).not.toHaveBeenCalled();
     await act(async () => trigger.dispatchEvent(new Event("pointerdown", { bubbles: true })));
@@ -166,7 +166,7 @@ describe("native preview loading", () => {
     bridge.capture.mockResolvedValue(new Uint8Array([1, 2, 3]));
     const trigger = document.createElement("button");
     document.body.append(trigger);
-    // Two presses that open nothing, then the component goes away.
+    // 两次按住，不打开，然后组件就消失。
     await act(async () => trigger.dispatchEvent(new Event("pointerdown", { bubbles: true })));
     await act(async () => trigger.dispatchEvent(new Event("pointerdown", { bubbles: true })));
     await act(async () => { for (const root of roots.splice(0)) root.unmount(); });
@@ -191,11 +191,11 @@ describe("native preview loading", () => {
     await vi.waitFor(() => expect(container.querySelector(".preview-frame-still")?.getAttribute("src")).toBe("blob:still/0"));
     expect(revoke).not.toHaveBeenCalled();
 
-    // Uncovering revokes the shown still right away.
+    // 无法隐藏会立即取消显示。
     await act(async () => { menu.remove(); await new Promise((resolve) => setTimeout(resolve, 0)); });
     await vi.waitFor(() => expect(revoke).toHaveBeenCalledWith("blob:still/0"));
 
-    // Covering again takes a second still, which unmount revokes too.
+    // 掩护再需要一秒钟，取消它。
     await act(async () => { document.body.append(menu); await new Promise((resolve) => setTimeout(resolve, 0)); });
     await vi.waitFor(() => expect(container.querySelector(".preview-frame-still")?.getAttribute("src")).toBe("blob:still/1"));
     await act(async () => { for (const root of roots.splice(0)) root.unmount(); });

@@ -2,15 +2,15 @@ import { describe, expect, it } from "vitest";
 import {
   createAssetCanvasDocument,
   isAssetCanvasDocument,
-} from "../src/shared/asset-canvas.js";
+} from "../src/shared/canvas/asset-canvas.js";
 import {
   allActionsPrompt,
   characterAssetPrompt,
   continuousActionsPrompt,
   resolveContinuousActionPrompt,
-} from "../src/shared/canvas-character-tools.js";
-import { PIXEL_SPRITE_SEQUENCE_REQUIREMENTS, withCharacterPixelArtStyle } from "../src/shared/canvas-pixel-style.js";
-import { toAssetCanvasNode } from "../src/renderer/canvas-node-flow.js";
+} from "../src/shared/canvas/canvas-character-tools.js";
+import { PIXEL_SPRITE_SEQUENCE_REQUIREMENTS, withCharacterPixelArtStyle } from "../src/shared/canvas/canvas-pixel-style.js";
+import { toAssetCanvasNode } from "../src/renderer/features/canvas/canvas-node-flow.js";
 
 describe("canvas character image tools", () => {
   it("builds distinct character prompts and does not wrap a prepared character prompt twice", () => {

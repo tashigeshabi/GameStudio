@@ -3,8 +3,8 @@ import { act } from "react";
 import { createRoot } from "react-dom/client";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { CommunityGame } from "../src/shared/contracts.js";
-import type { CommunityComment } from "../src/shared/publish-v1.js";
+import type { CommunityGame } from "../src/shared/contracts/contracts.js";
+import type { CommunityComment } from "../src/shared/contracts/publish-v1.js";
 
 class ApiError extends Error {
   constructor(message: string, readonly status: number) { super(message); }
@@ -19,14 +19,14 @@ const mocks = vi.hoisted(() => ({
   add: vi.fn(),
   remove: vi.fn(),
 }));
-vi.doMock(path.resolve("src/renderer/auth.tsx"), () => ({ useAuth: () => mocks.auth }));
-vi.doMock(path.resolve("src/renderer/api.ts"), () => ({
+vi.doMock(path.resolve("src/renderer/features/auth/auth.tsx"), () => ({ useAuth: () => mocks.auth }));
+vi.doMock(path.resolve("src/renderer/api/api.ts"), () => ({
   ApiError,
   getCommunityComments: mocks.list,
   addCommunityComment: mocks.add,
   deleteCommunityComment: mocks.remove,
 }));
-const { GameComments } = await import("../src/renderer/community-comments.js");
+const { GameComments } = await import("../src/renderer/pages/community/community-comments.js");
 
 const game: CommunityGame = {
   id: "game",
@@ -111,7 +111,7 @@ describe("Game comments", () => {
     await act(async () => [...container.querySelectorAll("button")].find(button => button.textContent === "Sign in to comment")!.click());
     expect(mocks.auth.openSignIn).toHaveBeenCalled();
 
-    // An unlisted game, or a Cloud from before comments, which answers 404 for the route.
+    // 未列出的游戏，或评论前的云，该游戏为路线回答404。
     mocks.list.mockRejectedValue(new ApiError("Not found", 404));
     await act(async () => root.render(<GameComments game={{ ...game, id: "hidden" }} onCountChange={vi.fn()} />));
     expect(container.querySelector(".community-comments")).toBeNull();

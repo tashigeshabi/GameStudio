@@ -3,7 +3,7 @@ import "./button.css";
 
 export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   ref?: Ref<HTMLButtonElement>;
-  /** `danger`: a destructive action, as danger text on the quiet fill. */
+  /** `danger`：一种破坏性行动，作为静态填充上的危险文字。 */
   variant?: "primary" | "secondary" | "ghost" | "danger";
   size?: "sm" | "md";
   icon?: ReactNode;

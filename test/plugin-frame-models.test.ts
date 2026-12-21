@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 import { describe, expect, it, vi } from "vitest";
-import { handlePluginUiRequest, type PluginPageContext } from "../src/renderer/plugin-frame.js";
+import { handlePluginUiRequest, type PluginPageContext } from "../src/renderer/features/plugin/plugin-frame.js";
 
 function context(complete: NonNullable<PluginPageContext["models"]>["complete"], visible = true): PluginPageContext {
   return {
@@ -47,7 +47,7 @@ describe("a page's model requests", () => {
     const complete = vi.fn(async () => ({ text: "ok" }));
     await expect(handlePluginUiRequest({ id: 1, method: "models.complete", params: { messages: [{ role: "user", text: "x" }] } }, context(complete, false))).rejects.toThrow("hidden");
     await expect(handlePluginUiRequest({ id: 2, method: "models.list" }, { ...context(complete), capabilities: {} })).rejects.toThrow("needs the models capability");
-    // Too many images, or one too large, are refused before any is read.
+    // 太多的图像，或者一个太大的图像，在读完之前就被拒绝。
     const many = Array.from({ length: 9 }, () => ({ data: new Blob(["x"], { type: "image/png" }) }));
     await expect(handlePluginUiRequest({ id: 3, method: "models.complete", params: { messages: [{ role: "user", text: "x", images: many }] } }, context(complete))).rejects.toThrow("at most 8 images");
     const huge = { data: new Blob([new Uint8Array(6 * 1024 * 1024)], { type: "image/png" }) };
@@ -94,7 +94,7 @@ describe("a page's assets", () => {
     await expect(handlePluginUiRequest({ id: 1, method: "assets.add", params: { name: " burst.png ", data, prompt: "burst" } }, page)).resolves.toEqual({ path: ".ohmygame/media/imported/burst.png", name: "burst.png", mediaType: "image" });
     expect(add).toHaveBeenCalledWith("burst.png", data, "burst");
     await expect(handlePluginUiRequest({ id: 2, method: "library.add", params: { name: "burst.png", data } }, page)).resolves.toEqual({ id: "asset-1", name: "burst.png", mediaType: "image" });
-    // Only while the person can see the page, and with the capability.
+    // 只有在人能看到页面，并具备能力时，才能看到。
     await expect(handlePluginUiRequest({ id: 3, method: "assets.add", params: { name: "burst.png", data } }, { ...page, visible: () => false })).rejects.toThrow("isn't showing");
     await expect(handlePluginUiRequest({ id: 4, method: "assets.add", params: { name: "burst.png", data } }, { ...page, capabilities: {} })).rejects.toThrow("needs the library capability");
   });

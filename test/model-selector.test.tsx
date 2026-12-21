@@ -3,11 +3,11 @@ import { act, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { filterModels, groupModelsByProvider, ModelSelector, useAgentModels, useTextModels } from "../src/renderer/model-selector.js";
-import type { AgentModel, AgentModelCatalog, AgentModelRef, AgentReasoningLevel } from "../src/shared/contracts.js";
-import { MODELS_CHANGED_EVENT } from "../src/renderer/model-settings-events.js";
-import { PROVIDER_ICONS } from "../src/renderer/provider-icons.js";
-import { loadRecentModels, rememberModels } from "../src/renderer/model-recents.js";
+import { filterModels, groupModelsByProvider, ModelSelector, useAgentModels, useTextModels } from "../src/renderer/features/model/model-selector.js";
+import type { AgentModel, AgentModelCatalog, AgentModelRef, AgentReasoningLevel } from "../src/shared/contracts/contracts.js";
+import { MODELS_CHANGED_EVENT } from "../src/renderer/pages/settings/model-settings-events.js";
+import { PROVIDER_ICONS } from "../src/renderer/features/model/provider-icons.js";
+import { loadRecentModels, rememberModels } from "../src/renderer/features/model/model-recents.js";
 
 const model: AgentModel = {
   provider: "openai",
@@ -259,11 +259,11 @@ describe("ModelSelector interaction", () => {
     }
     await act(async () => root.render(<Catalog />));
     expect(container.textContent).toBe("GPT Test, Sonnet | sonnet high");
-    // A chat default that can't answer outside a conversation gives way to the first model.
+    // 聊天默认无法在谈话之外回答，让位于第一个模型。
     catalog = { ...catalog, defaultModel: { provider: chatOnly.provider, id: chatOnly.id } };
     await act(async () => { window.dispatchEvent(new Event(MODELS_CHANGED_EVENT)); });
     expect(container.textContent).toBe("GPT Test, Sonnet | gpt-test -");
-    // The daemon's choice for answers outside a conversation wins, such as the app's Pi default.
+    // 守护进程在对话之外选择答案获胜，例如该app的 Pi 默认。
     const other: AgentModel = { ...model, id: "gpt-other", name: "GPT Other" };
     catalog = { ...catalog, models: [model, other, sealed, chatOnly], textDefaultModel: { provider: other.provider, id: other.id } };
     await act(async () => { window.dispatchEvent(new Event(MODELS_CHANGED_EVENT)); });
@@ -326,7 +326,7 @@ describe("ModelSelector interaction", () => {
     }
   });
 
-  // The canvas offers coding agents' models too, with their own effort.
+  // 画布也提供编码智能体的模型，并用自己的努力。
   it.each(["chat", "canvas"] as const)("selects an arbitrary native variant without changing Pi reasoning in the %s variant", async (variant) => {
     const native: AgentModel = { ...model, provider: "opencode-cli", reasoningLevels: [], nativeReasoningLevels: ["low", "balanced-custom"] };
     const onNativeReasoningChange = vi.fn(), onReasoningChange = vi.fn();
@@ -395,7 +395,7 @@ describe("ModelSelector interaction", () => {
     await act(async () => trigger.click());
     await act(async () => document.querySelectorAll<HTMLButtonElement>('[role="radio"]')[1]!.click());
 
-    // The card lists the others, newest first, each at its own level.
+    // 牌上列出其他，最新一的，各自在自己的级别。
     await act(async () => trigger.click());
     const recent = [...document.querySelectorAll<HTMLButtonElement>('.model-picker-list [role="option"]')];
     expect(document.querySelector(".model-picker-heading")?.textContent).toBe("Recent");
@@ -404,7 +404,7 @@ describe("ModelSelector interaction", () => {
     expect(onChange).toHaveBeenLastCalledWith("gpt-test", "max", "max");
     await act(async () => trigger.click());
     expect([...document.querySelectorAll('.model-picker-list [role="option"]')].map((row) => row.textContent)).toEqual(["AgentHigh", "OtherLow", "All models"]);
-    // Enter picks the highlighted recent model.
+    // 输入选择最近突出显示的模型。
     await key(search(), "ArrowDown");
     await key(search(), "Enter");
     expect(onChange).toHaveBeenLastCalledWith("agent", "off", "high");
@@ -435,7 +435,7 @@ describe("ModelSelector interaction", () => {
     expect(trigger.querySelector(".model-selector-fast")).not.toBeNull();
     expect(trigger.getAttribute("aria-description")).toBe("Reasoning: Low, Fast");
 
-    // A model without it shows no toggle; going back turns it on again.
+    // 一个没有它的模式显示没有切换；返回时再次打开它。
     await act(async () => trigger.click());
     await browseAll();
     await act(async () => document.querySelector<HTMLButtonElement>('[title="codex-cli/plain"]')!.click());
@@ -449,7 +449,7 @@ describe("ModelSelector interaction", () => {
     expect(onChange).toHaveBeenLastCalledWith("fast", "low", true);
     expect(trigger.querySelector(".model-selector-fast")).not.toBeNull();
 
-    // Remembered off, it comes back off.
+    // 记下来了，它又掉了。
     await act(async () => trigger.click());
     await act(async () => document.querySelector<HTMLButtonElement>(".model-picker-fast")!.click());
     await act(async () => trigger.click());
@@ -502,7 +502,7 @@ describe("ModelSelector interaction", () => {
   });
 
   it("anchors the card and the list beside the button at their own heights", async () => {
-    // The list 400px tall and the card 200px, opened from a button at y=700.
+    // 列表400px高和卡200px，从按钮打开，为y=700。
     vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockImplementation(function (this: HTMLElement) {
       if (this.classList.contains("model-picker")) return { width: 320, height: this.classList.contains("is-listing") ? 400 : 200 } as DOMRect;
       return { top: 700, bottom: 726, left: 300, right: 500 } as DOMRect;

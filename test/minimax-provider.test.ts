@@ -2,8 +2,8 @@ import { mkdtemp, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { describe, expect, it, vi } from "vitest";
-import { minimaxModel } from "../src/daemon/minimax-models.js";
-import { MinimaxProvider } from "../src/daemon/minimax-provider.js";
+import { minimaxModel } from "../src/daemon/providers/minimax/minimax-models.js";
+import { MinimaxProvider } from "../src/daemon/providers/minimax/minimax-provider.js";
 
 describe("Minimax provider", () => {
   it("creates, polls, and downloads a China first-and-last-frame video", async () => {

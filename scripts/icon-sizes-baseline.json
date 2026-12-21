@@ -1,8 +1,8 @@
 {
-  "src/renderer/asset-canvas-nodes.tsx": 3,
-  "src/renderer/canvas-plugin-node.tsx": 1,
-  "src/renderer/community-game-card.tsx": 1,
-  "src/renderer/plugin-publish.tsx": 1,
-  "src/renderer/project-type-choices.tsx": 1,
-  "src/renderer/projects.tsx": 1
+  "src/renderer/features/canvas/asset-canvas-nodes.tsx": 3,
+  "src/renderer/features/canvas/canvas-plugin-node.tsx": 1,
+  "src/renderer/pages/community/community-game-card.tsx": 1,
+  "src/renderer/features/plugin/plugin-publish.tsx": 1,
+  "src/renderer/features/project/project-type-choices.tsx": 1,
+  "src/renderer/pages/projects/projects.tsx": 1
 }

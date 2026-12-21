@@ -1,4 +1,4 @@
-// Stop at an actual filesystem boundary; the parent kills this process before recovery.
+// 停止在文件系统实际边界上；恢复前由父程序杀死此进程。
 const fs = require("node:fs/promises");
 const path = require("node:path");
 const { realpathSync } = require("node:fs");
@@ -10,8 +10,7 @@ const rename = fs.rename,
 async function checkpointFor(target) {
   let checkpoint = path
     .relative(
-      // Activation uses fs.promises.realpath (native). Match it for Windows
-      // 8.3 temporary-directory aliases as well as macOS /var aliases.
+      // 激活使用 fs.promises.realpath (原生)。匹配为 Windows 8.3临时指令化名以及 macOS /var化名。
       realpathSync.native(directory),
       path.join(
         realpathSync.native(path.dirname(target)),
@@ -53,27 +52,27 @@ syncBuiltinESMExports();
 (async () => {
   const native3d = ["meshy", "tripo", "hyper3d"].includes(vendor);
   const migration = native3d
-    ? (await import("../../src/daemon/model3d-settings-transaction.ts")).model3DSettingsTransaction(vendor)
+    ? (await import("../../src/daemon/modules/model3d/model3d-settings-transaction.ts")).model3DSettingsTransaction(vendor)
     : vendor === "doubao"
-      ? await import("../../src/daemon/doubao-settings-transaction.ts")
+      ? await import("../../src/daemon/providers/doubao/doubao-settings-transaction.ts")
       : vendor === "elevenlabs"
-      ? await import("../../src/daemon/elevenlabs-settings-transaction.ts")
+      ? await import("../../src/daemon/providers/elevenlabs/elevenlabs-settings-transaction.ts")
       : vendor === "seedance"
-      ? await import("../../src/daemon/seedance-settings-transaction.ts")
-      : await import("../../src/daemon/minimax-settings-transaction.ts");
+      ? await import("../../src/daemon/providers/volcengine/seedance-settings-transaction.ts")
+      : await import("../../src/daemon/providers/minimax/minimax-settings-transaction.ts");
   if (action === "activate") {
     const { acquireProfileOwnership } =
-      await import("../../src/daemon/profile-ownership.ts");
+      await import("../../src/daemon/database/profile-ownership.js");
     process.once("exit", acquireProfileOwnership([directory]));
     const activate = vendor === "doubao"
-      ? (await import("../../src/daemon/doubao-settings-migration.ts")).migrateDoubaoSettings
+      ? (await import("../../src/daemon/providers/doubao/doubao-settings-migration.ts")).migrateDoubaoSettings
       : vendor === "elevenlabs"
-      ? (await import("../../src/daemon/elevenlabs-settings-migration.ts")).migrateElevenLabsSettings
+      ? (await import("../../src/daemon/providers/elevenlabs/elevenlabs-settings-migration.ts")).migrateElevenLabsSettings
       : native3d
-      ? (directory) => import("../../src/daemon/model3d-settings-migration.ts").then(({ migrateModel3DSettings }) => migrateModel3DSettings(directory, vendor))
+      ? (directory) => import("../../src/daemon/modules/model3d/model3d-settings-migration.ts").then(({ migrateModel3DSettings }) => migrateModel3DSettings(directory, vendor))
       : vendor === "seedance"
-      ? (await import("../../src/daemon/seedance-settings-migration.ts")).migrateSeedanceSettings
-      : (await import("../../src/daemon/minimax-settings-migration.ts")).migrateMinimaxSettings;
+      ? (await import("../../src/daemon/providers/volcengine/seedance-settings-migration.ts")).migrateSeedanceSettings
+      : (await import("../../src/daemon/providers/minimax/minimax-settings-migration.ts")).migrateMinimaxSettings;
     const result = await activate(directory);
     if (result.status !== "migrated" && result.status !== "committed")
       throw new Error(

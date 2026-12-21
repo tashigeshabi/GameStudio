@@ -3,17 +3,15 @@ import path from "node:path";
 import { parseArgs } from "node:util";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
-// Icons take a named size from src/renderer/icons.ts (size="xs" | "sm" | "md" | "lg").
-// This counts the icons that still pass a number, per file, and fails when a
-// count grows past the baseline, so the old sizes move onto the names one
-// screen at a time and new code starts there. Dependency-free, like
-// check-style-values.mjs.
+// 图标使用 src/renderer/icons.ts 中的尺寸名称（size="xs" | "sm" | "md" | "lg"）。
+// 这算上仍然通过数字的图标，每个文件，当一个数超过基线时失败，所以旧大小一次移动到一个屏幕上，然后从那里开始新的代码。
+// 免依赖性，如 check-style-values.mjs。
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const RENDERER = path.join(root, "src/renderer");
 const BASELINE = path.join(root, "scripts/icon-sizes-baseline.json");
 
-/** Counts JSX elements, named by an import from icons.js, whose size is a number. */
+/** 计数 JSX 元素，由从 icons.js 导入的元素命名，其大小为数字。 */
 export function countIconSizes(source) {
   const names = new Set();
   for (const match of source.matchAll(
@@ -61,7 +59,7 @@ export async function countRenderer() {
   return result;
 }
 
-/** Files whose count grew past `baseline`, and how many counts shrank. */
+/** 数超过 `baseline` 的文件，以及数个数的缩水。 */
 export function compareIconSizes(baseline, current) {
   const grown = [];
   let shrunk = 0;

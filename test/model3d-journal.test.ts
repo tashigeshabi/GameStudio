@@ -3,8 +3,8 @@ import { mkdtemp, readFile, readdir, rm, stat, writeFile } from "node:fs/promise
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { model3DJournal } from "../src/daemon/model3d-journal.js";
-import { Model3DGenerationError } from "../src/daemon/model3d.js";
+import { model3DJournal } from "../src/daemon/modules/model3d/model3d-journal.js";
+import { Model3DGenerationError } from "../src/daemon/modules/model3d/model3d.js";
 
 const directories: string[] = [];
 afterEach(async () => {
@@ -104,7 +104,7 @@ describe("shared 3D recovery journals", () => {
       await vi.waitFor(() => expect(create).toHaveBeenCalledTimes(1));
       const recovery = await model3DJournal(directory, "shared", { requireExistingStage: true });
       const copy = recovery.submitted("preview", "connection", {}, create);
-      // A separate recovery ID must remain free to submit while this one waits.
+      // 单独恢复 ID 必须保持自由提交，而这一个等待。
       const independent = await model3DJournal(directory, "independent");
       await expect(independent.submitted("preview", "connection", {}, async () => ({ taskId: "other" }))).resolves.toEqual({ taskId: "other" });
       release({ taskId: "paid-preview" });

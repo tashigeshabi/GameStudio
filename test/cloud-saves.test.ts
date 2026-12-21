@@ -8,7 +8,7 @@ import { gameTokenAudience } from "@ohmygame/game-sdk/account-protocol";
 import type { AccountEnvironment } from "../packages/game-sdk/src/account.js";
 import { createMultiplayerServer, MemoryGameDataStore } from "@ohmygame/server";
 
-/** A browser's localStorage, one per simulated browser. */
+/** 一个浏览器的 localStorage，每个模拟浏览器一个。 */
 function browser(): Storage {
   const items = new Map<string, string>();
   return {
@@ -60,7 +60,7 @@ afterAll(async () => {
   await rm(directory, { recursive: true, force: true });
 });
 
-/** The browser features game.auth uses, for a page at a published game's address. */
+/** 浏览器的功能是 game.auth 使用，用于一个发布游戏地址的页面。 */
 function page(storage: Storage): AccountEnvironment {
   return {
     fetch: () => Promise.reject(new Error("No account service in this test.")),
@@ -77,7 +77,7 @@ function page(storage: Storage): AccountEnvironment {
   };
 }
 
-/** A game page in one browser: a guest, or signed in when token is given. */
+/** 在一个浏览器中的游戏页面：一个客人，或者在给令牌时签名。 */
 function open(storage: Storage, options: { token?: () => Promise<string>; serverUrl?: string } = {}) {
   return init({
     manifest: { cloud: { ...cloud, ...(options.serverUrl ? { serverUrl: options.serverUrl } : {}) } },
@@ -98,7 +98,7 @@ describe("cloud saves in the browser SDK", () => {
     expect(await game.storage.keys()).toEqual(["progress", "settings"]);
     await game.storage.remove("settings");
     expect(await game.storage.get("settings")).toBeUndefined();
-    // The same browser opens the game again.
+    // 同一浏览器再次打开游戏。
     expect(await (await init({ manifest: {}, storage })).storage.get("progress")).toEqual({ level: 3 });
     expect(game.leaderboard.available).toBe(false);
     await expect(game.leaderboard.top("points")).rejects.toMatchObject({ code: "not_configured" });
@@ -111,7 +111,7 @@ describe("cloud saves in the browser SDK", () => {
 
   it("saves offline, sends the save once the service is back, and keeps the same guest", async () => {
     const storage = browser();
-    // The service cannot be reached: the save stays in the browser.
+    // 服务无法达到：保存会留在浏览器中。
     const offline = await open(storage, { serverUrl: "http://127.0.0.1:9" });
     await offline.storage.set("progress", { level: 1 });
     expect(await offline.storage.get("progress")).toEqual({ level: 1 });
@@ -119,14 +119,14 @@ describe("cloud saves in the browser SDK", () => {
 
     const online = await open(storage);
     await online.storage.sync();
-    // Another tab of the same browser reads the copy the service now has.
+    // 同一浏览器的另一页读取了服务现在的副本。
     const service = (await open(browser())).storage;
     expect(await service.get("progress")).toBeUndefined();
     const guestToken = JSON.parse(storage.getItem(`ohmygame:multiplayer:guest:${cloud.serverUrl}`)!).token as string;
     const response = await fetch(`${cloud.serverUrl}/v1/games/puzzle/saves/progress`, { headers: { Authorization: `Bearer ${guestToken}` } });
     expect(await response.json()).toMatchObject({ value: { level: 1 }, version: 1 });
 
-    // An expired guest session renews as the same guest, who still has the save.
+    // 过期的嘉宾会场续作同一位嘉宾，他仍然拥有省钱。
     const key = `ohmygame:multiplayer:guest:${cloud.serverUrl}`;
     storage.setItem(key, JSON.stringify({ ...JSON.parse(storage.getItem(key)!), expiresAt: Date.now() - 1000 }));
     for (const name of Object.keys(Object.fromEntries(Array.from({ length: storage.length }, (_, index) => [storage.key(index)!, 1]))))
@@ -147,13 +147,13 @@ describe("cloud saves in the browser SDK", () => {
 
     const phone = await open(browser(), { token });
     expect(await phone.storage.get("progress")).toEqual({ level: 8 });
-    // Only what the player read after signing in came along; the rest stays with the guest.
+    // 只有玩家在签约后读到的才出现；其余的则留在客人身边。
     expect(await phone.storage.keys()).toEqual(["progress"]);
     expect(await phone.storage.get("settings")).toBeUndefined();
     expect(await signedIn.storage.get("settings")).toEqual({ music: 0.5 });
     expect(await phone.storage.keys()).toEqual(["progress", "settings"]);
 
-    // A save the account already has wins over the guest's.
+    // 账户的存折已经胜过客人的。
     const other = browser();
     await (await open(other)).storage.set("progress", { level: 1 });
     expect(await (await open(other, { token })).storage.get("progress")).toEqual({ level: 8 });
@@ -171,7 +171,7 @@ describe("cloud saves in the browser SDK", () => {
     const guestKey = `ohmygame:multiplayer:guest:${cloud.serverUrl}`;
     expect(laptop.getItem(guestKey)).not.toBeNull();
 
-    // OhMyGame signs the player in: a session in this browser, as game.auth keeps it.
+    // OhMyGame 将玩家签名于：此浏览器中的会话，如 game.auth 保存它一样。
     const signIn = async (storage: Storage) => {
       storage.setItem(`ohmygame:account:${ISSUER}`, JSON.stringify({
         accessToken: await sign("dee", "Dee"),
@@ -182,14 +182,14 @@ describe("cloud saves in the browser SDK", () => {
     };
     const signedIn = await signIn(laptop);
     expect(signedIn.auth.player).toEqual({ id: "dee", name: "Dee" });
-    // Every save comes along at once, not only those read after signing in, and so does the score, now public.
+    // 每一个储蓄都同时出现，不仅仅是那些在签名后读到，和分数，现在公开。
     expect(await signedIn.storage.keys()).toEqual(["progress", "settings"]);
     expect(laptop.getItem(guestKey)).toBeNull();
     const phone = await signIn(browser());
     expect(await phone.storage.get("settings")).toEqual({ music: 0.5 });
     expect(await phone.leaderboard.top("guest-points")).toEqual([expect.objectContaining({ playerId: "dee", name: "Dee", score: 42 })]);
 
-    // Signed out, the laptop plays as a new guest with nothing kept.
+    // 签名，笔记本电脑作为新客人玩没有什么保留。
     await signedIn.auth.signOut();
     expect(signedIn.auth.player).toBeUndefined();
     expect(await signedIn.storage.keys()).toEqual([]);
@@ -197,7 +197,7 @@ describe("cloud saves in the browser SDK", () => {
   });
 
   it("leaves a guest the saves their account already had, and keeps a guest whose account token is refused", async () => {
-    // The account saved level 2 on another device; on a new laptop the player reaches level 30 as a guest.
+    // 该账户在另一个设备上保存了第二级；在一台新的笔记本电脑上，玩家作为客人达到了第30级。
     const other = await open(browser(), { token: () => sign("eve", "Eve") });
     await other.storage.set("progress", { level: 2 });
     const laptop = browser();
@@ -210,17 +210,17 @@ describe("cloud saves in the browser SDK", () => {
       return init({ manifest: { cloud, account: { issuer: ISSUER } }, allowLocalhost: true, storage, accountEnvironment: page(storage) });
     };
 
-    // A refused account token is not the guest's: they stay, and so does everything they kept.
+    // 拒绝的帐号不是客人的，他们留下，他们所保存的，也是一样。
     const refused = await session(laptop, "not-a-token");
     await expect(refused.storage.keys()).rejects.toMatchObject({ code: "request_failed" });
     expect(laptop.getItem(guestKey)).not.toBeNull();
 
     const signedIn = await session(laptop, await sign("eve", "Eve"));
-    // The account keeps its own save and takes the one it lacked; the guest is not forgotten.
+    // 户部自存，取其缺者；客不忘之。
     expect(await signedIn.storage.get("progress")).toEqual({ level: 2 });
     expect(await signedIn.storage.get("settings")).toEqual({ music: 1 });
     expect(laptop.getItem(guestKey)).not.toBeNull();
-    // Signed out, the same guest finds the level-30 save again.
+    // 签名，同一名嘉宾再次找到30级保存。
     await signedIn.auth.signOut();
     expect(await signedIn.storage.get("progress")).toEqual({ level: 30 });
     expect(await signedIn.storage.keys()).toEqual(["progress"]);
@@ -231,7 +231,7 @@ describe("cloud saves in the browser SDK", () => {
     for (let index = 0; index < SAVE_MAX_KEYS; index++) await game.storage.set(`slot-${index}`, index);
     const refused = await game.storage.set("one-more", 1).catch((cause: unknown) => cause);
     expect(isOhMyGameError(refused, "quota_exceeded")).toBe(true);
-    // A refused save does not wait to be sent again.
+    // 拒绝保存的保存不会等待再次发送。
     await game.storage.sync();
     expect(await game.storage.keys()).toHaveLength(SAVE_MAX_KEYS);
   });
@@ -256,7 +256,7 @@ describe("leaderboards in the browser SDK", () => {
     expect(await guest.leaderboard.me("points")).toMatchObject({ score: 250, rank: 2, public: false });
 
     expect(await ada.leaderboard.submit("time", 42.5, { order: "asc" })).toMatchObject({ score: 42.5 });
-    // Later scores take the board's order; naming the other one is refused.
+    // 后记分取局令；命名别者，拒之。
     expect(await ada.leaderboard.submit("time", 40)).toMatchObject({ score: 40, improved: true });
     await expect(ada.leaderboard.submit("time", 30, { order: "desc" })).rejects.toMatchObject({ code: "conflict" });
     await expect(ada.leaderboard.submit("time", Number.NaN)).rejects.toMatchObject({ code: "invalid_option" });

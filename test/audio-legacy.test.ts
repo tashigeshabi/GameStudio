@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { currentAudioModel, migrateLegacyAudioJob, migrateLegacyAudioNodes } from "../src/shared/audio-legacy.js";
+import { currentAudioModel, migrateLegacyAudioJob, migrateLegacyAudioNodes } from "../src/shared/media/audio-legacy.js";
 
 describe("saved audio compatibility", () => {
   it("folds old audio nodes into the unified node", () => {

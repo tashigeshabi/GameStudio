@@ -1,0 +1,246 @@
+/* 媒体列表：项目的素材、 来源和拾取者。仅设置版面，控制为 ui 组件。 */
+
+.library-filter-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin-bottom: var(--space-4);
+}
+
+.library-filter-spacer {
+  flex: 1;
+}
+
+/* 当一个窄面板包行时，留在右边缘。 */
+.library-filter-sort {
+  margin-left: auto;
+}
+
+.library-page-dialog-error {
+  margin: 0 0 var(--space-3);
+  color: var(--color-danger);
+  font-size: var(--text-sm);
+}
+
+.library-page-dialog-error {
+  margin: var(--space-2) 0 0;
+}
+
+.library-tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: var(--space-4);
+  padding-bottom: var(--space-6);
+}
+
+.library-tiles > .ui-context-area {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.library-skeleton {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.library-skeleton > .ui-skeleton:first-child {
+  aspect-ratio: 4 / 3;
+}
+
+.library-file-mark {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.library-file-mark small {
+  color: var(--color-text-tertiary);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+}
+
+/* 音响瓦片：其按钮播放音响；其余部分打开细节。 */
+.library-audio-tile {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+/* 翻过瓷砖的4：3预览，将按钮扣在它的右下角。 */
+.library-audio-controls {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: flex;
+  align-items: flex-end;
+  justify-content: flex-end;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  padding: var(--space-2);
+  pointer-events: none;
+}
+
+.library-audio-play {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--color-app) 86%, transparent);
+  box-shadow: var(--shadow-float);
+  color: var(--color-text);
+  cursor: pointer;
+  pointer-events: auto;
+  transition: transform var(--duration-fast), background var(--duration-fast);
+}
+
+.library-audio-play:hover {
+  background: var(--color-app);
+}
+
+.library-audio-play:active {
+  transform: scale(0.94);
+}
+
+.library-audio-tile.is-playing .ui-media-preview {
+  box-shadow: 0 0 0 2px var(--color-accent);
+}
+
+.library-audio-tile.is-playing .library-audio-play {
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+}
+
+.library-audio-play:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+/* 细节表 */
+.library-sheet-preview {
+  display: grid;
+  place-items: center;
+  min-height: 160px;
+  overflow: hidden;
+  border-radius: var(--radius-md);
+  background: var(--color-surface-raised);
+}
+
+.library-sheet-preview > img,
+.library-sheet-preview > video {
+  display: block;
+  width: 100%;
+  max-height: 50vh;
+  object-fit: contain;
+}
+
+.library-sheet-preview.is-audio {
+  min-height: 0;
+  padding: var(--space-3);
+}
+
+.library-sheet-preview.is-audio > audio {
+  width: 100%;
+}
+
+.library-sheet-preview.is-model > * {
+  width: 100%;
+}
+
+/* 源头自己的查看器，按要求加载，装在16：9的帧中。 */
+.library-sheet-preview.is-embed {
+  place-items: stretch;
+}
+
+.library-source-embed {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border: 0;
+}
+
+.library-source-embed-offer {
+  display: grid;
+  justify-items: center;
+}
+
+.library-source-embed-offer > img {
+  display: block;
+  width: 100%;
+  max-height: 50vh;
+  object-fit: contain;
+}
+
+.library-source-embed-action {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  color: var(--color-text-secondary);
+  font-size: var(--text-sm);
+}
+
+.library-sheet-props {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 6px var(--space-4);
+  gap: 6px var(--space-2);
+  margin: 0;
+  font-size: var(--text-md);
+}
+
+.library-sheet-props dt {
+  color: var(--color-text-tertiary);
+}
+
+.library-sheet-props dd {
+  min-width: 0;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+/* 一个插件源：它提供什么，然后一次得到一个页面的结果。 */
+.library-source-description {
+  margin: 0 0 var(--space-4);
+  color: var(--color-text-tertiary);
+  font-size: var(--text-sm);
+}
+
+/* 像素艺术，一张最多128×128的照片：整幅在它的瓦片中，每个像素保持正方形。 */
+.ui-media-preview > img.library-pixel-art {
+  position: absolute;
+  inset: 0;
+  object-fit: contain;
+}
+
+img.library-pixel-art,
+.library-sheet-preview.is-pixel-art img {
+  image-rendering: pixelated;
+}
+
+/* 一个来源的照片显示整个，用4：3瓦的字母框，无论它自己的形状如何。 */
+.ui-media-preview > img.library-source-thumb {
+  position: absolute;
+  inset: 0;
+  object-fit: contain;
+}
+
+.library-source-listen {
+  width: 100%;
+  margin-top: var(--space-2);
+}
+
+.library-source-more {
+  display: flex;
+  justify-content: center;
+  padding-bottom: var(--space-6);
+}

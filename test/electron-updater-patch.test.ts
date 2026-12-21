@@ -6,8 +6,7 @@ const require = createRequire(import.meta.url);
 const { executeTasksUsingMultipleRangeRequests } = require("electron-updater/out/differentialDownloader/multipleRangeDownloader.js");
 const { OperationKind } = require("electron-updater/out/differentialDownloader/downloadPlanBuilder.js");
 
-// patches/electron-updater@6.8.9.patch: a connection that drops during a multi-range
-// differential download must fail the download instead of crashing the main process.
+// patches/electron-updater @ 6.8.9.patch：在多距离差分下载过程中下降的连接，必须失败下载而不是崩溃主进程。
 it("rejects a differential download whose multi-range response fails", () => {
   const response = Object.assign(new PassThrough(), {
     statusCode: 206,

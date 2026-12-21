@@ -72,34 +72,34 @@ vi.mock("electron", () => ({
   },
 }));
 vi.mock("undici/index.js", () => ({ setGlobalDispatcher: vi.fn() }));
-vi.doMock(path.resolve("src/daemon/environment.ts"), () => ({ loadEnvironmentFiles: vi.fn() }));
-vi.doMock(path.resolve("src/daemon/proxy.ts"), () => ({ createNetworkDispatcher: vi.fn() }));
+vi.doMock(path.resolve("src/daemon/config/environment.ts"), () => ({ loadEnvironmentFiles: vi.fn() }));
+vi.doMock(path.resolve("src/daemon/services/proxy.ts"), () => ({ createNetworkDispatcher: vi.fn() }));
 vi.doMock(path.resolve("src/desktop/usage-data.cts"), () => ({
   readUsageData: () => false, updateUsageData: host.updateUsageData,
 }));
-vi.doMock(path.resolve("src/desktop/network.ts"), () => ({
+vi.doMock(path.resolve("src/desktop/services/network.ts"), () => ({
   prepareDesktopNetwork: async () => ({ active: {}, environment: {} }), electronProxyConfig: () => ({}), proxyCredentials: vi.fn(),
 }));
-vi.doMock(path.resolve("src/desktop/daemon-process.ts"), () => ({
+vi.doMock(path.resolve("src/desktop/ipc/daemon-process.ts"), () => ({
   startDaemon: async (options: Record<string, unknown>) => {
     host.daemonOptions = options;
     await host.daemonGate;
     return { runtime: { url: "http://127.0.0.1:12345", token: "test" }, stop: host.stopped, prepareEditorShutdown: host.prepareEditorShutdown };
   },
 }));
-vi.doMock(path.resolve("src/desktop/log-file.ts"), () => ({
+vi.doMock(path.resolve("src/desktop/services/log-file.ts"), () => ({
   RotatingLogFile: class { line() {} write() {} flush() {} close() {} stream() { return { write() {}, flush() {} }; } },
 }));
-vi.doMock(path.resolve("src/desktop/console-log.ts"), async (importOriginal) => ({
+vi.doMock(path.resolve("src/desktop/services/console-log.ts"), async (importOriginal) => ({
   ...(await importOriginal<object>()), recordConsole: vi.fn(), recordUncaughtErrors: vi.fn(),
 }));
-vi.doMock(path.resolve("src/desktop/external-mcp-install.ts"), () => ({ installExternalMcpLauncher: vi.fn(async () => undefined), markExternalMcpApp: vi.fn(async () => async () => {}) }));
-vi.doMock(path.resolve("src/desktop/oauth.ts"), () => ({
+vi.doMock(path.resolve("src/desktop/services/external-mcp-install.ts"), () => ({ installExternalMcpLauncher: vi.fn(async () => undefined), markExternalMcpApp: vi.fn(async () => async () => {}) }));
+vi.doMock(path.resolve("src/desktop/services/oauth.ts"), () => ({
   isOAuthAuthorizationUrl: vi.fn(), OAuthCallbackFlow: class { cancel = async () => {}; },
 }));
-vi.doMock(path.resolve("src/desktop/playtest-driver.ts"), () => ({ ElectronPlaytestDriver: class { close() {} } }));
-vi.doMock(path.resolve("src/desktop/web-game-player.ts"), () => ({ WebGamePlayerWindows: class { close = host.webGamePlayersClose; } }));
-vi.doMock(path.resolve("src/desktop/updater.ts"), () => ({ DesktopUpdater: class {
+vi.doMock(path.resolve("src/desktop/windows/playtest-driver.ts"), () => ({ ElectronPlaytestDriver: class { close() {} } }));
+vi.doMock(path.resolve("src/desktop/windows/web-game-player.ts"), () => ({ WebGamePlayerWindows: class { close = host.webGamePlayersClose; } }));
+vi.doMock(path.resolve("src/desktop/updater/updater.ts"), () => ({ DesktopUpdater: class {
   constructor(_version: string, install: () => Promise<void>) { host.install = install; }
   subscribe() {} check() {}
 }, DesktopUpdatePreparationError: class extends Error {} }));
@@ -128,7 +128,7 @@ vi.doMock(path.resolve("src/desktop/window.ts"), () => ({
     host.mainWindows += 1;
     options.beforeLoad(window);
     host.menuBeforeLabels = host.applicationMenu;
-    // The page sends its labels as it loads, before the window has finished opening.
+    // 页面在窗口打开完成前，会发送其加载时的标签。
     host.handlers.get("ohmygame:set-application-menu-labels")!({ sender: host.sender }, { window: "Sent while loading" });
     return window;
   },
@@ -188,7 +188,7 @@ it("lets only the main window relabel the application menu", async () => {
   const setLabels = host.handlers.get("ohmygame:set-application-menu-labels")!;
   expect(fileMenuLabel()).toBeUndefined();
 
-  // Another window, such as a plugin page, can't name the menus.
+  // 另一个窗口，如插件页，不能命名菜单。
   await expect((async () => setLabels({ sender: { id: 99 } }, { file: "Scene" }))()).rejects.toThrow("Invalid application menu labels");
   await expect((async () => setLabels({ sender: host.sender }, { file: 1 }))()).rejects.toThrow("Invalid application menu labels");
   expect(fileMenuLabel()).toBeUndefined();
@@ -205,7 +205,7 @@ it("ignores a macOS activate while the service is still starting", async () => {
   host.daemonGate = new Promise((resolve) => { release = resolve; });
   const starting = import("../src/desktop/main.js");
   await vi.waitFor(() => expect(host.daemonOptions).toBeDefined());
-  // Relaunching the app after an update sends activate before startup opens its window.
+  // 更新后在启动打开窗口前再次启动应用。
   host.appEvents.get("activate")!();
   await settle();
   expect(host.showErrorBox).not.toHaveBeenCalled();
@@ -367,26 +367,26 @@ it("reloads the main window after renderer crashes and prompts once they repeat"
   expect(gone).toBeTypeOf("function");
   host.webGamePlayersClose.mockClear();
 
-  // Clean exits do not trigger reload or prompt.
+  // 干净的退出不会触发重新加载或迅速。
   gone({}, { reason: "clean-exit", exitCode: 0 });
   expect(host.sender.reload).not.toHaveBeenCalled();
   expect(host.showMessageBox).not.toHaveBeenCalled();
 
-  // First two crashes in a minute reload automatically and tear down native preview views.
+  // 一分钟内前两场碰撞自动重载并撕下本地预览视图。
   gone({}, { reason: "oom", exitCode: -536870904 });
   gone({}, { reason: "crashed", exitCode: -1073741819 });
   expect(host.sender.reload).toHaveBeenCalledTimes(2);
   expect(host.webGamePlayersClose).toHaveBeenCalledTimes(3);
   expect(host.showMessageBox).not.toHaveBeenCalled();
 
-  // A third crash within the window prompts; choosing Reload resets the counter and reloads.
+  // 窗口内第三次崩溃提示；选择重新加载计数器并重新加载。
   host.showMessageBox.mockResolvedValueOnce({ response: 0 });
   gone({}, { reason: "oom", exitCode: -536870904 });
   await settle();
   expect(host.showMessageBox).toHaveBeenCalledOnce();
   expect(host.sender.reload).toHaveBeenCalledTimes(3);
 
-  // Choosing Close on a later repeated crash closes the window cleanly.
+  // 在后来的一次反复碰撞上选择关闭，可以干净地关闭窗口。
   gone({}, { reason: "oom", exitCode: -536870904 });
   gone({}, { reason: "oom", exitCode: -536870904 });
   host.showMessageBox.mockResolvedValueOnce({ response: 1 });

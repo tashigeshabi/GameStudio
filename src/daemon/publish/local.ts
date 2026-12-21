@@ -7,8 +7,8 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { pipeline } from "node:stream/promises";
 import yauzl, { type Entry, type ZipFile } from "yauzl";
-import type { CommunityGame, ProjectState, PublishResult } from "../../shared/contracts.js";
-import { LOCAL_DEBUG_ACCESS_TOKEN, LOCAL_DEBUG_USER } from "../../shared/local-debug.js";
+import type { CommunityGame, ProjectState, PublishResult } from "../../shared/contracts/contracts.js";
+import { LOCAL_DEBUG_ACCESS_TOKEN, LOCAL_DEBUG_USER } from "../../shared/utils/local-debug.js";
 import {
   COMMUNITY_COMMENT_MAX_LENGTH,
   type CommunityAuthor,
@@ -20,9 +20,9 @@ import {
   type CreateCommunityCommentResult,
   type ManagedCommunityGame,
   PUBLISH_GAME_COVER_PATH,
-} from "../../shared/publish-v1.js";
-import { LoopbackFileServer } from "../loopback-file-server.js";
-import { RemotePublishError } from "./client.js";
+} from "../../shared/contracts/publish-v1.js";
+import { LoopbackFileServer } from "../services/loopback-file-server.js";
+import { RemotePublishError } from "../clients/publish-client.js";
 
 interface LocalPublishedGame {
   game: CommunityGame;
@@ -30,18 +30,18 @@ interface LocalPublishedGame {
   updatedAt: string;
   viewCount: number;
   liked: boolean;
-  /** Newest first. */
+  /** 最新一档。 */
   comments: CommunityComment[];
 }
 
-/** Development publications are snapshots served only for this daemon session. */
+/** 发展出版物只为本次守护进程会议提供快照。 */
 export class LocalPublisher {
   readonly #files = new LoopbackFileServer();
   readonly #games = new Map<string, LocalPublishedGame>();
   readonly #directories = new Map<string, { gameId: string; directory: string; token: string }>();
   #name = LOCAL_DEBUG_USER.name;
 
-  /** Takes the artifact, or a function that builds it for the game's ID, as RemotePublisher does. */
+  /** 将文物，或为游戏的 ID 而建构的功能，像 RemotePublisher 一样。 */
   async publish(
     project: ProjectState,
     artifact: GameArchive | ((gameId: string) => Promise<GameArchive>),
@@ -126,7 +126,7 @@ export class LocalPublisher {
     return this.#author();
   }
 
-  /** Renames the debug account and its games here; the name lasts while the daemon runs. */
+  /** 在此重命名调试账户及其游戏；守护进程运行时名称会持续。 */
   async renameAccount(accessToken: string, displayName: string): Promise<CommunityAuthor> {
     this.#authorize(accessToken);
     this.#name = displayName;
@@ -171,7 +171,7 @@ export class LocalPublisher {
   }
 
   async setLike(gameId: string, accessToken: string | undefined, liked: boolean): Promise<CommunityGameStats> {
-    // Likes need an account, as in Cloud.
+    // 喜欢需要一个账户，如在云。
     if (!accessToken) throw new RemotePublishError("Sign in to like games.", 401, "authentication_required");
     this.#authorize(accessToken);
     const record = this.#listedGame(gameId);
@@ -179,7 +179,7 @@ export class LocalPublisher {
     return this.#stats(record);
   }
 
-  /** One page holds every local comment. */
+  /** 每一条地方评论都有一个页面。 */
   async comments(gameId: string): Promise<CommunityCommentPage> {
     return { comments: structuredClone(this.#listedGame(gameId).comments) };
   }

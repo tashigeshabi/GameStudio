@@ -1,9 +1,9 @@
-// Exercise an owned disposable copy; never apply to the supplied directory.
+// 练习自有的可支配副本；从未适用于所提供的目录。
 import { randomUUID } from "node:crypto";
 import { mkdir, mkdtemp, rename, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import type { Snapshot } from "../src/daemon/media-settings-snapshot.js";
+import type { Snapshot } from "../src/daemon/modules/media/media-settings-snapshot.js";
 
 export async function rehearseSettingsMigration<
   File extends string,
@@ -63,7 +63,7 @@ export async function rehearseSettingsMigration<
   try {
     original = await snapshot(dataDirectory);
     stage = "copy-settings";
-    // POSIX: mkdtemp creates a 0700 directory and every written file is 0600.
+    // POSIX：mkdtemp创建了0700目录，每个书面文件都是0600。
     staged = await mkdtemp(
       path.join(tmpdir(), `ohmygame-${options.name}-rehearsal-`),
     );
@@ -96,7 +96,7 @@ export async function rehearseSettingsMigration<
     report.blockers.push(`${stage}-failed`);
     report.status = "failed";
   }
-  // All operational failures above are converted to report state before cleanup.
+  // 以上所有操作故障在清理前转换为报告状态。
   if (staged && original && changes) {
     try {
       await rollback(staged);

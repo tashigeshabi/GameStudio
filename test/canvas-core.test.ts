@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { Check } from "typebox/value";
 import { applyCanvasOps, canvasDiffOps, CANVAS_OPS_SCHEMA, CanvasOpError, type CanvasBoardContent, type CanvasOp } from "../src/shared/canvas-core/ops.js";
-import { MAX_ASSET_CANVAS_NODES } from "../src/shared/asset-canvas-schema.js";
-import type { AssetCanvasNode } from "../src/shared/contracts.js";
+import { MAX_ASSET_CANVAS_NODES } from "../src/shared/canvas/asset-canvas-schema.js";
+import type { AssetCanvasNode } from "../src/shared/contracts/contracts.js";
 
 const text = (id: string, x = 0): AssetCanvasNode => ({ id, type: "text", position: { x, y: 0 }, data: { text: id, instruction: "" } });
 const image: AssetCanvasNode = { id: "hero", type: "image", position: { x: 400, y: 0 }, data: { prompt: "A knight", promptSource: { type: "node", nodeId: "brief" }, params: { resolution: "1K", aspectRatio: "1:1" }, images: [] } };
@@ -41,14 +41,14 @@ describe("canvas core operations", () => {
     expect(applyCanvasOps(before, cases[3]!).board.nodes[1]).toEqual({
       ...image, title: "Knight", data: { prompt: "A tall knight", params: { resolution: "1K", aspectRatio: "16:9" }, images: [] },
     });
-    // Removing restores the node where it was, keeping the order nodes are drawn in.
+    // 删除时恢复原点，将命令节点绘制在其中。
     const { inverse } = applyCanvasOps(before, [{ op: "remove-node", id: "notes" }]);
     expect(inverse).toEqual([{ op: "add-node", node: before.nodes[2], index: 2 }]);
   });
 
   it("checks the board once all operations are applied, and leaves it unchanged when they fail", () => {
     const before = board();
-    // The node goes before what read it; the board is only checked at the end.
+    // 节点在读到它之前；只在结尾检查板。
     expect(() => applyCanvasOps(before, [{ op: "remove-node", id: "brief" }, { op: "remove-edge", id: "brief-hero" }, { op: "update-node", id: "hero", patch: { data: { promptSource: null } } }])).not.toThrow();
     expect(() => applyCanvasOps(before, [{ op: "remove-node", id: "brief" }])).toThrow(/edge brief-hero references a missing Node/);
     expect(() => applyCanvasOps(before, [{ op: "update-node", id: "hero", patch: { data: { params: { resolution: "8K" } } } }])).toThrow(/^Node hero \/data/);
@@ -99,7 +99,7 @@ describe("canvas core operations", () => {
     expect(applyCanvasOps(before, ops, { check: false }).board).toEqual(after);
     expect(ops).toEqual([
       { op: "remove-edge", id: "brief-hero" },
-      // A node that changed type goes and comes back where it is.
+      // 一个改变型态的节点会回到原位。
       { op: "remove-node", id: "notes" },
       { op: "add-node", node: after.nodes[2], index: 2 },
       { op: "add-node", node: after.nodes[3], index: 3 },

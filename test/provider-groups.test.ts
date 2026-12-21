@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import type { ProviderSummary } from "../src/shared/contracts.js";
-import { groupProviders } from "../src/renderer/provider-groups.js";
+import type { ProviderSummary } from "../src/shared/contracts/contracts.js";
+import { groupProviders } from "../src/renderer/features/model/provider-groups.js";
 
 const summary = (
   id: string,

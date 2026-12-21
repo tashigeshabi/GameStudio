@@ -1,4 +1,4 @@
-import type { PluginSessionRequest } from "../shared/plugin-sessions.js";
+import type { PluginSessionRequest } from "../shared/plugins/plugin-sessions.js";
 import { fork, type ChildProcess } from "node:child_process";
 import { existsSync } from "node:fs";
 import { fileURLToPath } from "node:url";
@@ -16,24 +16,20 @@ import {
   type PluginGameRequest,
   type PluginBrowserRequest,
   type PluginModelsHostRequest,
-} from "../shared/extension-host-protocol.js";
-import type { PluginLogEntry } from "../shared/plugins.js";
+} from "../shared/contracts/extension-host-protocol.js";
+import type { PluginLogEntry } from "../shared/plugins/plugins.js";
 import {
   registerProjectProcess,
   terminateProjectProcess,
-} from "./process-lifecycle.js";
-import { NativeEngineSessions } from "./native-engine-sessions.js";
-import { projectProcessEnvironment } from "./project-process.js";
+} from "./utils/process-lifecycle.js";
+import { NativeEngineSessions } from "./modules/preview/native-engine-sessions.js";
+import { projectProcessEnvironment } from "./modules/project/project-process.js";
 
-// Plugin native code runs here: in extension host processes the daemon
-// starts on first need, one for app-level plugins and one per project, never
-// in the daemon itself. A host that crashes or hangs takes only its own calls
-// with it; the next call starts a fresh one. A plugin that keeps crashing its
-// host is quarantined until it is released.
+// 插件本地代码运行于此：在扩展主机程序中，守护进程从第一需要开始，一个用于应用级插件，一个用于每个项目，绝不在守护进程本身中。
+// 撞车或吊车的宿主只用自己的电话与之同台；下一个呼叫开始一个新鲜的。
+// 不断崩溃主机的插件会被隔离，直到发布。
 //
-// Native code has the person's full trust, so these limits keep mistakes
-// (a hang, a leak, a huge result) from spreading; they don't contain a
-// plugin that means harm.
+// 原生代码拥有人物的完全信任，因此这些限制使得错误（绞刑，漏刑，巨大结果）不会扩散；它们并不包含一个意味着伤害的插件。
 
 export type ExtensionHostFailure =
   | "cancelled"
@@ -41,7 +37,7 @@ export type ExtensionHostFailure =
   | "crashed"
   | "quarantined"
   | "failed"
-  /** The plugin isn't on where it was called, or doesn't declare what was called. */
+  /** 插件没有在它被叫的地方，或者没有宣布它被叫什么。 */
   | "unavailable";
 
 export class ExtensionHostError extends Error {
@@ -55,70 +51,67 @@ export class ExtensionHostError extends Error {
 }
 
 export interface ExtensionHostOptions {
-  /** Stops a host with no calls in flight after this long. */
+  /** 这么长时间后，没有航班的宿主就停止了。 */
   idleMs?: number;
   callTimeoutMs?: number;
   activationTimeoutMs?: number;
   /**
-   * How long a cancelled call may take to settle, or a stopping host to
-   * clean up, before its process is stopped.
+   * 取消的电话需要多长时间才能解决，或者停止的宿主需要清理，然后才能停止处理。
    */
   cancelGraceMs?: number;
-  /** Crashes or hangs within `crashWindowMs` that quarantine a plugin. */
+  /** `crashWindowMs` 内部发生崩溃或挂起，隔离插件。 */
   crashLimit?: number;
   crashWindowMs?: number;
-  /** A host's JavaScript heap limit; running out crashes the host, which counts as a crash. */
+  /** 一个主机的 JavaScript 堆积限制；运行中崩溃主机，这算作崩溃。 */
   maxHeapMb?: number;
-  /** The host process entry; tests may point at their own. */
+  /** 主机进程条目；测试可能指向自己的。 */
   hostEntry?: string;
-  /** Hears what each plugin printed, what of its failed, and when its host stopped, for its log. */
+  /** 听到每个插件打印的，失败的，当主机停止时，用于日志。 */
   onLog?: (plugin: string, entry: Omit<PluginLogEntry, "at">) => void;
 }
 
 export type InvokeOptions = {
-  /** "app", or the key of the project the call is for. */
+  /** "app"，或者这个呼吁是用于项目的键。 */
   scope: string;
-  /** The folder a project scope serves; plugins see it as `context.project`. */
+  /** 项目范围服务目录；插件将其视为 `context.project`。 */
   project?: string;
   plugin: ExtensionHostPlugin;
   input?: unknown;
   signal?: AbortSignal;
   timeoutMs?: number;
   onProgress?: (message: string, url?: string) => void;
-  /** The agent turn the call belongs to. */
+  /** 智能体转过电话是属于他的。 */
   turn?: string;
-  /** The plugin's configuration values, sent with the call so a change applies to the next one. */
+  /** 插件的配置值，随调用而发送，所以更改适用于下一个更改。 */
   configuration?: PluginConfigurationValues;
-  /** The web build a command asked for. */
+  /** 网建立所求命令。 */
   build?: PluginBuild;
   /**
-   * Runs once the plugin is active, right before the call is sent; throwing
-   * refuses the call. Lets the caller check that the plugin is still allowed
-   * after waiting for its activation.
+   * 一旦插件激活，即启动，即发送调用前运行；扔出拒绝调用。让调用者检查该插件是否在等待激活后仍被允许。
    */
   check?: () => void | Promise<void>;
 } & (
   | { tool: string; command?: never; projectType?: never; hook?: never }
   | { command: string; tool?: never; projectType?: never; hook?: never }
-  /** A project type hook, `<type>:<hook>`. */
+  /** 项目型钩子 `<type>:<hook>`。 */
   | { projectType: string; tool?: never; command?: never; hook?: never }
-  /** An event hook from `contributes.hooks`. */
+  /** 事件钩子来自 `contributes.hooks`。 */
   | { hook: string; tool?: never; command?: never; projectType?: never }
 );
 
-/** Who a host's `game` request comes from. */
+/** 主持人的 `game` 请求来自谁。 */
 export interface HostGameCaller {
   scope: string;
-  /** The folder the host serves. */
+  /** 主机所服务的目录。 */
   project: string | undefined;
   generation: number;
   plugin: string;
 }
 
-/** What answers plugins' `context.game`; see `ExtensionHosts.serveGame`. */
+/** 什么样的答案插件的 `context.game`；参见 `ExtensionHosts.serveGame`。 */
 export interface HostGameService {
   handle(caller: HostGameCaller, request: PluginGameRequest, signal: AbortSignal): Promise<unknown>;
-  /** A host stopped, or unloaded `plugin`: the sessions they opened end. */
+  /** 一个主机停止，或卸下 `plugin`：它们打开的会话结束。 */
   release(released: { scope: string; generation: number; plugin?: string }): void;
 }
 
@@ -128,7 +121,7 @@ export interface HostSessionService {
   handle(caller: HostGameCaller, request: PluginSessionRequest, signal: AbortSignal): Promise<unknown>;
 }
 
-/** What answers plugins' `context.models`; see `ExtensionHosts.serveModels`. */
+/** 什么样的答案插件的 `context.models`；参见 `ExtensionHosts.serveModels`。 */
 export interface HostModelService {
   handle(caller: HostGameCaller, request: PluginModelsHostRequest, signal: AbortSignal): Promise<unknown>;
 }
@@ -140,10 +133,10 @@ export interface ActivePlugin {
   activationMs: number;
 }
 
-/** A plugin a scope's host has loaded or is loading. */
+/** 显示范围主机已加载或正在加载的插件。 */
 export interface ScopePlugin {
   version: string;
-  /** The package folder the version comes from. */
+  /** 版本的软件包目录来自此。 */
   root: string;
   loaded: boolean;
 }
@@ -159,7 +152,7 @@ export interface ExtensionHostStatus {
 
 type WithoutId<T> = T extends unknown ? Omit<T, "id"> : never;
 
-/** The reply each request expects, besides `error`. */
+/** 除了 `error` 以外，每项请求都希望得到答复。 */
 const REPLIES: Record<HostRequest["type"], HostMessage["type"] | undefined> = {
   activate: "activated",
   invoke: "result",
@@ -177,10 +170,10 @@ const REPLIES: Record<HostRequest["type"], HostMessage["type"] | undefined> = {
 interface Pending {
   type: HostRequest["type"];
   plugin?: string;
-  /** Diagnostics requests don't count as use, so they don't keep a host alive. */
+  /** 诊断请求不计用途，所以不会让宿主存活。 */
   activity: boolean;
   settle(message: HostMessage | ExtensionHostError): void;
-  /** Gives up on the call: cancels it, and stops the host if it doesn't settle. */
+  /** 放弃呼号：取消，如不解决则停止主持人。 */
   giveUp(error: ExtensionHostError): void;
   onProgress?: (message: string, url?: string) => void;
 }
@@ -201,7 +194,7 @@ const DEFAULTS = {
   maxHeapMb: 1024,
 } satisfies Omit<Required<ExtensionHostOptions>, "hostEntry" | "onLog">;
 
-/** The built host is a sibling `.js`; from source (tsx, Bun, tests) it is the `.ts`. */
+/** 建成的主机是双胞胎 `.js`；从源（tsx， Bun，测试）是 `.ts`。 */
 function defaultHostEntry(): string {
   const built = fileURLToPath(
     new URL("./extension-host-process.js", import.meta.url),
@@ -209,7 +202,7 @@ function defaultHostEntry(): string {
   return existsSync(built) ? built : built.replace(/\.js$/, ".ts");
 }
 
-/** Loader flags such as `--import tsx` carry over; watch, inspector and heap flags don't. */
+/** `--import tsx` 等装船旗的上船旗结转；看，督察和堆船旗不办理。 */
 function hostExecArgv(maxHeapMb: number): string[] {
   return [
     ...process.execArgv.filter(
@@ -225,15 +218,15 @@ const unavailable = (message: string) =>
 class ExtensionHost {
   readonly #child: ChildProcess;
   readonly #pending = new Map<number, Pending>();
-  /** Per plugin, the version calls should use: activated or activating. */
+  /** 每个插件，版本调用应当使用：激活或激活。 */
   readonly #activations = new Map<string, Activation>();
-  /** Plugins whose code this process imported, turned off since or not: it keeps their modules. */
+  /** 输入此进程代码、 关闭或关闭的插件：它保存其模块。 */
   readonly #imported = new Set<string>();
-  /** Per plugin, what the host process has loaded. */
+  /** 每个插件，主机进程加载的。 */
   readonly #loaded = new Map<string, ActivePlugin & { root: string; sessions?: boolean }>();
-  /** Per plugin, its activations and deactivations, one at a time. */
+  /** 每个插件，它的激活和停用，一次一个。 */
   readonly #queues = new Map<string, Promise<unknown>>();
-  /** Calls in flight per plugin, so a new version waits for the old one's. */
+  /** 每个插件在飞行中呼叫，所以一个新的版本等待旧的。 */
   readonly #inflight = new Map<string, Set<Promise<unknown>>>();
   readonly #ready: Promise<void>;
   #settleReady: ((error?: ExtensionHostError) => void) | undefined;
@@ -241,27 +234,27 @@ class ExtensionHost {
   #startMs: number | undefined;
   #nextId = 1;
   #exited = false;
-  /** Stopped on purpose: idle, disposed, or its scope closed. */
+  /** 故意停止：闲置，处置，或关闭其瞄准镜。 */
   #stopping = false;
-  /** Killed because a call never settled; that counts against its plugin. */
+  /** 被杀死是因为电话一直没有解决；这与它的插件是不利的。 */
   #killing = false;
-  /** The plugin whose call got its host killed, when one did. */
+  /** 被打中导致主机死亡的插件，当它被打中时。 */
   #culprit: string | undefined;
   #idle: ReturnType<typeof setTimeout> | undefined;
-  /** Holds that keep the host from stopping while idle, such as an open game session. */
+  /** 持有使主机在闲暇时不能停止的功能，例如开放的游戏会话。 */
   #holds = 0;
-  /** The host's `game` requests the daemon is answering, by the host's id. */
+  /** 主持人的 `game` 请求守护进程正在回答，由主持人的ID。 */
   readonly #sessionCalls = new Map<number, { plugin: string; controller: AbortController }>();
   readonly #browserCalls = new Map<number, { plugin: string; controller: AbortController }>();
   readonly #gameCalls = new Map<number, { plugin: string; controller: AbortController }>();
   readonly #modelCalls = new Map<number, { plugin: string; controller: AbortController }>();
-  /** Plugins may call host APIs while their activation is still running. */
+  /** 插件在激活时可能调用主机 APIs。 */
   readonly #activating = new Set<string>();
-  /** Last lines of stdout and stderr, for diagnostics. */
+  /** 末行的sdout和sdderr，用于诊断。 */
   readonly log: string[] = [];
 
   constructor(
-    /** Which start of its scope's host this is; a new host gets a higher one. */
+    /** 哪个开始的它的搜索范围的主机是这个；一个新的主机得到一个更高的主机。 */
     readonly generation: number,
     readonly scope: string,
     readonly project: string | undefined,
@@ -290,8 +283,7 @@ class ExtensionHost {
       };
     });
     this.#ready.catch(() => {});
-    // The project folder is passed as an argument, not as the working folder,
-    // so loader flags still resolve from the app rather than the project.
+    // 项目目录作为参数传递，而不是工作目录传递，因此加载器旗子仍然从应用中解析，而不是项目中解析。
     this.#child = fork(entry, project ? ["--project", project] : [], {
       execPath: process.execPath,
       execArgv: hostExecArgv(options.maxHeapMb),
@@ -316,12 +308,12 @@ class ExtensionHost {
       try {
         this.#receive(message);
       } catch {
-        // A bad message fails its own call at most, never the daemon.
+        // 一个坏消息最多会失败从来没有守护进程。
       }
     });
     this.#child.on("error", (error) => {
       this.log.push(`Extension host error: ${error.message}`);
-      // Without a pid it never started, and no exit will follow.
+      // 没有了药片，它就永远没有开始，也不会随之而来。
       if (this.#child.pid === undefined) this.#gone(error.message);
     });
     this.#child.once("exit", (code, signal) =>
@@ -351,7 +343,7 @@ class ExtensionHost {
     return this.#imported.has(plugin);
   }
 
-  /** Plugins loaded or loading, at the version calls will use. */
+  /** 加载或加载插件，版本调用时会使用。 */
   plugins(): Record<string, ScopePlugin> {
     const plugins: Record<string, ScopePlugin> = {};
     for (const [id, loaded] of this.#loaded)
@@ -378,8 +370,7 @@ class ExtensionHost {
   }
 
   /**
-   * Activates a plugin once. Asked for another version, it lets the running
-   * version's calls finish, deactivates it, then activates the new one.
+   * 激活插件一次。询问另一个版本，它让运行中的版本的调用结束，关闭它，然后激活新版本。
    */
   activate(plugin: ExtensionHostPlugin): Promise<void> {
     const current = this.#activations.get(plugin.id);
@@ -391,16 +382,16 @@ class ExtensionHost {
       done: Promise.resolve(),
     };
     activation.done = this.#enqueue(plugin.id, async () => {
-      // Replaced before its turn came: the newer one activates instead.
+      // 在轮到它之前被替换：较新的一个会激活它。
       if (this.#activations.get(plugin.id) !== activation) return;
       if (this.#loaded.has(plugin.id)) {
         await this.#drained(plugin.id);
         await this.#unload(plugin.id);
       }
       await this.#ready;
-      // Turned off or replaced while the old version drained.
+      // 在旧版本耗尽时关闭或替换。
       if (this.#activations.get(plugin.id) !== activation) return;
-      // Even an import that fails stays in the process's module cache.
+      // 即使是一个不成功保存在进程模块缓存中的导入。
       this.#imported.add(plugin.id);
       this.#activating.add(plugin.id);
       let activated = false;
@@ -423,14 +414,14 @@ class ExtensionHost {
         }
       } finally {
         this.#activating.delete(plugin.id);
-        // What a failed activation opened ends with it.
+        // 失败的激活以它结束。
         if (!activated) {
           this.#release(plugin.id);
           await this.editors.stop(this, plugin.id);
         }
       }
     });
-    // A failed activation can be retried by the next call.
+    // 失败的激活可以通过下一个调用重新进行。
     activation.done.catch(() => {
       if (this.#activations.get(plugin.id) === activation)
         this.#activations.delete(plugin.id);
@@ -497,12 +488,11 @@ class ExtensionHost {
   }
 
   /**
-   * Turns a plugin off: cancels its running calls, then disposes what it
-   * registered. Its next call activates it again.
+   * 关闭插件：取消其运行中的呼叫，然后处理它注册的。它的下一个呼叫会再次激活它。
    */
   deactivate(plugin: string): Promise<void> {
     this.#activations.delete(plugin);
-    // Cancel at once, not after whatever is queued for the plugin.
+    // 立即取消，而不是在为插件排队后取消。
     const cancel = () => {
       const error = new ExtensionHostError(
         "cancelled",
@@ -528,8 +518,7 @@ class ExtensionHost {
   }
 
   /**
-   * Stops the host: asks it to clean up (`onDispose`, `deactivate`), then
-   * stops its process and anything it started.
+   * 停止主机：要求它清理（`onDispose`， `deactivate`），然后停止其进程和任何开始的。
    */
   async stop(): Promise<void> {
     if (this.#exited) return this.editors.stop(this);
@@ -579,8 +568,7 @@ class ExtensionHost {
   }
 
   /**
-   * The game sessions the plugin, or every plugin, opened end. Its requests
-   * still running are given up first, so none opens a session after.
+   * 游戏会话插件，或每个插件，打开的结尾。它的请求仍然在运行中，被先放弃，所以之后没有会话打开。
    */
   #release(plugin?: string) {
     for (const [id, call] of this.#browserCalls)
@@ -606,11 +594,11 @@ class ExtensionHost {
     try {
       this.game()?.release({ scope: this.scope, generation: this.generation, ...(plugin ? { plugin } : {}) });
     } catch {
-      // Cleanup failing doesn't stop the host's.
+      // 清理失败并不能阻止主机。
     }
   }
 
-  /** Answers a plugin's `context.game` request; a plugin not loaded here gets nothing. */
+  /** 回答插件的 `context.game` 请求；未加载此插件的插件不会得到任何结果。 */
   #serveGame(id: number, plugin: string, request: PluginGameRequest) {
     const service = this.game();
     const reply = (answer: { value?: unknown; error?: string }) => {
@@ -672,7 +660,7 @@ class ExtensionHost {
       return;
     }
     if (this.#modelCalls.has(id) || this.#modelCalls.size >= 64) {
-      // Duplicate IDs cannot replace another request's owner.
+      // 复制 IDs 无法替换另一个请求的拥有者。
       if (!this.#modelCalls.has(id)) reply({ error: "Too many model requests" });
       return;
     }
@@ -696,7 +684,7 @@ class ExtensionHost {
       return;
     }
     if (this.#sessionCalls.has(id) || this.#sessionCalls.size >= 64) {
-      // Duplicate IDs cannot replace another request's owner.
+      // 复制 IDs 无法替换另一个请求的拥有者。
       if (!this.#sessionCalls.has(id)) reply({ error: "Too many session requests" });
       return;
     }
@@ -713,7 +701,7 @@ class ExtensionHost {
     await Promise.allSettled([...(this.#inflight.get(plugin) ?? [])]);
   }
 
-  /** The process is gone, by exit or a failed start; runs once. */
+  /** 进程已消失，退出或失败的启动；运行一次。 */
   #gone(reason: string) {
     if (this.#exited) return;
     this.#exited = true;
@@ -736,10 +724,9 @@ class ExtensionHost {
     for (const call of this.#gameCalls.values()) call.controller.abort(error);
     this.#gameCalls.clear();
     this.#release();
-    // Whatever the plugins started outlives the host unless it is stopped too.
+    // 插件启动时，除非也停止，否则会比主机活得更久。
     void terminateProjectProcess(this.#child).catch(() => {});
-    // A crash can't be traced to one call, so every plugin with a call in
-    // flight is counted; a hang is traced to the call that hung.
+    // 坠机无法追踪到一个呼叫，所以每个在飞行中发出呼叫的插件都被计算；吊车被追踪到挂的呼叫。
     const blamed = this.#stopping
       ? []
       : this.#culprit
@@ -769,8 +756,7 @@ class ExtensionHost {
     return new Promise<HostMessage>((resolve, reject) => {
       let grace: ReturnType<typeof setTimeout> | undefined;
       let failure: ExtensionHostError | undefined;
-      // Cancel cooperatively first; code that ignores the signal, or never
-      // yields, loses its host after the grace period.
+      // 合作先取消；忽略信号的代码，或者永远不减值，在宽限期后失去主机。
       const giveUp = (error: ExtensionHostError) => {
         if (failure || !this.#pending.has(id)) return;
         failure = error;
@@ -802,7 +788,7 @@ class ExtensionHost {
         signal?.removeEventListener("abort", abort);
         this.#pending.delete(id);
         if (activity) this.#scheduleIdle();
-        // A host stopped for a call that never settled reports why it was stopped.
+        // 有个主机接到一个电话，但一直没有解决为什么被阻止。
         if (failure && message instanceof ExtensionHostError) reject(failure);
         else if (message instanceof ExtensionHostError) reject(message);
         else if (message.type === "error")
@@ -831,7 +817,7 @@ class ExtensionHost {
         settle,
         giveUp,
       });
-      // Input IPC can't carry (BigInt, cycles) fails here, not as a hang.
+      // 输入 IPC 不能携带（BigInt，循环）在此失效，不能作为吊销。
       this.#send({ ...request, id } as HostRequest, (error) =>
         settle(
           new ExtensionHostError(
@@ -923,7 +909,7 @@ class ExtensionHost {
       return;
     }
     if (message.type === "log") {
-      // Only a plugin this host runs can have printed it.
+      // 只有这个主机运行的插件才能打印出来。
       if (this.#activations.has(message.plugin)) this.onLog?.(message.plugin, message.level, message.text);
       return;
     }
@@ -934,12 +920,12 @@ class ExtensionHost {
       try {
         pending.onProgress?.(message.message, message.url);
       } catch {
-        // The caller's progress handler failing doesn't fail the call.
+        // 呼叫器的进度处理器故障不会使呼叫失败。
       }
     } else pending.settle(message);
   }
 
-  /** Keeps the host running while idle until the returned release is called. */
+  /** 保持主机运行，闲置到调用返回的发布。 */
   hold(): () => void {
     this.#holds += 1;
     clearTimeout(this.#idle);
@@ -969,7 +955,7 @@ class ExtensionHost {
 export class ExtensionHosts {
   readonly #hosts = new Map<string, ExtensionHost>();
   readonly #crashes = new Map<string, number[]>();
-  /** Plugins that reached the crash limit; they stay off until released. */
+  /** 达到崩溃限制的插件；它们会一直停留到释放为止。 */
   readonly #quarantined = new Set<string>();
   #generation = 0;
   #game: HostGameService | undefined;
@@ -989,7 +975,7 @@ export class ExtensionHosts {
     this.#onLog = onLog;
   }
 
-  /** Activate and hold an app plugin without inventing a tool invocation. */
+  /** 激活并持有一个应用插件，而不发明工具引用。 */
   async activate(options: { scope: string; plugin: ExtensionHostPlugin; check: () => Promise<void> }): Promise<() => void> {
     if (this.quarantined(options.plugin.id)) throw new ExtensionHostError("quarantined", `${options.plugin.id} is quarantined`);
     const host = this.#host(options.scope, undefined);
@@ -1013,7 +999,7 @@ export class ExtensionHosts {
 
   serveModels(service: HostModelService): void { this.#models = service; }
 
-  /** Calls one of a plugin's tools or commands in the host for `scope`, starting it if needed. */
+  /** 在主机中为 `scope` 调用插件的工具或命令之一，必要时启动。 */
   async invoke(options: InvokeOptions): Promise<unknown> {
     if (this.quarantined(options.plugin.id))
       throw new ExtensionHostError(
@@ -1023,7 +1009,7 @@ export class ExtensionHosts {
     try {
       return await this.#host(options.scope, options.project).invoke(options);
     } catch (error) {
-      // Cancelled, or not on here, isn't the plugin's failure.
+      // 取消，或者没有在这里，并不是插件的失败。
       const code = error instanceof ExtensionHostError ? error.code : "failed";
       if (code !== "cancelled" && code !== "unavailable") {
         const kind = options.command !== undefined ? `Command ${options.command}` : options.projectType !== undefined ? `Project type hook ${options.projectType}` : options.hook !== undefined ? `Hook ${options.hook}` : `Tool ${options.tool}`;
@@ -1037,18 +1023,18 @@ export class ExtensionHosts {
     return this.#quarantined.has(plugin);
   }
 
-  /** Lets a quarantined plugin run again, as when the person turns it back on. */
+  /** 让隔离插件再次运行，就像当人打开它时一样。 */
   release(plugin: string) {
     this.#quarantined.delete(plugin);
     this.#crashes.delete(plugin);
   }
 
-  /** Scopes with a running host. */
+  /** 带有运行中主机的瞄准镜。 */
   scopes(): string[] {
     return [...this.#hosts.keys()];
   }
 
-  /** Plugins loaded or loading in a scope's host, by id. */
+  /** 插件在瞄准镜主机中加载或加载，由 id。 */
   active(scope: string): Record<string, ScopePlugin> {
     const host = this.#hosts.get(scope);
     return host?.alive ? host.plugins() : {};
@@ -1063,40 +1049,38 @@ export class ExtensionHosts {
     );
   }
 
-  /** Scopes whose running host imported a plugin's code, which it keeps until it stops. */
+  /** 范围，运行中的主机导入了插件的代码，它会一直保存到停止。 */
   importers(plugin: string): string[] {
     return [...this.#hosts]
       .filter(([, host]) => host.alive && host.imported(plugin))
       .map(([scope]) => scope);
   }
 
-  /** Turns a plugin off in one scope's host, as when it is disabled there. */
+  /** 关闭一个范围主机中的插件，如该插件被禁用时一样。 */
   async deactivate(scope: string, plugin: string): Promise<void> {
     await this.#hosts.get(scope)?.deactivate(plugin);
   }
 
-  /** What answers plugins' `context.game`, in every host. */
+  /** 在每个主机中，哪些答案插件的 `context.game`。 */
   serveGame(service: HostGameService): void {
     this.#game = service;
   }
 
-  /** Which start of the scope's running host this is, or undefined when none runs. */
+  /** 瞄准镜运行的主机的哪个开始是，或者 undefined 当没有运行时。 */
   generation(scope: string): number | undefined {
     const host = this.#hosts.get(scope);
     return host?.alive ? host.generation : undefined;
   }
 
   /**
-   * Keeps the scope's running host from stopping while idle, until the
-   * returned release is called. Undefined when no host runs. A host that
-   * crashes or is stopped still goes; the hold doesn't carry to the next one.
+   * 使瞄准镜运行的主机在闲置时停止，直到调用返回的发布。当没有主机运行时未定义。崩溃或被停止的主机仍然会运行；控件不会被拖到下一个主机。
    */
   hold(scope: string): (() => void) | undefined {
     const host = this.#hosts.get(scope);
     return host?.alive ? host.hold() : undefined;
   }
 
-  /** The last lines a scope's host wrote, for diagnostics. */
+  /** 瞄准镜主机写的最后几行，用于诊断。 */
   log(scope: string): string[] {
     return [...(this.#hosts.get(scope)?.log ?? [])];
   }
@@ -1105,11 +1089,11 @@ export class ExtensionHosts {
     await this.#hosts.get(scope)?.stop();
   }
 
-  /** Stops every host; no new ones start afterwards. */
+  /** 停止每个主机；之后没有新的主机开始。 */
   async dispose(): Promise<void> {
     this.#disposed = true;
     await Promise.all([...this.#hosts.values()].map((host) => host.stop()));
-    await this.editors.stop(); // Also drain engines whose host already exited.
+    await this.editors.stop(); // 也排出引擎，主机已经退出。
     this.#hosts.clear();
   }
 

@@ -7,9 +7,9 @@ import {
   CanvasTablePreview,
   ExpandedCanvasTable,
   type CanvasTables,
-} from "../src/renderer/canvas-table-node.js";
-import { CanvasTableStorage } from "../src/renderer/canvas-table-storage.js";
-import { createCanvasTable } from "../src/shared/canvas-table.js";
+} from "../src/renderer/features/canvas/canvas-table-node.js";
+import { CanvasTableStorage } from "../src/renderer/features/canvas/canvas-table-storage.js";
+import { createCanvasTable } from "../src/shared/canvas/canvas-table.js";
 
 const table = createCanvasTable("Equipment", "items");
 table.rows[0]!.cells[table.columns[0]!.id] = "Sword";

@@ -3,9 +3,9 @@ import { mkdir, readdir, readFile, rename, rm, writeFile } from "node:fs/promise
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { SettingsManager } from "@earendil-works/pi-coding-agent";
-import { pluginCreatorSkill } from "./plugin-authoring.js";
+import { pluginCreatorSkill } from "./modules/plugin/plugin-authoring.js";
 
-/** Where @ohmygame/plugin-ui is: the desktop app names it, and a checkout has it in packages/. */
+/** @ohmygame/plugin-ui 在哪里：桌面应用将其命名，在 packages/. 中有一个检出 */
 const PLUGIN_UI_DIRECTORY = process.env.OHMYGAME_PLUGIN_UI_DIR ?? path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../packages/plugin-ui");
 let skillFiles: Promise<Record<string, string>> | undefined;
 
@@ -54,7 +54,7 @@ async function ensurePluginCreatorSkill(agentDir: string): Promise<void> {
     }
     await writeConfig(filePath, contents);
   }
-  // References an older app wrote and this one doesn't.
+  // 参考一个旧的应用写，而这个没有。
   const references = await readdir(path.join(directory, "references")).catch(() => []);
   await Promise.all(references
     .filter((name) => !(`references/${name}` in files))

@@ -1,4 +1,5 @@
-import { ElectronBrowserDriver } from "./browser-driver.js";
+import { appName } from "../shared/config/index.js";
+import { ElectronBrowserDriver } from "./windows/browser-driver.js";
 import { randomBytes } from "node:crypto";
 import { execFile } from "node:child_process";
 import { createReadStream, mkdirSync, readFileSync } from "node:fs";
@@ -8,48 +9,48 @@ import { createRequire } from "node:module";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { app, BrowserWindow, clipboard, dialog, ipcMain, Menu, nativeImage, nativeTheme, Notification, powerSaveBlocker, session, shell, Tray } from "electron";
-import { clipboardFilePaths, loadClipboardFiles } from "./file-clipboard.js";
-import { installExternalMcpLauncher, markExternalMcpApp } from "./external-mcp-install.js";
-import { DaemonSupervisor } from "./daemon-supervisor.js";
-import { isOAuthAuthorizationUrl, OAuthCallbackFlow } from "./oauth.js";
+import { clipboardFilePaths, loadClipboardFiles } from "./ipc/file-clipboard.js";
+import { installExternalMcpLauncher, markExternalMcpApp } from "./services/external-mcp-install.js";
+import { DaemonSupervisor } from "./ipc/daemon-supervisor.js";
+import { isOAuthAuthorizationUrl, OAuthCallbackFlow } from "./services/oauth.js";
 import { setGlobalDispatcher } from "undici/index.js";
-import { SYSTEM_PROXY_TARGET } from "../shared/network-settings.js";
-import { createNetworkDispatcher } from "../daemon/proxy.js";
-import { electronProxyConfig, prepareDesktopNetwork, proxyCredentials } from "./network.js";
-import { gameSignInIssuer } from "./game-sign-in.js";
-import { loadEnvironmentFiles } from "../daemon/environment.js";
+import { SYSTEM_PROXY_TARGET } from "../shared/types/network-settings.js";
+import { createNetworkDispatcher } from "../daemon/services/proxy.js";
+import { electronProxyConfig, prepareDesktopNetwork, proxyCredentials } from "./services/network.js";
+import { gameSignInIssuer } from "./windows/game-sign-in.js";
+import { loadEnvironmentFiles } from "../daemon/config/environment.js";
 import { readUsageData, updateUsageData } from "./usage-data.cjs";
-import { GpuCrashCounter, isGpuCrash, readGpuFallback, setGpuFallback } from "./gpu-fallback.js";
-import { ignoreBrokenStdio } from "./stdio.js";
-import { RotatingLogFile } from "./log-file.js";
-import { createLogRedactor } from "../shared/log-redaction.js";
-import { desktopDiagnosticsArchive } from "./diagnostics-export.js";
-import { saveServiceDownload, serviceDownloadPath } from "./service-download.js";
-import { recordConsole, recordUncaughtErrors, rendererConsoleLines, runtimeStateLine, updateFailureLine } from "./console-log.js";
+import { GpuCrashCounter, isGpuCrash, readGpuFallback, setGpuFallback } from "./services/gpu-fallback.js";
+import { ignoreBrokenStdio } from "./ipc/stdio.js";
+import { RotatingLogFile } from "./services/log-file.js";
+import { createLogRedactor } from "../shared/utils/log-redaction.js";
+import { desktopDiagnosticsArchive } from "./services/diagnostics-export.js";
+import { saveServiceDownload, serviceDownloadPath } from "./services/service-download.js";
+import { recordConsole, recordUncaughtErrors, rendererConsoleLines, runtimeStateLine, updateFailureLine } from "./services/console-log.js";
 import { createDesktopWindow, isValidPlaytestViewport, waitForRenderer } from "./window.js";
-import { applicationMenuTemplate, isApplicationMenuLabels, windowContextMenuTemplate } from "./application-menu.js";
-import { openInBrowser } from "./open-in-browser.js";
-import { DesktopUpdatePreparationError, DesktopUpdater } from "./updater.js";
-import { DesktopUpdateCheckScheduler } from "./update-check-scheduler.js";
-import { ElectronPlaytestDriver } from "./playtest-driver.js";
-import { GameRecorder, type GameRecordingFile } from "./game-recorder.js";
-import { GAME_RECORDING_MAX_SECONDS, gameRecordingFileName, type GameRecordingSaved, type GameRecordingState } from "../shared/game-recording.js";
-import { WebGamePlayerWindows, type WebGamePlayerTarget } from "./web-game-player.js";
-import { CommunityGameWindows } from "./community-game-windows.js";
-import { BrowserViews } from "./browser-views.js";
-import { isBrowserMenuLabels, isBrowserUrl, type ProjectBrowser } from "../shared/browser.js";
-import { BackgroundRunning } from "./background-running.js";
-import { RendererCloseRequest } from "./renderer-close.js";
-import { RendererCrashRecovery } from "./renderer-crash.js";
-import { AgentNotifications, trayBadgeBitmap, waitingDotBitmap } from "./agent-notifications.js";
-import { NotificationPermission } from "./notification-permission.js";
-import type { AgentNoticesResponse } from "../shared/agent-notices.js";
-import { parseAgentNotificationPreferences, parseAgentNotificationTarget, parseAgentResultRead, type AgentNotificationTarget } from "../shared/agent-notifications.js";
-import { PROJECT_FILE_EDITORS, PROJECT_FILE_OPEN_MODES, type ProjectFileEditor, type ProjectFileOpenMode } from "../shared/contracts.js";
-import { isAccountRuntimeId } from "../shared/agent-runtimes.js";
-import type { PlaytestWatchState } from "../shared/playtest.js";
-import type { WebGamePlayerRequest, WebGamePreviewLayout } from "../shared/web-game-player.js";
-import { isPreviewColorFilter } from "../shared/preview-filter.js";
+import { applicationMenuTemplate, isApplicationMenuLabels, windowContextMenuTemplate } from "./menus/application-menu.js";
+import { openInBrowser } from "./windows/open-in-browser.js";
+import { DesktopUpdatePreparationError, DesktopUpdater } from "./updater/updater.js";
+import { DesktopUpdateCheckScheduler } from "./updater/update-check-scheduler.js";
+import { ElectronPlaytestDriver } from "./windows/playtest-driver.js";
+import { GameRecorder, type GameRecordingFile } from "./windows/game-recorder.js";
+import { GAME_RECORDING_MAX_SECONDS, gameRecordingFileName, type GameRecordingSaved, type GameRecordingState } from "../shared/contracts/game-recording.js";
+import { WebGamePlayerWindows, type WebGamePlayerTarget } from "./windows/web-game-player.js";
+import { CommunityGameWindows } from "./windows/community-game-windows.js";
+import { BrowserViews } from "./windows/browser-views.js";
+import { isBrowserMenuLabels, isBrowserUrl, type ProjectBrowser } from "../shared/contracts/browser.js";
+import { BackgroundRunning } from "./services/background-running.js";
+import { RendererCloseRequest } from "./windows/renderer-close.js";
+import { RendererCrashRecovery } from "./windows/renderer-crash.js";
+import { AgentNotifications, trayBadgeBitmap, waitingDotBitmap } from "./services/agent-notifications.js";
+import { NotificationPermission } from "./services/notification-permission.js";
+import type { AgentNoticesResponse } from "../shared/agent/agent-notices.js";
+import { parseAgentNotificationPreferences, parseAgentNotificationTarget, parseAgentResultRead, type AgentNotificationTarget } from "../shared/agent/agent-notifications.js";
+import { PROJECT_FILE_EDITORS, PROJECT_FILE_OPEN_MODES, type ProjectFileEditor, type ProjectFileOpenMode } from "../shared/contracts/contracts.js";
+import { isAccountRuntimeId } from "../shared/agent/agent-runtimes.js";
+import type { PlaytestWatchState } from "../shared/preview/playtest.js";
+import type { WebGamePlayerRequest, WebGamePreviewLayout } from "../shared/preview/web-game-player.js";
+import { isPreviewColorFilter } from "../shared/preview/preview-filter.js";
 
 ignoreBrokenStdio();
 
@@ -65,26 +66,26 @@ const mainLog = new RotatingLogFile({ directory: logDirectory, name: "main", red
 const daemonLog = new RotatingLogFile({ directory: logDirectory, name: "daemon", redact: redactLog });
 recordConsole(mainLog);
 recordUncaughtErrors(mainLog);
-mainLog.line(`OhMyGame ${app.getVersion()} starting on ${process.platform} ${process.arch}`);
-// Windows shows notifications only for the app ID of the installer's Start menu shortcut, the `appId` in electron-builder.yml.
-if (process.platform === "win32") app.setAppUserModelId("ai.ohmygame.desktop");
+mainLog.line(`${appName} ${app.getVersion()} starting on ${process.platform} ${process.arch}`);
+// Windows 只显示安装者启动菜单快捷键的app ID， electron-builder.yml 中的 `appId` 的通知。
+if (process.platform === "win32") app.setAppUserModelId("com.gamestudio.desktop");
 let mainWindow: BrowserWindow | undefined;
 let backgroundRunning: BackgroundRunning | undefined;
 let backgroundTray: Tray | undefined;
-/** The tray icon without a badge, restored once nothing waits or stays unread. */
+/** 托盘图标没有徽章，一旦无物等待或未读即恢复。 */
 let trayIcon: Electron.NativeImage | undefined;
 let menuLabels: Record<string, string> = {};
 
 function refreshTrayMenu(): void {
   if (!backgroundTray || backgroundTray.isDestroyed()) return;
   backgroundTray.setContextMenu(Menu.buildFromTemplate([
-    { label: menuLabels.openApp ?? "Open OhMyGame", click: () => { void showMainWindow(); } },
+    { label: menuLabels.openApp ?? `Open ${appName}`, click: () => { void showMainWindow(); } },
     { label: menuLabels.quit ?? "Exit", click: () => app.quit() },
   ]));
 }
 
 async function createBackgroundTray(): Promise<Tray> {
-  // The packaged executable carries the application's icon; no separate asset path is needed.
+  // 包装的可执行文件带有应用的图标；不需要单独的素材路径。
   const icon = await app.getFileIcon(process.execPath, { size: "small" });
   if (icon.isEmpty()) throw new Error("Could not load the background tray icon");
   trayIcon = icon;
@@ -92,11 +93,11 @@ async function createBackgroundTray(): Promise<Tray> {
   trayBadgeUnavailable = false;
   const tray = new Tray(icon);
   try {
-    tray.setToolTip("OhMyGame");
+    tray.setToolTip(appName);
     tray.on("click", () => { void showMainWindow(); });
     backgroundTray = tray;
     refreshTrayMenu();
-    // Notices may have arrived before the tray existed; carry their badge over.
+    // 通知可能已经到达托盘存在之前；携带他们的徽章过来。
     if (process.platform === "win32") updateBadges();
     return tray;
   } catch (cause) {
@@ -114,10 +115,10 @@ async function showMainWindow(): Promise<void> {
     mainWindow?.focus();
   } catch (cause) {
     console.error(cause);
-    dialog.showErrorBox("OhMyGame could not open a window", cause instanceof Error ? cause.message : String(cause));
+    dialog.showErrorBox(`${appName} could not open a window`, cause instanceof Error ? cause.message : String(cause));
   }
 }
-/** The account service published games sign in with, from the daemon's environment. */
+/** 账号服务发布游戏签入，来自守护进程的环境。 */
 let gameSignIn: string | undefined;
 function handle(channel: string, listener: Parameters<typeof ipcMain.handle>[1]): void {
   ipcMain.handle(channel, listener);
@@ -130,7 +131,7 @@ const gameRecorder = new GameRecorder({
   preloadPath: path.join(moduleDirectory, "game-recorder-preload.cjs"),
   save: saveGameRecording,
   onSaving: (id) => {
-    // Agents' recordings are not announced. A person can stop one that is still starting.
+    // 智能体的录音没有公布，一个人可以阻止一个仍在开始的录音。
     if (gameRecordings.has(id) || gameRecordingStarts.has(id)) publishGameRecording({ projectId: id, status: "saving" });
   },
 });
@@ -158,19 +159,18 @@ const agentBrowser = new ElectronBrowserDriver(browserViews, (projectId) => {
   mainWindow?.show();
   mainWindow?.webContents.send("ohmygame:browser-command", projectId, "reveal");
 });
-/** People's recordings, by project; an agent's belong to its playtest session. */
+/** 人民录音，按项目；智能体属于其播放测试会。 */
 const gameRecordings = new Map<string, GameRecordingState>();
 const gameRecordingStarts = new Set<string>();
 let quitting = false;
-// Startup opens the main window itself; until then a macOS `activate` (sent when
-// the app is relaunched, e.g. after an update) finds the service still starting.
+// 启动会打开主窗口本身；在此之前，一个 macOS `activate` (在应用重新启动时发出，更新后 e.g .)发现服务仍然在启动。
 let startupComplete = false;
 let quitPending = false;
 let restartPending = false;
 let rendererClose: RendererCloseRequest | undefined;
 let shutdown: Promise<void> | undefined;
 let updater: DesktopUpdater | undefined;
-/** Set when the GPU process kept crashing; software rendering takes its place on the next launch. */
+/** 设定 GPU 进程持续崩溃时；软件渲染在下一次发射时占据其位置。 */
 const gpuFallbackFile = path.join(app.getPath("userData"), "gpu-fallback.json");
 const gpuCrashes = new GpuCrashCounter(gpuFallbackFile);
 if (gpuCrashes.startedWithFallback) app.disableHardwareAcceleration();
@@ -181,20 +181,19 @@ app.on("child-process-gone", (_event, details) => {
   try {
     if (!gpuCrashes.recordGpuCrash()) return;
   } catch (cause) {
-    // The fallback flag could not be saved; relaunching would only repeat the crashes.
+    // 倒转的旗帜无法保存；重启只会重复坠机。
     mainLog.line(`Could not save the software-rendering fallback: ${cause instanceof Error ? cause.message : String(cause)}`);
     return;
   }
   mainLog.line("The GPU process kept crashing; restarting with software rendering.");
   gpuRestartPending = true;
-  // The crashes happen within seconds of launch, likely before the daemon is
-  // ready, so the relaunch is asked for here instead of the shutdown path.
+  // 坠机发生在发射后几秒钟内，很可能是在守护进程准备好之前，所以要求在这里重启，而不是关闭路径。
   app.relaunch();
   app.quit();
 });
 let updateChecks: DesktopUpdateCheckScheduler | undefined;
 const oauth = new OAuthCallbackFlow(() => mainWindow?.webContents.send("ohmygame:auth-callback"));
-/** The conversation a clicked notification opens, kept until the main window takes it. */
+/** 点击通知打开的对白，一直保留到主窗口接收为止。 */
 let notificationTarget: AgentNotificationTarget | undefined;
 const notificationPermission = new NotificationPermission({
   platform: process.platform,
@@ -218,9 +217,9 @@ const agentNotifications = new AgentNotifications({
     if (!Notification.isSupported()) return undefined;
     const notification = new Notification(options);
     notification.on("click", onClick);
-    // macOS refuses notifications from an unsigned app, such as Electron in development.
+    // macOS 拒绝一个未签名的app的通知书，例如 Electron 正在开发中。
     notification.on("failed", (_event, error) => console.warn(`Could not show a notification: ${error}`));
-    // Accepted is not shown: the system still drops it when its settings allow no banners.
+    // 接受不被显示：系统在设置不允许标语时仍然会放弃它。
     notification.on("show", () => console.log("Notification accepted by the system"));
     notification.show();
     return notification;
@@ -241,7 +240,7 @@ const agentNotifications = new AgentNotifications({
   open: (target) => {
     notificationTarget = target;
     if (!mainWindow || mainWindow.isDestroyed()) {
-      // The new window takes the target once its page has loaded.
+      // 新窗口一旦加载页面就带走目标。
       if (daemon && startupComplete && !quitting) openMainWindow().catch((error) => console.error(error));
       return;
     }
@@ -252,12 +251,12 @@ const agentNotifications = new AgentNotifications({
   },
 });
 
-/** What waits for the user and what finished unread, kept so badges stay in step on every surface. */
+/** 等待用户的是什么完成未读，保持了徽章步入每一个表面。 */
 let waiting = { count: 0, description: "" };
 let unread = { count: 0, description: "" };
 let waitingOverlay: Electron.NativeImage | undefined;
 let badgedTrayIcon: Electron.NativeImage | undefined;
-/** Logged once when the tray icon could not take a badge; the tooltip still carries the count. */
+/** 当托盘图标无法取用徽章时登录一次；工具提示仍然带有计数。 */
 let trayBadgeUnavailable = false;
 
 function badgeCount(): number {
@@ -268,22 +267,22 @@ function badgeDescription(): string {
   return [waiting, unread].filter((part) => part.count).map((part) => `${part.description} (${part.count})`).join(" · ");
 }
 
-/** Publishes the waiting and unread counts to whichever surfaces this platform has. */
+/** 发布等待和未读的计数到该平台的表面。 */
 function updateBadges(): void {
   if (process.platform !== "win32") {
     app.setBadgeCount(badgeCount());
     return;
   }
-  // Windows taskbar buttons carry no count, and the overlay vanishes once the window hides to the tray.
+  // Windows 任务栏按钮不带计数，一旦窗口藏到托盘上，覆盖就会消失。
   showWaitingOverlay();
   if (!backgroundTray || backgroundTray.isDestroyed() || !trayIcon) return;
   if (!badgeCount()) {
     backgroundTray.setImage(trayIcon);
-    backgroundTray.setToolTip("OhMyGame");
+    backgroundTray.setToolTip(appName);
     return;
   }
   if (!badgedTrayIcon) {
-    // `getSize()` is in DIPs and can round on fractional DPI; decoding the representation's PNG at scale 1 gives exact pixels.
+    // `getSize()` 在 DIPs 中，可以在分数 DPI 上圆形；解码表示式的 PNG 在1级上给出精确的像素。
     const scales = trayIcon.getScaleFactors();
     const scaleFactor = scales.length ? Math.max(...scales) : 1;
     const base = trayIcon.toBitmap({ scaleFactor });
@@ -299,10 +298,10 @@ function updateBadges(): void {
     }
   }
   backgroundTray.setImage(badgedTrayIcon ?? trayIcon);
-  backgroundTray.setToolTip(`OhMyGame (${badgeDescription()})`);
+  backgroundTray.setToolTip(`${appName} (${badgeDescription()})`);
 }
 
-/** Windows has no count on taskbar buttons, so a dot on the main window's button marks that something waits. */
+/** Windows 没有计算任务栏按钮，所以主窗口按钮上的点标记上有些东西等待。 */
 function showWaitingOverlay(): void {
   if (!mainWindow || mainWindow.isDestroyed()) return;
   waitingOverlay ??= nativeImage.createFromBitmap(waitingDotBitmap(), { width: 16, height: 16 });
@@ -310,7 +309,7 @@ function showWaitingOverlay(): void {
   mainWindow.setOverlayIcon(count ? waitingOverlay : null, count ? badgeDescription() : "");
 }
 
-/** Removes the record that tells `ohmygame-mcp` the app is already running. */
+/** 删除告诉 `ohmygame-mcp` 应用已经运行的记录。 */
 let clearExternalMcpApp: (() => Promise<void>) | undefined;
 
 async function stopServices(): Promise<void> {
@@ -327,13 +326,13 @@ async function stopServices(): Promise<void> {
   await Promise.all([daemonLog.close(), mainLog.close()]);
 }
 
-/** The editor owns its save dialog. Leave it running until the person closes it. */
+/** 编辑器拥有保存对话框。让它运行到被关上为止。 */
 async function editorShutdownRefusal(): Promise<string | undefined> {
   let editor: string | undefined;
   try {
     editor = await daemon?.prepareEditorShutdown();
   } catch (cause) {
-    // A hung service must still be recoverable, including through Restart in Safe Mode.
+    // 挂载服务仍必须可收回，包括通过安全模式的重新启动。
     const answer = await dialog.showMessageBox({
       type: "warning",
       message: menuLabels.editorCheckFailed ?? "The background service did not respond. Stopping it may discard unsaved editor changes.",
@@ -364,7 +363,7 @@ function prepareShutdown(forUpdate = false): Promise<void> {
       const refusal = await editorShutdownRefusal();
       if (refusal !== undefined) throw new Error(refusal);
     } catch (cause) {
-      // Saving succeeded, but the quit was declined. Restore editing in the window.
+      // 保存成功，但退出被拒绝。在窗口中恢复编辑。
       if (mainWindow && !mainWindow.isDestroyed()) mainWindow.webContents.send("ohmygame:cancel-close", undefined);
       if (forUpdate) throw new DesktopUpdatePreparationError("save", cause instanceof Error ? cause.message : String(cause));
       throw cause;
@@ -497,8 +496,7 @@ handle("ohmygame:browse-account-directory", async (event, runtime: unknown, prof
   const error = await shell.openPath(result.path);
   if (error) throw new Error(error);
 });
-// The code editors that can open a project's files here: the ones that took
-// their link scheme, which is how they install on every platform.
+// 能够在这里打开项目文件的代码编辑器：那些拿走了链接计划，这就是他们在每个平台上安装的方法。
 handle("ohmygame:installed-editors", (event) => {
   if (!mainWindow || event.sender !== mainWindow.webContents) throw new Error("Invalid editor source");
   return (Object.keys(PROJECT_FILE_EDITORS) as ProjectFileEditor[])
@@ -531,7 +529,7 @@ handle("ohmygame:reveal-plugin-skill", async (event, pluginId: unknown, skillId:
   if (typeof result.path !== "string" || !path.isAbsolute(result.path)) throw new Error("Invalid Plugin Skill path");
   shell.showItemInFolder(result.path);
 });
-// An installed Skill's folder, which the daemon resolves and checks.
+// 一个已安装的 Skill 目录，守护进程会解析并检查。
 handle("ohmygame:reveal-skill", async (event, scope: unknown, name: unknown, projectId: unknown) => {
   if (!mainWindow || event.sender !== mainWindow.webContents) throw new Error("Invalid browse source");
   if ((scope !== "global" && scope !== "project") || typeof name !== "string" || !/^[a-z0-9-]{1,64}$/.test(name)
@@ -547,9 +545,7 @@ handle("ohmygame:reveal-skill", async (event, scope: unknown, name: unknown, pro
   if (typeof result.path !== "string" || !path.isAbsolute(result.path)) throw new Error("Invalid Skill path");
   shell.showItemInFolder(result.path);
 });
-// Removes a project from OhMyGame. The daemon moves the files of a project in
-// its own storage aside and says where; they go to the Trash from there, so
-// removing never deletes what the person made.
+// 从 GameStudio 中删除项目。守护进程将项目的文件移动到它自己的存储处，并说出位置；它们从那里到回收站，因此从不删除个人的制作。
 handle("ohmygame:remove-project", async (event, projectId: unknown) => {
   if (!mainWindow || event.sender !== mainWindow.webContents) throw new Error("Invalid project source");
   if (!validRouteId(projectId) || !daemon) throw new Error("Invalid project");
@@ -592,7 +588,7 @@ handle("ohmygame:export-diagnostics", async (event) => {
   if (!mainWindow || event.sender !== mainWindow.webContents) throw new Error("Invalid diagnostics source");
   return desktopDiagnosticsArchive({ logDirectory, logs: [mainLog, daemonLog], service: () => daemon?.state(), redact: redactLog });
 });
-// A project file or web build goes from the service straight to disk; the window never holds it.
+// 项目文件或网页构建从服务直接到磁盘；窗口从不持有。
 handle("ohmygame:save-service-download", async (event, route: unknown, version: unknown, fileName: unknown) => {
   const window = mainWindow;
   const servicePath = serviceDownloadPath(route);
@@ -755,13 +751,13 @@ handle("ohmygame:restart-runtime", async (event, options: unknown) => {
 });
 
 async function startGameRecording(projectId: string): Promise<void> {
-  // The button and the shortcut can both ask before the first has started.
+  // 按钮和快捷键都可以在第一个开始前同时询问。
   if (gameRecordingStarts.has(projectId)) return;
   gameRecordingStarts.add(projectId);
   let outcome: Promise<GameRecordingSaved>;
   try {
     const { contents, title } = await webGamePlayers.recordingTarget(projectId);
-    // The filter is off before the first frame is captured.
+    // 过滤器在第一个帧被捕获之前关闭。
     await webGamePlayers.setRecording(projectId, true);
     ({ outcome } = await gameRecorder.start(projectId, contents, { title, maxSeconds: GAME_RECORDING_MAX_SECONDS, projectId }));
   } catch (cause) {
@@ -786,7 +782,7 @@ function publishGameRecording(state: GameRecordingState): void {
   if (mainWindow && !mainWindow.isDestroyed()) mainWindow.webContents.send("ohmygame:game-recording-state", state);
 }
 
-/** A recording goes to the media of the project it was recorded in, where the trimmer can cut it down. */
+/** 录音会传到它所记录的项目的媒体，在那里三分机可以将其剪掉。 */
 async function saveGameRecording(file: GameRecordingFile, projectId: string): Promise<GameRecordingSaved> {
   if (!daemon) throw new Error("The game service is unavailable.");
   const name = gameRecordingFileName(file.title, new Date(), file.extension);
@@ -808,7 +804,7 @@ function requirePlayerSource(sender: Electron.WebContents, projectId: unknown): 
   }
 }
 
-/** A project's saved tabs, from the panel; only their addresses and titles are used. */
+/** 一个项目保存了标签，从面板中；只有它们的地址和标题被使用。 */
 function requireSavedBrowser(value: unknown): ProjectBrowser {
   const saved = value as Partial<ProjectBrowser> | null;
   if (!saved || !Array.isArray(saved.tabs) || saved.tabs.length > 100) throw new Error("Invalid browser tabs");
@@ -843,8 +839,7 @@ async function resolvePlayerTarget(projectId: string): Promise<WebGamePlayerTarg
   return { url: result.url, title: result.title };
 }
 
-// A community game in a window of its own; the renderer names the game and its
-// published address, which the window may show and nothing else.
+// 自己窗口中的社区游戏；渲染器将游戏及其公布的地址命名，窗口可能显示而别无其他。
 handle("ohmygame:community-game-window", async (event, action: unknown, gameId: unknown, playUrl: unknown, title: unknown) => {
   if (!mainWindow || event.sender !== mainWindow.webContents || event.senderFrame !== mainWindow.webContents.mainFrame)
     throw new Error("Invalid game window source");
@@ -902,7 +897,7 @@ handle("ohmygame:update-state", () => updater?.state() ?? null);
 handle("ohmygame:check-for-update", () => (updateChecks ? updateChecks.manual() : updater?.check()));
 handle("ohmygame:download-update", () => updater?.download());
 handle("ohmygame:install-update", () => updater?.install());
-// Settings → General: the main window says when an agent is working and the person wants no sleep.
+// 设置 – 常规：主窗口显示智能体工作时，且当事人不想睡觉。
 let keepAwakeBlocker: number | undefined;
 function setKeepAwake(enabled: boolean): void {
   if (enabled && keepAwakeBlocker === undefined) keepAwakeBlocker = powerSaveBlocker.start("prevent-app-suspension");
@@ -941,12 +936,12 @@ handle("ohmygame:background-running", async (event, enabled?: unknown) => {
   if (enabled === undefined) return backgroundRunning.read();
   if (typeof enabled !== "boolean") throw new Error("Invalid background-running setting");
   const value = await backgroundRunning.set(enabled);
-  // A setting change that finishes after Close must not leave an unreachable hidden window.
+  // 关闭后完成的设置更改不能留下无法到达的隐藏窗口。
   if (!value && mainWindow && !mainWindow.isVisible()) await showMainWindow();
   return value;
 });
 
-// Settings → General: the GPU falls back to software rendering after repeated crashes.
+// 设置 → 一般： GPU 重复崩溃后返回到软件渲染。
 handle("ohmygame:gpu-fallback", (event, disabled: unknown) => {
   if (!mainWindow || event.sender !== mainWindow.webContents) throw new Error("Invalid GPU fallback source");
   if (disabled === undefined) return { disabled: readGpuFallback(gpuFallbackFile) };
@@ -955,7 +950,7 @@ handle("ohmygame:gpu-fallback", (event, disabled: unknown) => {
   return { disabled: readGpuFallback(gpuFallbackFile) };
 });
 
-// Keep each platform's default when the opt-in is off. Explicit Quit always shuts down.
+// 关闭选入时保留每个平台的默认值，明确退出总是关闭。
 app.on("window-all-closed", () => {
   if (process.platform !== "darwin" && !backgroundRunning?.enabled) app.quit();
 });
@@ -975,7 +970,7 @@ app.on("before-quit", (event) => {
 
 try {
   await app.whenReady();
-  // English until the main window's renderer sends the app's language.
+  // 英文直到主窗口的渲染器发送应用的语言。
   Menu.setApplicationMenu(Menu.buildFromTemplate(applicationMenuTemplate({}, process.platform)));
   nativeTheme.themeSource = "system";
   const rendererOrigin = useBuiltRenderer ? "null" : new URL(developmentRendererUrl).origin;
@@ -995,7 +990,7 @@ try {
     resolveProxy: (url) => systemProxySession.resolveProxy(url),
   });
   gameSignIn = gameSignInIssuer(network.environment);
-  // Main uses the same local bypasses; preserve the original environment for daemon policy resolution.
+  // 主机使用相同的本地绕道；为守护进程政策解析保留原始环境。
   setGlobalDispatcher(createNetworkDispatcher(network.active));
   let activeNetwork = network.active;
   let proxyConfig = electronProxyConfig(activeNetwork);
@@ -1024,23 +1019,23 @@ try {
     void createdSession.setProxy(proxyConfig).catch((error) => console.warn("Could not configure session proxy", error));
   });
   await Promise.all(startupSessions.map((startupSession) => startupSession.setProxy(proxyConfig)));
-  // A missing launcher only leaves external agents unable to connect; the app still starts.
+  // 缺少的发射装置只留下外部智能体无法连接；应用仍然启动。
   const externalMcpLauncher = await installExternalMcpLauncher({
     binDirectory: path.join(app.getPath("userData"), "bin"),
     executable: process.execPath,
     entry: path.join(moduleDirectory, "external-mcp-main.js"),
     dataDirectory,
     ...(app.isPackaged ? {} : { appPath: repositoryRoot }),
-  }).catch((error) => { console.warn("Could not install the OhMyGame MCP launcher", error); return undefined; });
+  }).catch((error) => { console.warn(`Could not install the ${appName} MCP launcher`, error); return undefined; });
   clearExternalMcpApp = await markExternalMcpApp(dataDirectory).catch(() => undefined);
   daemon = new DaemonSupervisor({
-    // `--safe-mode` starts with no plugins running, for a plugin that breaks the app.
+    // `--safe-mode` 以没有插件运行开始，对于一个中断应用的插件。
     safeMode: process.argv.includes("--safe-mode"),
     daemonEntry: path.join(moduleDirectory, "../daemon/server.js"),
     dataDirectory,
     token: randomBytes(32).toString("base64url"),
     allowedOrigins: [rendererOrigin],
-    // A `file://` page sends the origin `null`, but CSP only matches it as `file:`.
+    // `file://` 页发送源 `null`，但 CSP 仅与 `file:` 匹配。
     pluginFrameAncestors: [useBuiltRenderer ? "file:" : rendererOrigin],
     piAgentDirectory: process.env.PI_CODING_AGENT_DIR ?? path.join(app.getPath("userData"), "pi-agent"),
     pluginUiDirectory: app.isPackaged ? path.join(process.resourcesPath, "plugin-ui") : undefined,
@@ -1061,7 +1056,7 @@ try {
       : undefined,
     environment: network.environment,
     resolveSystemProxy: async () => {
-      // A separate system-configured session keeps detection independent of a manual app proxy.
+      // 一个单独的系统配置会话保持检测独立于手动应用代理。
       await systemProxySession.forceReloadProxyConfig();
       return systemProxySession.resolveProxy(SYSTEM_PROXY_TARGET);
     },
@@ -1089,7 +1084,7 @@ try {
 
   if (!useBuiltRenderer) await waitForRenderer(developmentRendererUrl);
   updater.subscribe((state) => mainWindow?.webContents.send("ohmygame:update-state", state));
-  // The same failure is published again with every other change to the update state.
+  // 同样的失败随着更新状态的所有其他变化再次发布。
   let updateFailure: string | undefined;
   updater.subscribe((state) => {
     const failure = updateFailureLine(state);
@@ -1105,14 +1100,14 @@ try {
 } catch (error) {
   const message = error instanceof Error ? error.message : String(error);
   console.error(error);
-  if (app.isReady()) dialog.showErrorBox("OhMyGame could not start", message);
+  if (app.isReady()) dialog.showErrorBox(`${appName} could not start`, message);
   await stopServices();
   app.exit(1);
 }
 
 async function openMainWindow(): Promise<void> {
   if (!daemon) throw new Error("The daemon is not running");
-  // beforeLoad runs before the first await, so a second activate sees mainWindow already set.
+  // beforeLoad 在第一个等待前运行，所以第二个激活时看到 mainWindow 已经设置。
   await createDesktopWindow({
     runtime: daemon.runtime,
     preloadPath: path.join(moduleDirectory, "preload.cjs"),
@@ -1133,7 +1128,7 @@ async function openMainWindow(): Promise<void> {
       const crashRecovery = new RendererCrashRecovery();
       let allowClose = false;
       window.webContents.on("render-process-gone", (_event, details) => {
-        // The page is gone, so native views sitting over it have nothing left to anchor to.
+        // 页面已经消失，所以坐在那里的土著视图已经没有了可以支撑的了。
         browserViews.dispose();
         webGamePlayers.close();
         if (quitting || window.isDestroyed() || window.webContents.isDestroyed()) return;
@@ -1148,8 +1143,8 @@ async function openMainWindow(): Promise<void> {
         mainLog.line("Main window renderer stopped repeatedly; asking before reloading.");
         void dialog.showMessageBox(window, {
           type: "error",
-          title: "OhMyGame",
-          message: "The OhMyGame window stopped unexpectedly.",
+          title: appName,
+          message: `The ${appName} window stopped unexpectedly.`,
           detail: `Reason: ${details.reason} (exit code ${details.exitCode}). Reload to try again, or close the window.`,
           buttons: ["Reload", "Close"],
           defaultId: 0,
@@ -1165,7 +1160,7 @@ async function openMainWindow(): Promise<void> {
           }
         }).catch(() => {});
       });
-      // Electron shows no menu of its own, so text could not be copied or a link's address taken.
+      // Electron 显示没有自己的菜单，因此文本无法复制或带回链接地址。
       window.webContents.on("context-menu", (_event, params) => {
         const items = windowContextMenuTemplate(params, menuLabels, {
           openLink: (url) => void openInBrowser(url),
@@ -1203,7 +1198,7 @@ async function openMainWindow(): Promise<void> {
         if (quitting || allowClose || window.webContents.isCrashed()) return;
         event.preventDefault();
         if (backgroundRunning?.enabled && !quitPending) {
-          // Hiding keeps the renderer and its workspace alive; do not enter its closing state.
+          // 隐藏使渲染器及其工作区保持生命力；不要进入其关闭状态。
           window.hide();
           agentNotifications.focusChanged();
           return;
@@ -1231,14 +1226,14 @@ async function openMainWindow(): Promise<void> {
 
 async function packagedEnvironment(): Promise<NodeJS.ProcessEnv> {
   const environment = { ...process.env };
-  // esbuild spawns a native binary, which cannot run from inside app.asar.
+  // 重建生成一个本地二进制，它不能从 app.asar 内部运行。
   environment.ESBUILD_BINARY_PATH ??= packagedEsbuildBinary();
   const config = JSON.parse(readFileSync(path.join(process.resourcesPath, "desktop-config.json"), "utf8")) as {
     cloudApiUrl?: unknown;
     publishApiUrl?: unknown;
     gameServiceUrl?: unknown;
   };
-  // Published games reach rooms, cloud saves and leaderboards on this service.
+  // 出版的游戏可到达房间，云储蓄和本服务上的领头板。
   if (!environment.OHMYGAME_GAME_SERVICE_URL && !environment.MULTIPLAYER_PUBLISH_SERVER_URL && typeof config.gameServiceUrl === "string" && config.gameServiceUrl)
     environment.OHMYGAME_GAME_SERVICE_URL = config.gameServiceUrl;
   if (!environment.CLOUD_API_URL && !environment.PUBLISH_API_URL) {
@@ -1272,7 +1267,7 @@ function captureBounds(value: unknown, content: Electron.Rectangle): Electron.Re
   return bounds;
 }
 
-/** `publisher/name`, encoded into the route. */
+/** `publisher/name`，编码为路线。 */
 function validPluginId(value: unknown): value is string {
   return typeof value === "string" && /^[^/]{1,200}\/[^/]{1,200}$/.test(value);
 }
@@ -1282,8 +1277,7 @@ function validRouteId(value: unknown): value is string {
 }
 
 function packagedEsbuildBinary(): string {
-  // Resolve the platform package from esbuild's own directory, as esbuild does, because packaging
-  // may nest it when another dependency brings a different esbuild version.
+  // 解决 Esbuild 自己的目录中的平台包，esbuild 就是这样，因为当另一个依赖性带来不同的 esbuild 版本时，包装可能会嵌入它。
   const esbuildPackage = createRequire(import.meta.url).resolve("esbuild/package.json");
   const platformPackage = createRequire(esbuildPackage).resolve(`@esbuild/${process.platform}-${process.arch}/package.json`);
   const packageDirectory = path.dirname(platformPackage)

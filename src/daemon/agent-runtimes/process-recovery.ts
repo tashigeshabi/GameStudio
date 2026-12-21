@@ -2,7 +2,7 @@ import { execFile, type ChildProcess } from "node:child_process";
 import { unlinkSync } from "node:fs";
 import { mkdir, readdir, readFile, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
-import { signalProcessTree } from "../process-lifecycle.js";
+import { signalProcessTree } from "../utils/process-lifecycle.js";
 
 interface ProcessRecord {
   version: 1;
@@ -16,16 +16,15 @@ const pendingIdentities = new Map<number, Promise<string | undefined>>();
 let identityQueue: Promise<unknown> = Promise.resolve();
 
 /**
- * Birth time and executable, never command arguments (which may contain credentials).
- * PowerShell can take seconds to start on a busy Windows machine, so lookups
- * run off the event loop with room to finish, one at a time: concurrent cold
- * starts slow each other down. A PID already being looked up shares the lookup.
+ * 出生时间和可执行性，永远不要命令参数（其中可能包含证书）。
+ * PowerShell 可以花几秒钟从繁忙的 Windows 机上开始，因此望风会跑掉事件循环，还有空间完成，一次一次：同时冷开始互相减慢。
+ * 一个 PID 已经被查过了和我们分享了查证。
  */
 export function processIdentity(pid: number): Promise<string | undefined> {
   if (!Number.isSafeInteger(pid) || pid <= 0) return Promise.resolve(undefined);
   let identity = pendingIdentities.get(pid);
   if (!identity) {
-    // A failed spawn must not reject the queue and disable all later lookups.
+    // 失败的产卵不能拒绝队列，并且禁用所有以后的浏览。
     identity = identityQueue
       .then(() => lookUpIdentity(pid))
       .catch(() => undefined);
@@ -53,14 +52,14 @@ function lookUpIdentity(pid: number): Promise<string | undefined> {
     execFile(
       command,
       args,
-      // A cold PowerShell start can exceed ten seconds on a busy Windows host.
+      // 冷的 PowerShell 启动可以在繁忙的 Windows 主机上超过十秒。
       { encoding: "utf8", timeout: process.platform === "win32" ? 30_000 : 10_000, windowsHide: true },
       (error, stdout) => resolve((!error && stdout.trim()) || undefined),
     ).stdin?.end();
   });
 }
 
-/** One lookup per owner within a recovery pass; leftovers usually share one. */
+/** 在恢复证内每个所有者一个查询；剩余者通常共用一个。 */
 function ownerLookups(): (pid: number) => Promise<string | undefined> {
   const known = new Map<number, Promise<string | undefined>>();
   return (pid) => {
@@ -70,7 +69,7 @@ function ownerLookups(): (pid: number) => Promise<string | undefined> {
   };
 }
 
-/** False only when inspection proves the original process no longer owns this PID. */
+/** 只有在检查证明原程序不再拥有 PID 时才属虚伪。 */
 async function originalProcessLives(
   pid: number,
   identity: string,
@@ -89,9 +88,7 @@ async function originalProcessLives(
 let ownIdentity: Promise<string | undefined> | undefined;
 
 /**
- * The daemon's own identity cannot change while it runs, so one successful
- * lookup serves every lease and journal. Nothing waits on them, so a failed
- * lookup is tried again by the next one.
+ * 守护进程自身的身份在运行时无法改变，因此每次租赁和日记都会有一个成功的搜索服务。任何等待都没有，因此下一次检查失败会被再次尝试。
  */
 function daemonIdentity(): Promise<string | undefined> {
   return (ownIdentity ??= processIdentity(process.pid).then((identity) => {
@@ -101,16 +98,14 @@ function daemonIdentity(): Promise<string | undefined> {
 }
 
 export interface AgentDirectoryLease {
-  /** Settles once the lease is written or given up; it never rejects. */
+  /** 一旦租约被写成或放弃，就解决；它永远不会拒绝。 */
   readonly written: Promise<void>;
-  /** Drops a lease not yet written and waits for one being written. */
+  /** 放弃尚未写好的租约，等待写成。 */
   release(): Promise<void>;
 }
 
 /**
- * A private folder belongs to a daemon, not to whichever daemon next starts.
- * The lease is written beside the folder's work, which never waits for the
- * identity lookup; until it lands, recovery leaves the folder alone.
+ * 属于守护进程而非下一个守护进程。租赁是写在目录的作品旁边的，永远不要等待身份查询；直到它降落，恢复时，目录将单独保存。
  */
 export function leaseAgentDirectory(directory: string): AgentDirectoryLease {
   let released = false;
@@ -164,7 +159,7 @@ export async function recoverAgentDirectories(root: string): Promise<void> {
   }
 }
 
-/** A durable ownership record for standalone daemon crash recovery. */
+/** 独立守护进程失事恢复的持久所有权记录。 */
 export function trackAgentProcess(
   directory: string,
   child: ChildProcess,
@@ -178,7 +173,7 @@ export function trackAgentProcess(
       processIdentity(pid),
       daemonIdentity(),
     ]);
-    if (!identity || !ownerIdentity || closed) return; // Never reclaim a PID without evidence.
+    if (!identity || !ownerIdentity || closed) return; // 没有证据，就永远不要收回 PID。
     const record = path.join(directory, `${process.pid}-${pid}.json`);
     try {
       await mkdir(directory, { recursive: true, mode: 0o700 });
@@ -194,10 +189,10 @@ export function trackAgentProcess(
         { mode: 0o600 },
       );
     } catch {
-      return; /* Desktop IPC and normal shutdown still own the process. */
+      return; /* 桌面 IPC 和正常关闭仍然拥有此进程。 */
     }
     file = record;
-    // The process may have exited while its record was being written.
+    // 这一过程可能在记录被写入时退出。
     if (closed) await rm(record, { force: true }).catch(() => {});
   });
   child.once("close", () => {
@@ -206,13 +201,13 @@ export function trackAgentProcess(
       try {
         unlinkSync(file);
       } catch {
-        /* Already recovered. */
+        /* 已经恢复了。 */
       }
     }
   });
 }
 
-/** Reclaim only a recorded child whose original daemon no longer exists. */
+/** 只要求一个被记录的孩子，其原始守护进程已不复存在。 */
 export async function recoverAgentProcesses(directory: string): Promise<void> {
   const files = await readdir(directory).catch(() => []);
   const lookup = ownerLookups();

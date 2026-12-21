@@ -12,7 +12,7 @@ vi.mock("electron-updater", () => ({ default: { autoUpdater: {
   on: (name: string, fn: (...args: any[]) => void) => updater.listeners.set(name, fn),
   checkForUpdates: updater.checkForUpdates, downloadUpdate: updater.downloadUpdate, quitAndInstall: updater.quitAndInstall,
 } } }));
-import { DesktopUpdater } from "../src/desktop/updater.js";
+import { DesktopUpdater } from "../src/desktop/updater/updater.js";
 
 beforeEach(() => vi.clearAllMocks());
 
@@ -183,7 +183,7 @@ it("keeps installing when a check that started before it fails, and still report
   await desktop.install();
   expect(updater.quitAndInstall.mock.calls.length + updater.quit.mock.calls.length).toBe(1);
 
-  // An installer failure during a check is not the check's, so it shows once the check ends.
+  // 检查时安装器失败不是检查的，所以一旦检查结束就会显示。
   const next = new DesktopUpdater("1.0.0", vi.fn());
   updater.listeners.get("update-downloaded")!({ version: "1.1.0" });
   let finish!: () => void;
@@ -202,7 +202,7 @@ it("keeps a release handed to Squirrel.Mac for quit, since a newer download coul
     const desktop = new DesktopUpdater("1.0.0", vi.fn());
     desktop.setAutomatic(true);
     updater.listeners.get("update-downloaded")!({ version: "1.1.0" });
-    // Staging and staged both keep it.
+    // 粘着和舞台都保留着。
     expect(await desktop.check(true)).toBe("skipped");
     updater.native.get("update-downloaded")!();
     desktop.setAutomatic(false);
@@ -213,7 +213,7 @@ it("keeps a release handed to Squirrel.Mac for quit, since a newer download coul
     expect(updater.checkForUpdates).not.toHaveBeenCalled();
     expect(updater.downloadUpdate).not.toHaveBeenCalled();
 
-    // A failed handoff fails the download and releases it for a retry.
+    // 一次失败的交接失败下载后，将它发布为重试。
     const failed = new DesktopUpdater("1.0.0", vi.fn());
     failed.setAutomatic(true);
     updater.listeners.get("update-available")!({ version: "1.1.0" });
@@ -229,7 +229,7 @@ it("keeps a release handed to Squirrel.Mac for quit, since a newer download coul
     await failed.download();
     expect(updater.downloadUpdate).toHaveBeenCalledTimes(2);
 
-    // A later download step failing, such as caching the blockmap, leaves the handed-off release ready.
+    // 后期下载步骤失败，如缓冲阻断图，让已交付的释放准备就绪。
     const cached = new DesktopUpdater("1.0.0", vi.fn());
     cached.setAutomatic(true);
     updater.listeners.get("update-available")!({ version: "1.1.0" });
@@ -245,7 +245,7 @@ it("keeps a release handed to Squirrel.Mac for quit, since a newer download coul
     updater.native.get("update-downloaded")!();
     expect(await cached.check(true)).toBe("skipped");
 
-    // Without install on quit nothing is staged, so a newer release still replaces it.
+    // 没有安装退出，任何内容都无法进行，因此新版本仍然可以替换。
     const manual = new DesktopUpdater("1.0.0", vi.fn());
     updater.listeners.get("update-downloaded")!({ version: "1.1.0" });
     updater.listeners.get("update-available")!({ version: "1.2.0" });
@@ -270,7 +270,7 @@ it("checks a release found a while ago again before downloading it", async () =>
     expect(updater.downloadUpdate).toHaveBeenCalledOnce();
     expect(downloading).toEqual({ type: "available", version: "1.2.0" });
 
-    // A failed look keeps the release already found and stays out of sight.
+    // 失败的外观会让释放物被找到，并远离视线。
     vi.advanceTimersByTime(31 * 60_000);
     const states = vi.fn();
     desktop.subscribe(states);
@@ -357,7 +357,7 @@ it("surfaces a failed manual check so the user can retry it", async () => {
 });
 
 it("downloads found releases by itself and installs them on quit when updates are automatic", async () => {
-  // Windows behaviour; on macOS a release staged with Squirrel.Mac is kept instead.
+  // Windows 行为；在 macOS 上，保留了与 Squirrel.Mac 一起的发布阶段。
   await onPlatform("win32", async () => {
     const { default: { autoUpdater } } = await import("electron-updater");
     const desktop = new DesktopUpdater("1.0.0", vi.fn());
@@ -379,7 +379,7 @@ it("downloads found releases by itself and installs them on quit when updates ar
 });
 
 it("installs on quit only while a complete download is waiting", async () => {
-  // Windows behaviour; on macOS a release staged with Squirrel.Mac is kept instead.
+  // Windows 行为；在 macOS 上，保留了与 Squirrel.Mac 一起的发布阶段。
   await onPlatform("win32", async () => {
     const { default: { autoUpdater } } = await import("electron-updater");
     const desktop = new DesktopUpdater("1.0.0", vi.fn());
@@ -388,7 +388,7 @@ it("installs on quit only while a complete download is waiting", async () => {
     updater.listeners.get("update-downloaded")!({ version: "1.1.0" });
     expect(autoUpdater.autoInstallOnAppQuit).toBe(true);
 
-    // Downloading 1.2.0 clears the pending 1.1.0 installer, so quitting meanwhile installs nothing.
+    // 下载 1。2.0 清除了待用的 1。1.0 安装器，因此退出同时安装任何设备。
     updater.listeners.get("update-available")!({ version: "1.2.0" });
     expect(autoUpdater.autoInstallOnAppQuit).toBe(false);
     updater.listeners.get("download-progress")!({ percent: 50 });

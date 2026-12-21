@@ -3,7 +3,7 @@ import path from "node:path";
 import { act } from "react";
 import { createRoot } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { ConversationCapabilities } from "../src/shared/contracts.js";
+import type { ConversationCapabilities } from "../src/shared/contracts/contracts.js";
 import { placeCaret, pressKey, promptChips, promptText, typePrompt } from "./prompt-field.js";
 
 type Plugin = ConversationCapabilities["plugins"][number];
@@ -19,30 +19,30 @@ const plugin = (name: string, displayName: string, more: Partial<Plugin> = {}): 
 let capabilities: ConversationCapabilities;
 let models: { provider: string; providerName: string; id: string; name: string; reasoningLevels: string[] }[] = [];
 const generateGameIdea = vi.fn(async (_input: { type: string; model?: { provider: string; id: string }; avoid?: string }) => "Make a lighthouse keeper game where the fog hides ghost ships");
-vi.doMock(path.resolve("src/renderer/api.ts"), async (original) => ({
-  ...(await original<typeof import("../src/renderer/api.js")>()),
+vi.doMock(path.resolve("src/renderer/api/api.ts"), async (original) => ({
+  ...(await original<typeof import("../src/renderer/api/api.js")>()),
   waitForRuntime: async () => undefined,
   getHomeComposerCapabilities: async () => capabilities,
   listModels: async () => ({ models }),
   generateGameIdea: (input: { type: string; model?: { provider: string; id: string }; avoid?: string }) => generateGameIdea(input),
 }));
 const { ProjectPromptCreator } =
-  await import("../src/renderer/project-prompt-creator.js");
-const { notifyAgentModelsChanged } = await import("../src/renderer/model-settings-events.js");
+  await import("../src/renderer/features/project/project-prompt-creator.js");
+const { notifyAgentModelsChanged } = await import("../src/renderer/pages/settings/model-settings-events.js");
 
 let root: ReturnType<typeof createRoot>, container: HTMLDivElement;
 const onSubmit = vi.fn();
-// Drafts outlive a mounted prompt box, so each test gets its own.
+// 草稿比挂载的提示盒活性强，所以每个测试都得到自己的。
 let draftKey = "";
 beforeEach(() => {
   vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
-  // Blender helps any project; the studios suit their own kinds of project.
+  // Blender 帮助任何项目；工作室适合自己的项目类型。
   capabilities = {
     plugins: [
       plugin("game-studio", "Game Studio", { appliesTo: ["general", "godot-game"] }),
       plugin("blender", "Blender"),
       plugin("web-game-studio", "Web Game Studio", { appliesTo: ["web-game"] }),
-      // Off in every project, so mentioning it turns it on in the new one.
+      // 在每个项目中都停电，所以提到它会打开它的新项目。
       plugin("sprites", "Sprites", { off: true, asks: ["network:sprites.example.com"] }),
       plugin("notes", "Notes", { off: true }),
     ],
@@ -88,7 +88,7 @@ async function historyKey(key: "ArrowUp" | "ArrowDown") {
   await placeCaret(key === "ArrowUp" ? 0 : promptText(container).length, container);
   await pressKey(key, {}, container);
 }
-/** What `@` offers, by name. */
+/** `@` 的报价，名字。 */
 async function mentionable(): Promise<string[]> {
   await type("@");
   await placeCaret(1, container);
@@ -107,13 +107,13 @@ describe("Home prompt box", () => {
   it("offers the type's ideas, and only the plugins that suit it", async () => {
     vi.spyOn(Math, "random").mockReturnValue(0);
     await render();
-    // No plugin is chosen for the person: the box has no plugin menu.
+    // 没有为个人选择插件：框没有插件菜单。
     expect(container.querySelector(".home-plugin-trigger")).toBeNull();
-    // With no model, the idea button beside + fills the prompt with one of the type's own.
+    // 由于没有模型，+旁的创意按钮会用该类型中的某个来填充提示。
     await randomIdea();
     expect(generateGameIdea).not.toHaveBeenCalled();
     expect(promptText(container)).toBe("Make a pixel-art dungeon roguelike with turn-based combat");
-    // Another click gives another idea.
+    // 另一点击给出了另一个想法。
     await randomIdea();
     expect(promptText(container)).toBe("Make a casual portrait merge game for phones");
     expect(await mentionable()).toEqual(["Blender", "Web Game Studio", "Sprites", "Notes"]);
@@ -128,7 +128,7 @@ describe("Home prompt box", () => {
   it("asks the model for a random idea of the type, and uses the type's own when it can't", async () => {
     models = [{ provider: "openai", providerName: "OpenAI", id: "gpt-6", name: "GPT-6", reasoningLevels: ["off"] }];
     await render();
-    // The model list is shared and cached; tell it the models changed.
+    // 模型列表是共享和缓存的；告诉它模型已经改变。
     await act(async () => notifyAgentModelsChanged());
     await type("A game about bees");
     await render("asset-canvas");
@@ -140,7 +140,7 @@ describe("Home prompt box", () => {
     vi.spyOn(Math, "random").mockReturnValue(0);
     await randomIdea();
     expect(promptText(container)).toBe("Draw a pixel-art knight with idle, walk and attack animations");
-    // A plugin's type without ideas of its own asks for a general game.
+    // 一个插件的类型没有自己的想法，要求进行一个普通游戏。
     await render("acme/tiles:tile-map");
     await randomIdea();
     expect(generateGameIdea).toHaveBeenLastCalledWith(expect.objectContaining({ type: "general" }));
@@ -190,7 +190,7 @@ describe("Home prompt box", () => {
       prompt: "@Blender then $game-design Make an island",
       mentions: [{ name: "blender", displayName: "Blender", marketplaceId: "bundled" }],
     }), expect.any(Function));
-    // Blender is on in every project, so the new project needs nothing turned on.
+    // Blender 在每一个项目中都开工，所以新项目不需要什么开机。
     expect(onSubmit.mock.calls[0]![0].turnOn).toBeUndefined();
   });
 
@@ -236,7 +236,7 @@ describe("Home prompt box", () => {
       turnOn: [expect.objectContaining({ id: "sprites@bundled" })],
     }), expect.any(Function));
 
-    // A plugin that doesn't suit the type stays a mention, and is not turned on.
+    // 不适合该类型插件的插件会保留一个提示，而不打开。
     onSubmit.mockReset();
     capabilities.plugins[3] = { ...capabilities.plugins[3]!, appliesTo: ["web-game"] };
     await act(async () => root.unmount());

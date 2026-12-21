@@ -19,7 +19,7 @@ import {
   DeepSeekImageFiles,
   installDeepSeekImageFiles,
   isDeepSeekFileModel,
-} from "../src/daemon/deepseek-image-files.js";
+} from "../src/daemon/providers/deepseek-image-files.js";
 
 const directories: string[] = [];
 afterEach(async () => {
@@ -872,7 +872,7 @@ describe("DeepSeek image file transport", () => {
     const firstResult = first.catch((error) => error);
     await uploadStarted;
     const second = send(fetch, imagePayload(Buffer.from("image")));
-    // Let the second request finish parsing and subscribe to the shared operation.
+    // 让第二个请求完成解析并订阅共享操作。
     await new Promise((resolve) => setImmediate(resolve));
     controller.abort();
     release();

@@ -1,25 +1,23 @@
-// The contract between games, the OhMyGame account service and game services for signing
-// players in. docs/game-sign-in.md describes the endpoints the account service provides.
+// 游戏， OhMyGame 账户服务以及游戏服务之间的合同，用于在其中签名玩家。 docs/game-sign-in.md 描述了账户服务提供的终点。
 import { isRecord } from "./multiplayer-protocol.js";
 
-/** Where a published game signs players in, written to manifest.json as "account" by OhMyGame publishing. */
+/** 已出版的游戏在游戏中标注玩家，由 OhMyGame 出版公司写到 manifest.json 作为"账号"。 */
 export interface GameAccountConfig {
-  /** The OhMyGame account service, such as https://api.ohmygame.ai. */
+  /** OhMyGame 账户服务，如 https://api.ohmygame.ai. */
   issuer: string;
   /**
-   * Pages that may embed the game and hand it the signed-in player, such as OhMyGame's game
-   * page. Defaults to the issuer's origin.
+   * 可能嵌入游戏并交给签名玩家的页面，如 OhMyGame 的游戏页面。默认为发行者的源头。
    */
   hostOrigins?: string[];
 }
 
-/** The player a game token names: the OhMyGame account ID and the name to show. */
+/** 玩家一个游戏代号： OhMyGame 账户 ID 和要显示的名称。 */
 export interface OhMyGamePlayer {
   id: string;
   name: string;
 }
 
-/** The audience of a game token: the one game it signs a player in to. */
+/** 游戏代号的观众：它签下玩家的游戏之一。 */
 export function gameTokenAudience(gameId: string): string {
   return `ohmygame:game:${gameId}`;
 }

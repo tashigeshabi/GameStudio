@@ -1,42 +1,38 @@
 /**
- * Plays a game's own rules, from defineGame or defineRealtimeGame, in memory: no service, no
- * browser and no network. The rules run through the same adapter and request handling a
- * room uses, with a clock the test moves and seeded random numbers, so every run of a test
- * plays the same game. Use it to check moves are accepted and refused as intended, turns,
- * results, timeouts, ticks, and what each player may see.
+ * 玩游戏自己的规则，从 defineGame 或 defineRealtimeGame 开始，内存：没有服务，没有浏览器和网络。
+ * 规则通过同一个适配器运行，请求处理一个房间使用，用一个钟表进行测试动作并播种随机数字，因此每个运行一个测试的每次都玩同一个游戏。
+ * 使用它来检查动作被接受并按原意拒绝，轮次，结果，超时，勾勾，以及每个玩家可能看到的东西。
  */
 import type { GameDefinition, MoveDefinition, RealtimeGameDefinition } from "./define-game.js";
 import { runHostRequest, type HostRequest } from "./host.js";
 import type { MultiplayerGameState, RealtimeAction, RealtimeInput, TurnCommand } from "./multiplayer-protocol.js";
 import { compileGame, tickMsOf, type GameAdapter } from "./rules.js";
 
-/** How long a finished drop-in round shows its result before the room starts another, as on the service. */
+/** 完成的投篮回合在开始另一场比赛之前显示其结果的时间有多长，如在服务上。 */
 export const SIMULATED_ROUND_RESTART_MS = 3000;
 
 export interface SimulateRoomOptions {
-  /** Player IDs in join order, all connected. In a room with an owner the first one owns it. */
+  /** 玩家 IDs 按组合顺序，全部连接，在拥有主人的房间里，第一个拥有它。 */
   players: readonly string[];
-  /** Seeds ctx.random and ctx.shuffle, so every run draws the same numbers. Defaults to 1. */
+  /** 种子 ctx.random 和 ctx.shuffle，所以每次运行都画相同的数字。默认为 1。 */
   seed?: number;
-  /** The clock's start in milliseconds, as ctx.now() reads it. Defaults to 0. */
+  /** 时钟的起始数为毫秒，如 ctx.now () 读取时，默认为 0。 */
   now?: number;
   /**
-   * A drop-in room: nobody owns it, a round starts once enough players are connected,
-   * players join and leave a running round, and a finished round restarts by itself.
+   * 投递房间：无人拥有，一回合开始，一旦足够多的玩家连接，玩家加入并离开一个运行的回合，完成的回合自行重启。
    */
   dropIn?: boolean;
-  /** Seats in the room. Defaults to the rules' players.max. */
+  /** 房间的座位，默认规则 players.max。 */
   maxClients?: number;
 }
 
-/** A request the room makes of the rules, without what apply adds. */
+/** 要求房间制定规则，但不需要附加适用的内容。 */
 type SimulatedRequest = HostRequest extends infer Request ? Request extends HostRequest ? Omit<Request, "requestId" | "state" | "now"> : never : never;
 
 type AnyRules = GameDefinition<object, Record<string, MoveDefinition<object>>> | RealtimeGameDefinition<object, object, object>;
 
 /**
- * A room playing the rules. Every method that the rules or the room refuse throws an Error
- * with the message the player would get, and leaves the room as it was.
+ * 播放规则的房间。规则或房间拒绝的每一种方法都会随玩家得到的信息一起扔出错误，然后离开房间。
  */
 export class SimulatedRoom {
   private readonly adapter: GameAdapter;
@@ -50,9 +46,9 @@ export class SimulatedRoom {
   private readonly inputs = new Map<string, { input: RealtimeInput; at: number }>();
   private actions: { playerId: string; action: RealtimeAction }[] = [];
   private commands = 0;
-  /** When the last round finished, for a drop-in room's restart. */
+  /** 最后一轮比赛结束后，准备重新开机。 */
   private finishedAt?: number;
-  /** Time advanced toward the next realtime tick. */
+  /** 时间向下个实时滴答前进。 */
   private pending = 0;
 
   constructor(rules: AnyRules, options: SimulateRoomOptions) {
@@ -71,11 +67,11 @@ export class SimulatedRoom {
     for (const playerId of options.players) this.join(playerId);
   }
 
-  /** The game as the rules keep it, unfiltered: G. */
+  /** 游戏作为规则保存，未过滤：G。 */
   get game(): Record<string, unknown> | undefined {
     return this.current.game === undefined ? undefined : structuredClone(this.current.game);
   }
-  /** The whole room state players receive, without any player's view applied. */
+  /** 全室状态玩家接收，没有应用任何玩家的视角。 */
   get state(): MultiplayerGameState {
     const state = structuredClone(this.current);
     delete state.seed;
@@ -84,56 +80,56 @@ export class SimulatedRoom {
   get phase(): MultiplayerGameState["phase"] {
     return this.current.phase;
   }
-  /** The player whose turn it is, in turn-based rules. */
+  /** 轮到它的玩家，反过来又按规则行事。 */
   get currentPlayer(): string {
     return this.current.currentPlayerId;
   }
   get owner(): string {
     return this.current.ownerId;
   }
-  /** The winners of the finished match; empty for a draw or while it plays. */
+  /** 完成的比赛的获胜者；空的，用于一个图或它播放时。 */
   get winners(): string[] {
     if (this.current.winnerPlayerIds) return [...this.current.winnerPlayerIds];
     return this.current.winnerPlayerId ? [this.current.winnerPlayerId] : [];
   }
-  /** Seated players in join order, connected or not. */
+  /** 将玩家按顺序排列，是否连接。 */
   get players(): string[] {
     return this.current.players.map((player) => player.playerId);
   }
   get connected(): string[] {
     return this.current.players.filter((player) => player.connected).map((player) => player.playerId);
   }
-  /** The room's clock in milliseconds. */
+  /** 房间的钟在毫秒。 */
   get now(): number {
     return this.clock;
   }
 
-  /** What one player receives of the game: their playerView, or G without one. undefined is a spectator. */
+  /** 玩家得到的游戏内容：他们的 playerView，或G没有1。 undefined 是一个旁观者。 */
   view(playerId?: string): Record<string, unknown> | undefined {
     const shown = this.adapter.viewFor ? this.adapter.viewFor(this.current, playerId) : this.current;
     return shown.game === undefined ? undefined : structuredClone(shown.game);
   }
 
-  /** The owner starts the match. A drop-in room starts its rounds by itself. */
+  /** 主人开始比赛，一个客房自己开始比赛。 */
   start(by = this.current.ownerId): this {
     return this.command(by, { type: "start" });
   }
-  /** The owner starts another match once one has finished. */
+  /** 主人一旦完成，就开始另一场比赛。 */
   restart(by = this.current.ownerId): this {
     return this.command(by, { type: "restart" });
   }
-  /** The owner removes a player. */
+  /** 主人公删除玩家。 */
   kick(by: string, playerId: string): this {
     return this.command(by, { type: "kick", payload: { playerId } });
   }
 
-  /** A player makes a move of turn-based rules, as client.moves[name](args) sends it. */
+  /** 玩家会按 client.moves [名](args)发送时，进行回合规则的移动。 */
   move(playerId: string, name: string, args: Record<string, unknown> = {}): this {
     if (this.realtime) throw new Error("Realtime rules take input and actions, not moves.");
     return this.command(playerId, { type: "action", payload: { ...args, action: name } });
   }
 
-  /** A player's latest input to realtime rules, as client.sendInput sends it. It counts until they miss five ticks. */
+  /** 玩家对实时规则的最新输入，如 client.sendInput 发送，算数到他们错过了5个勾点为止。 */
   input(playerId: string, value: RealtimeInput): this {
     this.requireRealtime("input");
     this.requireConnected(playerId);
@@ -142,7 +138,7 @@ export class SimulatedRoom {
     return this;
   }
 
-  /** A one-off action to realtime rules, as client.sendAction sends it; the next tick reads it once. */
+  /** client.sendAction 发送时，一次性操作到实时规则；下勾点读一次。 */
   action(playerId: string, value: RealtimeAction): this {
     this.requireRealtime("actions");
     this.requireConnected(playerId);
@@ -152,7 +148,7 @@ export class SimulatedRoom {
     return this;
   }
 
-  /** Runs realtime rules for this many ticks, moving the clock one tick each. */
+  /** 运行实时规则对于这么多的勾，移动时钟 1 个勾。 */
   tick(count = 1): this {
     this.requireRealtime("ticks");
     if (!Number.isInteger(count) || count < 0) throw new Error("tick takes a whole number of ticks.");
@@ -165,8 +161,7 @@ export class SimulatedRoom {
   }
 
   /**
-   * Moves the clock: turn-based rules time out each turn whose deadline passes, realtime
-   * rules tick as often as fit, and a finished drop-in round restarts after its pause.
+   * 移动时钟：每个轮次时规则会超时，每轮次时时间会经过，实时规则会按适当时间勾选，然后在暂停后完成的下注回合重新开始。
    */
   advance(ms: number): this {
     if (!Number.isFinite(ms) || ms < 0) throw new Error("advance takes milliseconds of zero or more.");
@@ -190,7 +185,7 @@ export class SimulatedRoom {
     return this;
   }
 
-  /** A player takes a seat, or reconnects to theirs. */
+  /** 玩家坐到座位上，或与他们的重新连接。 */
   join(playerId: string): this {
     if (!playerId) throw new Error("A player needs an ID.");
     const seated = this.current.players.find((player) => player.playerId === playerId);
@@ -210,8 +205,7 @@ export class SimulatedRoom {
   }
 
   /**
-   * A player's connection closes. Before a match, and in a drop-in room, they give up
-   * their seat; during a match their seat waits for them, and turn timeouts skip them.
+   * 玩家的连接关闭，在比赛前，在即席间，他们放弃座位；在比赛期间，他们的座位会等待，然后转出超时跳过。
    */
   leave(playerId: string): this {
     const seated = this.current.players.find((player) => player.playerId === playerId);
@@ -238,7 +232,7 @@ export class SimulatedRoom {
     this.requireConnected(playerId);
     const before = this.current;
     const full: TurnCommand = { commandId: `simulated-${++this.commands}`, expectedSequence: 0, ...command };
-    // The room sets the round's seed, so the rules' random numbers repeat run after run.
+    // 房间设置圆形的种子，因此规则的随机数在运行后重复运行。
     if (command.type === "start" || command.type === "restart") this.current = { ...this.current, seed: this.seed };
     try {
       this.apply({ kind: "command", playerId, command: full });
@@ -259,7 +253,7 @@ export class SimulatedRoom {
 
   private step(): void {
     if (this.current.phase !== "playing" || !this.adapter.step) return;
-    // An input counts until the player has missed five ticks, as on the service.
+    // 输入数在玩家错过5个勾点之前，如同服务一样。
     const lifetime = Math.max(250, 5 * this.tickMs);
     for (const [playerId, held] of this.inputs) if (this.clock - held.at > lifetime) this.inputs.delete(playerId);
     const actions = this.actions;
@@ -276,7 +270,7 @@ export class SimulatedRoom {
     this.roundBegan();
   }
 
-  /** Every round starts clean: no input or action carries over. */
+  /** 每轮开始都是干净的：没有输入或动作会随身携带。 */
   private roundBegan(): void {
     this.inputs.clear();
     this.actions = [];
@@ -312,23 +306,21 @@ export class SimulatedRoom {
   }
 }
 
-/** One test, as test() registers it. */
+/** 测试，作为测试（）登记。 */
 export interface RulesTest {
   name: string;
   run: () => void | Promise<void>;
 }
 
 /**
- * Where OhMyGame's rules test runner collects tests: it sets this before it loads a test
- * file, then runs them itself. Without it, the tests run on their own once the file has
- * loaded, so `node server/rules.test.ts` works too.
+ * OhMyGame 的规则测试跑者收集测试：它在加载测试文件之前先设置此功能，然后自行运行。没有它，测试一旦加载文件就会自动运行，所以 `node server/rules.test.ts` 也起作用。
  */
 interface RulesTestRegistry {
   tests: RulesTest[];
 }
 const REGISTRY_KEY = "__OHMYGAME_RULES_TESTS__";
 
-/** What running tests found: each test's name, and why it failed when it did. */
+/** 运行中的测试发现的是什么：每个测试的名称，以及它发生时它为什么会失败。 */
 export interface RulesTestResult {
   name: string;
   ok: boolean;
@@ -336,7 +328,7 @@ export interface RulesTestResult {
   ms: number;
 }
 
-/** Runs tests one after another; a failure does not stop the rest. */
+/** 逐一进行测试；失败不会阻止其他测试。 */
 export async function runRulesTests(tests: readonly RulesTest[], onStart?: (name: string) => void): Promise<RulesTestResult[]> {
   const results: RulesTestResult[] = [];
   for (const { name, run } of tests) {
@@ -355,9 +347,7 @@ export async function runRulesTests(tests: readonly RulesTest[], onStart?: (name
 let ownTests: RulesTest[] | undefined;
 
 /**
- * A test of the rules: throw, for example with node:assert, to fail it. OhMyGame's
- * multiplayer_rules_test runs a game's server/rules.test.ts this way; under plain Node the
- * file's tests run by themselves once it has loaded, and a failure sets the exit code.
+ * 规则测试：例如用节点：assert来抛掷以失败。 OhMyGame 's multiplayer_rules_test 以这种方式运行游戏的 server/rules.test.ts；在平原节点下，文件一旦加载就自行运行的测试，失败者设置了退出代码。
  */
 export function test(name: string, run: () => void | Promise<void>): void {
   if (!name || typeof run !== "function") throw new Error("test takes a name and a function.");
@@ -383,12 +373,12 @@ export function test(name: string, run: () => void | Promise<void>): void {
 }
 
 /**
- * A room playing the rules with these players, in memory. For example:
+ * 按指定规则和玩家在内存中模拟房间。例如：
  *
- *     const room = simulateRoom(rules, { players: ["a", "b"] }).start();
- *     room.move("a", "place", { cell: 4 });
- *     assert.throws(() => room.move("a", "place", { cell: 5 }), /another player's turn/);
- *     assert.deepEqual(room.view("b").hand, ...);
+ * const room = simulateRoom(rules, { players: ["a", "b"] }).start();
+ * room.move("a", "place", { cell: 4 });
+ * assert.throws(() => room.move("a", "place", { cell: 5 }), /another player's turn/);
+ * assert.deepEqual(room.view("b").hand, ...);
  */
 export function simulateRoom<G extends object, Moves extends Record<string, MoveDefinition<G>>>(
   rules: GameDefinition<G, Moves>,

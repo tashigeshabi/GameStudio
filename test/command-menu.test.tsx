@@ -4,15 +4,15 @@ import { act } from "react";
 import i18next from "i18next";
 import { createRoot } from "react-dom/client";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import type { ProjectState } from "../src/shared/contracts.js";
+import type { ProjectState } from "../src/shared/contracts/contracts.js";
 
 const project = (id: string, name: string, updatedAt: string) => ({ id, name, type: "web-game", updatedAt }) as ProjectState;
-vi.doMock(path.resolve("src/renderer/api.ts"), () => ({
+vi.doMock(path.resolve("src/renderer/api/api.ts"), () => ({
   listProjects: async () => [project("old", "Old Garden", "2026-10-01T00:00:00Z"), project("new", "New Rocket", "2026-10-20T00:00:00Z")],
 }));
-const { CommandMenuHost, openCommandMenu, useCommands } = await import("../src/renderer/command-menu.js");
-const { useLeaveGuard } = await import("../src/renderer/app-navigation.js");
-const { sendApplicationMenuLabels } = await import("../src/renderer/desktop-window-frame.js");
+const { CommandMenuHost, openCommandMenu, useCommands } = await import("../src/renderer/app/command-menu.js");
+const { useLeaveGuard } = await import("../src/renderer/app/app-navigation.js");
+const { sendApplicationMenuLabels } = await import("../src/renderer/layouts/desktop-window-frame.js");
 
 let root: ReturnType<typeof createRoot>, container: HTMLDivElement;
 const navigate = vi.fn((hash: string) => { window.location.hash = hash; });
@@ -37,7 +37,7 @@ const press = (key: string, init: KeyboardEventInit = { metaKey: true }) => act(
 const options = () => [...document.querySelectorAll('[role="option"]')].map((option) => option.querySelector(".ui-command-label")?.textContent);
 const option = (label: string) => [...document.querySelectorAll<HTMLElement>('[role="option"]')].find((item) => item.textContent?.includes(label))!;
 
-/** A page that adds a command and, when given one, guards leaving. */
+/** 增加命令的一页，一经给出，警卫就离开。 */
 function Page({ guard }: { guard?: () => Promise<void> }) {
   useCommands(() => [{ id: "show-code", group: "Panels", label: "Show Code", run: () => navigate("#code") }]);
   useLeaveGuard(() => guard?.(), (error) => { throw error; });
@@ -58,7 +58,7 @@ it("lists the page's commands, the app's pages and projects, newest first, and t
   await press("k");
   await press("k");
   expect(document.querySelector('[role="dialog"]')).toBeNull();
-  // On macOS, Ctrl+K edits text; a key an editor handled, or one mid-composition, is its own.
+  // macOS 上，Ctrl+K编辑文本；处理过的编辑器键，或中调，是它自己的。
   await press("k", { ctrlKey: true });
   await press("k", { metaKey: true, isComposing: true });
   await act(async () => {
@@ -93,11 +93,11 @@ it("waits for an open dialog to close before it opens or a shortcut leaves", asy
   expect(document.querySelector(".ui-command")).toBeNull();
   expect(pending).toHaveLength(0);
   await render(false);
-  // A native dialog opened with showModal() counts too.
+  // 用 showModal () 打开的本地对话框也算数。
   const native = document.createElement("dialog");
   document.body.append(native);
   native.showModal();
-  // happy-dom doesn't match :modal, which a browser does after showModal().
+  // 快乐度不匹配：模式，浏览器在 showModal ()之后会这样做。
   const matches = native.matches.bind(native);
   vi.spyOn(native, "matches").mockImplementation((selector) => selector === ":modal" || matches(selector));
   await press("k");
@@ -137,16 +137,16 @@ it("guards navigation from the menu and ⌘, and opens New project in place", as
   await press("n");
   await act(async () => openCommandMenu());
   await act(async () => option("Plugins").click());
-  // Nothing leaves until the page lets it, as an open project saves its design first.
+  // 任何内容都不要离开，直到页面允许，因为一个开放的项目首先可以节省其设计。
   expect(navigate).not.toHaveBeenCalled();
   expect(pending).toHaveLength(2);
   expect(newGame).toHaveBeenCalledTimes(1);
   await act(async () => { for (const go of pending) go(); });
-  // ⌘N opens the new game dialog over the page rather than going anywhere.
+  // QQN 打开页面上的新游戏对话框，而不是去任何地方。
   expect(navigate.mock.calls.map(([hash]) => hash)).toEqual(["#/settings/general", "#/plugins"]);
   expect(newGame).toHaveBeenCalledTimes(1);
   window.removeEventListener("ohmygame:new-game", newGame);
-  // The page's own commands don't leave it, so they run at once.
+  // 页面本身的命令不会离开，所以会马上运行。
   await act(async () => openCommandMenu());
   await act(async () => option("Show Code").click());
   expect(navigate).toHaveBeenLastCalledWith("#code");
@@ -158,7 +158,7 @@ it("sends the application menu's labels in the app's language", async () => {
   await i18next.changeLanguage("zh-CN");
   try {
     sendApplicationMenuLabels();
-    expect(setLabels).toHaveBeenCalledWith(expect.objectContaining({ file: "文件", undo: "撤销", quitMac: "退出 OhMyGame" }));
+    expect(setLabels).toHaveBeenCalledWith(expect.objectContaining({ file: "文件", undo: "撤销", quitMac: "退出 GameStudio" }));
   } finally {
     await i18next.changeLanguage("en");
   }

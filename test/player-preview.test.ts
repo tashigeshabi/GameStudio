@@ -80,7 +80,7 @@ describe("player preview startup", () => {
     const response = await app.inject({ method: "POST", url: `/projects/${empty.id}/preview?reuse=1` });
     expect(response.statusCode).toBe(409);
     expect(response.json().error).toContain("no package.json");
-    // A game without package.json, such as an interactive story, plays its own page.
+    // 游戏没有 package.json，例如互动故事，会播放自己的页面。
     const story = (await app.inject({ method: "POST", url: "/projects", payload: { type: "web-game" } })).json();
     await writeFile(path.join(story.workspacePath, "index.html"), '<script type="module" src="story/story-web/runtime.js"></script>');
     const page = await app.inject({ method: "POST", url: `/projects/${story.id}/preview?reuse=1` });

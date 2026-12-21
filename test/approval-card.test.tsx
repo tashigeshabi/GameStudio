@@ -6,9 +6,9 @@ import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import {
   ApprovalCard,
   approvalOutcomeLabel,
-} from "../src/renderer/approval-card.js";
-import { projectTurnDisplay } from "../src/renderer/turn-display.js";
-import type { ThreadItem } from "../src/shared/contracts.js";
+} from "../src/renderer/features/agent/approval-card.js";
+import { projectTurnDisplay } from "../src/renderer/features/agent/turn-display.js";
+import type { ThreadItem } from "../src/shared/contracts/contracts.js";
 
 let root: ReturnType<typeof createRoot>, container: HTMLDivElement;
 beforeEach(() => {
@@ -54,7 +54,7 @@ it("shows what the agent wants to run and sends one answer", async () => {
   expect(container.textContent).toContain("git push origin main");
   expect(container.textContent).toContain("Publishes the branch");
   expect(container.textContent).toContain("1 more waiting");
-  // The agent's own description of what always allowing covers.
+  // 智能体自己描述的总是允许被盖的东西。
   expect(container.textContent).toContain(
     "Always allow also covers: Bash(git push:*)",
   );
@@ -140,7 +140,7 @@ it("words a Library add in the person's language instead of its English request"
   expect(container.textContent).toContain("Add broadsword.svg from Icon pack?");
   expect(container.textContent).toContain("By Lorc · License: CC BY 3.0");
   expect(container.textContent).toContain("https://icons.example/broadsword.html");
-  // The English request and its ids aren't shown again beside it.
+  // 英国的要求和身份证不再显示在旁边。
   expect(container.textContent).not.toContain("Downloads it from");
   expect(container.textContent).not.toContain("lorc/broadsword");
   expect(approvalOutcomeLabel({ ...library, status: "completed", decision: "allow" })).toBe("Allowed: broadsword.svg");
@@ -268,7 +268,7 @@ it("shows the plugin, exact tool arguments and one-call choices for a plugin gat
 });
 
 it("keeps question selections across chat switches and submits distinct multi-select values", async () => {
-  const { QuestionnaireCard } = await import("../src/renderer/questionnaire-card.js");
+  const { QuestionnaireCard } = await import("../src/renderer/features/agent/questionnaire-card.js");
   const submit = vi.fn(async () => true);
   const interact = vi.fn(async () => true);
   const question: Extract<ThreadItem, { type: "userInputRequest" }> = {
@@ -290,7 +290,7 @@ it("keeps question selections across chat switches and submits distinct multi-se
 });
 
 it("keeps a failed answer editable, supports text-only questions, and explicitly stops the countdown", async () => {
-  const { QuestionnaireCard } = await import("../src/renderer/questionnaire-card.js");
+  const { QuestionnaireCard } = await import("../src/renderer/features/agent/questionnaire-card.js");
   const submit = vi.fn(async () => false);
   const interact = vi.fn(async () => true);
   const question: Extract<ThreadItem, { type: "userInputRequest" }> = {
@@ -317,7 +317,7 @@ it("keeps a failed answer editable, supports text-only questions, and explicitly
 });
 
 it.each([false, true])("offers a manual answer as a choice and preserves multi-select=%s", async (multiSelect) => {
-  const { QuestionnaireCard } = await import("../src/renderer/questionnaire-card.js");
+  const { QuestionnaireCard } = await import("../src/renderer/features/agent/questionnaire-card.js");
   const submit = vi.fn(async () => true);
   const interact = vi.fn(async () => true);
   const question: Extract<ThreadItem, { type: "userInputRequest" }> = {

@@ -2,8 +2,8 @@ import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { ScheduledMessages, type ScheduledSend } from "../src/daemon/scheduled-messages.js";
-import type { ScheduledMessage } from "../src/shared/contracts.js";
+import { ScheduledMessages, type ScheduledSend } from "../src/daemon/modules/chat/scheduled-messages.js";
+import type { ScheduledMessage } from "../src/shared/contracts/contracts.js";
 
 const START = Date.UTC(2026, 10, 3, 12);
 const MINUTE = 60_000;

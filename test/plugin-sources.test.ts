@@ -4,13 +4,13 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { gzipSync } from "node:zlib";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { extractTarball } from "../src/daemon/archive-extraction.js";
-import { PluginMarketError, type MarketRelease } from "../src/daemon/plugin-market.js";
-import { PluginDevelopment } from "../src/daemon/plugin-development.js";
-import { PluginServices } from "../src/daemon/plugin-services.js";
-import { DeclinedUnreadableError, parseGitHubUrl, PluginSourceError, PluginSources, type PluginSourceNetwork } from "../src/daemon/plugin-sources.js";
+import { extractTarball } from "../src/daemon/storage/archive-extraction.js";
+import { PluginMarketError, type MarketRelease } from "../src/daemon/modules/plugin/plugin-market.js";
+import { PluginDevelopment } from "../src/daemon/modules/plugin/plugin-development.js";
+import { PluginServices } from "../src/daemon/modules/plugin/plugin-services.js";
+import { DeclinedUnreadableError, parseGitHubUrl, PluginSourceError, PluginSources, type PluginSourceNetwork } from "../src/daemon/modules/plugin/plugin-sources.js";
 import { createPluginArchive } from "../src/daemon/publish/archive.js";
-import type { MarketPlugin, PluginMarketListing } from "../src/shared/plugins.js";
+import type { MarketPlugin, PluginMarketListing } from "../src/shared/plugins/plugins.js";
 
 const cleanup: string[] = [];
 afterEach(async () => {
@@ -22,7 +22,7 @@ async function temporary(): Promise<string> {
   return directory;
 }
 
-/** One tar entry; `type` is its typeflag. */
+/** 一个柏油条目； `type` 是其型号旗。 */
 function tarEntry(name: string, body: string | Buffer = "", { type = "0", mode = 0o644, link = "" }: { type?: string; mode?: number; link?: string } = {}): Buffer {
   const content = Buffer.from(body);
   const header = Buffer.alloc(512);
@@ -164,7 +164,7 @@ describe("PluginSources", () => {
     return { services, sources, requested, directory, close: () => services.close() };
   }
   const sha256 = (bytes: Buffer) => createHash("sha256").update(bytes).digest("hex");
-  /** A plugin package as a release attaches it: its folder, zipped. */
+  /** 插件包作为发行件附着：它的目录，已拉链。 */
   async function zipped(id = "acme/maker", version = "1.0.0", extra: object = {}, more: Record<string, string> = {}): Promise<Buffer> {
     const folder = await temporary();
     for (const [file, text] of Object.entries({ ".ohmygame-plugin/plugin.json": manifest(id, version, extra), "skills/make/SKILL.md": skill, ...more })) {
@@ -173,7 +173,7 @@ describe("PluginSources", () => {
     }
     return createPluginArchive(folder);
   }
-  /** What the market says of a release of `bytes`: its signed record, the mirror's copy then GitHub's, and the release it is. */
+  /** 市场所说的 `bytes` 发行：其签过名的唱片，镜像复制品然后是 GitHub 's，发行内容是。 */
   const marketRelease = (bytes: Buffer, { id = "acme/maker", version = "1.0.0", repository = id }: { id?: string; version?: string; repository?: string } = {}): MarketRelease => {
     const mirror = `https://plugins.example.com/plugins/packages/${id}/${version}-${sha256(bytes)}.zip`;
     return {
@@ -182,7 +182,7 @@ describe("PluginSources", () => {
       origin: { type: "github", repository, commit: createHash("sha1").update(`${id}@${version}`).digest("hex"), release: `v${version}` },
     };
   };
-  /** A market that lists these releases, the newest of each plugin on its cards. */
+  /** 一个列出这些发行量的市场，是其卡片上每个插件中最新的。 */
   function marketOf(...releases: MarketRelease[]) {
     const find = async (id: string, version: string) => releases.find(({ release }) => release.id === id && release.version === version);
     const listing = async (): Promise<PluginMarketListing> => {
@@ -196,10 +196,10 @@ describe("PluginSources", () => {
     };
     return { release: vi.fn(find), vouchedRelease: vi.fn(find), listing: vi.fn(listing), releases };
   }
-  /** Each release's mirror copy. */
+  /** 每发行的镜像副本。 */
   const mirrored = (...releases: [MarketRelease, Buffer][]) => Object.fromEntries(releases.map(([found, bytes]) => [found.urls[0]!, bytes]));
   const fromMarket = (id = "acme/maker", version = "1.0.0") => ({ type: "market", id, version }) as const;
-  /** A repository whose default branch, main, is at this commit. */
+  /** 默认分支，主分支，正在执行此任务。 */
   const gitHubBranch = (repository: string, sha: string) => ({
     [`https://api.github.com/repos/${repository}`]: () => Response.json({ default_branch: "main" }),
     [`https://api.github.com/repos/${repository}/git/ref/heads/main`]: () => Response.json({ object: { type: "commit", sha } }),
@@ -273,19 +273,19 @@ describe("PluginSources", () => {
       const found = marketRelease(bytes);
       const [mirror, github] = found.urls as [string, string];
       const tampered = await zipped("acme/maker", "1.0.0", { description: "Changed" });
-      // Everywhere tampered with: refused, and nothing installed.
+      // 到处都乱搞：拒绝，没有安装。
       const everywhere = await setup({}, { [mirror]: tampered, [github]: tampered }, marketOf(found));
       await expect(everywhere.sources.inspect(fromMarket(), "en")).rejects.toThrow(PluginSourceError);
       await expect(everywhere.sources.inspect(fromMarket(), "en")).rejects.toThrow(/is \d+ bytes, not the|doesn't match its digest/);
       expect(everywhere.services.index.get("acme/maker")).toBeUndefined();
       await everywhere.close();
-      // Same size, other bytes: the digest is what tells, even when GitHub then can't be reached.
+      // 大小相同，其他字节：文摘是说明的，即使 GitHub 到时也无法达到。
       const flipped = Buffer.from(bytes);
       flipped[flipped.length - 30]! ^= 1;
       const sameSize = await setup({}, { [mirror]: flipped }, marketOf(found));
       await expect(sameSize.sources.inspect(fromMarket(), "en")).rejects.toThrow("doesn't match its digest");
       await sameSize.close();
-      // A mirror that lies loses to GitHub's copy, which the signature vouches for.
+      // 隐藏的镜像丢失给 GitHub 的复制，签名保证了它。
       const elsewhere = await setup({}, { [mirror]: tampered, [github]: bytes }, marketOf(found));
       const preview = await elsewhere.sources.inspect(fromMarket(), "en");
       await elsewhere.sources.install(preview.source!, preview.digest);
@@ -347,14 +347,14 @@ describe("PluginSources", () => {
   });
 
   it("keeps the builder's publisher for itself, and OhMyGame's for its releases on the market and folders in development", async () => {
-    // personal/ comes only from the Plugin Builder.
+    // 个人/ 仅来自插件构建器。
     const personalBytes = await zipped("personal/maker");
     const personal = marketRelease(personalBytes, { id: "personal/maker" });
     const builder = await setup({}, mirrored([personal, personalBytes]), marketOf(personal));
     await expect(builder.sources.inspect(fromMarket("personal/maker"), "en")).rejects.toThrow("can't use the publisher");
     await builder.close();
 
-    // ohmygame/ from WhiteTowerAI's releases on the market, which only it can publish there.
+    // ohmygame/来自 WhiteTowerAI 的市场发行，只有在那里才能发布。
     const officialBytes = await zipped("ohmygame/maker");
     const official = marketRelease(officialBytes, { id: "ohmygame/maker", repository: "WhiteTowerAI/ohmygame-plugins" });
     const { sources, services, directory, close } = await setup({}, mirrored([official, officialBytes]), marketOf(official));
@@ -363,7 +363,7 @@ describe("PluginSources", () => {
     expect((await sources.install(preview.source!, preview.digest)).id).toBe("ohmygame/maker");
     expect(services.index.get("ohmygame/maker")?.root).toContain(path.join("plugin-store", "packages", "ohmygame", "maker"));
 
-    // Not from a file, a folder or a GitHub branch, where any package can claim it, nor through installAdded without an origin.
+    // 既不是从文件，目录或 GitHub 分支中，任何软件包都可以要求的，也不通过没有来源的 installAdded。
     for (const id of ["ohmygame/other", "personal/other", "project/other"]) {
       await expect(sources.inspectFile(tgz(...pluginEntries("package/", id)), "en")).rejects.toThrow("can't use the publisher");
       const folder = path.join(directory, id.replace("/", "-"));
@@ -372,14 +372,14 @@ describe("PluginSources", () => {
       await expect(sources.inspect({ type: "directory", path: folder }, "en")).rejects.toThrow("can't use the publisher");
       await expect(services.installAdded(folder)).rejects.toThrow("can't use the publisher");
     }
-    // A folder OhMyGame develops its own plugin in.
+    // 一个目录 OhMyGame 开发自己的插件。
     const developed = path.join(directory, "developed");
     await mkdir(path.join(developed, ".ohmygame-plugin"), { recursive: true });
     await writeFile(path.join(developed, ".ohmygame-plugin", "plugin.json"), manifest("ohmygame/developed", "1.0.0", { contributes: {} }));
     expect((await sources.inspect({ type: "directory", path: developed, development: true }, "en")).id).toBe("ohmygame/developed");
     await close();
 
-    // A release from anyone else's repository doesn't vouch for ohmygame/.
+    // 任何人的仓库的释放都无法保证 ohmygame/.
     const posing = marketRelease(officialBytes, { id: "ohmygame/maker", repository: "evil/ohmygame-plugins" });
     const other = await setup({}, mirrored([posing, officialBytes]), marketOf(posing));
     await expect(other.sources.inspect(fromMarket("ohmygame/maker"), "en")).rejects.toMatchObject({ message: expect.stringContaining("unless they come from the plugin market"), code: "official-publisher" });
@@ -411,7 +411,7 @@ describe("PluginSources", () => {
     expect(services.index.get("acme/maker")).toBeUndefined();
     requested.length = 0;
     await sources.install(preview.source!, preview.digest);
-    // Adding names the commit, so it asks GitHub for nothing newer.
+    // 添加承诺的名称，所以它问 GitHub 没有更新。
     expect(requested).toEqual([download]);
     await close();
   });
@@ -545,7 +545,7 @@ describe("PluginSources", () => {
       const entry = services.index.get("acme/maker", "1.0.0")!;
       expect(entry.digest).not.toBe(preview.digest);
       expect(await readFile(path.join(entry.root, "skills", "make", "SKILL.md"), "utf8")).toContain("Then check it.");
-      // A new version keeps the old one for the projects that name it.
+      // 新版本保留了原版用于命名的项目。
       await writeFile(path.join(folder, ".ohmygame-plugin", "plugin.json"), manifest("acme/maker", "1.1.0", { capabilities: { native: true }, entrypoints: { native: "./index.mjs" } }));
       await writeFile(path.join(folder, "index.mjs"), "export function activate() {}\n");
       expect(await sources.refreshDevelopment("acme/maker")).toBe(true);
@@ -563,7 +563,7 @@ describe("PluginSources", () => {
       await sources.install(preview.source!, preview.digest);
       const folder = await folderPackage(directory);
       await expect(sources.inspect(develop(folder), "en")).rejects.toThrow("already installed from GitHub");
-      // Nor from a second folder once one is in development.
+      // 也从第二个目录中找到，。
       await close();
       const other = await setup();
       const first = await folderPackage(other.directory);
@@ -582,8 +582,7 @@ describe("PluginSources", () => {
       const development = new PluginDevelopment(services, sources, { settleMs: 20 });
       await development.sync();
       const before = services.index.get("acme/maker")!.digest;
-      // macOS fs.watch can lose an edit while starting or changing its OS subscriptions.
-      // Keep producing the same edit until it is observed; indexing and reload must still occur.
+      // macOS fs.watch 在开始或更改其 OS 订阅时会丢失编辑器。在被观察之前，继续生成相同的编辑器；索引和重新加载仍然必须发生。
       await vi.waitFor(async () => {
         if (services.index.get("acme/maker")!.digest === before)
           await writeFile(path.join(folder, "skills", "make", "SKILL.md"), `${skill}Then check it.\n`);
@@ -591,7 +590,7 @@ describe("PluginSources", () => {
       }, { timeout: 5000 });
       await development.settled();
       expect(reload).toHaveBeenCalledWith("acme/maker");
-      // What npm leaves out, such as node_modules, changes nothing.
+      // npm 省略的，例如 node_modules，改变不了什么。
       reload.mockClear();
       await mkdir(path.join(folder, "node_modules"), { recursive: true });
       await writeFile(path.join(folder, "node_modules", "x.js"), "");
@@ -617,7 +616,7 @@ describe("PluginSources", () => {
     const commit = "c".repeat(40);
     const bytes = await zipped();
     const found = marketRelease(bytes);
-    // A release of the same id from another repository is a source of its own.
+    // 从另一个寄存器中释放出相同的ID是它自己的来源。
     const posingBytes = await zipped("acme/maker", "1.1.0");
     const posing = marketRelease(posingBytes, { version: "1.1.0", repository: "evil/maker" });
     const { sources, services, directory, close } = await setup(gitHubBranch("evil/maker", commit), {
@@ -633,7 +632,7 @@ describe("PluginSources", () => {
     await expect(sources.inspectFile(tgz(...pluginEntries("package/", "acme/maker", "2.0.0")), "en")).rejects.toThrow(message);
     await expect(sources.inspect({ type: "directory", path: await folderPackage(directory, "2.0.0") }, "en")).rejects.toThrow(message);
 
-    // What's kept at uninstall goes back to the same source only; a package from elsewhere that takes the id starts empty.
+    // 保留在未安装状态的东西只回到同一个源头；从别处取出id的包开始空空。
     const kept = path.join(services.dataFolder("acme/maker"), "token");
     await mkdir(path.dirname(kept), { recursive: true });
     await writeFile(kept, "s3cret");
@@ -673,13 +672,13 @@ describe("PluginSources", () => {
     };
     await add(first);
     await expect(sources.inspect({ type: "github", url, commit: third }, "en")).rejects.toThrow("different contents");
-    // The same package again changes nothing, wherever it comes from.
+    // 同样的一揽子方案再次改变不了任何东西，无论它来自何处。
     const identical = tgz(...pluginEntries("package/"));
     const before = services.index.get("acme/maker", "1.0.0")!;
     expect((await sources.installFile(identical, (await sources.inspectFile(identical, "en")).digest)).root).toBe(before.root);
     expect((await sources.origin("acme/maker", "1.0.0"))?.type).toBe("github");
     await add(second);
-    // It only adds Skills, so the new version takes over from the old.
+    // 它只增加了技能，所以新版本从旧版本中接手。
     expect(services.index.versions("acme/maker").map((entry) => entry.version)).toEqual(["1.1.0"]);
     await close();
   });
@@ -693,7 +692,7 @@ describe("PluginSources", () => {
     const branch = "https://api.github.com/repos/acme/tiles/git/ref/heads/stable";
     let branchAt = commit;
     const market = marketOf(found);
-    // The market blocked 1.2.0 after listing it.
+    // 上市后市场封堵1.2.0。
     const find = market.release.getMockImplementation()!;
     market.release.mockImplementation(async (id, version) => {
       if (version === "1.2.0") throw new PluginMarketError(`${id} ${version} was blocked: steals keys`);
@@ -706,12 +705,12 @@ describe("PluginSources", () => {
       [`https://codeload.github.com/acme/tiles/tar.gz/${commit}`]: tgz(...pluginEntries("tiles/", "acme/tiles")),
     }, market);
     const preview = await sources.inspect(fromMarket(), "en");
-    // Nothing is installed yet, so there is nothing to compare with.
+    // 还没有安装，所以没有什么可比较的。
     expect(preview.newAsks).toBeUndefined();
     await sources.install(preview.source!, preview.digest);
     const tiles = { type: "github", url: "https://github.com/acme/tiles/tree/stable" } as const;
     await sources.install((await sources.inspect(tiles, "en")).source!, (await sources.inspect(tiles, "en")).digest);
-    // A package from this computer has nowhere to look.
+    // 这台电脑上的包根本找不到。
     const local = tgz(...pluginEntries("package/", "acme/local"));
     await sources.installFile(local, (await sources.inspectFile(local, "en")).digest);
     const now = vi.spyOn(Date, "now");
@@ -720,15 +719,15 @@ describe("PluginSources", () => {
 
       market.releases.push(marketRelease(await zipped("acme/maker", "1.1.0", extra), { version: "1.1.0" }));
       branchAt = newer;
-      // The market's index says at once; GitHub is asked again only hours later.
+      // 市场指数一时说； GitHub 只过了几个小时就再次被问到。
       requested.length = 0;
       expect(await sources.updates()).toEqual([{ id: "acme/maker", version: "1.1.0", source: fromMarket("acme/maker", "1.1.0") }]);
       expect(requested).toEqual([]);
       const listed = await market.listing();
-      // Not one that only a newer OhMyGame runs: adding it would be refused.
+      // 并非只有新 OhMyGame 运行的：加起来会被拒绝。
       market.listing.mockResolvedValueOnce({ ...listed, plugins: listed.plugins.map((plugin) => ({ ...plugin, needsApp: plugin.version })) });
       expect(await sources.updates()).toEqual([]);
-      // As does another index that lists the plugin, where the person found it.
+      // 与列出插件的另一索引一样，该插件是该人找到的。
       market.listing.mockResolvedValueOnce({ ...listed, plugins: listed.plugins.map((plugin) => ({ ...plugin, source: "https://lists.example.org/index.json" })) });
       expect(await sources.updates()).toEqual([{ id: "acme/maker", version: "1.1.0", source: fromMarket("acme/maker", "1.1.0") }]);
       now.mockReturnValue(Date.now() + 6 * 60 * 60 * 1000);
@@ -740,16 +739,16 @@ describe("PluginSources", () => {
     } finally {
       now.mockRestore();
     }
-    // A version the market blocked would only be refused, so it isn't offered.
+    // 市场被封锁的版本只会被拒绝，所以没有被提供。
     market.releases.push(marketRelease(await zipped("acme/maker", "1.2.0", extra), { version: "1.2.0" }));
     expect((await sources.updates()).map((update) => update.id)).toEqual(["acme/tiles"]);
-    // Adding it allowed what it asks for, so reviewing it again finds nothing new.
+    // 加上它就等于它想要的东西，所以再次审查它时，没有发现什么新的东西。
     expect((await sources.inspect(fromMarket(), "en")).newAsks).toEqual([]);
     await close();
   });
 
   it("updates by itself only a market plugin whose new version a fresh index vouches for, runs no code and asks for nothing new", async () => {
-    // Each package at 1.0.0, then at 1.1.0 with what that version adds.
+    // 每个包在1.0，然后在1.1.0，加上该版本增加的。
     const network = { capabilities: { network: ["api.example.com"] }, contributes: { skills: "./skills/", mcpServers: [{ id: "api", title: "API", url: "https://api.example.com/mcp", tools: ["search"] }] } };
     const provider = (baseUrl: string) => ({ contributes: { skills: "./skills/", providers: [{ id: "chat", title: "Chat", api: "openai-completions", baseUrl, models: [{ id: "m" }] }] } });
     const plugins: Record<string, [object, object]> = {
@@ -757,7 +756,7 @@ describe("PluginSources", () => {
       "acme/maker": [network, { ...network, capabilities: { network: ["api.example.com", "cdn.example.com"] } }],
       "acme/native": [{}, { entrypoints: { native: "./index.js" }, capabilities: { native: true } }],
       "acme/chat": [provider("https://api.acme.com/v1"), provider("https://elsewhere.example/v1")],
-      // More models at the same address is fine.
+      // 同一地址的模型更多是好的。
       "acme/models": [provider("https://api.acme.com/v1"), { contributes: { skills: "./skills/", providers: [{ id: "chat", title: "Chat", api: "openai-completions", baseUrl: "https://api.acme.com/v1", models: [{ id: "m" }, { id: "n" }] }] } }],
       "acme/unlisted": [{}, {}],
       "acme/removed": [{}, {}],
@@ -773,7 +772,7 @@ describe("PluginSources", () => {
         list.push(found);
       }
     }
-    // The market lists every version, but a fresh index no longer has the unlisted plugin's newer one.
+    // 市场列出每个版本，但新鲜的索引不再有未列出的插件较新的一个。
     const market = marketOf(...first, ...second.filter(({ release }) => release.id === "acme/removed"));
     const find = market.release.getMockImplementation()!;
     market.vouchedRelease.mockImplementation(async (id, version) => id === "acme/unlisted" && version === "1.1.0" ? undefined : find(id, version));
@@ -783,7 +782,7 @@ describe("PluginSources", () => {
       await sources.install(preview.source!, preview.digest);
     };
     for (const id of Object.keys(plugins)) if (id !== "acme/removed") await add(id, "1.0.0");
-    // The person went back from 1.1.0 of one: removed it, its last version, and added 1.0.0 again.
+    // 此人从一个的1.1.0回路：移除了它，是它的最后版本，再次增加了1.0.0。
     await add("acme/removed", "1.1.0");
     await sources.decline("acme/removed", "1.1.0");
     await services.uninstall("acme/removed", "1.1.0");
@@ -793,19 +792,19 @@ describe("PluginSources", () => {
     expect(updates.map((update) => update.id).sort()).toEqual(["acme/chat", "acme/maker", "acme/models", "acme/native", "acme/notes", "acme/removed", "acme/unlisted"]);
     const failed: string[] = [];
     const updated = await sources.updateQuietly(updates, (id) => failed.push(id));
-    // Only the one that asks for nothing new, runs no code, sends nothing elsewhere and the market vouches for.
+    // 只有那个要求什么也没有，没有代码，没有向别处寄去任何东西，市场担保。
     expect(updated.map((entry) => `${entry.id}@${entry.version}`).sort()).toEqual(["acme/models@1.1.0", "acme/notes@1.1.0"]);
     expect(failed).toEqual([]);
     expect(services.index.versions("acme/notes").map((entry) => entry.version)).toEqual(["1.1.0"]);
     expect(await sources.origin("acme/notes", "1.1.0")).toEqual(second.find(({ release }) => release.id === "acme/notes")!.origin);
     for (const id of ["acme/maker", "acme/native", "acme/chat", "acme/unlisted", "acme/removed"]) expect(services.index.get(id)?.version, id).toBe("1.0.0");
     expect(services.grants.plugin("acme/maker")?.allowed).toEqual(["network:api.example.com"]);
-    // A GitHub branch, however new, waits for the person.
+    // GitHub 分支无论多么新，都等待着这个人。
     expect(await sources.updateQuietly([{ id: "acme/notes", commit: "d".repeat(40), source: { type: "github", url: "https://github.com/acme/notes", commit: "d".repeat(40) } }])).toEqual([]);
-    // Adding the removed version again is the person's choice, and later ones may update by themselves again.
+    // 重新添加被移除的版本是人物的选择，后来的版本可能自己再次更新。
     await add("acme/removed", "1.1.0");
     expect(services.index.get("acme/removed")?.version).toBe("1.1.0");
-    // Removals at once are all kept; a file that can't be read stops updates by itself rather than being replaced.
+    // 移除同时全部保存；一个不能被读取的文档本身会停止更新而不是被替换。
     const declinedFile = path.join(path.dirname(services.packagesDirectory), "declined-updates.json");
     await Promise.all([sources.decline("acme/notes", "1.1.0"), sources.decline("acme/models", "1.1.0")]);
     expect(JSON.parse(await readFile(declinedFile, "utf8"))).toEqual({ version: 1, plugins: { "acme/models": ["1.1.0"], "acme/notes": ["1.1.0"] } });
@@ -824,7 +823,7 @@ describe("PluginSources", () => {
     const second = tgz(...pluginEntries("package/"), tarEntry("package/extra.txt", "other"));
     const [one, two] = await Promise.all([sources.inspectFile(first, "en"), sources.inspectFile(second, "en")]);
     const results = await Promise.allSettled([sources.installFile(first, one.digest), sources.installFile(second, two.digest)]);
-    // Either may get there first; the installed package is the one that was told it did.
+    // 两者中任何一个都可能先到达；安装的软件包就是被告知它已经到达的。
     expect(results.map((result) => result.status).sort()).toEqual(["fulfilled", "rejected"]);
     const winner = results[0].status === "fulfilled" ? one : two;
     expect(services.index.get("acme/maker")?.digest).toBe(winner.digest);
@@ -894,7 +893,7 @@ describe("PluginSources", () => {
     const { services, directory, close } = await setup();
     const folder = await folderPackage(directory);
     await services.installAdded(folder);
-    // The uninstall stops between leaving the index and deleting the files.
+    // 退出索引和删除文件之间停止。
     const { changed } = services;
     let resume!: () => void;
     const paused = new Promise<void>((resolve) => { resume = resolve; });

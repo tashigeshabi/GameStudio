@@ -2,15 +2,15 @@ import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { PluginSessions } from "../src/daemon/plugin-sessions.js";
-import { AgentManager, type CodingSession } from "../src/daemon/agent.js";
-import { ConversationManager } from "../src/daemon/conversations.js";
-import { RuntimeEventBus } from "../src/shared/events.js";
-import type { ProjectState } from "../src/shared/contracts.js";
+import { PluginSessions } from "../src/daemon/modules/plugin/plugin-sessions.js";
+import { AgentManager, type CodingSession } from "../src/daemon/modules/agent/agent.js";
+import { ConversationManager } from "../src/daemon/modules/chat/conversations.js";
+import { RuntimeEventBus } from "../src/shared/contracts/events.js";
+import type { ProjectState } from "../src/shared/contracts/contracts.js";
 import type {
   PluginSessionRequest,
   PluginSessionResults,
-} from "../src/shared/plugin-sessions.js";
+} from "../src/shared/plugins/plugin-sessions.js";
 
 describe("native session service", () => {
   let root: string;

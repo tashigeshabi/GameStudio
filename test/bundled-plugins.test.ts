@@ -2,9 +2,9 @@ import { cp, mkdtemp, mkdir, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { readPluginIconAsset } from "../src/daemon/plugin-icons.js";
-import { BUNDLED_PLUGINS_OFF, PluginServices } from "../src/daemon/plugin-services.js";
-import { isAppWidePlugin } from "../src/shared/plugin-manifest.js";
+import { readPluginIconAsset } from "../src/daemon/modules/plugin/plugin-icons.js";
+import { BUNDLED_PLUGINS_OFF, PluginServices } from "../src/daemon/modules/plugin/plugin-services.js";
+import { isAppWidePlugin } from "../src/shared/plugins/plugin-manifest.js";
 
 describe("bundled plugins", () => {
   async function bundled() {
@@ -34,7 +34,7 @@ describe("bundled plugins", () => {
       }
       expect(services.grants.plugin("ohmygame/blender")?.enabled).toBe(true);
       expect(skillNames(services, "ohmygame/blender")).toEqual(["blender-assets"]);
-      // Godot and Unreal have their own tools or MCP, so a project turns them on.
+      // Godot 和 Unreal 都有自己的工具或 MCP，所以一个项目可以把它们打开。
       expect(isAppWidePlugin(services.index.get("ohmygame/godot")!.manifest)).toBe(false);
       expect(isAppWidePlugin(services.index.get("ohmygame/unreal-engine")!.manifest)).toBe(false);
       for (const [name, skill] of [
@@ -45,8 +45,7 @@ describe("bundled plugins", () => {
         ["unity", "unity-game"],
         ["wechat-minigame", "wechat-minigame"],
       ] as const) {
-        // Off in every project until the person turns it on there, but not stopped.
-        // Allowed with the app, yet off until the person turns it on.
+        // 关闭每个项目，直到被操作者打开，但不会停止。允许使用应用，但直到被操作者打开。
         expect(services.grants.plugin(`ohmygame/${name}`)?.everyProject, name).toBeUndefined();
         expect(services.onInEveryProject(`ohmygame/${name}`), name).toBe(false);
         expect(skillNames(services, `ohmygame/${name}`)).toEqual([skill]);
@@ -71,7 +70,7 @@ describe("bundled plugins", () => {
       await services.ready();
       return services;
     };
-    // The update also moved the app, as installers that keep each version apart do.
+    // 更新也移动了应用，就像将每个版本分开的安装器一样。
     const before = await folders(["blender", "tiled"]);
     const first = await start(before);
     expect(first.index.get("ohmygame/tiled")).toBeDefined();
@@ -105,7 +104,7 @@ describe("packaging a repository's Skills", () => {
   };
 
   it("packages a repository's Skills in a new folder", async () => {
-    const { packageSkills } = await import("../src/daemon/plugin-conversion.js");
+    const { packageSkills } = await import("../src/daemon/modules/plugin/plugin-conversion.js");
     const { readFile, readdir } = await import("node:fs/promises");
     const directory = await mkdtemp(path.join(tmpdir(), "ohmygame-convert-"));
     const root = path.join(directory, "source");
@@ -113,8 +112,7 @@ describe("packaging a repository's Skills", () => {
       await mkdir(path.dirname(path.join(root, relative)), { recursive: true });
       await writeFile(path.join(root, relative), content);
     };
-    // A root Skill with its own folders and one nested inside it, a Skill
-    // named like another, one without a description, and a shared file.
+    // 根技能有它自己的目录，一个嵌入在它内部，一个像另一个一样命名的Skill，一个没有描述，一个共享文件。
     await write("SKILL.md", "---\nname: Map Maker\ndescription: Makes maps\n---\nRead [the guide](docs/guide.md), [shared notes](../source/shared/notes.md#tiles) and [the inner one](extras/inner/SKILL.md).\n");
     await write("docs/guide.md", "guide");
     await write(".git/config", "private");
@@ -128,7 +126,7 @@ describe("packaging a repository's Skills", () => {
     }, path.join(directory, "target"), { id: "personal/tiles" });
 
     expect(result.entry).toMatchObject({ id: "personal/tiles", version: "0.0.0" });
-    // What its page shows comes along, and it applies by itself.
+    // 它的页面显示的东西会随之而来，它本身就适用。
     expect(result.entry.manifest).toMatchObject({ beta: true, icon: "./assets/icon.png", appliesTo: ["general", "web-game"] });
     expect(isAppWidePlugin(result.entry.manifest)).toBe(true);
     expect(JSON.parse(await readFile(path.join(directory, "target", "locales", "en.json"), "utf8"))).toMatchObject({ displayName: "Tiles", description: "Make tile maps" });
@@ -142,14 +140,13 @@ describe("packaging a repository's Skills", () => {
     });
     const target = path.join(directory, "target");
     const root2 = path.join(target, "skills", "map-maker");
-    // Skills nested in the root Skill and hidden files stay out of its copy;
-    // its links no longer name the old folder, and one into the nested Skill follows it.
+    // 技能嵌入根技能与隐藏文件时，不要复制；其链接不再命名旧目录，一个进入巢技能随它而来。
     expect((await readdir(root2)).sort()).toEqual(["SKILL.md", "assets", "docs", "extras", "shared"]);
     expect(await readdir(path.join(root2, "extras"))).toEqual([]);
     expect(await readFile(path.join(root2, "SKILL.md"), "utf8")).toBe(
       "---\nname: map-maker\ndescription: Makes maps\n---\nRead [the guide](docs/guide.md), [shared notes](shared/notes.md#tiles) and [the inner one](../map-maker-2/SKILL.md).\n",
     );
-    // A file in another Skill's folder is linked there.
+    // 另一个 Skill 目录中的文件被链接到那里。
     const exporter = await readFile(path.join(target, "skills", "exporter", "SKILL.md"), "utf8");
     expect(exporter).toBe("---\nname: exporter\ndescription: Long manifest description\n---\nSee [notes](../map-maker/shared/notes.md).\n");
     expect(await readFile(path.join(target, "assets", "icon.png"), "utf8")).toBe("png");
@@ -157,7 +154,7 @@ describe("packaging a repository's Skills", () => {
   });
 
   it("copies a linked file in no Skill's folder, but no hidden file, and keeps frontmatter valid", async () => {
-    const { packageSkills } = await import("../src/daemon/plugin-conversion.js");
+    const { packageSkills } = await import("../src/daemon/modules/plugin/plugin-conversion.js");
     const { readFile, readdir } = await import("node:fs/promises");
     const directory = await mkdtemp(path.join(tmpdir(), "ohmygame-convert-"));
     const root = path.join(directory, "source");
@@ -174,7 +171,7 @@ describe("packaging a repository's Skills", () => {
   });
 
   it("rewrites every link form once, and keeps the icon inside the package", async () => {
-    const { packageSkills } = await import("../src/daemon/plugin-conversion.js");
+    const { packageSkills } = await import("../src/daemon/modules/plugin/plugin-conversion.js");
     const { readFile, readdir } = await import("node:fs/promises");
     const directory = await mkdtemp(path.join(tmpdir(), "ohmygame-convert-"));
     const root = path.join(directory, "source");
@@ -182,7 +179,7 @@ describe("packaging a repository's Skills", () => {
       await mkdir(path.dirname(path.join(root, relative)), { recursive: true });
       await writeFile(path.join(root, relative), content);
     };
-    // Folder b becomes Skill c, and folder c becomes Skill d.
+    // 目录b变为skill c，目录c变为skill d。
     await write("x/b/SKILL.md", "---\nname: c\ndescription: B\n---\n");
     await write("x/c/SKILL.md", "---\nname: d\ndescription: C\n---\n");
     await write("x/a/SKILL.md", [
@@ -208,7 +205,7 @@ describe("packaging a repository's Skills", () => {
     await write("docs/guide#v3.md", "v3");
     await write("docs/R&D.md", "rd");
     await write("docs/100%-done.md", "done");
-    // The Skill's own `_shared/` file isn't overwritten by a linked copy.
+    // Skill自己的 `_shared/` 文件并没有被链接的复制所覆盖。
     await write("x/a/_shared/docs/guide.md", "own");
     await write("locales/icon.png", "png");
     await mkdir(path.join(directory, "out"));
@@ -242,11 +239,11 @@ describe("packaging a repository's Skills", () => {
   });
 
   it("puts the icon beside the manifest folder when a Skill's file took its path", async () => {
-    const { packageSkills } = await import("../src/daemon/plugin-conversion.js");
+    const { packageSkills } = await import("../src/daemon/modules/plugin/plugin-conversion.js");
     const { readFile } = await import("node:fs/promises");
     const directory = await mkdtemp(path.join(tmpdir(), "ohmygame-convert-"));
     const root = path.join(directory, "source");
-    // Skill folder `old` is named `new`, so its icon lands at skills/new/icon.png.
+    // Skill目录 `old` 命名为 `new`，因此它的图标在 skills/new/icon.png. 降落。
     await mkdir(path.join(root, "skills", "old"), { recursive: true });
     await mkdir(path.join(root, "skills", "new"), { recursive: true });
     await writeFile(path.join(root, "skills", "old", "SKILL.md"), "---\nname: new\ndescription: New\n---\n");
@@ -262,7 +259,7 @@ describe("packaging a repository's Skills", () => {
   });
 
   it("refuses Skills paths outside the package or through a link", async () => {
-    const { packageSkills } = await import("../src/daemon/plugin-conversion.js");
+    const { packageSkills } = await import("../src/daemon/modules/plugin/plugin-conversion.js");
     const { symlink } = await import("node:fs/promises");
     const directory = await mkdtemp(path.join(tmpdir(), "ohmygame-convert-"));
     const root = path.join(directory, "source");
@@ -272,7 +269,7 @@ describe("packaging a repository's Skills", () => {
       .rejects.toThrow("outside the package");
     await expect(packageSkills({ root, manifest: source as never }, path.join(root, "converted"), { id: "personal/tiles" }))
       .rejects.toThrow("can't be written inside");
-    // A link on the way, to a folder outside the package.
+    // 路上的链接，连接到包外的目录。
     const outside = path.join(directory, "outside", "private");
     await mkdir(outside, { recursive: true });
     await writeFile(path.join(outside, "SKILL.md"), "---\nname: private\ndescription: Private\n---\n");

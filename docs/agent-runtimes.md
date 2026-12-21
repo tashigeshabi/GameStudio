@@ -41,7 +41,7 @@ AgentManager: turns, queues, checkpoints, errors, cancellation
 ```
 
 The reverted implementation placed this in `src/daemon/agent-runtimes/`, with
-public types in `src/shared/agent-runtimes.ts` and `src/shared/contracts.ts`.
+public types in `src/shared/agent/agent-runtimes.ts` and `src/shared/contracts/contracts.ts`.
 These are module boundaries, not a requirement for a new generic framework. A future SDK may
 replace a driver's transport without changing orchestration or persistence.
 
@@ -607,7 +607,7 @@ folder, and keeps no native session unless asked to. A plugin ACP agent is
 sealed only by its manifest's `sealed` launch; one without it is not offered
 outside conversations. Each CLI's flags are in
 [sealed turns](coding-agents.md#sealed-turns). `TextModels`
-(`src/daemon/text-models.ts`) puts these agents' models beside Pi's for every
+(`src/daemon/modules/model/text-models.ts`) puts these agents' models beside Pi's for every
 answer outside a conversation, Canvas text, ideas, project names and plugins'
 models, and answers with Pi or a sealed turn by the model's kind.
 
@@ -668,9 +668,9 @@ maintained compatibility code.
 
 ## Related contracts
 
-- [Agent/session orchestration](../src/daemon/agent.ts)
-- [Shared model and runtime events](../src/shared/contracts.ts)
-- [Agent tools](../src/daemon/agent-tools.ts)
+- [Agent/session orchestration](../src/daemon/modules/agent/agent.ts)
+- [Shared model and runtime events](../src/shared/contracts/contracts.ts)
+- [Agent tools](../src/daemon/modules/agent/agent-tools.ts)
 - [Checkpoint and Undo contract](checkpoints.md)
 - [Plugin package contract](plugins.md)
 - [Runtime and trust boundary](runtime.md)

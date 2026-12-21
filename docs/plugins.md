@@ -26,8 +26,8 @@ drops it, and the page keeps the section across tabs. An old
 **Installed** and **Mine** have a dot when one of their plugins has an update. The header has
 one search for whichever tab is open and an **Add** menu: **Create with AI**,
 which opens the [Plugin Builder](#making-a-plugin), **From GitHub or this
-computer**, **Add MCP service** and, below a line, **Plugin sources**. `src/renderer/plugin-discover.tsx` is
-Discover's overview; `src/renderer/plugin-catalog.tsx` holds what Discover and
+computer**, **Add MCP service** and, below a line, **Plugin sources**. `src/renderer/pages/plugins/plugin-discover.tsx` is
+Discover's overview; `src/renderer/pages/plugins/plugin-catalog.tsx` holds what Discover and
 Installed share: cards, search text, the market's plugin page and the add
 dialog.
 
@@ -39,7 +39,7 @@ lists its keywords; picking one searches for it. An
 installed plugin without an icon shows its first letter on a colour its id
 picks (`PluginMonogram`), and `ohmygame-plugin check` warns about it.
 
-The marks beside a plugin's name are defined once (`src/renderer/plugin-marks.tsx`).
+The marks beside a plugin's name are defined once (`src/renderer/features/plugin/plugin-marks.tsx`).
 **Official** is the only icon: a solid blue seal on OhMyGame's own plugins,
 bundled, from its `@ohmygame` npm scope, or released from a `WhiteTowerAI/`
 repository. Everything else is a quiet text
@@ -85,7 +85,7 @@ person's own.
   groups, most with sections (`GROUPS` in `plugin-discover.tsx`). The groups
   are general kinds of plugin, not the ones the market has today, so a new
   plugin has somewhere to go. Which group comes from what the manifest adds,
-  not from its categories (`pluginRoles` in `src/shared/plugin-roles.ts`), so
+  not from its categories (`pluginRoles` in `src/shared/plugins/plugin-roles.ts`), so
   a plugin that only adds an image model is never listed among art tools:
   - **Engines & platforms**: it adds a project type or has the `engine`
     category. Its tools and Skills are part of it.
@@ -183,7 +183,7 @@ counts them only for a verified repository of one plugin.
 ## Files
 
 - **Manifest:** `.ohmygame-plugin/plugin.json` in the package, checked by
-  `src/shared/plugin-manifest.ts`. The JSON Schema is
+  `src/shared/plugins/plugin-manifest.ts`. The JSON Schema is
   `schemas/plugin-2.json`, and `ohmygame.json`'s is `schemas/project-1.json`
   (`bun run plugin:schema` rebuilds both; a test fails when one is out of
   date). Each file's `$schema` names it on the website,
@@ -211,7 +211,7 @@ counts them only for a verified repository of one plugin.
   [API versions](#api-versions).
 - **Project file:** `ohmygame.json` at a project's root names its type and how
   its plugins differ from the person's choice for every project
-  (`src/shared/project-file.ts`): `true` enables the installed version and
+  (`src/shared/project/project-file.ts`): `true` enables the installed version and
   `false` turns the plugin off here. A plugin that provides the project's type
   must be enabled and must still provide that type. OhMyGame writes that plugin
   as its installed version, since releases up to beta.5.11 require an exact
@@ -384,7 +384,7 @@ way; see [opening a panel](#opening-a-panel).
 ## Native code
 
 A native entry exports `activate(context)` (types in
-`src/shared/extension-host-protocol.ts`). It runs in an extension host, a
+`src/shared/contracts/extension-host-protocol.ts`). It runs in an extension host, a
 Node child process per project (`src/daemon/extension-hosts.ts`), never in
 the daemon. `context.project.folder` is the project and
 `context.dataFolder` the plugin's data folder; each call gets `signal`,
@@ -455,7 +455,7 @@ export async function activate(context) {
 }
 ```
 
-Types live in `src/shared/plugin-sessions.ts`. `sessions.request(request,
+Types live in `src/shared/plugins/plugin-sessions.ts`. `sessions.request(request,
 { signal? })` accepts:
 
 | Operation | Input besides `operation` | Result |
@@ -573,7 +573,7 @@ it, through the same runtime and so within the same session limits.
 `game.open()` returns a session whose methods (`inspect`, `act`, `capture`,
 `captureFrame`, `recordStart`, `recordStop`, `close`) each take a `signal`.
 The host asks the daemon (`game` and `game-reply` messages,
-`src/daemon/plugin-game-bridge.ts`), which checks on every request that the
+`src/daemon/modules/plugin/plugin-game-bridge.ts`), which checks on every request that the
 plugin is on in the project and asks for `game`. Its sessions are its own and
 end when it is unloaded or its host stops. A recording goes to the project's
 media, for at most 60 seconds; `recordStop` gives its `path` there. The plugin that runs a native
@@ -591,7 +591,7 @@ which ends every connection the page has open, WebSockets included, and
 refuses new ones until `setOnline(true)`: the game's server sees the
 player drop, as with a lost network. The window reaches the network
 through a SOCKS5 proxy of its own on the loopback address
-(`src/desktop/playtest-network.ts`), because throttling the page alone
+(`src/desktop/windows/playtest-network.ts`), because throttling the page alone
 leaves the browser answering WebSocket heartbeats. Reloading and the
 network are the web runtime's; a native type's game refuses them. Like every capability, `game` is the
 person's say for code they trust; it doesn't contain native code that
@@ -608,7 +608,7 @@ its code runs with the person's own access (`NativeCodeWarning`).
 a project, and `context.registerHook(event, handler)` registers a handler
 for one; the entry can't register an event the manifest doesn't list.
 What each handler receives is `PluginHookInputs` in
-`src/shared/plugin-hooks.ts`, and `src/daemon/plugin-hooks.ts` runs them.
+`src/shared/plugins/plugin-hooks.ts`, and `src/daemon/modules/plugin/plugin-hooks.ts` runs them.
 Only plugins that are on in the project hear anything, in its extension
 host, and the add review and the plugin's page list the events.
 
@@ -706,7 +706,7 @@ plugins changed the request and the prompt used.
 
 ## When a plugin misbehaves
 
-- **Log.** `PluginLogs` (`src/daemon/plugin-logs.ts`) keeps each plugin's
+- **Log.** `PluginLogs` (`src/daemon/modules/plugin/plugin-logs.ts`) keeps each plugin's
   last 500 lines since the app started, in memory: what its native code
   printed through `console` while it ran (the host tags it with the plugin,
   so one host's plugins stay apart), its failed tools, commands and hooks,
@@ -791,29 +791,29 @@ brings (`contributes.skills`), which the agent follows to build it on the board.
 
 | Area | Code | Tests |
 | --- | --- | --- |
-| Manifest, index, `when` | `src/shared/plugin-manifest.ts`, `src/shared/plugin-when.ts`, `src/daemon/plugin-index.ts` | `test/plugin-manifest.test.ts` |
-| Project file and decisions | `src/daemon/project-plugins.ts` | `test/project-plugins.test.ts` |
-| Hosts and native calls | `src/daemon/extension-hosts.ts`, `src/daemon/extension-host-process.ts`, `src/daemon/native-plugins.ts` | `test/extension-hosts.test.ts`, `scripts/test-node-runtime.mjs` |
-| Hooks and file watching | `src/shared/plugin-hooks.ts`, `src/daemon/plugin-hooks.ts`, `src/daemon/project-file-watch.ts` | `test/extension-hosts.test.ts`, `test/tools.test.ts`, `test/agent.test.ts` |
-| Plugins for every project, preinstalled packages, packaging Skills | `src/daemon/plugin-services.ts`, `src/daemon/preinstalled-plugins.ts`, `src/daemon/plugin-conversion.ts`, `scripts/prepare-preinstalled-plugins.ts` | `test/bundled-plugins.test.ts`, `test/preinstalled-plugins.test.ts`, `test/plugin-runtime.test.ts` |
+| Manifest, index, `when` | `src/shared/plugins/plugin-manifest.ts`, `src/shared/plugins/plugin-when.ts`, `src/daemon/modules/plugin/plugin-index.ts` | `test/plugin-manifest.test.ts` |
+| Project file and decisions | `src/daemon/modules/project/project-plugins.ts` | `test/project-plugins.test.ts` |
+| Hosts and native calls | `src/daemon/extension-hosts.ts`, `src/daemon/extension-host-process.ts`, `src/daemon/modules/plugin/native-plugins.ts` | `test/extension-hosts.test.ts`, `scripts/test-node-runtime.mjs` |
+| Hooks and file watching | `src/shared/plugins/plugin-hooks.ts`, `src/daemon/modules/plugin/plugin-hooks.ts`, `src/daemon/modules/project/project-file-watch.ts` | `test/extension-hosts.test.ts`, `test/tools.test.ts`, `test/agent.test.ts` |
+| Plugins for every project, preinstalled packages, packaging Skills | `src/daemon/modules/plugin/plugin-services.ts`, `src/daemon/modules/plugin/preinstalled-plugins.ts`, `src/daemon/modules/plugin/plugin-conversion.ts`, `scripts/prepare-preinstalled-plugins.ts` | `test/bundled-plugins.test.ts`, `test/preinstalled-plugins.test.ts`, `test/plugin-runtime.test.ts` |
 | Godot | `@ohmygame/godot` | `test/plugin-manifest.test.ts`, `test/project-plugins.test.ts`, `test/godot-plugin.test.ts` |
 | TapTap Maker | `@ohmygame/taptap-maker` | `test/taptap-maker.test.ts` |
-| Services, tools, commands, settings | `src/daemon/plugin-services.ts`, `src/daemon/plugin-values.ts` | `test/extension-hosts.test.ts`, `test/external-mcp.test.ts` |
-| MCP host | `src/daemon/plugin-mcp-host.ts`, `src/daemon/mcp-definitions.ts` | `test/plugin-mcp-host.test.ts` |
-| Project types and web builds | `src/daemon/project-types.ts`, `src/daemon/preview.ts` | `test/extension-hosts.test.ts`, `test/preview.test.ts` |
-| A native type's game for `game_use` | `src/daemon/plugin-game-runtime.ts`, `src/daemon/project-types.ts` | `test/plugin-game-runtime.test.ts`, `test/extension-hosts.test.ts`, `test/playtest-tools.test.ts` |
-| Writes outside a turn | `src/daemon/plugin-writes.ts` | `test/checkpoints.test.ts` |
-| Plugin pages | `src/daemon/plugin-ui-server.ts`, `src/shared/plugin-ui-protocol.ts`, `src/renderer/plugin-frame.tsx`, `src/daemon/plugin-page-storage.ts`, `src/daemon/plugin-files.ts`, `packages/plugin-ui/` | `test/preview-static.test.ts`, `test/plugin-ui-components.test.ts`, `test/plugin-files-api.test.ts` |
-| Plugins page | `src/renderer/plugin-catalog.tsx`, `src/renderer/plugin-discover.tsx`, `src/renderer/plugin-store.tsx`, `src/renderer/plugins.tsx` | `test/plugin-store.test.tsx`, `test/plugin-catalog-view.test.tsx`, `test/plugin-catalog-api.test.ts` |
-| Plugin Builder | `src/daemon/plugin-setup.ts`, `src/daemon/plugin-draft.ts`, `src/daemon/plugin-authoring.ts`, `src/renderer/plugin-builder.tsx`, `src/renderer/plugin-builder-overview.tsx`, `src/renderer/plugin-summary.tsx`, `src/renderer/project-shell.tsx` | `test/plugin-builder.test.ts`, `test/plugin-builder-ui.test.tsx`, `test/plugin-mcp-host.test.ts`, `test/agent-tools.test.ts`, `test/pi-agent.test.ts` |
-| Workspace panels, commands, changes | `src/renderer/project-plugin-contributions.tsx`, `src/renderer/project-shell.tsx`, `src/renderer/workspace-layout.ts`, `src/renderer/composer-context-menu.tsx` | `test/project-shell-checkpoints.test.tsx`, `test/workspace-layout.test.ts`, `test/composer-context-menu.test.ts`, `test/project-plugins-sheet.test.tsx` |
-| Preview devices, filters, gamepad maps | `src/daemon/plugin-services.ts`, `src/shared/preview-filter.ts`, `src/shared/preview-input.ts`, `src/daemon/preview-proxy.ts`, `src/renderer/coding-workspace.tsx`, `src/renderer/project-settings-dialog.tsx`, `src/renderer/web-game-host.ts`, `src/desktop/web-game-player.ts` | `test/extension-hosts.test.ts`, `test/coding-workspace.test.ts`, `test/app.test.ts`, `test/web-game-player.test.ts`, `test/plugin-manifest.test.ts`, `test/game-tuning-bridge.test.ts`, `test/preview-proxy.test.ts` |
-| Model and media providers | `src/daemon/plugin-model-providers.ts`, `src/daemon/plugin-media-providers.ts`, `src/daemon/plugin-media-sandbox.ts` | `test/custom-providers.test.ts`, `test/plugin-media-providers.test.ts`, `test/plugin-media-sandbox.test.ts` |
-| Signed releases | `src/daemon/plugin-releases.ts` | `test/plugin-manifest.test.ts` |
-| Icons | `src/shared/plugin-icons.ts`, `src/daemon/plugin-icons.ts`, `src/daemon/plugin-svg.ts`, `src/renderer/plugin-icons.tsx`, `src/renderer/plugin-icon-picker.tsx` | `test/plugin-builder.test.ts`, `test/plugins-protocol.test.ts` |
-| Adding a plugin | `src/daemon/plugin-sources.ts`, `src/daemon/archive-extraction.ts`, `src/renderer/plugin-add-dialog.tsx` | `test/plugin-sources.test.ts`, `test/plugin-add-dialog.test.tsx`, `test/plugin-catalog-api.test.ts` |
-| Plugin market | `src/daemon/plugin-market.ts`, `src/renderer/plugin-catalog.tsx`, `src/renderer/plugin-discover.tsx`, `src/renderer/plugin-store.tsx`, `src/renderer/plugins.tsx` | `test/plugin-market.test.ts`, `test/plugin-sources.test.ts`, `test/plugin-catalog-view.test.tsx`, `test/plugin-catalog-api.test.ts` |
-| Canvas nodes | `src/shared/canvas-plugin-nodes.ts`, `src/daemon/canvas-plugin-runner.ts`, `src/daemon/canvas-workspace.ts`, `src/renderer/canvas-plugin-node.tsx` | `test/plugin-canvas.test.ts`, `test/canvas-node-references.test.ts` |
+| Services, tools, commands, settings | `src/daemon/modules/plugin/plugin-services.ts`, `src/daemon/modules/plugin/plugin-values.ts` | `test/extension-hosts.test.ts`, `test/external-mcp.test.ts` |
+| MCP host | `src/daemon/modules/plugin/plugin-mcp-host.ts`, `src/daemon/modules/mcp/mcp-definitions.ts` | `test/plugin-mcp-host.test.ts` |
+| Project types and web builds | `src/daemon/modules/project/project-types.ts`, `src/daemon/modules/preview/preview.ts` | `test/extension-hosts.test.ts`, `test/preview.test.ts` |
+| A native type's game for `game_use` | `src/daemon/modules/plugin/plugin-game-runtime.ts`, `src/daemon/modules/project/project-types.ts` | `test/plugin-game-runtime.test.ts`, `test/extension-hosts.test.ts`, `test/playtest-tools.test.ts` |
+| Writes outside a turn | `src/daemon/modules/plugin/plugin-writes.ts` | `test/checkpoints.test.ts` |
+| Plugin pages | `src/daemon/modules/plugin/plugin-ui-server.ts`, `src/shared/plugins/plugin-ui-protocol.ts`, `src/renderer/features/plugin/plugin-frame.tsx`, `src/daemon/modules/plugin/plugin-page-storage.ts`, `src/daemon/modules/plugin/plugin-files.ts`, `packages/plugin-ui/` | `test/preview-static.test.ts`, `test/plugin-ui-components.test.ts`, `test/plugin-files-api.test.ts` |
+| Plugins page | `src/renderer/pages/plugins/plugin-catalog.tsx`, `src/renderer/pages/plugins/plugin-discover.tsx`, `src/renderer/pages/plugins/plugin-store.tsx`, `src/renderer/pages/plugins/plugins.tsx` | `test/plugin-store.test.tsx`, `test/plugin-catalog-view.test.tsx`, `test/plugin-catalog-api.test.ts` |
+| Plugin Builder | `src/daemon/modules/plugin/plugin-setup.ts`, `src/daemon/modules/plugin/plugin-draft.ts`, `src/daemon/modules/plugin/plugin-authoring.ts`, `src/renderer/pages/plugins/plugin-builder.tsx`, `src/renderer/pages/plugins/plugin-builder-overview.tsx`, `src/renderer/features/plugin/plugin-summary.tsx`, `src/renderer/pages/workspace/project-shell.tsx` | `test/plugin-builder.test.ts`, `test/plugin-builder-ui.test.tsx`, `test/plugin-mcp-host.test.ts`, `test/agent-tools.test.ts`, `test/pi-agent.test.ts` |
+| Workspace panels, commands, changes | `src/renderer/features/project/project-plugin-contributions.tsx`, `src/renderer/pages/workspace/project-shell.tsx`, `src/renderer/layouts/workspace-layout.ts`, `src/renderer/features/chat/composer-context-menu.tsx` | `test/project-shell-checkpoints.test.tsx`, `test/workspace-layout.test.ts`, `test/composer-context-menu.test.ts`, `test/project-plugins-sheet.test.tsx` |
+| Preview devices, filters, gamepad maps | `src/daemon/modules/plugin/plugin-services.ts`, `src/shared/preview/preview-filter.ts`, `src/shared/preview/preview-input.ts`, `src/daemon/modules/preview/preview-proxy.ts`, `src/renderer/pages/workspace/coding-workspace.tsx`, `src/renderer/project-settings-dialog.tsx`, `src/renderer/features/platforms/web/web-game-host.ts`, `src/desktop/windows/web-game-player.ts` | `test/extension-hosts.test.ts`, `test/coding-workspace.test.ts`, `test/app.test.ts`, `test/web-game-player.test.ts`, `test/plugin-manifest.test.ts`, `test/game-tuning-bridge.test.ts`, `test/preview-proxy.test.ts` |
+| Model and media providers | `src/daemon/modules/plugin/plugin-model-providers.ts`, `src/daemon/modules/plugin/plugin-media-providers.ts`, `src/daemon/modules/plugin/plugin-media-sandbox.ts` | `test/custom-providers.test.ts`, `test/plugin-media-providers.test.ts`, `test/plugin-media-sandbox.test.ts` |
+| Signed releases | `src/daemon/modules/plugin/plugin-releases.ts` | `test/plugin-manifest.test.ts` |
+| Icons | `src/shared/plugins/plugin-icons.ts`, `src/daemon/modules/plugin/plugin-icons.ts`, `src/daemon/modules/plugin/plugin-svg.ts`, `src/renderer/features/plugin/plugin-icons.tsx`, `src/renderer/features/plugin/plugin-icon-picker.tsx` | `test/plugin-builder.test.ts`, `test/plugins-protocol.test.ts` |
+| Adding a plugin | `src/daemon/modules/plugin/plugin-sources.ts`, `src/daemon/storage/archive-extraction.ts`, `src/renderer/features/plugin/plugin-add-dialog.tsx` | `test/plugin-sources.test.ts`, `test/plugin-add-dialog.test.tsx`, `test/plugin-catalog-api.test.ts` |
+| Plugin market | `src/daemon/modules/plugin/plugin-market.ts`, `src/renderer/pages/plugins/plugin-catalog.tsx`, `src/renderer/pages/plugins/plugin-discover.tsx`, `src/renderer/pages/plugins/plugin-store.tsx`, `src/renderer/pages/plugins/plugins.tsx` | `test/plugin-market.test.ts`, `test/plugin-sources.test.ts`, `test/plugin-catalog-view.test.tsx`, `test/plugin-catalog-api.test.ts` |
+| Canvas nodes | `src/shared/canvas/canvas-plugin-nodes.ts`, `src/daemon/modules/canvas/canvas-plugin-runner.ts`, `src/daemon/modules/canvas/canvas-workspace.ts`, `src/renderer/features/canvas/canvas-plugin-node.tsx` | `test/plugin-canvas.test.ts`, `test/canvas-node-references.test.ts` |
 
 ## Routes
 
@@ -896,7 +896,7 @@ brings (`contributes.skills`), which the agent follows to build it on the board.
   `pointer`, `keyboard`, `touch`, `resize`), `capture` (the session's
   current frame) and `captureFrame` (a fresh run from the start, captured at
   a `frame` up to `maxFrame`). The hook gets `GameUseHookInput`
-  (`src/shared/extension-host-protocol.ts`), one request at a time per
+  (`src/shared/contracts/extension-host-protocol.ts`), one request at a time per
   session: `open` names the plugin's own session, and a capture writes a PNG
   or JPEG to the `output` path the app chose and may return the `frame` it
   kept and `notes` about it.
@@ -995,7 +995,7 @@ brings (`contributes.skills`), which the agent follows to build it on the board.
   Plugins sheet turns others on. Engines and platforms come first, then
   tools; a plugin that only adds model providers or agents isn't offered, as
   the model menu picks those (`roles`, from `pluginRoles` in
-  `src/shared/plugin-roles.ts`). A prompt that mentions a plugin not on in
+  `src/shared/plugins/plugin-roles.ts`). A prompt that mentions a plugin not on in
   its project gets a 409.
 - Home: the composer's type menu lists the app's types, then plugins' types
   from `GET /project-types` (with what each type's plugin `asks` for); a
@@ -1024,11 +1024,11 @@ The person's choice for every project is `grants.json`'s `everyProject`. Until
 they make one, a plugin that only adds Skills, with no native entry, settings
 or capabilities (`isAppWidePlugin`, judged on its newest version), is on in
 every project, unless its ID is in `BUNDLED_PLUGINS_OFF`
-(`src/daemon/plugin-services.ts`); any other plugin is off (`onInEveryProject`).
+(`src/daemon/modules/plugin/plugin-services.ts`); any other plugin is off (`onInEveryProject`).
 The choice is live: changing it changes every project that hasn't set the
 plugin itself in `ohmygame.json`.
 
-`resolveProjectPlugins` (`src/daemon/project-plugins.ts`) lists a project's
+`resolveProjectPlugins` (`src/daemon/modules/project/project-plugins.ts`) lists a project's
 plugins from the plugins its `ohmygame.json` names, then those on in every
 project that it suits and doesn't turn off, at their installed version. Adding a
 plugin or turning it on, in every project or in one, allows what it asks for;
@@ -1131,7 +1131,7 @@ isolated data directory before shipping.
 
 A project can carry its own copy of a plugin in
 `.ohmygame/plugins/<publisher>/<name>/`, a whole package in the same format as
-an installed one (`src/daemon/project-plugin-index.ts`). In that project the
+an installed one (`src/daemon/modules/project/project-plugin-index.ts`). In that project the
 copy replaces the installed plugin with its id, whole: its files, its manifest
 and its version. Nothing is mixed from the two. `ohmygame.json` doesn't pin a
 copy's version; the copy is on unless the file names the id as `false`. Other
@@ -1186,7 +1186,7 @@ A copy of an installed plugin also writes them to the plugin's log; a
 **Make into a plugin for every project**, in the toolbar of a `project/<name>`
 plugin's panel, starts a Plugin Builder workspace from it (`POST
 /projects/:id/plugins/project/:name/builder`,
-`src/daemon/project-plugin-to-plugin.ts`). Its package is copied whole as the
+`src/daemon/modules/project/project-plugin-to-plugin.ts`). Its package is copied whole as the
 first free `personal/<name>`, with a plain icon when it has none. The draft
 passes its checks and previews at once, and the workspace opens with a
 request for its agent waiting in the composer, in English: give it a
@@ -1196,7 +1196,7 @@ description and an icon ([Making a plugin](#making-a-plugin)).
 
 `contributes.providers` adds model providers to Settings → Providers: chat,
 media (images, videos, audio and 3D models), or both under one key.
-`PluginModelProviders` (`src/daemon/plugin-model-providers.ts`) puts each in
+`PluginModelProviders` (`src/daemon/modules/plugin/plugin-model-providers.ts`) puts each in
 the model runtime as `plugin.<publisher>.<name>.<id>` while its plugin is
 installed, runs in this app and isn't disabled everywhere; projects' plugin
 switches don't apply. It follows installs, updates and setting changes.
@@ -1233,7 +1233,7 @@ switches don't apply. It follows installs, updates and setting changes.
   API, so a change on the vendor's side ships as a plugin update. The script
   runs in a sandbox and reaches only `capabilities.network`, which a provider
   with `media` must list; the app adds the key to the requests it marks.
-  `PluginMediaProviders` (`src/daemon/plugin-media-providers.ts`) adds the
+  `PluginMediaProviders` (`src/daemon/modules/plugin/plugin-media-providers.ts`) adds the
   models it lists under `image` and `video` to the image and video catalogs
   while the key is set and the provider is on. Until the key is set, the image,
   video and 3D catalogs list the provider with no models and the status
@@ -1251,7 +1251,7 @@ agent; OhMyGame starts it and drives it with one generic driver,
 `AcpDriver` (`src/daemon/agent-runtimes/acp.ts`). An agent is
 `agent.<publisher>.<name>.<id>` while its plugin is installed, runs in this
 app and isn't disabled everywhere; projects' plugin switches don't apply.
-`src/daemon/plugin-agents.ts` turns the manifest into the agent's definition.
+`src/daemon/modules/plugin/plugin-agents.ts` turns the manifest into the agent's definition.
 
 - `command` is the program, found on PATH and in the usual install folders as
   the built-in agents are, and `args` start ACP on its stdio. `command` must
@@ -1304,8 +1304,8 @@ app and isn't disabled everywhere; projects' plugin switches don't apply.
 Assets panel next to **This project**, for media a plugin can find: a stock or
 CC0 library, a team's asset server, sounds made on request. The person
 searches it there and adds what they pick to the project; nothing else is
-downloaded. `src/daemon/library-sources.ts` checks what the plugin returns,
-and `src/renderer/asset-source-browser.tsx` shows it. A project lists the
+downloaded. `src/daemon/modules/media/library-sources.ts` checks what the plugin returns,
+and `src/renderer/features/asset/asset-source-browser.tsx` shows it. A project lists the
 sources of the plugins on in it, and each call runs in that project, at the
 plugin version it uses, so `context.project` is set; `context.dataFolder` is
 the same for every project.
@@ -1356,7 +1356,7 @@ the same for every project.
   when it is https, carries no user name, password or port, and its host is
   one the plugin's `capabilities.network` lists (as `host` or `host:443`),
   which the person saw when allowing the plugin; `GET /projects/:projectId/asset-sources` gives
-  them as the source's `embedHosts` (`src/shared/library-embeds.ts`). Any
+  them as the source's `embedHosts` (`src/shared/utils/library-embeds.ts`). Any
   other `embed` is dropped and the item still shows. Nothing reaches the site
   until the person chooses **Load interactive preview**, which says the host.
   The frame is sandboxed (`allow-scripts allow-same-origin allow-popups`, no
@@ -1394,7 +1394,7 @@ the same for every project.
 ## Making a plugin
 
 Agents make plugins with the `plugin-creator` Skill
-(`src/daemon/plugin-authoring.ts`), which `src/daemon/pi-agent.ts` writes to
+(`src/daemon/modules/plugin/plugin-authoring.ts`), which `src/daemon/pi-agent.ts` writes to
 the Pi agent folder at startup and every coding agent gets with OhMyGame's
 other Skills. Its `SKILL.md` holds what every plugin needs; each part (Skills,
 panels, native code, MCP servers, project types) is a reference the agent
@@ -1405,7 +1405,7 @@ the package [template](#tools-for-plugin-authors) (`pluginPackageFiles`, which
 `PluginManifestV2Schema`, and the page APIs copied from `@ohmygame/plugin-ui`.
 What they make is always `personal/<name>`: `PluginServices.installPersonal`
 refuses any other publisher, so it can't replace what the app or a publisher
-ships. `src/daemon/plugin-draft.ts` checks a draft with `indexPluginPackage`,
+ships. `src/daemon/modules/plugin/plugin-draft.ts` checks a draft with `indexPluginPackage`,
 as any package is checked.
 
 - A plugin has one AI workspace, as a game has one project: **Edit with AI**
@@ -1518,13 +1518,13 @@ as any package is checked.
   ([Connections](#connections)).
 - **Export as a package** on a personal plugin's page, and in its Plugin
   Builder workspace's name menu once it's installed
-  (`src/daemon/plugin-export.ts`, `POST /plugin-store/:publisher/:name/export`)
+  (`src/daemon/modules/plugin/plugin-export.ts`, `POST /plugin-store/:publisher/:name/export`)
   copies it into `<folder>/<name>` as `<publisher>/<name>`, with the
   `package.json`, README and release workflow a new package gets from the
   [template](#tools-for-plugin-authors). Project type templates' `.gitignore` files
   go back to `gitignore`, as npm's packing rules need. Nothing installed changes.
 - **Publish to GitHub**, in the workspace's name menu once the plugin is
-  installed (`src/daemon/plugin-github.ts`, `PluginPublishDialog`), releases
+  installed (`src/daemon/modules/plugin/plugin-github.ts`, `PluginPublishDialog`), releases
   the installed version where [the market](#the-plugin-market) finds it, with
   no git needed:
   - The person signs in with GitHub's device flow (`POST
@@ -1568,7 +1568,7 @@ like `@ohmygame/plugin-ui`:
   npm's packing rules;
   `pack [folder]` runs the author's `npm pack`, checks the `.tgz` unpacked as
   adding it would, and keeps it only without errors. Both run
-  `src/daemon/plugin-check.ts`: `indexPluginPackage`, then the npm name and
+  `src/daemon/modules/plugin/plugin-check.ts`: `indexPluginPackage`, then the npm name and
   version adding from npm refuses (the scope must be the publisher, and
   `personal` is kept), then the page checks against the page
   components' contracts, which ship in the package. It also ships the manifest's
@@ -1576,7 +1576,7 @@ like `@ohmygame/plugin-ui`:
   `icon` and about fields this app ignores. In this repository, `bun run
   plugin:check <folder>` does the same as `check`.
 - **`create-ohmygame-plugin`** (`packages/create-ohmygame-plugin/`), for
-  `npm create ohmygame-plugin [folder]`. It writes `src/shared/plugin-template.ts`:
+  `npm create ohmygame-plugin [folder]`. It writes `src/shared/plugins/plugin-template.ts`:
   a manifest, a `package.json` named `@publisher/name` with a `files` list,
   both locales, a README, a GitHub Actions workflow, and any of a Skill, a
   panel with a command, native code with a tool, a local MCP server and a
@@ -1592,7 +1592,7 @@ like `@ohmygame/plugin-ui`:
 - **Examples** in `packages/plugin-examples/`, one for each part, made from the
   template under the publisher `example`.
 
-What a folder publishes is chosen by `src/daemon/plugin-pack.ts` with
+What a folder publishes is chosen by `src/daemon/modules/plugin/plugin-pack.ts` with
 npm-packlist, npm's own rules: `files`, `.npmignore` or else `.gitignore`, the
 files npm always keeps or drops, and declared `bundleDependencies`. A folder
 without `package.json` leaves out what one would (`node_modules`, lockfiles).
@@ -1600,9 +1600,9 @@ Tests compare it with `npm pack --dry-run` where npm is installed.
 
 ## Adding a plugin
 
-**Add plugin** on the Plugins page (`src/renderer/plugin-add-dialog.tsx`) adds a
+**Add plugin** on the Plugins page (`src/renderer/features/plugin/plugin-add-dialog.tsx`) adds a
 package from GitHub or this computer, and a market card opens the same review
-for its signed release. `src/daemon/plugin-sources.ts` reads each one into a
+for its signed release. `src/daemon/modules/plugin/plugin-sources.ts` reads each one into a
 temporary folder and never runs anything in it. The person reviews what it
 does, then adds it: adding reads the source again and refuses a package whose
 digest isn't the one reviewed. The review lists what it asks for and what it
@@ -1636,7 +1636,7 @@ adds, the same `pluginAdds` rows as the plugin's page.
   clears the last error. An `ohmygame/` package refused for coming from outside
   the market answers with the code `official-publisher`, and the dialog says to
   turn on Development for a folder.
-- **Develop** adds a folder in development (`src/daemon/plugin-development.ts`):
+- **Develop** adds a folder in development (`src/daemon/modules/plugin/plugin-development.ts`):
   its origin is `{ type: "development", folder }`, and the app watches the
   folder (not `node_modules` or `.git`) and, 300 ms after a change, adds it again
   without a review, replacing the current installation. The hosts running its
@@ -1744,7 +1744,7 @@ The market lists plugins released on GitHub. A job in the
 [ohmygame-plugins](https://github.com/WhiteTowerAI/ohmygame-plugins) repository
 finds the releases, runs the same package checks as the app, copies each
 accepted release's zip to its own mirror, signs it, and publishes an index
-file. `src/daemon/plugin-market.ts` reads it from
+file. `src/daemon/modules/plugin/plugin-market.ts` reads it from
 `https://plugins.ohmygame.ai/plugins/v2/index.json` (`PLUGIN_INDEX_URL`), on
 Cloudflare R2. `OHMYGAME_PLUGIN_INDEX_URL` replaces that address. Set it empty,
 or to one that isn't HTTPS (or HTTP on this computer), and there's no market and
@@ -1769,7 +1769,7 @@ as `waiting: …`), so an app that is already the newest isn't offered it.
 
 - **Sources.** The page's ⋯ menu, or the market-unavailable notice, opens
   **Plugin sources**, saved in
-  `<data>/plugin-market-sources.json` (`src/daemon/plugin-market-settings.ts`,
+  `<data>/plugin-market-sources.json` (`src/daemon/modules/plugin/plugin-market-settings.ts`,
   `GET`/`PUT /settings/plugin-market`). The person can read the main index from
   another address, such as a mirror, and add up to five more indexes in the same
   format. The main index decides first: a plugin it lists shows as it says, and a
@@ -1907,7 +1907,7 @@ names up to 20 files or folders, such as `./.maker/`, the plugin leaves in
 projects: uninstalling lists them and leaves them in place, and its pages may
 write and delete there while an agent works ([project files](#plugin-pages)). `contributes.themes` each give
 values for the theme tokens (`THEME_TOKENS` in
-`src/shared/plugin-manifest.ts`: the grey ramp, accent, category hues and
+`src/shared/plugins/plugin-manifest.ts`: the grey ramp, accent, category hues and
 syntax colours) in `dark`, `light` or both. Settings › Appearance offers the
 themes of the plugins the person has on (`GET /plugin-themes`) beside the
 palettes; a chosen theme sets its values over the neutral greys, for the
@@ -1922,7 +1922,7 @@ pages use, so an app without it can say which way to go (see
 
 ## Packaging a repository of Skills
 
-`packageSkills` (`src/daemon/plugin-conversion.ts`) writes a package from a
+`packageSkills` (`src/daemon/modules/plugin/plugin-conversion.ts`) writes a package from a
 repository of Agent Skills, without changing the source.
 `scripts/prepare-preinstalled-plugins.ts` uses it for the plugins the app brings
 along from other repositories, as `config/preinstalled-plugins.json` lists them.
@@ -2078,7 +2078,7 @@ seconds. A page that
 links `/_ohmygame/plugin-ui.css` has a transparent root, so the panel's
 surface shows through, and the app's type, colours and controls. When it
 connects, and whenever the theme changes, the app sets the tokens in
-`PAGE_TOKENS` (`src/renderer/plugin-frame.tsx`) on the page's `:root`. These
+`PAGE_TOKENS` (`src/renderer/features/plugin/plugin-frame.tsx`) on the page's `:root`. These
 are the colours a theme sets, the roles the app's own components use
 (`--color-surface`, `--color-text`, `--color-border`, `--color-ink`…), and
 its type, radius, spacing and motion tokens. Until then the stylesheet holds
@@ -2113,14 +2113,14 @@ The app also draws around and over a page, with what a page can't change:
 - **Network.** Since API 2.37.0 a page reaches the hosts its manifest lists in
   `capabilities.network`, which the person saw as `network:<host>` when adding
   the plugin, with `host.request("net.fetch", { url, method, headers, body })`.
-  The daemon makes the request (`src/daemon/plugin-pages.ts`): HTTPS on the
+  The daemon makes the request (`src/daemon/modules/plugin/plugin-pages.ts`): HTTPS on the
   default port only, with no cookies, a redirect returned to the page rather
   than followed, a 30-second limit, and the answer's body as text of at most
   5 MB, with only its `content-type`, `content-length`, `etag`,
   `last-modified`, `location` and `retry-after` headers. The page's own
   `fetch` still reaches only its plugin's files.
 - **Project files.** With `capabilities["project.files"]`, `read` or
-  `write`, a page has `host.files` (`src/daemon/plugin-files.ts`):
+  `write`, a page has `host.files` (`src/daemon/modules/plugin/plugin-files.ts`):
   `list(path?, { recursive })`, `read(path)` as a Blob, `text(path)`,
   `url(path)` for `<img>`, `<audio>` or `<video>` (a `blob:` address, which
   the page's CSP allows; `<omg-image file>` does this for a picture), and
@@ -2151,7 +2151,7 @@ The app also draws around and over a page, with what a page can't change:
   `files` event. The agent hears of each change, and while an agent, a job or
   publishing works in the project a change is refused, except a write or
   delete under the plugin's own `projectFiles` (API 2.35.0): that waits
-  (`src/daemon/plugin-pending-writes.ts`). The page reads it back at once
+  (`src/daemon/modules/plugin/plugin-pending-writes.ts`). The page reads it back at once
   in `read`, `text`, `url` and `list`, and once the project is idle what
   waited lands as one change the person can undo, in the order it was made.
   It is kept in the project's data until then, so quitting doesn't lose it.
@@ -2181,7 +2181,7 @@ The app also draws around and over a page, with what a page can't change:
   characters), the files and whether they were undone; `limit` is 1 to 100,
   20 by default. `capabilities["project.usage"]` lets
   `host.request("usage.get")` read the project's tokens, turns and time by
-  day and model, and nothing about other projects (`src/daemon/plugin-data.ts`).
+  day and model, and nothing about other projects (`src/daemon/modules/plugin/plugin-data.ts`).
 
 ### Opening a panel
 
@@ -2235,7 +2235,7 @@ host.tools.handle("show_effect", async ({ id }, { signal, progress }) => {
 ```
 
 A call goes to the project's open windows as `plugin.page.tool`
-(`src/daemon/plugin-page-tools.ts`), and each answers
+(`src/daemon/modules/plugin/plugin-page-tools.ts`), and each answers
 `POST /projects/:id/plugin-page-tools/:request`. A window that can't take it,
 such as one where the panel is hidden by its `when`, answers `{ declined }`
 with why; the call fails with that once every open window has. One that can
@@ -2275,7 +2275,7 @@ most 8,000 for the agent. While the panel shows, the composer shows it as a
 chip named after the panel (the panel's title shortened so the label fits
 200 characters) and each message carries it, up to three panels and within
 a message's twelve contexts, as a `plugin-panel`
-prompt context (`PromptContext` in `src/shared/contracts.ts`), unless the person removes the chip; a new
+prompt context (`PromptContext` in `src/shared/contracts/contracts.ts`), unless the person removes the chip; a new
 context brings it back. `host.context.clear()`, or the page closing or
 reloading, takes it away.
 
@@ -2285,9 +2285,9 @@ plugins', project plugins included, and a Plugin Builder draft's. A
 panel is named by plugin (`publisher/name`) and panel ID, either left out
 when only one panel matches; otherwise the error lists the project's panels.
 The request goes to the project's open windows as `plugin.panel.capture`
-(`src/daemon/panel-screenshots.ts`), and each answers
+(`src/daemon/modules/preview/panel-screenshots.ts`), and each answers
 `POST /projects/:id/plugin-panel-captures/:request`, as page tools' calls do
-(`src/daemon/window-claims.ts` holds both). A window that can't capture, as
+(`src/daemon/modules/project/window-claims.ts` holds both). A window that can't capture, as
 a browser can't, or doesn't show the panel once it has read its panels
 again, answers `{ declined }` with why, and the agent hears every window's
 reason once all have. One that can claims it with `{ started: true }`, shows
@@ -2321,7 +2321,7 @@ turned on, and an update that adds one asks again.
 The app opens the panel's page with an unguessable `modules` token in its
 address, one for each project and version of the plugin (or Plugin Builder
 draft, whose modules are in its playground), and the page's CSP then allows
-`/_modules/<token>/` on the page server (`src/daemon/plugin-ui-server.ts`)
+`/_modules/<token>/` on the page server (`src/daemon/modules/plugin/plugin-ui-server.ts`)
 besides its own files. The SDK reads the token as it loads, so a page may
 change its address afterwards. The module route checks, at most once a second
 for all of a token's requests, that the project still uses that version of
@@ -2362,7 +2362,7 @@ path, and goes in API 3.0.0.
 
 API 2.35.0 lets a plugin ask the language models the person set up in
 OhMyGame, such as a panel's own assistant, with `capabilities.models`
-(`src/daemon/plugin-models.ts`). The person sees it before the plugin is
+(`src/daemon/modules/plugin/plugin-models.ts`). The person sees it before the plugin is
 installed or turned on: each request runs on their providers and counts
 toward their usage. A page has `host.models`, and native code
 `context.models`, in the app host and project hosts alike:
@@ -2471,13 +2471,13 @@ one says why in its turn.
 The window runs it at `POST /projects/:id/plugin-assistant/:publisher/:name`,
 which streams each event as a JSON line and then `{ result }` or
 `{ error }`; `GET` reads the conversation and `DELETE` clears it, each with
-`?panel=` (`src/daemon/plugin-assistant.ts`). A Plugin Builder draft's
+`?panel=` (`src/daemon/modules/plugin/plugin-assistant.ts`). A Plugin Builder draft's
 preview has no assistant.
 
 ### Images and audio
 
 API 2.38.0 lets a page make images and audio with the models the person set
-up in OhMyGame, with `capabilities.media` (`src/daemon/plugin-generation.ts`).
+up in OhMyGame, with `capabilities.media` (`src/daemon/modules/plugin/plugin-generation.ts`).
 The person sees before the plugin is installed or turned on that this may
 cost them. Each request is made the way the app's own generation makes it:
 the project's default model and other plugins' image hooks. The files come
@@ -2623,7 +2623,7 @@ of adding margins to every child. Existing panels that need their previous compa
 column spacing can set `gap="2"` or style the container's exposed body part.
 
 The Plugin Builder and game conversations receive these conventions in the generated
-plugin-creator Skill's `references/panels.md` (`src/daemon/plugin-authoring.ts`),
+plugin-creator Skill's `references/panels.md` (`src/daemon/modules/plugin/plugin-authoring.ts`),
 alongside the current component declarations. Before handover, inspect light/dark
 themes, a narrow panel (about 400px), the intended workspace size, the primary flow,
 failure recovery and keyboard focus. Package validation checks contracts; rendered
@@ -2744,7 +2744,7 @@ slot, part or CSS property, or a changed type, fails for a stable major,
 whose breaking changes wait for the next major, and so does a stable major
 that stops being served or goes back to preview. An attribute that takes
 more values is an addition. A preview major's changes are only listed.
-`src/shared/plugin-ui-versions.ts` says which majors the app serves and
+`src/shared/plugins/plugin-ui-versions.ts` says which majors the app serves and
 which are in preview.
 
 `bun run plugin:check <folder>` (`scripts/plugin-check.ts`) tells an author
@@ -2824,7 +2824,7 @@ plugin SVG text is never inserted into the renderer DOM.
 
 In Plugin Builder's Overview, click the icon beside the plugin name to upload an
 image, pick one of the PNG, WebP or SVG images already in the package, or restore
-the default (`src/renderer/plugin-icon-picker.tsx`). This editor is available
+the default (`src/renderer/features/plugin/plugin-icon-picker.tsx`). This editor is available
 after a valid draft has been prepared. Changes save to the draft; use Install plugin
 or Update plugin to apply them. Uploads use content-addressed filenames under
 `assets/` and preserve existing package files. Icon edits refresh the content
@@ -2834,8 +2834,8 @@ The package's thumbnails only read valid PNG/WebP/SVG files from that draft.
 ## Connections
 
 MCP servers the person adds themselves are connections (Settings → **MCP
-Connections**; `src/daemon/connections.ts`, `src/daemon/connection-routes.ts`,
-`src/renderer/connections-settings.tsx`). The agent can use them in every
+Connections**; `src/daemon/services/connections.ts`, `src/daemon/services/connection-routes.ts`,
+`src/renderer/pages/settings/connections-settings.tsx`). The agent can use them in every
 project, or only in the project types a connection is limited to.
 
 - **Adding:** by URL, by command and arguments, or by pasting the

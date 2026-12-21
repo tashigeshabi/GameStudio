@@ -8,18 +8,18 @@ import { CODEX_IMAGE_MODEL } from "../src/daemon/agent-runtimes/codex-image-prov
 import {
   createAssetCanvasDocument,
   createAssetGenerationNode,
-} from "../src/shared/asset-canvas.js";
-import type { ProjectState } from "../src/shared/contracts.js";
-import type { EditorCanvas } from "../src/renderer/editor-canvas.js";
-import type { CanvasBoardStorage } from "../src/renderer/canvas-board-storage.js";
-import type { CanvasDocuments } from "../src/renderer/canvas-document-node.js";
+} from "../src/shared/canvas/asset-canvas.js";
+import type { ProjectState } from "../src/shared/contracts/contracts.js";
+import type { EditorCanvas } from "../src/renderer/features/canvas/editor-canvas.js";
+import type { CanvasBoardStorage } from "../src/renderer/features/canvas/canvas-board-storage.js";
+import type { CanvasDocuments } from "../src/renderer/features/canvas/canvas-document-node.js";
 import { t } from "../src/renderer/i18n.js";
 
 type CanvasProps = Parameters<typeof EditorCanvas<Node>>[0];
 let canvasProps: CanvasProps;
 let catalogModel = CODEX_IMAGE_MODEL;
-vi.doMock(path.resolve("src/renderer/editor-canvas.tsx"), async (original) => ({
-  ...(await original<typeof import("../src/renderer/editor-canvas.js")>()),
+vi.doMock(path.resolve("src/renderer/features/canvas/editor-canvas.tsx"), async (original) => ({
+  ...(await original<typeof import("../src/renderer/features/canvas/editor-canvas.js")>()),
   EditorCanvas: (props: CanvasProps) => {
     canvasProps = props;
     return (
@@ -48,14 +48,14 @@ vi.doMock(path.resolve("src/renderer/editor-canvas.tsx"), async (original) => ({
   },
 }));
 vi.doMock(
-  path.resolve("src/renderer/model-selector.tsx"),
+  path.resolve("src/renderer/features/model/model-selector.tsx"),
   async (original) => ({
-    ...(await original<typeof import("../src/renderer/model-selector.js")>()),
+    ...(await original<typeof import("../src/renderer/features/model/model-selector.js")>()),
     useAgentModels: () => ({ models: [], status: "ready" }),
   }),
 );
-vi.doMock(path.resolve("src/renderer/api.ts"), async (original) => ({
-  ...(await original<typeof import("../src/renderer/api.js")>()),
+vi.doMock(path.resolve("src/renderer/api/api.ts"), async (original) => ({
+  ...(await original<typeof import("../src/renderer/api/api.js")>()),
   listImageModelCatalog: async () => ({
     models: [catalogModel],
     providers: [],
@@ -66,9 +66,9 @@ vi.doMock(path.resolve("src/renderer/api.ts"), async (original) => ({
   listModel3DOperations: async () => [],
 }));
 const { CanvasBoardEditor } =
-  await import("../src/renderer/asset-canvas-workspace.js");
+  await import("../src/renderer/features/canvas/asset-canvas-workspace.js");
 const { CanvasTableStorage } =
-  await import("../src/renderer/canvas-table-storage.js");
+  await import("../src/renderer/features/canvas/canvas-table-storage.js");
 let root: ReturnType<typeof createRoot>;
 let host: HTMLDivElement;
 afterEach(async () => {

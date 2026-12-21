@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { defaultProjectName, PROJECT_TYPES, projectTypeLabel } from "../src/renderer/project-types.js";
+import { defaultProjectName, PROJECT_TYPES, projectTypeLabel } from "../src/renderer/features/project/project-types.js";
 
 describe("project types", () => {
   it("keeps the shared labels and display order", () => {

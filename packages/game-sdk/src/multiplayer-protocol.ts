@@ -3,12 +3,8 @@ export type MultiplayerMode = "turn-based" | "realtime";
 export type MultiplayerAuthPolicy =
   "anonymous" | "guest-or-account" | "account-required";
 /**
- * invite-or-public: an owner creates the room; it is listed while waiting, and anyone
- * with its ID or invite code joins until the match starts. invite-only: never listed,
- * and joining takes the invite code. drop-in is realtime only: players join a room with
- * a free seat, or a new one, without creating or starting it, and can join a round in
- * progress. It has no room owner. "public" is an older name for invite-or-public, still
- * read in saved deployments; registering it makes an invite-or-public deployment.
+ * 邀请-或公开：主人公创建房间；在等待时列出，任何持有其 ID 或邀请代码的人加入到比赛开始前。邀请-只：从未列出，加入则采用邀请代码。滴滴只是实时：玩家加入一个房间，有自由座位，或者一个新的房间，而不创建或启动，可以加入一个正在进行中的回合。
+ * 它没有房间主人，"公共"是邀请-或-公共的旧名，仍然在节省的部署中读；注册它可以进行邀请-或-公共部署。
  */
 export type MultiplayerRoomPolicy =
   "invite-or-public" | "public" | "invite-only" | "drop-in";
@@ -19,8 +15,7 @@ export interface MultiplayerManifestConfig {
   gameId: string;
   deploymentId: string;
   /**
-   * The version of this deployment format. Rooms negotiate their protocol separately,
-   * from MULTIPLAYER_PROTOCOL_VERSION.
+   * 此部署格式的版本。房间会从 MULTIPLAYER_PROTOCOL_VERSION 单独谈判协议。
    */
   protocolVersion: 1;
   serverUrl: string;
@@ -28,16 +23,15 @@ export interface MultiplayerManifestConfig {
   roomPolicy: MultiplayerRoomPolicy;
   maxClients: number;
   reconnectSeconds: number;
-  /** The rules the service registered for this deployment, by name. */
+  /** 规定，这次部署的登记服务，按名称。 */
   adapterId: string;
   /**
-   * Lockstep and owner deployments only: the tick in milliseconds at which the service
-   * sends frames, since it never loads the game's rules.
+   * 锁定步和所有者部署只：服务发送帧时以毫秒计的勾选，因为它从来不加载游戏规则。
    */
   tickMs?: number;
 }
 
-/** Explicit reference runtime; authored Web Games render their own adapter. */
+/** 明确引用运行时间；作者Web Games 自行制作适配器。 */
 export interface PublishedMultiplayerManifest {
   version: 1;
   runtime: "multiplayer-example";
@@ -59,43 +53,36 @@ const identifier = {
   type: "string",
   pattern: "^[A-Za-z0-9_-]{1,100}$",
 } as const;
-/** The tick of realtime rules that choose none. The service reports each room's own tick when a player joins. */
+/** 实时规则的勾选，选择无。服务会报告每个房间在玩家加入时的自己的勾选。 */
 export const DEFAULT_TICK_MS = 50;
-/** The fastest and slowest tick realtime rules may choose, in milliseconds. */
+/** 最快和最慢的勾勾实时规则可能选择，以毫秒计。 */
 export const TICK_MS_RANGE = { min: 20, max: 1000 } as const;
-/** The largest realtime input, in characters of its JSON. */
+/** 最大的实时输入，以它的 JSON 的字符表示。 */
 export const REALTIME_INPUT_MAX_LENGTH = 512;
 
 /**
- * Sent with a matchmaking error when the service cannot open another room; quick play
- * retries it. Colyseus uses the code as the HTTP status, so it stays in that range.
+ * 当服务无法打开另一个房间时会发出匹配错误；快速播放重试。Colyseus使用代码作为 HTTP 状态，所以它会停留在这个范围内。
  */
 export const MULTIPLAYER_ROOM_LIMIT_CODE = 503;
 
 /**
- * The newest room protocol this SDK speaks, sent as protocolVersion when it joins. Games
- * keep the client.js they were built with, so the service must keep speaking every
- * version a published game may send.
+ * SDK 的最新房间协议，加入时以 protocolVersion 发送。游戏保留它们所建的 client.js，因此服务必须不断对已出版的游戏发送的每个版本进行发言。
  */
 export const MULTIPLAYER_PROTOCOL_VERSION = 1;
 /**
- * The room protocols this service speaks. A new version raises max and keeps min, so
- * games built with an older SDK keep connecting; min rises only once no published game
- * still sends it.
+ * 房间协议此服务会说话。新版本将最大值提升并保持分钟，因此使用旧 SDK 构建的游戏会继续连接；分钟只会在没有发布游戏时升起。
  */
 export const MULTIPLAYER_PROTOCOL_VERSIONS = { min: 1, max: MULTIPLAYER_PROTOCOL_VERSION } as const;
 /**
- * Sent with a matchmaking error when the service speaks none of the client's versions.
- * Colyseus uses the code as the HTTP status: 426 Upgrade Required.
+ * 当服务不说客户端版本时发送匹配错误。Colyseus 使用代码作为 HTTP 状态：426 升级要求。
  */
 export const MULTIPLAYER_PROTOCOL_UNSUPPORTED_CODE = 426;
 
 /**
- * The version a room speaks to a client: the newest both sides speak. The client sends
- * its newest as protocolVersion and, when it can still speak older ones, its oldest as
- * minProtocolVersion; clients before negotiation send only protocolVersion. Undefined
- * when they share none. The service reports the result as protocolVersion in "ready";
- * a service before negotiation sends none, and speaks version 1.
+ * 一个房间对客户说话的版本：双方最新对话。
+ * 客户端发送最新版本为 protocolVersion，当它仍然能说出较老的，其最老版本为 minProtocolVersion；在谈判前客户端发送的只有 protocolVersion。
+ * 共享时未定义。
+ * 服务报告结果为 protocolVersion 在"准备"中；在谈判前发送一个服务不发送，并会讲第1版。
  */
 export function negotiateProtocolVersion(
   options: { protocolVersion?: unknown; minProtocolVersion?: unknown },
@@ -109,7 +96,7 @@ export function negotiateProtocolVersion(
   return version >= Math.max(oldest as number, supported.min) ? version : undefined;
 }
 
-/** Why a client and service share no protocol version, for the error both show. */
+/** 为什么一个客户端和服务端没有共享协议版本，因为错误都显示。 */
 export function describeProtocolMismatch(
   options: { protocolVersion?: unknown },
   supported: { min: number; max: number } = MULTIPLAYER_PROTOCOL_VERSIONS,
@@ -125,30 +112,24 @@ export const MULTIPLAYER_MIN_CLIENTS = 2;
 export const MULTIPLAYER_MAX_CLIENTS = 32;
 
 /**
- * The adapterId of realtime deployments whose rules every player's browser runs alike
- * (lockstep): the service numbers frames of everyone's input and passes them on, and each
- * page steps the same rules with the same random numbers. docs/multiplayer.md describes it.
+ * 实时部署的 adapterId 规则每个玩家的浏览器运行相同（锁步）：每个人输入的服务编号框架并传递到上，每页都用相同的随机数字来步数相同的规则。 docs/multiplayer.md 描述了它。
  */
 export const LOCKSTEP_ADAPTER_ID = "lockstep";
 /**
- * The adapterId of realtime deployments in which each player's page runs their own part
- * of the game and the service passes it on (owner): every player's state, shared data the
- * service changes one request at a time, and messages. docs/multiplayer.md describes it.
+ * 每位玩家的页面运行自己游戏部分并服务传递到（所有者）的实时部署的 adapterId：每个玩家状态，共享数据服务一次更改一个请求，以及消息。 docs/multiplayer.md 描述。
  */
 export const OWNER_ADAPTER_ID = "owner";
-/** The longest a player's state may be in an owner room, as JSON. */
+/** 玩家状态最长的可能是在主人公室，作为 JSON。 */
 export const OWNER_STATE_MAX_LENGTH = 4096;
-/** The longest one shared value in an owner room, or one message in any room, may be as JSON. */
+/** 拥有者房间或任何房间的一条信息中最长的共享值可能是 JSON。 */
 export const OWNER_VALUE_MAX_LENGTH = 1024;
 /**
- * The most messages (emit) one player may send each second; the service drops the rest.
- * It stays well below the 10 messages a second after which a turn-based room closes a
- * connection, leaving room for commands.
+ * 最多的信息（emit）每秒一个玩家可能发送；服务会将其余的信息放下，它会远远低于每秒10条信息，然后一个回合式的房间会关闭连接，为命令留下空间。
  */
 export const ROOM_MESSAGES_PER_SECOND = 5;
-/** The most shared values an owner room keeps. */
+/** 拥有者的房间所保存的最共享的价值观。 */
 export const OWNER_SHARED_MAX_KEYS = 256;
-/** The most changes one shared request may make. */
+/** 共同请求可能作出的最改动。 */
 export const OWNER_SHARED_MAX_CHANGES = 8;
 
 export const MULTIPLAYER_MANIFEST_SCHEMA = {
@@ -183,7 +164,7 @@ export const MULTIPLAYER_MANIFEST_SCHEMA = {
   },
 } as const;
 
-/** The keywords the manifest schema uses; the browser SDK carries no schema library. */
+/** 显示的图案所使用的关键词；浏览器 SDK 中没有图案库。 */
 interface ManifestFieldRule {
   readonly const?: unknown;
   readonly enum?: readonly unknown[];
@@ -220,9 +201,9 @@ export function isMultiplayerManifestConfig(
   } : MULTIPLAYER_MANIFEST_SCHEMA;
   if (!matchesManifestSchema(schema, value)) return false;
   const config = value as MultiplayerManifestConfig;
-  // A round in progress has no seat to give a turn-based latecomer.
+  // 一轮进行中没有座位给出轮次的迟到者。
   if (config.roomPolicy === "drop-in" && config.mode !== "realtime") return false;
-  // Only lockstep and owner deployments name their tick, and they must: the service runs no rules.
+  // 只有锁步和主人部署才能指定他们的勾选，他们必须：服务没有规则。
   const ticks = config.adapterId === LOCKSTEP_ADAPTER_ID || config.adapterId === OWNER_ADAPTER_ID;
   if (ticks !== (config.tickMs !== undefined)) return false;
   if (ticks && config.mode !== "realtime") return false;
@@ -263,9 +244,9 @@ export function sameMultiplayerConfig(
 export interface JoinRoomOptions {
   gameId: string;
   deploymentId: string;
-  /** The newest room protocol the client speaks. See negotiateProtocolVersion. */
+  /** 客户口中最新的房间协议，请见 negotiateProtocolVersion。 */
   protocolVersion: number;
-  /** The oldest room protocol the client still speaks; protocolVersion when absent. */
+  /** 客户端仍然会说话的最老的房间协议； protocolVersion 缺席时。 */
   minProtocolVersion?: number;
   displayName?: string;
   roomCode?: string;
@@ -277,24 +258,20 @@ export interface TurnCommand {
   commandId: string;
   expectedSequence: number;
   /**
-   * start, restart, close and kick manage the room; action carries a move of the game's
-   * rules. restart is the owner starting another match once one has finished.
+   * 启动、 重新启动、 关闭和踢踢管理房间；动作会带游戏规则的移动。重新启动是所有者一旦完成另一场比赛就开始比赛。
    */
   type: "start" | "restart" | "close" | "kick" | "action";
   payload?: { playerId?: string; [key: string]: unknown };
 }
 /**
- * What a player sends each tick in a realtime game, such as { x, y } for a direction or
- * { x, y, jump: true }. The rules decide its shape: plain JSON, at most
- * REALTIME_INPUT_MAX_LENGTH characters, without the key inputId, which the SDK adds.
+ * 实时游戏中玩家每帧发送的输入，例如方向 { x, y } 或 { x, y, jump: true }。具体结构由游戏规则决定，必须是纯 JSON，长度不超过 REALTIME_INPUT_MAX_LENGTH 个字符。inputId 由 SDK 添加。
  */
 export type RealtimeInput = Record<string, unknown>;
 /**
- * Something a player does once in a realtime game, such as { fire: true }: the rules read
- * each action in exactly one tick. Plain JSON of at most REALTIME_INPUT_MAX_LENGTH characters.
+ * 玩家在实时游戏中做过一次的事情，例如{ fire： true }：规则以精确的勾选来读取每个动作。Plain JSON 最多为 REALTIME_INPUT_MAX_LENGTH 字符。
  */
 export type RealtimeAction = Record<string, unknown>;
-/** The most actions one player may have waiting for the next tick; more are refused. */
+/** 玩家可能拥有的最多动作等待下一个勾选；更多的动作被拒绝。 */
 export const REALTIME_ACTIONS_PER_TICK = 8;
 export interface MultiplayerPlayer {
   playerId: string;
@@ -308,30 +285,27 @@ export interface MultiplayerGameState {
   ownerId: string;
   currentPlayerId: string;
   winnerPlayerId: string;
-  /** Every winner, when a team or several players win together; empty for a draw. */
+  /** 每名胜者，当一个团队或几个玩家一起获胜；空为平局。 */
   winnerPlayerIds?: string[];
   turnDeadline: number;
   players: MultiplayerPlayer[];
-  /** The player whose browser runs the rules, in a deployment whose rules run there (adapterId "host"). */
+  /** 浏览器运行规则的玩家，在运行规则的部署中运行于此（adapterId "宿主"）。 */
   hostPlayerId?: string;
-  /** Serializable data owned and validated by the deployment's rules adapter. */
+  /** 部署规则适配器拥有和验证的可序列数据。 */
   game?: Record<string, unknown>;
   /**
-   * Lockstep rounds: where the rules' random numbers are, so every page draws the same
-   * ones. Each draw moves it on.
+   * 锁步回合：规则的随机数所在，所以每页都画同样的数。每张画都移动它。
    */
   seed?: number;
 }
 /**
- * Adapters run only on the service; clients submit intent, never final state.
- *
- * @experimental The low-level form of server rules, for the operator's own service. Turn-based
- * rules should use defineGame; this interface may change before realtime rules have one.
+ * 适配器只运行在服务上；客户端提交意向，从未最终状态。
+ * @experimental 服务器规则的低级形式，为操作员自己的服务。Turn-based rules should use defineGame；在实时规则有一条之前，此接口可能会改变。
  */
 export interface MultiplayerGameAdapter<State, Command> {
-  /** The game mode these rules play; a deployment must declare the same mode. */
+  /** 游戏模式这些规则播放；部署必须声明相同的模式。 */
   mode: MultiplayerMode;
-  /** Seats the rules support. A deployment's maxClients must fit, and a match starts with at least min connected players. */
+  /** 设置规则支持。部署的 maxClients 必须匹配，并且一个匹配开始至少有分钟连接的玩家。 */
   players: { min: number; max: number };
   initialState(): State;
   validateCommand(state: State, playerId: string, command: Command): void;
@@ -339,8 +313,7 @@ export interface MultiplayerGameAdapter<State, Command> {
   onDisconnect?(state: State, playerId: string): void;
   onTurnTimeout?(state: State, now: number): State;
   /**
-   * Realtime only: advances the world by one tick of dt seconds. inputs holds each seat's
-   * latest input that is still fresh; a player who stops sending drops out of it.
+   * 实时：将世界推进1 勾点 dt 秒。输入会保留每个席位的最新输入，并且仍然是新鲜的；停止发送的玩家会退出。
    */
   step?(
     state: State,
@@ -349,54 +322,43 @@ export interface MultiplayerGameAdapter<State, Command> {
     dt: number,
     actions: readonly { playerId: string; action: RealtimeAction }[],
   ): State;
-  /** Realtime only: the tick in milliseconds, 20 to 1000. Defaults to 50. */
+  /** 仅实时：勾选以毫秒计，20 到 1000。默认为 50。 */
   tickMs?: number;
   /**
-   * A leaderboard, named with MATCH_BOARD_PREFIX, on which a service that keeps game data
-   * records every finished match: each winner's count goes up by one. Only rules the
-   * service runs itself may set it, since their results cannot be forged.
+   * 以 MATCH_BOARD_PREFIX 命名的领队板，上面有一个保存游戏数据记录每场完成的比赛：每个胜者数上升一个。只有规则服务本身运行它，因为其结果不能伪造。
    */
   matchBoard?: string;
   /**
-   * The room asks a player's browser to run the rules, as for adapterId "host": the
-   * adapter keeps only the room's own commands. Set by the service, not by rules.
+   * 房间要求玩家浏览器运行规则，至于 adapterId "宿主"：适配器只保留房间自己的命令，由服务设定，而不是规则设定。
    */
   hosted?: boolean;
   /**
-   * The room numbers frames of input for the players' browsers, which all run the rules
-   * (adapterId "lockstep"): the adapter keeps only the room's own commands. Set by the
-   * service, not by rules.
+   * 玩家浏览器输入的室数框，所有游戏都运行规则（adapterId "锁步"）：适配器只保留房间自己的命令，由服务设定，而不是规则设定。
    */
   lockstep?: boolean;
   /**
-   * Each player's page runs their own part of the game and the room passes it on
-   * (adapterId "owner"): the adapter keeps only the room's own commands. Set by the service.
+   * 每个玩家的页面运行自己的游戏部分，房间会传递给它（adapterId "所有者"）：适配器只保留房间自己的命令。Set by the service。
    */
   owner?: boolean;
-  /** The rules show each player only part of the state, through playerView. */
+  /** 规则显示每个玩家只显示状态的一部分，通过 playerView。 */
   playerView?: boolean;
-  /** Realtime only: throws when an input does not have the shape the rules read. Without it any input passes. */
+  /** 实时：当输入没有读取的形状时丢出规则。没有它，任何输入都会通过。 */
   validateInput?(input: RealtimeInput, playerId: string): void;
   /**
-   * Realtime only: throws when an action does not have the shape the rules read. Without
-   * it the rules take no actions, and the room refuses them. Each accepted action reaches
-   * step once, in the order the room received it.
+   * 实时：当动作没有形状时，规则会被读取。没有它，规则就不会被操作，而房间会拒绝。每个被接受的动作都会被踩到一次，顺序是房间接收的。
    */
   validateAction?(action: RealtimeAction, playerId: string): void;
   /**
-   * The state one player may see, such as their own hand but not others'. playerId is
-   * undefined for a connection that holds no seat. Without it every player sees the whole state.
+   * 玩家可能看到的状态，比如自己的手，而不是其他人'。 playerId 是 undefined，因为连接没有座位，没有它，每个玩家都会看到整个状态。
    */
   viewFor?(state: State, playerId: string | undefined): State;
-  /** Places a new seat, including one joining a drop-in round in progress. Without it the room lines seats up. */
+  /** 设置新座位，包括一个正在中中的空投轮。否则，房间线会增加座位。 */
   onPlayerJoin?(state: State, playerId: string, now: number): State;
   /**
-   * Sets up a round when it starts: the owner starts or restarts the match, or a drop-in
-   * room starts or restarts a round. finished is the state of the round that just ended,
-   * when there is one, so rules can carry a score over.
+   * 启动时设置一回合：主人公开始或重启比赛，或一个空投房间开始或重启一回合。完成时是刚刚结束的回合状态，当有回合时，规则可以将比分结转到此。
    */
   onRoundStart?(state: State, now: number, finished?: State): State;
-  /** A seat was given up, after the room removed it from players: a drop-in player left, or a lobby seat emptied. */
+  /** 一个座位被放弃，在房间从玩家中移除后：一个投玩家离开，或者一个大厅座位空空。 */
   onPlayerLeave?(state: State, playerId: string, now: number): State;
 }
 export type MultiplayerEventType =
@@ -441,9 +403,7 @@ export interface MultiplayerSnapshot {
   state: MultiplayerGameState;
   serverTime: string;
   /**
-   * A realtime room the service runs, on its ticks: for each seat in state.players, the
-   * inputId of the newest input the tick read, or -1. A page that predicts its own player
-   * replays its inputs after this one.
+   * 实时服务运行的房间，在它的勾选上：对于 state.players 中的每个座位，最新输入的 inputId 读取的勾选，或-1。预测自己的玩家在此之后重播其输入的页面。
    */
   acks?: number[];
 }
@@ -480,7 +440,7 @@ export function isTurnCommand(value: unknown): value is TurnCommand {
     );
   return value.payload === undefined;
 }
-/** Plain JSON data: no functions, binary data, non-finite numbers or deep nesting. */
+/** 平面 JSON 数据：没有函数，二进制数据，非无限数字或深筑巢。 */
 function isPlainJson(value: unknown, depth = 0): boolean {
   if (value === null || typeof value === "string" || typeof value === "boolean") return true;
   if (typeof value === "number") return Number.isFinite(value);
@@ -491,7 +451,7 @@ function isPlainJson(value: unknown, depth = 0): boolean {
   return (prototype === Object.prototype || prototype === null) &&
     Object.values(value).every((item) => isPlainJson(item, depth + 1));
 }
-/** An input as the game passes it to sendInput, before the SDK numbers it. */
+/** 游戏在 SDK 数字之前，通过 sendInput 输入。 */
 export function isRealtimeInput(value: unknown): value is RealtimeInput {
   return (
     isRecord(value) &&
@@ -500,8 +460,8 @@ export function isRealtimeInput(value: unknown): value is RealtimeInput {
     JSON.stringify(value).length <= REALTIME_INPUT_MAX_LENGTH
   );
 }
-/** An input message as it travels to the service: the game's input with the SDK's increasing inputId. */
-/** An action as the game passes it to sendAction and as it travels to the service. */
+/** 一条在前往服务时输入的信息：游戏中输入 SDK 的 inputId 增加。 */
+/** 游戏传递到 sendAction 时的动作，以及游戏前往服务时的动作。 */
 export function isRealtimeAction(value: unknown): value is RealtimeAction {
   return isRecord(value) && isPlainJson(value) && JSON.stringify(value).length <= REALTIME_INPUT_MAX_LENGTH;
 }
@@ -614,29 +574,27 @@ function isServerTime(value: unknown): value is string {
   return typeof value === "string" && Number.isFinite(Date.parse(value));
 }
 
-/** A seat change that every page applies at the same frame of a lockstep round. */
+/** 每个页面在锁步圆的同一框中适用的座位变化。 */
 export type LockstepEvent =
   | { type: "join"; player: MultiplayerPlayer }
   | { type: "leave"; playerId: string }
   | { type: "connected"; playerId: string; connected: boolean };
-/** One tick of a lockstep round: what every page applies, in order, to step the rules. */
+/** 锁步轮的一勾：每页都适用什么，以便步规则。 */
 export interface LockstepFrame {
   round: number;
-  /** 1 for a round's first tick, then one more each tick. */
+  /** 第一轮1分，然后每分1分。 */
   frame: number;
-  /** Each player's input the rules read this tick. */
+  /** 每个玩家输入规则读取此勾选。 */
   inputs: Record<string, RealtimeInput>;
-  /** Actions in the order the service received them. */
+  /** 服务接收顺序为行动。 */
   actions?: { playerId: string; action: RealtimeAction }[];
-  /** Seats that changed since the last frame, applied before the tick. */
+  /** 自上一个框架以来变化的座位，在勾选之前应用。 */
   events?: LockstepEvent[];
-  /** The inputId of each player's input that first counts in this frame. */
+  /** 每个玩家输入的 inputId 首先在这个框中计数。 */
   acks?: Record<string, number>;
 }
 /**
- * An input for a lockstep round, for the frame the page shows it in. The service applies
- * it at that frame, or at the next one when it arrives too late, so a page that runs ahead
- * of the service can show its own input at once.
+ * 锁定步骤回合的输入，对于框，页面显示它。服务在该框架中应用，或者在下一张到时太晚，因此，运行在服务前的页面可以立即显示自己的输入。
  */
 export interface LockstepInput {
   inputId: number;
@@ -644,8 +602,7 @@ export interface LockstepInput {
   input: RealtimeInput;
 }
 /**
- * Another player's input, passed on as soon as it reaches the service, before the frame it
- * counts in: frame is where the service will count it. Pages guess ahead with it.
+ * 另一玩家的输入，在到达服务后立即传递，在它算入的框架之前：帧是服务会算入的地方。Pages guess with it。
  */
 export interface LockstepEarlyInput {
   round: number;
@@ -662,20 +619,19 @@ export function isLockstepInput(value: unknown): value is LockstepInput {
   return isRecord(value) && Object.keys(value).length === 3 && isSequence(value.inputId) && isSequence(value.frame) && isRealtimeInput(value.input);
 }
 /**
- * What a page needs to run a lockstep round from where it is now: sent to everyone when a
- * round starts and to a player who arrives or reconnects during one.
+ * 页面需要从现在的位置运行一个锁步回合：当一个回合开始时发送给每个人，并在一个回合期间到达或重新连接的玩家。
  */
 export interface LockstepSync {
   round: number;
   tickMs: number;
-  /** The round as it began: the room's state with the seed, the clock, and the last round's game. */
+  /** 开始的回合：室州有种子，钟，最后一轮的比赛。 */
   start: { state: MultiplayerGameState; startedAt: number; previous?: Record<string, unknown> };
-  /** A later state of the round that a page reported, to run on from instead of the start. */
+  /** 后面的回合状态，一个页面报告的，从开始开始，而不是开始。 */
   checkpoint?: { frame: number; state: MultiplayerGameState };
-  /** Every frame after the checkpoint, or after the start. */
+  /** 检查点后或启动后的每一帧。 */
   frames: LockstepFrame[];
 }
-/** A page's state of a lockstep round after a frame: a checkpoint, or the end of the round. */
+/** 页面中一个框后锁步轮的状态：一个检查点，或圆末。 */
 export interface LockstepReport {
   round: number;
   frame: number;
@@ -695,57 +651,51 @@ export function isLockstepReport(value: unknown): value is LockstepReport {
   return isRecord(value) && isSequence(value.round) && isSequence(value.frame) && isRecord(value.state);
 }
 
-/** Changes to one player's state in an owner room: top-level keys set and keys removed. */
+/** 更改为所有者室中玩家的状态：顶级键设置和键被移除。 */
 export interface OwnerPatch {
   set?: Record<string, unknown>;
   delete?: string[];
   /**
-   * The state's version on its page, which counts each setState. Pages that get a
-   * player's state straight from that player's page keep whichever version is newer.
+   * 状态的版本在其页面上，它计算每个 setState。使玩家状态从该玩家页面保持直线的页面中以哪个版本是新版本为准。
    */
   seq?: number;
 }
-/** One tick of an owner room: every player's state changes since the last, and who left. */
+/** 一滴一滴的主人房：每名玩家的状态自上个游戏后变化，谁离开。 */
 export interface OwnerFrame {
   round: number;
   players?: Record<string, OwnerPatch>;
   left?: string[];
 }
-/** An owner round as it is now, for a page that starts it or arrives during it. */
+/** 现今的主人是一个开始或到达的页面。 */
 export interface OwnerSync {
   round: number;
   players: Record<string, Record<string, unknown>>;
   shared: Record<string, unknown>;
-  /** Each player's newest state version the service has. */
+  /** 每个玩家最新的状态版本服务有。 */
   seqs?: Record<string, number>;
 }
 /**
- * A page's one-off message (owner.emit), with an ID unique on that page so a copy that also
- * arrives straight from it is dropped. Every kind of room passes messages on; the names keep
- * the owner prefix from when only owner rooms did, so published games still read them.
+ * 页面的一次性消息（owner.emit），页面上有一个 ID 独有的，所以从它直接到达的副本会被丢弃。每一种房间都会传递消息；名称会保留所有者前缀，仅当所有者房间有时，所出版的游戏仍然读取它们。
  */
 export interface OwnerEmit {
   id: string;
   message: Record<string, unknown>;
 }
-/** The service passing an owner.emit on (owner.message). */
+/** 服务通过一个 owner.emit 在（owner.message）上。 */
 export interface OwnerMessageEvent extends OwnerEmit {
   from: string;
 }
-/** The most characters of JSON one p2p.signal may carry: a session description with its candidates. */
+/** JSON 1 p2p.signal 中大多数字符可能携带：与候选人一起进行会话描述。 */
 export const P2P_SIGNAL_MAX_LENGTH = 8192;
 /**
- * Connection setup between two players' pages in an owner room, which the service passes
- * on unread (p2p.signal): the page sends { to, data } and the other gets { from, data }.
+ * 连接设置在一个所有者房间的两个玩家的页面，服务通过未读（p2p.signal）：页面发送{到，数据}，另一个获取{从，数据}。
  */
 export interface P2PSignal {
   to: string;
   data: Record<string, unknown>;
 }
 /**
- * One change to an owner room's shared data: value sets key, and no value removes it. It
- * applies only if key holds expect now (deep JSON equality), or is absent with
- * expectAbsent, so two players cannot both take the same thing.
+ * 更改为所有者室共享数据：值集键，没有值删除它。它只在键控当前预期（深 JSON 平等） 时适用，或与 expectAbsent 缺席，因此两个玩家不能同时取同一东西。
  */
 export interface OwnerSharedChange {
   key: string;
@@ -753,7 +703,7 @@ export interface OwnerSharedChange {
   expect?: unknown;
   expectAbsent?: boolean;
 }
-/** Shared changes the service applied, all at once, and whose request they were. */
+/** 共享会同时改变服务，并且是其请求。 */
 export interface OwnerSharedUpdate {
   round: number;
   by: string;
@@ -801,9 +751,7 @@ export function isOwnerSharedUpdate(value: unknown): value is OwnerSharedUpdate 
   return isRecord(value) && isSequence(value.round) && typeof value.by === "string" && Array.isArray(value.changes);
 }
 /**
- * Plain JSON equality, as JSON.stringify would see it (keys holding undefined count as
- * absent), without building either string: the service compares a shared value with what a
- * change expects, and a realtime room's whole state with the last one every tick.
+ * 平面 JSON 平等，正如 JSON.stringify 会看到它（键持有 undefined 的数作为缺位），没有构建任意字符串：服务将共享值与变化预期值进行比较，实时房间的全状态与每勾选最后一个值比较。
  */
 export function sameJson(left: unknown, right: unknown): boolean {
   if (left === right) return true;
@@ -823,15 +771,13 @@ export function sameJson(left: unknown, right: unknown): boolean {
   return keys === 0;
 }
 
-/** Where a change applies: the keys and array indexes from the room state down. */
+/** 适用更改的地方：房间的键和数组索引下调。 */
 export type StatePath = (string | number)[];
-/** [path, value] sets the value there; [path] alone removes it. An empty path replaces the whole state. */
+/** [path, value] 设置指定路径的值，单独传入 [path] 表示删除该值。空路径表示替换整个状态。 */
 export type StateChange = [path: StatePath] | [path: StatePath, value: unknown];
 
 /**
- * A realtime tick's snapshot as what changed since the one before (`base`), which every
- * connection that shares the room's view has. The page applies it to the snapshot it holds
- * whose sequence is `base`, and asks for a whole one (`snapshot.request`) when it holds another.
+ * 实时勾选的快照是自前作（`base`） 以来的变化，每张连接共享房间的视图。页面应用到它持有的快照，其序列是 `base`，当它持有另一个时，则请求一个完整的快照（`snapshot.request`）。
  */
 export interface SnapshotDelta {
   roomId: string;
@@ -839,7 +785,7 @@ export interface SnapshotDelta {
   base: number;
   serverTime: string;
   changes: StateChange[];
-  /** As MultiplayerSnapshot.acks, for this tick. */
+  /** 作为 MultiplayerSnapshot.acks，对于此勾选。 */
   acks?: number[];
 }
 
@@ -867,10 +813,9 @@ export function isSnapshotDelta(value: unknown): value is SnapshotDelta {
 }
 
 /**
- * The changes that turn one JSON state into another, as JSON sees them. Records are compared
- * key by key and same-length arrays index by index, such as a room's seats. An array whose
- * length changed is sent whole, and so is one whose item changes would be longer than it,
- * such as a snake's body moving one cell.
+ * 将一个 JSON 状态变为另一个状态的改变，正如 JSON 所看到的。
+ * 记录按键和同长数组指数，如房间座位，按指数比较。
+ * 一个长度变化的阵列是发送整块的，一个其物品变化会比它更长的阵列，例如蛇的身体移动一个细胞。
  */
 export function stateChanges(before: unknown, after: unknown): StateChange[] {
   const changes: StateChange[] = [];
@@ -878,7 +823,7 @@ export function stateChanges(before: unknown, after: unknown): StateChange[] {
   return changes;
 }
 
-/** `path` is a stack the walk pushes keys onto and pops; a change copies it. */
+/** `path` 是一叠，将键推到并弹出；更改复制它。 */
 function collectChanges(before: unknown, after: unknown, path: StatePath, changes: StateChange[]): void {
   if (before === after) return;
   if (isRecord(before) && isRecord(after)) {
@@ -901,7 +846,7 @@ function collectChanges(before: unknown, after: unknown, path: StatePath, change
       collectChanges(before[index], after[index], path, items);
       path.pop();
     }
-    // Whichever is smaller: the items' changes, or the array whole.
+    // 哪个更小：项目的变化，或者数组整体。
     if (items.length > 1 && JSON.stringify(after).length < JSON.stringify(items).length) changes.push([[...path], after]);
     else for (const item of items) changes.push(item);
     return;
@@ -910,8 +855,7 @@ function collectChanges(before: unknown, after: unknown, path: StatePath, change
 }
 
 /**
- * The state with the changes applied. Only the objects along a changed path are copied; the
- * rest is shared with `state`, which is left as it was.
+ * 应用的更改状态。只有沿已更改路径的对象会被复制；其余部分与 `state` 共享，保留原样。
  */
 export function applyStateChanges<T>(state: T, changes: readonly StateChange[]): T {
   const copied = new WeakSet<object>();

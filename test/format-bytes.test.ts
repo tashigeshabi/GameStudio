@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatBytes } from "../src/renderer/format-bytes.js";
+import { formatBytes } from "../src/renderer/utils/format-bytes.js";
 
 describe("formatBytes", () => {
   it("keeps bytes, kilobytes and megabytes in their units", () => {

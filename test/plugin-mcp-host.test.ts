@@ -12,7 +12,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { createServer } from "node:http";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { PluginMcpHost } from "../src/daemon/plugin-mcp-host.js";
+import { PluginMcpHost } from "../src/daemon/modules/plugin/plugin-mcp-host.js";
 import { createApp } from "../src/daemon/app.js";
 const cleanup: Array<() => Promise<unknown>> = [];
 afterEach(async () => {
@@ -159,7 +159,7 @@ describe("plugin MCP host", () => {
       );
       await close();
 
-      // Cache v1 stores original names. Reordering them must preserve every path, including direct tools.
+      // Cache v1 存储原始名称。重新排序它们必须保存每个路径，包括直接工具。
       const cacheFile = path.join(directory, "mcp-cache.json");
       const cache = JSON.parse(await readFile(cacheFile, "utf8"));
       cache.servers.local.tools.reverse();
@@ -171,7 +171,7 @@ describe("plugin MCP host", () => {
       }
       await cached.close();
 
-      // An exact manifest allow-list exposes only the declared original, at its discovered path.
+      // 确切的允许名单只披露了已公布的原件，即其发现的路径。
       for (const originalName of ["asset.info", "asset-info"]) {
         const filtered = await host.tool({ mcpServers: { local: { ...definition, includeTools: [originalName] } } }, directory);
         await filtered.tool.execute("connect", { connect: "local" }, undefined, undefined, undefined as never);
@@ -206,7 +206,7 @@ describe("plugin MCP host", () => {
       expect(selected.tool.length).toBeLessThanOrEqual(64);
       await warm.close();
 
-      // The session still knows the path, but the adapter must rediscover the tool on demand.
+      // 会话仍然知道路径，但适配器必须按要求重新发现工具。
       await writeFile(path.join(directory, "mcp-cache.json"), JSON.stringify({ version: 1, servers: {} }));
       const cold = await host.tool(config, directory);
       const call = await cold.tool.execute("call", { tool: selected.tool, args: { value: "cold" } }, undefined, undefined, undefined as never);
@@ -269,7 +269,7 @@ describe("plugin MCP host", () => {
     });
     const probe = (key: string, definition: Record<string, unknown>) => host.probe(key, key, definition, agentDir, "test");
 
-    // Headers are sent as written: no command runs, no variable expands.
+    // 信头按书面发送：没有命令运行，没有变量扩展。
     expect(await probe("working", {
       url: `${working}/mcp`,
       allowedOrigins: [working],
@@ -277,11 +277,11 @@ describe("plugin MCP host", () => {
     })).toMatchObject({ status: "connected", toolCount: 1 });
     expect(headers).toEqual({ secret: "!echo leaked", home: "${HOME}" });
 
-    // A redirect elsewhere is refused, and the failure isn't probed past it.
+    // 其它地方的转机被拒绝故障没有经过它。
     expect(await probe("redirecting", { url: `${redirecting}/mcp`, allowedOrigins: [redirecting] })).toMatchObject({ status: "failed" });
     expect(elsewhere).toBe(0);
 
-    // A URL outside its origins, or a restriction that can't be read, reaches nothing.
+    // URL 在其起源之外，或无法读取的限制，则达不到任何效果。
     expect(await probe("outside", { url: `${other}/mcp`, allowedOrigins: [working] })).toMatchObject({ status: "failed" });
     expect(await probe("empty", { url: `${other}/mcp`, allowedOrigins: [] })).toMatchObject({ status: "failed" });
     expect(elsewhere).toBe(0);
@@ -332,7 +332,7 @@ describe("plugin MCP host", () => {
         toolCount: 1,
       });
     } finally {
-      // Disposing waits for the servers to shut down, as `close` does.
+      // 处置等待服务器关闭，就像 `close` 一样。
       await (session.dispose() as unknown as Promise<void>);
     }
     expect(host.status(shared)).toBeUndefined();
@@ -344,7 +344,7 @@ describe("plugin MCP host", () => {
     const config = { mcpServers: { local: { command: process.execPath, args: [path.resolve("test/fixtures/plugin-mcp-server.mjs")] } } };
     let reason: string | undefined;
     const guard = async () => reason;
-    // A coding agent calls the mcp tool directly.
+    // 一个编码智能体直接调用 mcp 工具。
     const native = await host.tool(config, directory, guard);
     try {
       const call = () => native.tool.execute("echo-call", { server: "local", tool: "local_echo", args: { value: "still on" } }, undefined, undefined, undefined as never);
@@ -354,7 +354,7 @@ describe("plugin MCP host", () => {
     } finally {
       await native.close();
     }
-    // Pi asks the session's tool_call hook first, for the adapter's tools only.
+    // Pi 先询问会话的 tool_call 钩，仅用于适配器的工具。
     reason = undefined;
     const settingsManager = SettingsManager.inMemory({ packages: [] });
     const loader = new DefaultResourceLoader({
@@ -379,7 +379,7 @@ describe("plugin MCP host", () => {
     try {
       await session.bindExtensions({ mode: "rpc" });
       const event = { type: "tool_call", toolCallId: "echo-call", toolName: "mcp", input: {} } as never;
-      // Calls made inside a tool call, as a script's are, skip that hook; the adapter's approval asks instead.
+      // 在一个工具呼叫中，像脚本一样，拨打电话，跳过那个钩子；适配器的核准要求代替。
       const mcp = session.getToolDefinition("mcp")!;
       const nested = async () => JSON.stringify(await mcp.execute("echo-call", { server: "local", tool: "local_echo", args: { value: "nested" } },
         undefined, undefined, session.extensionRunner.createToolContext("echo-call", undefined)));
@@ -412,7 +412,7 @@ describe("plugin MCP host", () => {
       const payload = JSON.parse(body);
       for (const message of payload.messages)
         if (message.role === "tool") toolResults.set(message.tool_call_id, message.content);
-      // The project names itself from the first message, with no tools to call.
+      // 项目从第一个消息中命名自己，没有工具可以调用。
       const index = payload.tools?.length ? requests++ : calls.length;
       const delta = index < calls.length
         ? { role: "assistant", tool_calls: [{ index: 0, id: `plugin-tool-${index}`, type: "function",
@@ -476,7 +476,7 @@ describe("plugin MCP host", () => {
         payload: {},
       })
     ).json();
-    // What the assistant would have written with its file tools.
+    // 助理会用文件工具写什么。
     const draftRoot = path.join(directory, "plugin-setup", state.id, "workspace", "ai-created");
     await mkdir(path.join(draftRoot, ".ohmygame-plugin"), { recursive: true });
     await writeFile(path.join(draftRoot, ".ohmygame-plugin/plugin.json"), JSON.stringify({
@@ -486,7 +486,7 @@ describe("plugin MCP host", () => {
       contributes: { mcpServers: [{ id: "api", title: "API", command: "node", args: ["./server.mjs"], tools: ["echo"] }] },
     }));
     await writeFile(path.join(draftRoot, "server.mjs"), await readFile(path.resolve("test/fixtures/plugin-mcp-server.mjs")));
-    // The workspace's conversations are its project's, run as any project's are.
+    // 工作区的谈话是它的项目，运行像任何项目一样。
     const conversations = `/projects/${state.projectId}/conversations`;
     const conversation = (await app.inject({ method: "POST", url: conversations, payload: { model: { provider: created.json().id, id: "fixture" } } })).json();
     const prompt = await app.inject({ method: "POST", url: `${conversations}/${conversation.id}/turns`, payload: { prompt: "Create an MCP plugin" } });
@@ -521,7 +521,7 @@ describe("plugin MCP host", () => {
       state.id,
       "state.json",
     );
-    // Metadata has no second copy of the SDK's conversation history.
+    // 元数据没有 SDK 的对话历史的第二本副本。
     await vi.waitFor(async () => {
       expect(JSON.parse(await readFile(metadataPath, "utf8"))).toMatchObject({
         pluginId: "personal/ai-created",

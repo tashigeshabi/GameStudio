@@ -7,7 +7,7 @@
   - changed-files:
       - any-glob-to-any-file:
           - "src/**/{canvas*,asset-canvas*,asset-library*,asset-metadata*}.{ts,tsx}"
-          - "src/renderer/{asset-browser,library,library-filters,library-asset-picker}.{ts,tsx}"
+          - "src/renderer/**/{asset-browser,library,library-filters,library-asset-picker}.{ts,tsx}"
           - "docs/canvas-agent.md"
 
 "area: models":
@@ -24,9 +24,9 @@
 "area: desktop":
   - changed-files:
       - any-glob-to-any-file:
-          - "src/desktop/{bootstrap,main,preload,daemon-process,window,updater,oauth,system-proxy,file-clipboard}.*"
-          - "src/shared/desktop-update.ts"
-          - "src/renderer/{desktop-window-frame,window-drag-region,use-desktop-update}.{ts,tsx}"
+          - "src/desktop/**/{bootstrap,main,preload,daemon-process,window,updater,oauth,system-proxy,file-clipboard}.*"
+          - "src/shared/types/desktop-update.ts"
+          - "src/renderer/**/{desktop-window-frame,window-drag-region,use-desktop-update}.{ts,tsx}"
           - "scripts/*desktop*"
           - "scripts/build-*-icon.*"
           - ".github/workflows/release-desktop.yml"
@@ -37,7 +37,7 @@
       - any-glob-to-any-file:
           - "src/daemon/publish/**"
           - "src/**/{publish*,pending-publish}.{ts,tsx}"
-          - "src/renderer/games.tsx"
+          - "src/renderer/components/games.tsx"
 
 "area: plugins":
   - changed-files:
@@ -51,5 +51,5 @@
   - changed-files:
       - any-glob-to-any-file:
           - "src/renderer/i18n/**"
-          - "src/renderer/{app-sidebar,home,game-studio-home,project-*,settings-page,appearance*,theme*,routes,icons}.{ts,tsx}"
+          - "src/renderer/**/{app-sidebar,home,game-studio-home,project-*,settings-page,appearance*,theme*,routes,icons}.{ts,tsx}"
           - "docs/i18n.md"

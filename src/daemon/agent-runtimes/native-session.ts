@@ -10,26 +10,24 @@ import type {
   NativeActivity,
   QuestionnaireInput,
   QuestionnaireResult,
-} from "../../shared/contracts.js";
+} from "../../shared/contracts/contracts.js";
 import type {
   AgentRuntimeId,
   ApprovalDecision,
   ApprovalRequestDetails,
-} from "../../shared/agent-runtimes.js";
-import { CHECKPOINT_ENTRY, recordCheckpoint } from "../checkpoint-extension.js";
-import type { CodingSession, CodingSessionEvent, DeliverQuestionnaireAnswers, NativeRetryDetails, SkillCatalogItem } from "../agent.js";
+} from "../../shared/agent/agent-runtimes.js";
+import { CHECKPOINT_ENTRY, recordCheckpoint } from "../modules/history/checkpoint-extension.js";
+import type { CodingSession, CodingSessionEvent, DeliverQuestionnaireAnswers, NativeRetryDetails, SkillCatalogItem } from "../modules/agent/agent.js";
 import { handoffSummary } from "./handoff.js";
 import { invokedSkills } from "./skills.js";
 import type { ProjectSkill } from "./project-skills.js";
 import { AGENT_TURN_ENTRY, NATIVE_API } from "./replay.js";
 import { PROPOSED_PLAN_TOOL } from "./driver-context.js";
 
-/** The custom entry that records which native session a conversation's branch continues. */
+/** 记录对话分支的本地会话的自定义条目继续。 */
 export const NATIVE_SESSION_ENTRY = "ohmygame-native-session";
 /**
- * Tokens a coding agent spent, stored apart from its messages: a stored
- * message carries the latest request's usage for the context meter, so
- * adding those up would count requests again or miss them.
+ * 存储在消息之外的编码智能体器被花费：存储的邮件包含最新的请求用于上下文表，所以加起来会再次计数请求或错过请求。
  */
 export const NATIVE_USAGE_ENTRY = "ohmygame-native-usage";
 
@@ -37,7 +35,7 @@ export interface StoredNativeUsage extends NativeUsage {
   version: 1;
   runtime: string;
   model: string;
-  /** Unix milliseconds. */
+  /** unix milliseconds。(原始内容存档于2019-09-27)。 */
   at: number;
 }
 
@@ -47,17 +45,17 @@ export interface StoredNativeSession {
   state: "active" | "ready" | "invalid";
   sessionId?: string;
   profileId?: string;
-  /** The person stopped the turn that ended here, and the next message has not said so yet. */
+  /** 此人阻止了这里结束的轮次，而下一条信息还没有说出来。 */
   interrupted?: true;
-  /** First user message whose delivery has not been confirmed. */
+  /** 发送未确认的第一个用户信息。 */
   pendingUserMessageId?: string;
 }
 
-/** What the agent is told when it continues after the person stopped its turn. */
+/** 智能体在被制止后继续工作时被告知什么。 */
 const INTERRUPTED_NOTICE =
   "The user stopped the previous turn on purpose. A tool may have stopped partway, so check the affected files before relying on them, and do not resume the stopped work unless this message asks for it.";
 
-/** A native context was removed; the shared session must rebuild it from the current branch. */
+/** 本地背景被删除；共享会话必须从当前分支重建。 */
 export class NativeSessionExpiredError extends Error {}
 
 export interface PromptImage {
@@ -69,30 +67,29 @@ export interface PromptImage {
 export interface NativeTurnInput {
   text: string;
   images: PromptImage[];
-  /** Planning turns may read but not change the workspace. */
+  /** 规划轮次可以读取，但不能改变工作区。 */
   readOnly: boolean;
-  /** The Skills the person named with `$name`; each agent loads them its own way. */
+  /** 使用 `$name` 命名的人的技巧；每个智能体都以自己的方式加载。 */
   skills?: string[];
-  /** Named Skills from the project's own folders, which the agent loaded itself. */
+  /** 从项目本身的目录中命名技能，智能体自己加载了。 */
   projectSkills?: ProjectSkill[];
 }
 
-/** A tool result in the shape OhMyGame's own tools return, so artifacts and images show the same way. */
+/** 一个工具使形状 OhMyGame 自己的工具返回，所以文物和图像也以同样的方式表现出来。 */
 export interface NativeToolResult {
   content: Array<
     | { type: "text"; text: string }
     | { type: "image"; data: string; mimeType: string }
   >;
   details?: unknown;
-  /** The result as data, matching the tool's output schema. */
+  /** 结果是数据，匹配工具的输出计划。 */
   structuredContent?: unknown;
 }
 
 export type NativeTurnOutcome =
   | { status: "completed" }
   /**
-   * `resumable` says the adapter confirmed the native session can take the
-   * next message without a history handoff.
+   * `resumable` 表示适配器确认本土会话可以不交历史就接下一条消息。
    */
   | { status: "aborted"; resumable?: boolean }
   | { status: "failed"; error: string; resumable?: boolean; inputAccepted?: false };
@@ -105,9 +102,7 @@ export interface NativeUsage {
 }
 
 /**
- * What a protocol adapter reports while a turn runs. Text and reasoning are
- * keyed by the adapter's own block ids; a tool call is announced with its
- * arguments, then started and finished by its call id.
+ * 协议适配器在轮次运行时报告什么。文本和推理由适配器自己的块 ID 键；工具调用会随其参数而宣布，然后由它的调用 ID 开始并完成。
  */
 export interface NativeTurnSink {
   limits?(limits: AgentUsageLimit[]): void;
@@ -119,25 +114,23 @@ export interface NativeTurnSink {
   toolStarted(callId: string): void;
   toolUpdate(callId: string, result: NativeToolResult): void;
   toolResult(callId: string, result: NativeToolResult, isError: boolean): void;
-  /** A plan the agent proposed in its own plan mode, which the conversation shows as the plan for the person to read. */
+  /** 经纪人以自己的计划模式提出的计划，谈话显示为人物阅读的计划。 */
   proposedPlan(callId: string, markdown: string): void;
   usage(
     usage: NativeUsage,
     contextWindow?: number,
     contextTokens?: number,
-    /** The turn's own measured figures, reported once the turn is over. */
+    /** 轮次时，自己测到的数字，一旦轮次就报告。 */
     turnFigures?: { tokensPerSecond?: number; cacheHitPercent?: number },
   ): void;
   /**
-   * Tokens spent since the last report, once for each request or turn, for
-   * the totals in Settings → Usage. `model` names a model other than the
-   * turn's, such as the one the agent reports it used.
+   * 自上次报告以来，在设置 ~ 使用中，每次请求或回合共花费了一次托肯。 `model` 指定了一个除轮次以外的模型，例如智能体报告使用的模型。
    */
   spent(usage: NativeUsage, model?: string): void;
-  /** Shows a terminal error while the adapter waits for the turn to settle. */
+  /** 显示终端错误，而适配器等待回合解决。 */
   error?(message: string): void;
   retryStart?(details: NativeRetryDetails): void;
-  /** The provider resumed streaming. Turn settlement handles any remaining retry. */
+  /** 提供者恢复流线，转过和解处理任何剩余重试。 */
   retryRecovered?(): void;
   compaction(
     phase: "start" | "end",
@@ -149,7 +142,7 @@ export interface NativeTurnSink {
     },
   ): void;
   nativeSession(sessionId: string): void;
-  /** Asks the person; `callId` names the tool call the request is about, when the agent says. */
+  /** 询问对象； `callId` 给调用请求的工具命名，当智能体说时。 */
   requestUserInput(
     input: QuestionnaireInput,
     options: { callId: string; signal: AbortSignal; allowAutomatic: boolean; deliver?: DeliverQuestionnaireAnswers },
@@ -160,9 +153,9 @@ export interface NativeTurnSink {
   ): Promise<ApprovalDecision>;
 }
 
-/** A protocol adapter: Claude Code stream-json, Codex app-server or OpenCode serve. */
+/** 一个协议适配器： Claude 代码流-json， Codex 应用服务器或 OpenCode 服务。 */
 export interface NativeDriver {
-  /** Runs one user message to the end of the native turn. */
+  /** 运行一个用户消息到本地回合的结束。 */
   runTurn(
     input: NativeTurnInput,
     sink: NativeTurnSink,
@@ -170,19 +163,17 @@ export interface NativeDriver {
   ): Promise<NativeTurnOutcome>;
   interrupt(): Promise<void>;
   /**
-   * Hears when the agent starts a turn by itself, such as when its background
-   * work ends; the handler says whether the conversation takes it, and then
-   * runs it with `runAgentTurn`.
+   * 听到智能体自己开始一个轮次，比如其背景工作结束的时候；处理者说对话是否接受，然后用 `runAgentTurn` 运行。
    */
   onAgentTurn?(handler: (() => boolean) | undefined): void;
   runAgentTurn?(readOnly: boolean, sink: NativeTurnSink, signal: AbortSignal): Promise<NativeTurnOutcome>;
-  /** Whether a turn the agent started is still waiting to be run; one a message's turn took over is not. */
+  /** 智能体启动的轮次是否仍在等待运行；消息的轮次是否被接收。 */
   agentTurnPending?(): boolean;
   hasBackgroundWork?(): boolean;
   nativeActivity?(): NativeActivity | undefined;
   answerNativeApproval?(requestId: string, decision: ApprovalDecision): boolean;
   cancelNativeTask?(id: string): Promise<void>;
-  /** Starts the agent ahead of its first turn, so that turn begins sooner. */
+  /** 开始智能体在它的第一回合之前，这样转动就更早开始。 */
   warm?(): Promise<void>;
   compact?(
     sink: NativeTurnSink,
@@ -195,17 +186,17 @@ export interface NativeDriver {
 export interface NativeSessionOptions {
   profileId?: string;
   runtime: AgentRuntimeId;
-  /** The model as the conversation names it: the runtime's own model ID. */
+  /** 以对话为名的模型：运行时自行的模型 ID。 */
   model: string;
   nativeReasoningLevel?: string;
   sessionManager: SessionManager;
-  /** Creates the adapter for the native session the branch continues, if any. */
+  /** 为本地会话创建适配器，如果有分支的话，该分支会继续。 */
   createDriver(
     resume: string | undefined,
     settings: { model: string; reasoningLevel?: string },
   ): NativeDriver;
   snapshotBeforeMessage?: () => Promise<string>;
-  /** Text that the next message must carry, such as a notice that files were restored. */
+  /** 下一消息必须携带的文本，例如文件被恢复的通知。 */
   turnNotice?: () => Promise<string | undefined>;
   requestUserInput: NativeTurnSink["requestUserInput"];
   requestApproval(
@@ -213,41 +204,38 @@ export interface NativeSessionOptions {
     toolCallId: string,
     signal?: AbortSignal,
   ): Promise<ApprovalDecision>;
-  /** OhMyGame tools offered to the agent, by the names Pi gives them. */
+  /** 按 Pi 分配的名称列出提供给智能体的 OhMyGame 工具。 */
   toolNames: readonly string[];
   setActiveTools?(names: readonly string[]): void;
   skills?: () => SkillCatalogItem[];
-  /** The project's own Skills in `skills`, which the agent loads itself. */
+  /** 该项目在 `skills` 中自有技能，智能体自行加载。 */
   projectSkills?: readonly ProjectSkill[];
-  /** The account's quota windows, whenever the CLI reports them. */
+  /** 账户的配额窗口，每当 CLI 报告它们。 */
   onLimits?(limits: AgentUsageLimit[]): void;
-  /** The account's quota windows as last reported by any conversation, or a check of the CLI. */
+  /** 账户的配额窗口，如任何谈话报告，或 CLI 的检查。 */
   accountLimits?(): AgentUsageLimit[] | undefined;
   dispose?(): void | Promise<void>;
-  /** Time allowed for a native interrupt before its process is stopped. */
+  /** 允许在停止原生中断之前有时间。 */
   cancellationTimeoutMs?: number;
-  /** How long a CLI may sit idle before it is stopped; the next message resumes its native session. */
+  /** CLI 在停止前可能闲置多长时间；下一个消息会恢复其原生会话。 */
   idleTimeoutMs?: number;
 }
 
 const IDLE_PROCESS_MS = 10 * 60_000;
 
 /**
- * A conversation run by a coding agent CLI. It keeps the conversation in the
- * same Pi session file as OhMyGame's own agent: every user message, answer
- * and tool result is stored as a Pi message, after the checkpoint taken for
- * it, so the conversation list, Undo, message edits and restarts work the
- * same. The CLI keeps its own context; the stored messages are a record and,
- * when the conversation moves to another agent, the source of a summary.
+ * 由编码智能体 CLI 运行的谈话。
+ * 它将对话保留在与 OhMyGame 自己的智能体文件相同的 Pi 会话文件中：每个用户消息，答案和工具结果都作为 Pi 消息存储，在为其取的检查点之后，所以对话列表，Undo，消息编辑和重启的工作相同。
+ * CLI 保持了自己的上下文；存储的信息是记录，当对话移动到另一个智能体时，即是摘要的来源。
  */
 interface NativeRun {
   controller: AbortController;
   done: Promise<void>;
-  /** Stopping one run is shared: cancelling a turn calls abort twice at once. */
+  /** 停止一次运行是共享的：一次两次取消一次回合呼叫中止。 */
   stopping?: Promise<void>;
-  /** The driver had to be closed because the run did not stop in time. */
+  /** 司机不得不关闭，因为跑车没有及时停止。 */
   forced?: boolean;
-  /** The run began with a turn the agent started by itself. */
+  /** 运行开始于智能体自己开始的轮次。 */
   agent?: true;
 }
 
@@ -267,15 +255,15 @@ export class NativeCodingSession implements CodingSession {
   #readOnly = false;
   #handoff: boolean;
   #nativeSessionId?: string;
-  /** The next message must say the turn before it was stopped. */
+  /** 下一则信息必须在停止前说轮次。 */
   #interrupted: boolean;
   #pendingUserMessageId?: string;
-  /** The adapter of a stopped turn was closed because it did not stop in time. */
+  /** 停止轮次的适配器因没有及时停止而关闭。 */
   #usage?: AgentContextUsage;
   #checkpointFailure?: { cause: unknown };
   #disposed = false;
   #idleTimer?: ReturnType<typeof setTimeout>;
-  /** An idle CLI still stopping; the next run waits so two processes never share a native session. */
+  /** 闲置的 CLI 仍然停止；下一轮运行等待，因此两个进程永远不会共享一个本地会话。 */
   #idleStop?: Promise<void>;
 
   constructor(private readonly options: NativeSessionOptions) {
@@ -294,8 +282,7 @@ export class NativeCodingSession implements CodingSession {
     this.#nativeSessionId = stored?.sessionId;
     this.#interrupted = stored?.interrupted === true;
     this.#pendingUserMessageId = stored?.pendingUserMessageId;
-    // A branch with messages and no native session of this agent was held by another agent, or by this one before
-    // an edit or a restore went back past where its session began.
+    // 由另一个智能体或这个智能体在编辑或恢复之前，拥有消息的分支和该智能体的本地会话都由它所持有，并且它已经从开始的会话中返回。
     this.#handoff = !stored && hasMessages(this.sessionManager.getBranch());
     this.#driver = this.#createDriver(stored?.sessionId);
   }
@@ -343,7 +330,7 @@ export class NativeCodingSession implements CodingSession {
     if (this.#disposed) throw new Error("The agent session was closed");
     const running = this.#running;
     if (running?.agent) {
-      // The agent began a turn by itself as this message was on its way: it comes after that turn.
+      // 智能体在这条消息即将到来时，自己开始轮次：它从那轮次之后就来了。
       await running.done;
       return this.prompt(prompt, options);
     }
@@ -382,12 +369,12 @@ export class NativeCodingSession implements CodingSession {
       this.#emit({ type: "agent_settled", aborted: controller.signal.aborted });
       this.#offerAgentTurn();
     }
-    // A failed snapshot stops the run before the agent sees the message, as it does for Pi.
+    // 失败的快照会像 Pi 一样在智能体看到消息之前停止运行。
     const failure = this.#checkpointFailure as { cause: unknown } | undefined;
     if (failure) throw failure.cause;
   }
 
-  /** A separate turn starts once the current run and its checkpoint cleanup are done. */
+  /** 一旦当前运行和检查站清理完成，则开始一个单独的轮次。 */
   #offerAgentTurn(): void {
     const driver = this.#pendingAgentDriver;
     if (!driver || this.#running || this.#disposed) return;
@@ -401,7 +388,7 @@ export class NativeCodingSession implements CodingSession {
     else start();
   }
 
-  /** A turn the agent started waits for the conversation, unless a message's turn already took it over. */
+  /** 智能体开始等待谈话，除非消息的转折已经接管了。 */
   #agentTurnWaiting(): boolean {
     const driver = this.#pendingAgentDriver;
     if (driver && driver.agentTurnPending?.() === false) this.#pendingAgentDriver = undefined;
@@ -427,7 +414,7 @@ export class NativeCodingSession implements CodingSession {
 
   async #runAgentTurn(signal: AbortSignal): Promise<void> {
     clearTimeout(this.#idleTimer);
-    // Where the turn begins on reload, since no message of the person's begins it.
+    // 轮次开始于重装，因为没有人的信息开始它。
     this.sessionManager.appendCustomEntry(AGENT_TURN_ENTRY, { version: 1 });
     this.#storeNativeState("active");
     const turn = new TurnRecorder(this, this.options.model);
@@ -444,7 +431,7 @@ export class NativeCodingSession implements CodingSession {
     this.#interrupted = outcome.status === "aborted";
     if (outcome.status === "completed" || this.#canContinueAfter(outcome)) this.#storeNativeState("ready");
     else await this.#resetContext();
-    // Messages sent while it ran waited for it, as they wait for a turn of the person's.
+    // 消息在它跑的时候发出，在等待它，等待一个人的转折。
     let next = outcome.status === "completed" ? this.#nextMessage() : undefined;
     if (outcome.status === "failed") {
       this.#followUps = [];
@@ -470,8 +457,7 @@ export class NativeCodingSession implements CodingSession {
   }
 
   async steer(prompt: string, images?: PromptImage[]): Promise<void> {
-    // A CLI can write independently of the daemon. Delivering steering while it
-    // runs cannot provide a stable pre-message snapshot, so admit it next turn.
+    // CLI 可以独立于守护进程独立写入。运行时提供方向盘不能提供稳定的预告快照，所以承认它下个轮次。
     this.#steering.push({ text: prompt, images: images ?? [] });
   }
 
@@ -513,8 +499,7 @@ export class NativeCodingSession implements CodingSession {
       throw new Error(
         "Wait for the agent to finish before compacting the session",
       );
-    // A context that has not received this chat yet (another agent or account
-    // held it) would compact to nothing and then be resumed as if it had.
+    // 还没有听到这种聊天的上下文（另一个智能体或账户持有）将收紧到一无所有，然后恢复到它似乎已经恢复。
     if (this.#handoff)
       throw new Error(
         "Send a message first so this agent has the conversation, then compact it",
@@ -556,7 +541,7 @@ export class NativeCodingSession implements CodingSession {
   }
 
   getContextUsage(): AgentContextUsage | undefined {
-    // Quota windows belong to the account, not this conversation.
+    // 配额窗口属于账户，而不是这个对话。
     const limits = this.options.accountLimits?.();
     if (!limits?.length) return this.#usage;
     return {
@@ -585,7 +570,7 @@ export class NativeCodingSession implements CodingSession {
     } else {
       this.sessionManager.branch(targetId);
     }
-    // Even an unchanged native ID may contain turns removed by this rewind.
+    // 即使一个不变的原生 ID 也可能含有被这个倒影所移除的轮次。
     await this.#resetContext();
     this.messages.splice(
       0,
@@ -633,13 +618,13 @@ export class NativeCodingSession implements CodingSession {
     clearTimeout(this.#idleTimer);
     this.#running?.controller.abort();
     this.#listeners.clear();
-    // Keep generated config/Skills until the process has actually stopped.
+    // 保留生成的 config/Skills，直到进程实际停止。
     return Promise.all([this.#idleStop, this.#driver.dispose()])
       .finally(() => this.options.dispose?.())
       .then(() => {}, () => {});
   }
 
-  /** Records the usage the agent reported for its context. */
+  /** 记录智能体报告的内容使用情况。 */
   reportUsage(
     tokens: number | undefined,
     contextWindow: number | undefined,
@@ -734,8 +719,7 @@ export class NativeCodingSession implements CodingSession {
     const skills = named.filter((name) => !project.has(name));
     const projectSkills = named.flatMap((name) => project.get(name) ?? []);
     const asked = { ...(skills.length ? { skills } : {}), ...(projectSkills.length ? { projectSkills } : {}) };
-    // A crash or interrupted write must never leave an earlier ready marker
-    // claiming that this native context still matches the branch.
+    // 崩溃或中断的写作绝不应留下一个更早的即时标记，声称这个本地背景仍然与分支匹配。
     this.#storeNativeState("active");
     const turn = new TurnRecorder(this, this.options.model);
     let outcome: NativeTurnOutcome;
@@ -785,8 +769,7 @@ export class NativeCodingSession implements CodingSession {
   }
 
   /**
-   * An adapter may retain context after a stop or failure only when it knows
-   * the session can take another turn. A forced stop still invalidates it.
+   * 适配器只有在知道会话可以进行另一轮时才能在停机或故障后保留上下文。强制停机仍然会使其失效。
    */
   #canContinueAfter(outcome: NativeTurnOutcome): boolean {
     return (
@@ -809,10 +792,7 @@ export class NativeCodingSession implements CodingSession {
   }
 
   /**
-   * Stops a CLI no message has used for a while. Its replacement starts only
-   * with the next message and resumes the same native session, which is
-   * valid here: a turn that failed, or that did not report its end when
-   * stopped, has already reset the context.
+   * 停止 CLI 消息已有一段时间没有使用。它的替换仅从下一个消息开始，并恢复同一本地会话，此会话在此有效：轮次失败，或者在停止时没有报告其结束，已经重设上下文。
    */
   #stopIdleProcess(): void {
     if (this.#running || this.#disposed) return;
@@ -825,7 +805,7 @@ export class NativeCodingSession implements CodingSession {
     this.#idleStop = Promise.resolve(idle.dispose()).catch(() => {});
   }
 
-  /** Cancels the idle stop and returns a stop still in progress, if any; awaiting nothing keeps the snapshot synchronous. */
+  /** 取消闲置的停留，返回一个仍在运行的停留，如果有的话；等待什么也保持快照同步。 */
   #takeIdleStop(): Promise<void> | undefined {
     clearTimeout(this.#idleTimer);
     const stopping = this.#idleStop;
@@ -864,7 +844,7 @@ export class NativeCodingSession implements CodingSession {
     this.#usage = undefined;
   }
 
-  /** Stores a user message after the checkpoint taken for it, as Pi does. False when the snapshot failed. */
+  /** 在检查点后存储用户消息，如 Pi 那样。当快照失败时会错误。 */
   async #storeUserMessage(
     text: string,
     images: PromptImage[],
@@ -890,7 +870,7 @@ export class NativeCodingSession implements CodingSession {
         return false;
       }
     }
-    // As in Pi, the message ends before it is stored: OhMyGame finds the message's checkpoint among the entries before it.
+    // 如 Pi 中，消息在存储前结束： OhMyGame 在它面前的条目中找到消息的检查点。
     this.#emit({ type: "message_end", message } as AgentSessionEvent);
     this.storeMessage(message);
     return true;
@@ -901,7 +881,7 @@ export class NativeCodingSession implements CodingSession {
       try {
         listener(event);
       } catch {
-        /* A listener's failure is its own. */
+        /* 听者失其自性。 */
       }
     }
   }
@@ -915,18 +895,16 @@ interface ToolState {
 }
 
 /**
- * Turns what an adapter reports into Pi's events and messages. An assistant
- * message collects text, reasoning and tool calls until a tool runs or the
- * turn ends; each tool result is its own message, as in a Pi session.
+ * 将适配器报告的内容转换为 Pi 的事件和消息。一个助理消息收集文本、推理和工具呼叫，直到工具运行或轮次结束；每个工具结果都是自己的消息，就像 Pi 会话一样。
  */
 class TurnRecorder {
   #retrying = false;
   #assistant?: { message: AssistantRecord; blocks: Map<string, number> };
   #tools = new Map<string, ToolState>();
-  /** Cumulative text survives flushing an assistant before a tool starts. */
+  /** 累积文本在工具启动前冲洗助手时幸存下来。 */
   #blockText = new Map<string, string>();
   #usage: NativeUsage = { input: 0, output: 0, cacheRead: 0, cacheWrite: 0 };
-  /** The turn's measured figures, once the adapter reports them at its end. */
+  /** 轮次是测量到的数字，一旦适配器在它的结尾报告它们。 */
   #turnFigures?: { tokensPerSecond?: number; cacheHitPercent?: number };
 
   constructor(
@@ -1036,7 +1014,7 @@ class TurnRecorder {
     };
   }
 
-  /** Ends the assistant message in progress, as before a tool runs or a message is steered in. */
+  /** 结束正在处理的助理消息，如在工具运行或消息被引导之前。 */
   closeAssistant(
     stopReason: "stop" | "toolUse" | "aborted" | "error" = "toolUse",
     errorMessage?: string,
@@ -1064,9 +1042,7 @@ class TurnRecorder {
     }
     message.stopReason = stopReason;
     message.usage = usageRecord(this.#usage);
-    // The Codex turn's own figures, on the final message the turn leaves;
-    // its requests' spans cannot be measured, so the message keeps these
-    // instead. Other runtimes never set them.
+    // Codex 转动的自有数字，在最后的消息上，转动离开；它的请求的跨度无法测量，因此消息会保留这些。其他的运行时间从未设置它们。
     if (this.session.runtime === "codex-cli" && this.#turnFigures !== undefined) {
       const figures = this.#turnFigures;
       if (figures.tokensPerSecond !== undefined) message.responseTokensPerSecond = figures.tokensPerSecond;
@@ -1081,7 +1057,7 @@ class TurnRecorder {
   }
 
   finish(outcome: NativeTurnOutcome): void {
-    // Tools the agent never finished cannot be finished now.
+    // 智能体工具从未完成，现在无法完成。
     for (const [callId, tool] of this.#tools) {
       if (!tool.finished)
         this.#toolResult(
@@ -1101,8 +1077,7 @@ class TurnRecorder {
         );
     }
     if (outcome.status === "completed") {
-      // A native loop may finish after a denied tool without final text.
-      // Persist the terminal stop so reload does not invent an interruption.
+      // 本地循环可以在一个没有最终文本的被拒绝工具后完成。坚持终端停止，所以重新加载不会产生中断。
       if (!this.#assistant)
         this.#assistant = { message: this.#newMessage(), blocks: new Map() };
       this.closeAssistant("stop");
@@ -1186,8 +1161,7 @@ class TurnRecorder {
     const seen = this.#blockText.get(blockKey) ?? "";
     let index = this.#assistant?.blocks.get(blockKey);
     if (index === undefined) {
-      // A final full-text event can arrive after its message was flushed for
-      // a tool. Only an unseen suffix belongs in a new assistant segment.
+      // 消息被冲入工具后，最终的全文事件可以到达。只有未见的后缀属于新的助手区段。
       const unseen = text?.startsWith(seen) ? text.slice(seen.length) : text;
       if (!unseen) return;
       if (text !== undefined && !text.startsWith(seen))
@@ -1200,7 +1174,7 @@ class TurnRecorder {
     const block = current.message.content[index];
     if (block?.type === "text" || block?.type === "thinking") {
       const content = block.type === "text" ? block.text : block.thinking;
-      // Earlier portions may already be stored in a message before a tool.
+      // 较早的部分可能已经存储在工具之前的消息中。
       const prefixLength =
         (this.#blockText.get(blockKey)?.length ?? content.length) -
         content.length;
@@ -1318,9 +1292,9 @@ interface AssistantRecord {
   stopReason: string;
   errorMessage?: string;
   timestamp: number;
-  /** The turn's measured speed, when its adapter reports one at its end (Codex). */
+  /** 当适配器在它的结尾报告一个时，轮次的速度是测量的（Codex）。 */
   responseTokensPerSecond?: number;
-  /** The turn's token-weighted cache hit, when its adapter reports one (Codex). */
+  /** 当适配器报告一个（Codex）时，轮次的标志加权缓存命中。 */
   cacheHitPercent?: number;
 }
 
@@ -1343,8 +1317,7 @@ export function latestNativeSession(
 ): StoredNativeSession | undefined {
   for (let index = entries.length - 1; index >= 0; index--) {
     const entry = entries[index];
-    // Only a ready turn anchors resumable context. A later Pi/native
-    // message, compaction or model switch means that anchor is stale.
+    // 只有一个可制备的轮次锚定时上下文。后期的 Pi/native 消息、 紧凑或模型切换意味着锚定时。
     if (
       entry?.type === "message" ||
       entry?.type === "compaction" ||
@@ -1354,7 +1327,7 @@ export function latestNativeSession(
     if (entry?.type !== "custom" || entry.customType !== NATIVE_SESSION_ENTRY)
       continue;
     const data = entry.data as Partial<StoredNativeSession> | undefined;
-    // A later session of another agent means this agent's earlier one has not seen what came since.
+    // 另一智能体的后期会议意味着这位智能体的前期会议没有看到后来发生的事情。
     if (
       data?.version !== 2 ||
       data.state !== "ready" ||
@@ -1378,7 +1351,7 @@ export function latestNativeSession(
   return undefined;
 }
 
-/** Whether `work` settles within `timeout` milliseconds. */
+/** `work` 是否在 `timeout` 毫秒内和解。 */
 export async function bounded(
   work: Promise<unknown>,
   timeout: number,

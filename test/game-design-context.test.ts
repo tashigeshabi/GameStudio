@@ -4,11 +4,11 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createApp } from "../src/daemon/app.js";
-import { conversationItems } from "../src/daemon/agent.js";
-import { gameDesignReference } from "../src/daemon/game-design-context.js";
-import { writeCanvasDocument } from "../src/daemon/canvas-workspace.js";
-import { createCanvasDocument, canvasDocumentPath } from "../src/shared/canvas-document.js";
-import type { ProjectType } from "../src/shared/contracts.js";
+import { conversationItems } from "../src/daemon/modules/agent/agent.js";
+import { gameDesignReference } from "../src/daemon/modules/project/game-design-context.js";
+import { writeCanvasDocument } from "../src/daemon/modules/canvas/canvas-workspace.js";
+import { createCanvasDocument, canvasDocumentPath } from "../src/shared/canvas/canvas-document.js";
+import type { ProjectType } from "../src/shared/contracts/contracts.js";
 
 const apps: ReturnType<typeof createApp>[] = [];
 const directories: string[] = [];
@@ -78,7 +78,7 @@ describe("game design prompt context", () => {
     expect(prompt.mock.calls[1]![0]).toContain(second.revision);
     expect(prompt.mock.calls[1]![0]).not.toContain(first.revision);
 
-    // Boards carry their file's revision so the agent can tell an unchanged board from an edited one.
+    // 董事会携带他们文件的修订，以便智能体从编辑过的板上分辨一个不变的板。
     const index = JSON.parse(await readFile(path.join(project.workspacePath, "canvas", "index.json"), "utf8"));
     const boardFile = path.join(project.workspacePath, "canvas", "boards", `${index.boards[0].id}.json`);
     const boardRevision = (call: number) => /revision\\?":\\?"([0-9a-f]+)/.exec(prompt.mock.calls[call]![0].split("Boards: ")[1]!)![1];
@@ -88,7 +88,7 @@ describe("game design prompt context", () => {
     await app.inject({ method: "POST", url, payload: { prompt: "Check the board" } });
     await idle();
     expect(boardRevision(2)).not.toBe(boardRevision(1));
-    // Moving nodes is no reason to reread the board.
+    // 移动节点是重新阅读板子的理由。
     board.nodes.at(-1).position = { x: 900, y: 600 };
     await writeFile(boardFile, JSON.stringify(board, null, 1));
     await app.inject({ method: "POST", url, payload: { prompt: "Check it again" } });

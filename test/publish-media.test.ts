@@ -83,13 +83,13 @@ describe("publish media optimization", () => {
         await sharp(rotated).raw().toBuffer(),
       ),
     ).toBe(true);
-    // Fill bytes before a marker don't hide it.
+    // 在一个标记之前填上字节，不要隐藏它。
     const padded = Buffer.concat([rotated.subarray(0, 2), Buffer.from([0xff]), rotated.subarray(2)]);
     expect(stripPublishJpegMetadata(padded).includes(Buffer.from("Phone"))).toBe(false);
-    // Upright, nothing of the Exif block is left.
+    // 右侧，没有 Exif 块是留下的。
     const upright = await image.clone().jpeg().withExif({ IFD0: { Make: "Phone" } }).toBuffer();
     expect((await sharp(stripPublishJpegMetadata(upright)).metadata()).exif).toBeUndefined();
-    // Nothing to drop, or not a JPEG it can read: the same bytes.
+    // 没有任何东西可以掉下来，或者一个 JPEG 它可以读到：同样的字节。
     const plain = await image.clone().jpeg().toBuffer();
     expect(stripPublishJpegMetadata(plain)).toBe(plain);
     expect(stripPublishJpegMetadata(rotated.subarray(0, 40))).toEqual(rotated.subarray(0, 40));

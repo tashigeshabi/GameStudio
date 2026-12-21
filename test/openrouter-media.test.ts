@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { listOpenRouterImageModels, listOpenRouterVideoModels } from "../src/daemon/openrouter-media.js";
+import { listOpenRouterImageModels, listOpenRouterVideoModels } from "../src/daemon/providers/openrouter-media.js";
 
 const source = { baseUrl: "https://openrouter.ai/api/v1", apiKey: "sk-or", headers: {} };
 

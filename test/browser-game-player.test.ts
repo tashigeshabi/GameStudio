@@ -1,6 +1,6 @@
-import { previewPagePath } from "../src/shared/preview-page.js";
+import { previewPagePath } from "../src/shared/preview/preview-page.js";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { BrowserGamePlayers } from "../src/renderer/use-web-game-player.js";
+import { BrowserGamePlayers } from "../src/renderer/hooks/use-web-game-player.js";
 
 afterEach(() => {
   vi.unstubAllGlobals();

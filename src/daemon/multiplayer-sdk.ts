@@ -1,12 +1,12 @@
 import { readFile } from "node:fs/promises";
 
-/** The files setup writes to a game's src/ohmygame: the SDK, and helpers for built-in rules by adapterId. */
+/** 文件设置写给游戏的 src/ohmygame： SDK，以及 adapterId 对内置规则的帮助。 */
 export interface MultiplayerSdkResources {
   sdk: Record<string, string>;
   games: Record<string, Record<string, string>>;
 }
 
-/** Source development builds on demand; packaged apps carry these resources. */
+/** 源头开发以需求为基础；包装的应用软件携带这些资源。 */
 let pending: Promise<MultiplayerSdkResources> | undefined;
 export function multiplayerSdkResources(): Promise<MultiplayerSdkResources> {
   pending ??= import.meta.url.endsWith(".ts")

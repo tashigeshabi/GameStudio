@@ -6,12 +6,12 @@ import { afterEach, expect, it, vi } from "vitest";
 
 const get = vi.fn(async () => ({ mode: "sse" }));
 const update = vi.fn();
-vi.doMock(path.resolve("src/renderer/api.ts"), () => ({
+vi.doMock(path.resolve("src/renderer/api/api.ts"), () => ({
   getResponsesTransport: get,
   updateResponsesTransport: update,
 }));
 const { ProviderResponsesTransport } =
-  await import("../src/renderer/responses-transport-settings.js");
+  await import("../src/renderer/pages/settings/responses-transport-settings.js");
 let root: ReturnType<typeof createRoot>;
 let host: HTMLDivElement;
 afterEach(async () => {

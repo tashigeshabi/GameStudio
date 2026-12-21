@@ -1,14 +1,14 @@
 import { contextBridge, ipcRenderer, webFrame, webUtils } from "electron";
-import type { DesktopUpdateState } from "../shared/desktop-update.js";
-import type { ProjectFileEditor, ProjectFileOpenMode } from "../shared/contracts.js";
-import type { PlaytestWatchState } from "../shared/playtest.js";
-import type { DesktopClipboardFile } from "../shared/file-transfer.js";
-import type { GameRecordingState } from "../shared/game-recording.js";
-import type { WebGamePlayerRequest, WebGamePlayerState, WebGamePreviewLayout } from "../shared/web-game-player.js";
-import type { PreviewColorFilter } from "../shared/preview-filter.js";
-import type { BrowserCommand, BrowserMenuLabels, BrowserState, ProjectBrowser } from "../shared/browser.js";
-import type { DaemonRuntime, DesktopRuntimeState, ServiceDownloadResult } from "../shared/desktop-runtime.js";
-import type { AgentNotificationPermission, AgentNotificationPreferences, AgentNotificationTarget, AgentResultRead } from "../shared/agent-notifications.js";
+import type { DesktopUpdateState } from "../shared/types/desktop-update.js";
+import type { ProjectFileEditor, ProjectFileOpenMode } from "../shared/contracts/contracts.js";
+import type { PlaytestWatchState } from "../shared/preview/playtest.js";
+import type { DesktopClipboardFile } from "../shared/utils/file-transfer.js";
+import type { GameRecordingState } from "../shared/contracts/game-recording.js";
+import type { WebGamePlayerRequest, WebGamePlayerState, WebGamePreviewLayout } from "../shared/preview/web-game-player.js";
+import type { PreviewColorFilter } from "../shared/preview/preview-filter.js";
+import type { BrowserCommand, BrowserMenuLabels, BrowserState, ProjectBrowser } from "../shared/contracts/browser.js";
+import type { DaemonRuntime, DesktopRuntimeState, ServiceDownloadResult } from "../shared/contracts/desktop-runtime.js";
+import type { AgentNotificationPermission, AgentNotificationPreferences, AgentNotificationTarget, AgentResultRead } from "../shared/agent/agent-notifications.js";
 
 function desktopRuntime(): { daemonUrl: string; token: string } {
   const runtime = ipcRenderer.sendSync("ohmygame:desktop-runtime") as Partial<DaemonRuntime> | null;
@@ -33,7 +33,7 @@ if (process.isMainFrame) {
     }),
     setAppearance: (appearance: "system" | "light" | "dark") =>
       ipcRenderer.invoke("ohmygame:set-appearance", appearance) as Promise<void>,
-    // The window's zoom, shared with View › Zoom In and Zoom Out.
+    // 窗口的缩放，与 View QQ 分享缩放和缩放。
     zoom: Object.freeze({
       get: () => webFrame.getZoomFactor(),
       set: (factor: number) => {

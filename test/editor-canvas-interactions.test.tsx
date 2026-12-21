@@ -7,7 +7,7 @@ import {
   type ReactFlowInstance,
 } from "@xyflow/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import { EditorCanvas } from "../src/renderer/editor-canvas.js";
+import { EditorCanvas } from "../src/renderer/features/canvas/editor-canvas.js";
 
 let root: ReturnType<typeof createRoot>;
 let container: HTMLDivElement;
@@ -58,8 +58,7 @@ function Canvas({ id = "primary" }: { id?: string }) {
 
 beforeEach(async () => {
   vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
-  // Supply layout measurements; selection, node dragging and viewport events use
-  // the real React Flow implementation rather than mocked callbacks or props.
+  // 供给布局测量；选择，节点拖动和视图传送事件使用真实的 React 流执行，而不是嘲笑回调或道具。
   vi.spyOn(HTMLElement.prototype, "offsetWidth", "get").mockImplementation(
     function (this: HTMLElement) {
       return this.classList.contains("react-flow__node") ? 100 : 1000;
@@ -162,7 +161,7 @@ async function drag(target: Element, button = 0) {
     });
   }
   await pointer(target, "pointerup", 240, 230, button);
-  // D3 suppresses the click immediately following a drag until the next task.
+  // D3在拖动后立即压制点击，直到下一个任务。
   await act(async () => {
     await new Promise((resolve) => setTimeout(resolve, 0));
   });
@@ -301,7 +300,7 @@ it("leaves Space in node fields and controls available to their handlers", async
     { altKey: true },
   ]) {
     expect((await space(node, "keydown", init)).defaultPrevented).toBe(false);
-    // Release modifiers so React Flow's own multi-select hooks do not carry them forward.
+    // 释放修饰器，所以 React Flow自己的多选钩不会将其向前传。
     await space(window, "keyup", init);
   }
   await drag(node);

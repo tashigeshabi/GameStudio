@@ -4,29 +4,29 @@ import { act, isValidElement, type ReactElement } from "react";
 import { createRoot } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { Node } from "@xyflow/react";
-import type { EditorCanvas } from "../src/renderer/editor-canvas.js";
-import type { CanvasBoardStorage } from "../src/renderer/canvas-board-storage.js";
-import type { CanvasNodeDetails } from "../src/renderer/canvas-node-label.js";
-import type { CanvasDocuments } from "../src/renderer/canvas-document-node.js";
+import type { EditorCanvas } from "../src/renderer/features/canvas/editor-canvas.js";
+import type { CanvasBoardStorage } from "../src/renderer/features/canvas/canvas-board-storage.js";
+import type { CanvasNodeDetails } from "../src/renderer/features/canvas/canvas-node-label.js";
+import type { CanvasDocuments } from "../src/renderer/features/canvas/canvas-document-node.js";
 import type {
   AssetCanvasDocument,
   AssetCanvasNode,
   ProjectState,
   ToolJob,
-} from "../src/shared/contracts.js";
-import { mergeCanvasDocument, type CanvasSyncScope } from "../src/shared/canvas-workspace.js";
+} from "../src/shared/contracts/contracts.js";
+import { mergeCanvasDocument, type CanvasSyncScope } from "../src/shared/canvas/canvas-workspace.js";
 import {
   createAssetCanvasDocument,
   createAssetGenerationNode,
   isAssetCanvasDocument,
-} from "../src/shared/asset-canvas.js";
-import { MAX_ASSET_CANVAS_NODES } from "../src/shared/asset-canvas-schema.js";
+} from "../src/shared/canvas/asset-canvas.js";
+import { MAX_ASSET_CANVAS_NODES } from "../src/shared/canvas/asset-canvas-schema.js";
 
 type CanvasProps = Parameters<typeof EditorCanvas<Node>>[0];
 const captured = { props: undefined as CanvasProps | undefined };
 let canvasChanged: (scopes: CanvasSyncScope[]) => void;
-vi.doMock(path.resolve("src/renderer/editor-canvas.tsx"), async (original) => ({
-  ...(await original<typeof import("../src/renderer/editor-canvas.js")>()),
+vi.doMock(path.resolve("src/renderer/features/canvas/editor-canvas.tsx"), async (original) => ({
+  ...(await original<typeof import("../src/renderer/features/canvas/editor-canvas.js")>()),
   EditorCanvas: (props: CanvasProps) => {
     captured.props = props;
     return (
@@ -44,14 +44,14 @@ vi.doMock(path.resolve("src/renderer/editor-canvas.tsx"), async (original) => ({
   },
 }));
 vi.doMock(
-  path.resolve("src/renderer/model-selector.tsx"),
+  path.resolve("src/renderer/features/model/model-selector.tsx"),
   async (original) => ({
-    ...(await original<typeof import("../src/renderer/model-selector.js")>()),
+    ...(await original<typeof import("../src/renderer/features/model/model-selector.js")>()),
     useAgentModels: () => ({ models: [], status: "ready" }),
   }),
 );
-vi.doMock(path.resolve("src/renderer/api.ts"), async (original) => ({
-  ...(await original<typeof import("../src/renderer/api.js")>()),
+vi.doMock(path.resolve("src/renderer/api/api.ts"), async (original) => ({
+  ...(await original<typeof import("../src/renderer/api/api.js")>()),
   streamSnapshots: async (_path: string, _signal: AbortSignal, notify: typeof canvasChanged) => { canvasChanged = notify; },
   listImageModelCatalog: async () => ({ models: [], providers: [] }),
   listVideoModelCatalog: async () => ({ models: [], providers: [] }),
@@ -59,17 +59,17 @@ vi.doMock(path.resolve("src/renderer/api.ts"), async (original) => ({
   listModel3DOperations: async () => [],
 }));
 const generateText = vi.fn();
-vi.doMock(path.resolve("src/renderer/canvas-api.ts"), async (original) => ({
-  ...(await original<typeof import("../src/renderer/canvas-api.js")>()),
+vi.doMock(path.resolve("src/renderer/features/canvas/canvas-api.ts"), async (original) => ({
+  ...(await original<typeof import("../src/renderer/features/canvas/canvas-api.js")>()),
   generateCanvasText: generateText,
 }));
 
 const { CanvasBoardEditor } =
-  await import("../src/renderer/asset-canvas-workspace.js");
+  await import("../src/renderer/features/canvas/asset-canvas-workspace.js");
 const { CanvasTableStorage } =
-  await import("../src/renderer/canvas-table-storage.js");
+  await import("../src/renderer/features/canvas/canvas-table-storage.js");
 
-/** A board where every node is connected through edges, references, prompt sources, or Library resources. */
+/** 每一个节点通过边缘，引用，即时源，或库资源连接的板。 */
 function connectedBoard(): AssetCanvasDocument {
   const canvas = createAssetCanvasDocument();
   const image = createAssetGenerationNode("image", { x: 400, y: 0 });
@@ -223,7 +223,7 @@ const edgeList = () =>
 const lastSaved = () => save.mock.lastCall![0];
 const savedNode = (id: string) =>
   lastSaved().nodes.find((node) => node.id === id)!;
-/** Every Node ID a persisted node is wired to through a field that draws a connection. */
+/** 每个节点 ID 一个持续节点被连接到一个画一个连接的字段。 */
 function linkedNodeIds(node: AssetCanvasNode): string[] {
   const data = node.data as Record<string, unknown>;
   const links = [data.images, data.references]
@@ -236,7 +236,7 @@ function linkedNodeIds(node: AssetCanvasNode): string[] {
   );
 }
 
-/** Plays React Flow's side of a drag: it moves the grabbed nodes by their IDs and reports where they are. */
+/** 播放 React Flow 的侧拖动：它将抓获的节点移动到他们的 IDs，并报告它们的位置。 */
 async function drag(ids: string[], altKey: boolean) {
   const at = new Map(ids.map((id) => [id, { ...flowNode(id).position }]));
   const dragged = (dragging: boolean) =>
@@ -264,7 +264,7 @@ async function drag(ids: string[], altKey: boolean) {
           at.set(id, { x: position.x + x, y: position.y + y });
         report(true);
       }),
-    // The final moves and the stop come from one mouseup.
+    // 最后的动作和停机口来自一个鼠标。
     drop: () =>
       act(async () => {
         report(false);
@@ -276,7 +276,7 @@ async function drag(ids: string[], altKey: boolean) {
       }),
   };
 }
-/** React Flow's Delete key: it removes the selected nodes and the selected edges. */
+/** React Flow's Delete key：它删除了选定的节点和选定的边缘。 */
 async function pressDelete() {
   const nodes = captured.props!.nodes.filter((node) => node.selected);
   const edges = captured.props!.edges!.filter((edge) => edge.selected);
@@ -324,7 +324,7 @@ it("drags out an unconnected copy while the original and its connections never m
     expect(flowNode("image").position).toEqual({ x: 400, y: 0 });
     expect(edgeList()).toEqual(before);
   }
-  // Saving mid-drag is safe: the board already holds the untouched original and the unconnected copy.
+  // 保存中拖网是安全的：棋盘已经持有未触动的原件和未连接的副本。
   await settle();
   expect(savedNode("image")).toEqual(original("image"));
   expect(linkedNodeIds(savedNode(copy!.id))).toEqual([]);
@@ -345,7 +345,7 @@ it("drags out an unconnected copy while the original and its connections never m
   await settle();
   expect(isAssetCanvasDocument(lastSaved())).toBe(true);
   expect(savedNode("image")).toEqual(original("image"));
-  // Content, configuration, and Library resources survive; only the node connections are gone.
+  // 内容、配置和图书馆资源都幸存下来；只有节点连接已经消失。
   const {
     promptSource: _promptSource,
     images: _images,
@@ -398,7 +398,7 @@ it("copies a connected selection without connecting the copies to each other or 
   expect(savedNode(copyOf.get("video")!).data).toMatchObject({
     prompt: "@Image1 runs past @Image2",
     references: [{ type: "library", assetId: "lib-frame" }],
-    // Aliases stay reserved, as when a reference is disconnected, so @Image1 can never silently point at a different image.
+    // 异名保留，如一个引用断开时，@ Image1 永远无法默默指向不同的图像。
     referenceMentions: {
       Image1: { type: "node", nodeId: "image" },
       Image2: { type: "library", assetId: "lib-frame" },
@@ -429,7 +429,7 @@ it("undoes and redoes an Option-drag as one step, and reloads the saved copy unc
   expect(edgeList()).toEqual(before);
   await settle();
   expect(lastSaved().nodes.map((node) => node.id)).toEqual(ORIGINAL_IDS);
-  // Nothing earlier to undo: the drag recorded exactly one step.
+  // 更早的一点也无法消除：拖动记录了整整一步。
   await shortcut("z");
   expect(nodeIds()).toEqual(ORIGINAL_IDS);
 
@@ -552,7 +552,7 @@ it("asks how many generations to run before Out of date runs a chain", async () 
 });
 
 describe("undo and redo pressed mid-drag", () => {
-  // An earlier edit with its own history step.
+  // 更早的编辑，。
   beforeEach(async () => {
     await act(async () =>
       captured.props!.onNodesChange!([
@@ -619,7 +619,7 @@ describe("a marquee selection", () => {
         })),
       ),
     );
-    // A marquee also selects every edge connected to the nodes it selects.
+    // marquee还选择了与其选择的节点相连的每一个边缘。
     await act(async () =>
       captured.props!.onEdgesChange!(
         edgeList().flatMap((edge) =>
@@ -655,7 +655,7 @@ describe("a marquee selection", () => {
 
   it("deletes only the held copies when Delete is pressed mid-drag", async () => {
     const before = edgeList();
-    // A stored edge Cmd-clicked into the selection along with the marquee.
+    // 与 Marquee 一起单击了选择的存储边 Cmd。
     await act(async () =>
       captured.props!.onEdgesChange!([
         { type: "select", id: "story-edge", selected: true },
@@ -671,7 +671,7 @@ describe("a marquee selection", () => {
     expect(edgeList()).toEqual(before);
     expect(panels()).toEqual([]);
     await settle();
-    // Deleting nodes normalizes absent text references to `[]`, so compare what each original holds.
+    // 删除节点时，将不引用 `[]` 的文本规范化，所以比较每个原文件的控件。
     for (const id of ORIGINAL_IDS)
       expect(savedNode(id)).toMatchObject(original(id));
     expect(lastSaved().edges).toEqual(connectedBoard().edges);

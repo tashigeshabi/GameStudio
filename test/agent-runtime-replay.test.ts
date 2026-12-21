@@ -5,8 +5,8 @@ import { createAssistantMessageEventStream, type AssistantMessage, type Message 
 import { normalizeContext } from "@earendil-works/pi-ai/utils/transcript";
 import { ModelRuntime, SessionManager } from "@earendil-works/pi-coding-agent";
 import { describe, expect, it, vi } from "vitest";
-import type { ThreadItem } from "../src/shared/contracts.js";
-import { createPiSession } from "../src/daemon/agent.js";
+import type { ThreadItem } from "../src/shared/contracts/contracts.js";
+import { createPiSession } from "../src/daemon/modules/agent/agent.js";
 import { codingAgentHandoff, createHistoryTool } from "../src/daemon/agent-runtimes/history.js";
 import { coalesceHandoffUsers, handoffCharacterBudget, historicalText, NATIVE_API, replayNativeMessages, replyReferenceKey } from "../src/daemon/agent-runtimes/replay.js";
 
@@ -336,7 +336,7 @@ describe("handoff and branch history", () => {
         expect(received).toHaveLength(early ? 2 : 3);
         const first = JSON.stringify(received[0]);
         expect(first).toContain("look it up before acting");
-        // Compaction can remove the first user message from Pi's input.
+        // 压缩可以从 Pi 的输入中删除第一个用户消息。
         if (fromLog) expect(first).toContain("Original request");
         else expect(first).not.toContain("Original request");
         expect(JSON.stringify(received)).not.toContain("must stay hidden");

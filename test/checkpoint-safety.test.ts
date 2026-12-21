@@ -19,7 +19,7 @@ import {
   CheckpointIncompleteError,
   CheckpointStore,
   checkpointDirectory,
-} from "../src/daemon/checkpoints.js";
+} from "../src/daemon/modules/history/checkpoints.js";
 import {
   DamagedObjectError,
   ObjectVerifier,
@@ -30,7 +30,7 @@ import {
   writeCommit,
   writeObject,
   writeTree,
-} from "../src/daemon/checkpoint-objects.js";
+} from "../src/daemon/modules/history/checkpoint-objects.js";
 
 const hooks = vi.hoisted(() => ({
   beforeStat: undefined as ((target: string) => Promise<void>) | undefined,
@@ -174,7 +174,7 @@ it.skipIf(process.platform === "win32")(
     const store = new CheckpointStore();
     const original = await store.snapshot(project);
     await writeFile(path.join(project.workspacePath, "src/a.ts"), "two");
-    // A snapshot reads its branch once it has gone through the workspace.
+    // 一张快照读取了它的分支，一旦它穿过工作区。
     hooks.beforeRead = async (target) => {
       if (!target.endsWith(path.join("refs", "heads", "checkpoints"))) return;
       hooks.beforeRead = undefined;
@@ -227,7 +227,7 @@ it.skipIf(process.platform === "win32")(
       await rename(path.join(project.workspacePath, "src"), outside);
       await symlink(outside, path.join(project.workspacePath, "src"));
     };
-    // Permission calculation for a restored, newly created file stats its temporary file.
+    // 恢复的文件的权限计算，新创建的文件将对其临时文件进行统计。
     await rm(file);
     await writeFile(
       path.join(project.workspacePath, "src/untouched.ts"),
@@ -239,7 +239,7 @@ it.skipIf(process.platform === "win32")(
     await expect(lstat(path.join(outside, "a.ts"))).rejects.toMatchObject({
       code: "ENOENT",
     });
-    // The unrelated removal cannot be rolled back through the moved directory.
+    // 无法通过移动目录将不相关的删除回滚。
     expect(await store.unfinished(project)).toBeDefined();
   },
 );
@@ -255,7 +255,7 @@ it.skipIf(process.platform === "win32")(
     const before = await store.snapshot(project);
     await writeFile(file, "two");
     const after = await store.snapshot(project);
-    // A snapshot reads its branch once it has gone through the workspace.
+    // 一张快照读取了它的分支，一旦它穿过工作区。
     hooks.beforeRead = async (target) => {
       if (!target.endsWith(path.join("refs", "heads", "checkpoints"))) return;
       hooks.beforeRead = undefined;
@@ -415,8 +415,7 @@ it("knows a blob it found whole again by its object file, also after a restart",
   const original = await new CheckpointStore().snapshot(project);
   const gitdir = checkpointDirectory(project);
   const oid = createHash("sha1").update("blob 3\0one").digest("hex");
-  // Both the file and its object have had time to settle. A snapshot notes the file, the next one the object it
-  // found whole, each in a store of its own as after a restart.
+  // 文件及其对象都有时间和解。一个快照记录了文件，即它发现的下一个全部对象，每个在自己商店里，和重启之后一样。
   vi.useFakeTimers({
     toFake: ["Date"],
     now:
@@ -427,7 +426,7 @@ it("knows a blob it found whole again by its object file, also after a restart",
   });
   for (let round = 0; round < 2; round += 1)
     expect(await new CheckpointStore().snapshot(project)).toBe(original);
-  // The snapshot that found the object whole recorded what its file looked like, and when the system started.
+  // 发现整个对象的快照记录了它的文件外观，以及系统开始时的情况。
   const { "src/a.ts": cached } = JSON.parse(
     await readFile(path.join(gitdir, "ohmygame-stat-cache.json"), "utf8"),
   ) as Record<string, { object: ObjectSignature }>;
@@ -439,20 +438,20 @@ it("knows a blob it found whole again by its object file, also after a restart",
   };
   expect(cached!.object).toEqual(await signature());
 
-  // While the file looks as recorded it is not read again, so a damage that left it looking so goes unseen.
+  // 档案看起来是记录的，但不会再读，所以，一个损坏，留下它看起来是看不见的。
   await writeFile(objectFile(project, oid), deflateSync("blob 3\0xxx"));
   const damaged = await signature();
   expect(
     await new ObjectVerifier().verified(gitdir, oid, "blob", damaged),
   ).toEqual({ signature: damaged });
-  // Once the system has started again, as after a power cut that could damage it so, it is read again.
+  // 一旦系统再次启动，就像在一次可能损坏它的断电之后，它会被再次读取。
   expect(
     await new ObjectVerifier().verified(gitdir, oid, "blob", {
       ...damaged,
       boot: damaged.boot - 60 * 60_000,
     }),
   ).toBeUndefined();
-  // So it is once it looks different, and the snapshot stores it again.
+  // 所以，它曾经是不同的，而快照又存储它。
   expect(
     await new ObjectVerifier().verified(gitdir, oid, "blob", cached!.object),
   ).toBeUndefined();
@@ -549,7 +548,7 @@ it("preserves generated history and caches while restoring creative state, inclu
     await store.read(project, original, ".godot/imported.bin"),
   ).toBeUndefined();
   const gitdir = checkpointDirectory(project);
-  // Simulate a checkpoint written before the exclusion policy was updated.
+  // 模拟在取消资格政策更新前所写的检查站。
   const root = await readTree(gitdir, await readCommitTree(gitdir, original));
   const blob = await writeObject(gitdir, "blob", Buffer.from("old history"));
   const canvas = await writeTree(gitdir, [
@@ -676,7 +675,7 @@ it.skipIf(process.platform === "win32")(
     const store = new CheckpointStore();
     const before = await store.snapshot(project);
     await writeFile(file, "two");
-    // A snapshot reads its branch once it has gone through the workspace.
+    // 一张快照读取了它的分支，一旦它穿过工作区。
     hooks.beforeRead = async (target) => {
       if (!target.endsWith(path.join("refs", "heads", "checkpoints"))) return;
       hooks.beforeRead = undefined;
@@ -696,8 +695,7 @@ it("failed recovery must retain the original unfinished recovery target", async 
   const file = path.join(project.workspacePath, "src/a.ts");
   const store = new CheckpointStore();
   const original = await store.snapshot(project);
-  // Emulate an interrupted restore: the workspace is partial and the marker
-  // still identifies the complete state that recovery must return to.
+  // 模拟中断的恢复：工作区是局部的，标记仍然识别恢复必须返回的完整状态。
   await writeFile(file, "partial");
   await writeFile(
     path.join(checkpointDirectory(project), "ohmygame-unfinished.json"),

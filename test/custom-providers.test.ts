@@ -3,16 +3,16 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { ModelRuntime, SessionManager } from "@earendil-works/pi-coding-agent";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { createPiSession } from "../src/daemon/agent.js";
+import { createPiSession } from "../src/daemon/modules/agent/agent.js";
 import { createApp } from "../src/daemon/app.js";
-import { ProviderModelSettingsStore } from "../src/daemon/provider-model-settings.js";
-import { customModelCatalog } from "../src/daemon/custom-model-capabilities.js";
-import { initialCustomThinkingLevelMap, invalidateCustomModelCapabilities, modelError } from "../src/renderer/custom-provider-models.js";
-import { AGENT_REASONING_LEVELS, type CustomProviderModel, type ProviderSummary } from "../src/shared/contracts.js";
-import { pluginModelProviderId } from "../src/daemon/plugin-model-providers.js";
-import { ProviderImages } from "../src/daemon/provider-images.js";
-import { ProviderVideos } from "../src/daemon/provider-videos.js";
-import { MeshyProvider } from "../src/daemon/meshy-provider.js";
+import { ProviderModelSettingsStore } from "../src/daemon/modules/model/provider-model-settings.js";
+import { customModelCatalog } from "../src/daemon/modules/model/custom-model-capabilities.js";
+import { initialCustomThinkingLevelMap, invalidateCustomModelCapabilities, modelError } from "../src/renderer/features/model/custom-provider-models.js";
+import { AGENT_REASONING_LEVELS, type CustomProviderModel, type ProviderSummary } from "../src/shared/contracts/contracts.js";
+import { pluginModelProviderId } from "../src/daemon/modules/plugin/plugin-model-providers.js";
+import { ProviderImages } from "../src/daemon/modules/model/provider-images.js";
+import { ProviderVideos } from "../src/daemon/modules/model/provider-videos.js";
+import { MeshyProvider } from "../src/daemon/providers/meshy-provider.js";
 import { generateOnCanvas } from "./canvas-generation.js";
 
 const directories: string[] = [];
@@ -28,7 +28,7 @@ const gateway = { name: "My gateway", baseUrl: "https://gateway.example/v1", api
 async function fixture(prompt = vi.fn(async () => {}), modelDiscoveryFetch?: typeof fetch, imageFetch?: typeof fetch) {
   const directory = await mkdtemp(path.join(tmpdir(), "ohmygame-custom-providers-"));
   directories.push(directory);
-  // Keep the catalog independent of a developer's installed and signed-in Codex.
+  // 保持目录独立于开发商安装并签名的 Codex。
   await writeFile(path.join(directory, "agent-runtimes.json"), JSON.stringify({ runtimes: { "codex-cli": { binaryPath: path.join(directory, "missing-codex") } } }));
   const runtime = await ModelRuntime.create({ authPath: path.join(directory, "auth.json"), modelsPath: path.join(directory, "models.json"), modelsStorePath: path.join(directory, "catalog.json"), allowModelNetwork: false });
   const abort = vi.fn(async () => {});
@@ -236,7 +236,7 @@ describe("custom providers", () => {
     const { directory, runtime, app } = await fixture();
     const id = "custom-legacy";
     const model = { ...firstModel, id: "gpt-6.1-sol", name: "GPT-6.1 Sol", reasoning: true };
-    // A provider created by the previous version, with no reasoning map on disk.
+    // 由上一个版本创建的提供者，磁盘上没有推理地图。
     const definition = { ...model, input: ["text"], supportsImages: undefined };
     const original = JSON.stringify({ providers: { [id]: { name: gateway.name, api: gateway.api, baseUrl: gateway.baseUrl, models: [definition] } } });
     await writeFile(path.join(directory, "models.json"), original);
@@ -644,7 +644,7 @@ describe("custom providers", () => {
 });
 
 describe("plugin model providers", () => {
-  /** Adds a plugin with a keyed provider that discovers models and a provider that needs no key. */
+  /** 添加一个插件，其中包含一个发现模型的按键提供者和一个不需要按键的提供者。 */
   async function addProviderPlugin(app: ReturnType<typeof createApp>, balance = false, editable = false, anthropic = false) {
     const source = await mkdtemp(path.join(tmpdir(), "ohmygame-plugin-provider-"));
     directories.push(source);
@@ -791,7 +791,7 @@ describe("plugin model providers", () => {
       name: "Acme hosted", configured: false, status: "not_configured", methods: [], capabilities: ["language"],
       plugin: { id: "acme/nim", name: "Acme NIM", baseUrl: "https://integrate.example/v1", keySetting: "apiKey", keyHint: "From the NIM console.", icon: expect.any(String) },
     });
-    // Its own icon, read from the package; a provider without one has none.
+    // 它自己的图标，从包读；没有一个的提供者没有。
     const icon = await app.inject({ method: "GET", url: `/plugin-providers/${hosted}/icon` });
     expect([icon.statusCode, icon.headers["content-type"]]).toEqual([200, "image/svg+xml"]);
     expect((await app.inject({ method: "GET", url: `/plugin-providers/${pluginModelProviderId("acme/nim", "open")}/icon` })).statusCode).toBe(404);
@@ -799,7 +799,7 @@ describe("plugin model providers", () => {
     expect(runtime.getProvider(hosted)).toBeUndefined();
     expect(runtime.getModels(open).map((model) => model.id)).toEqual(["open-model"]);
 
-    // A key like a shell command or a variable is still only a key.
+    // 像 shell 命令或变量这样的键仍然只是键。
     const saved = await app.inject({ method: "PUT", url: "/plugin-store/acme/nim/configuration", payload: { apiKey: "!nv$HOME" } });
     expect(saved.statusCode, saved.body).toBe(200);
     listed = await providers(app);
@@ -816,7 +816,7 @@ describe("plugin model providers", () => {
     expect(String(url)).toBe("https://integrate.example/v1/models");
     expect(new Headers(init?.headers).get("authorization")).toBe("Bearer !nv$HOME");
 
-    // The plugin's page sets it up, so Settings → Providers doesn't sign in, sign out or remove it.
+    // 插件的页面设置它，所以设置 → 提供者不签名，签名或删除。
     for (const [method, url] of [["DELETE", `/settings/models/providers/${hosted}`], ["DELETE", `/settings/models/providers/${hosted}/credential`]] as const)
       expect((await app.inject({ method, url })).statusCode, url).toBe(409);
     expect((await app.inject({ method: "POST", url: `/settings/models/providers/${hosted}/login`, payload: { method: "api_key" } })).statusCode).toBe(409);

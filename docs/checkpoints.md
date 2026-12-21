@@ -286,14 +286,14 @@ restoring files.
 
 ## Code and verification
 
-- Storage: `src/daemon/checkpoints.ts`, `src/daemon/checkpoint-objects.ts`.
-- Boundaries and persistence: `src/daemon/agent.ts`, `src/daemon/checkpoint-extension.ts`.
-- HTTP coordination and recovery: `src/daemon/project-writes.ts`,
-  `src/daemon/checkpoint-routes.ts`, `src/daemon/workspace-notice.ts`.
-- UI: `src/renderer/turn-changes.tsx`, `src/renderer/project-shell.tsx`,
-  `src/renderer/workspace-version.ts`, and `src/renderer/project-file-history.tsx`
+- Storage: `src/daemon/modules/history/checkpoints.ts`, `src/daemon/modules/history/checkpoint-objects.ts`.
+- Boundaries and persistence: `src/daemon/modules/agent/agent.ts`, `src/daemon/modules/history/checkpoint-extension.ts`.
+- HTTP coordination and recovery: `src/daemon/modules/project/project-writes.ts`,
+  `src/daemon/modules/history/checkpoint-routes.ts`, `src/daemon/modules/project/workspace-notice.ts`.
+- UI: `src/renderer/features/agent/turn-changes.tsx`, `src/renderer/pages/workspace/project-shell.tsx`,
+  `src/renderer/features/workspace/workspace-version.ts`, and `src/renderer/features/project/project-file-history.tsx`
   for clearing the file history, by hand and automatically;
-  `src/daemon/file-history-settings.ts` keeps the automatic choice.
+  `src/daemon/modules/history/file-history-settings.ts` keeps the automatic choice.
 - Tests: `test/checkpoints.test.ts`, `test/turn-checkpoints.test.ts`,
   `test/checkpoint-routes.test.ts`, `test/checkpoint-references.test.ts`,
   `test/preview-checkpoints.test.ts`, and the canvas storage suites.

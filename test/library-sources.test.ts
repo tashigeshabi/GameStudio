@@ -3,9 +3,9 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterEach, expect, it } from "vitest";
 import { createApp } from "../src/daemon/app.js";
-import type { LibrarySource, LibrarySourceResults } from "../src/shared/contracts.js";
-import { validatePluginManifest } from "../src/shared/plugin-manifest.js";
-import { libraryEmbedHosts } from "../src/shared/library-embeds.js";
+import type { LibrarySource, LibrarySourceResults } from "../src/shared/contracts/contracts.js";
+import { validatePluginManifest } from "../src/shared/plugins/plugin-manifest.js";
+import { libraryEmbedHosts } from "../src/shared/utils/library-embeds.js";
 
 const fixtures: { app: ReturnType<typeof createApp>; directories: string[] }[] = [];
 afterEach(async () => {
@@ -17,7 +17,7 @@ afterEach(async () => {
 
 const PNG = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jRZkAAAAASUVORK5CYII=";
 
-// Three shapes, two to a page. Fetching saves a PNG in the plugin's data folder.
+// 3个形状，2 到一页。获取会保存插件的数据目录中的 PNG。
 const SHAPES = `
 import { writeFile } from "node:fs/promises";
 import path from "node:path";
@@ -140,19 +140,19 @@ it("takes the sites a source may embed from the hosts its plugin connects to, on
 });
 
 it("offers the sources of the plugins on in the project", async () => {
-  // Adding it allowed what it asks for and turned it on in every project.
+  // 加上它就可以满足它的要求，并在每个项目中打开它。
   const { app } = await setup();
   const [one, two] = [await newProject(app), await newProject(app)];
   expect(await sources(app, one.id, "zh-CN")).toEqual([
     { id: "acme/shapes:shapes", plugin: "acme/shapes", pluginName: "形状", title: "形状库", description: "Simple shapes.", media: ["image", "audio"], cacheSeconds: 3600, collections: [{ id: "round", title: "Round" }, { id: "angular", title: "Angular" }], embedHosts: ["viewer.example"] },
   ]);
-  // A project may turn off a plugin that is on in every project.
+  // 一个项目可能关闭每个项目中正在运行的插件。
   const turn = (projectId: string, on: boolean) => app.inject({ method: "PUT", url: `/projects/${projectId}/plugins/acme/shapes`, payload: { on } });
   expect((await turn(two.id, false)).statusCode).toBe(204);
   expect(await sources(app, two.id)).toEqual([]);
   expect((await search(app, two.id, "")).statusCode).toBe(404);
 
-  // On in one project only, it is that project's source alone.
+  // 只有一个项目，它只是该项目的源头。
   expect((await app.inject({ method: "PUT", url: "/plugin-store/acme/shapes/every-project", payload: { on: false } })).statusCode).toBe(204);
   expect(await sources(app, one.id)).toEqual([]);
   expect((await turn(one.id, true)).statusCode).toBe(204);
@@ -203,16 +203,16 @@ it("keeps the credit a result showed when the source's download gives none, and 
   const shown = { author: "Ada", license: "CC BY 4.0", url: "https://shapes.example/bare-moon" };
   const bare = await add(app, project.id, "bare-moon", shown);
   expect(bare.statusCode, bare.body).toBe(201);
-  // Without either, there is no credit to keep.
+  // 没有两者，就没有任何可保持的信用。
   expect((await add(app, project.id, "bare-sun")).statusCode).toBe(201);
-  // What the download names comes first.
+  // 下载名称首先是什么？
   expect((await add(app, project.id, "square", shown)).statusCode).toBe(201);
   const lines = (await credits(project)).split("\n").filter((line) => line.startsWith("- "));
   expect(lines).toEqual([
     `- \`${bare.json<{ path: string }>().path}\`: bare-moon.png by Ada, CC BY 4.0, <https://shapes.example/bare-moon>`,
     expect.stringMatching(/square\.png by Acme, CC0, <https:\/\/shapes\.example\/square>$/),
   ]);
-  // A page that isn't https is refused.
+  // 拒绝一个不是https的页面。
   expect((await add(app, project.id, "bare-star", { url: "http://shapes.example/bare-star" })).statusCode).toBe(400);
 });
 
@@ -225,23 +225,23 @@ it("adds a result to the project with its credit, once", async () => {
   expect(name).toBe("circle.png");
   expect(copied).toMatch(/^\.ohmygame\/media\/imported\/circle.*\.png$/);
   expect(await readFile(path.join(project.workspacePath, copied))).toEqual(Buffer.from(PNG, "base64"));
-  // The project takes the file; the plugin's folder doesn't keep it.
+  // 项目取文件；插件的目录不保存。
   expect(await readdir(path.join(dataDirectory, "plugin-store", "data", "acme", "shapes"))).toEqual([]);
-  // Added again, it is the file it became, without a second download.
+  // 重新添加，是它成为的文件，没有第二次下载。
   const second = await add(app, project.id, "circle");
   expect(second.statusCode, second.body).toBe(201);
   expect(second.json<{ path: string }>().path).toBe(copied);
   expect(await credits(project)).toContain(`- \`${copied}\`: circle.png by Acme, CC0, <https://shapes.example/circle>\n`);
   expect((await credits(project)).match(/circle\.png by/g)).toHaveLength(1);
 
-  // Adds run one at a time, so a source that reuses a file name loses nothing.
+  // 添加一次运行一个，所以一个重用文件名的源会失去任何东西。
   const both = await Promise.all([add(app, project.id, "same-a"), add(app, project.id, "same-b")]);
   expect(both.map((response) => response.statusCode)).toEqual([201, 201]);
   expect(both.map((response) => response.json<{ name: string }>().name)).toEqual(["same-a.png", "same-b.png"]);
 
   expect((await add(app, "missing", "circle")).statusCode).toBe(404);
 
-  // A CREDITS.md that links elsewhere is left alone, and so is what it links to.
+  // 连接到其他地方的 CREDITS.md 被单独抛下，它链接的内容也一样。
   const linked = await newProject(app);
   const outside = path.join(dataDirectory, "outside.md");
   await writeFile(outside, "kept\n");

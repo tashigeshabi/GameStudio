@@ -2,7 +2,7 @@ import { mkdtemp, readFile, stat } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { ModelEndpointSettingsStore } from "../src/daemon/model-endpoint-settings.js";
+import { ModelEndpointSettingsStore } from "../src/daemon/modules/model/model-endpoint-settings.js";
 
 describe("model endpoint settings", () => {
   it("uses the official endpoint until a custom endpoint is saved", async () => {

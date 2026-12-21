@@ -4,12 +4,12 @@ import { compileGame, defineGame, type GameAdapter } from "@ohmygame/server";
 export const STONES = 21;
 export interface StonesState {
   remaining: number;
-  /** Who took stones last; once the pile is empty, the winner. */
+  /** 谁取石为最后；一旦堆空，胜者。 */
   lastTaker: string;
   [key: string]: unknown;
 }
 
-/** A take-away race: players take one to three stones in turn, and whoever takes the last wins. */
+/** 外出赛：玩家按次取1-3石，谁夺得最后的胜利。 */
 export const stonesRules = defineGame({
   players: { min: 2, max: 32 },
   setup: (): StonesState => ({ remaining: STONES, lastTaker: "" }),

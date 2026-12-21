@@ -1,3 +1,5 @@
+import { renderBrandHtml } from "../scripts/brand-html.js";
+import { appName } from "../src/shared/config/index.js";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
@@ -62,7 +64,7 @@ vi.mock("electron", () => ({
 }));
 
 import { createDesktopWindow, isValidPlaytestViewport } from "../src/desktop/window.js";
-import { gameSignInIssuer } from "../src/desktop/game-sign-in.js";
+import { gameSignInIssuer } from "../src/desktop/windows/game-sign-in.js";
 
 beforeEach(() => {
   electron.windows.length = 0;
@@ -107,9 +109,9 @@ describe("desktop window", () => {
   });
 
   it("names the main window after the app through the renderer page's title", async () => {
-    // The window sets no title of its own, so Electron shows this one in the taskbar and window switcher.
+    // 窗口没有设置自己的标题，因此 Electron 在任务栏和窗口切换器中显示这个标题。
     const html = await readFile(path.resolve(import.meta.dirname, "../index.html"), "utf8");
-    expect(html.match(/<title>([^<]*)<\/title>/)?.[1]).toBe("OhMyGame");
+    expect(renderBrandHtml(html).match(/<title>([^<]*)<\/title>/)?.[1]).toBe(appName.replaceAll("&", "&amp;"));
   });
 
   it("uses a native title bar to keep Playtest window controls outside the game on macOS", async () => {
@@ -268,7 +270,7 @@ describe("desktop window", () => {
       navigate(event);
       return event.preventDefault.mock.calls.length === 0;
     };
-    // A frame that has `from` loaded starts going to `start`, and the server sends it to `to`.
+    // 一个加载 `from` 的帧开始到 `start`，服务器发送到 `to`。
     const redirect = (from: string, start: string, to: string, frameTreeNodeId = 2) => {
       const frame = { url: from, frameTreeNodeId };
       window.handlers.get("did-start-navigation")!({ isMainFrame: false, isSameDocument: false, frame, url: start, preventDefault: vi.fn() });
@@ -278,9 +280,9 @@ describe("desktop window", () => {
     };
     const viewer = "https://sketchfab.com/models/abc/embed";
 
-    // Before it is named, a frame on that site goes where it likes, as other frames do.
+    // 在命名之前，该站点上的帧会像其他帧一样，往它喜欢的地方走。
     expect(go(viewer, "https://elsewhere.example/")).toBe(true);
-    // Only the window's own page names one, and only an https page.
+    // 仅窗口的自己的页面名称为 1，并且只有 https 页面。
     expect(() => allow({ senderFrame: { url: "http://127.0.0.1:43120/" } }, viewer)).toThrow();
     expect(() => allow({ senderFrame: window.webContents.mainFrame }, "http://sketchfab.com/")).toThrow();
     expect(() => allow({ senderFrame: window.webContents.mainFrame }, "https://user:pass@sketchfab.com/")).toThrow();
@@ -293,7 +295,7 @@ describe("desktop window", () => {
     expect(go("https://games.example/", "https://elsewhere.example/")).toBe(true);
     expect(go(viewer, "https://elsewhere.example/", true)).toBe(true);
 
-    // A server redirect is held to the same site, on a frame's first load too.
+    // 服务器的重定向被控制在同一站点，在一个帧的第一个负载。
     expect(redirect("about:blank", viewer, "https://sketchfab.com/models/abc/embed?autostart=1")).toBe(true);
     expect(redirect("about:blank", viewer, "https://phishing.example/sign-in")).toBe(false);
     expect(redirect(viewer, "https://sketchfab.com/outbound?to=x", "https://phishing.example/sign-in")).toBe(false);
@@ -352,7 +354,7 @@ describe("desktop window", () => {
     const signIn = "https://api.example/base/v1/game-auth/authorize?response_type=code&state=s";
     const allowed = window.onWindowOpen?.({ url: signIn, frameName: "ohmygame-sign-in" });
     expect(allowed).toMatchObject({ action: "allow", overrideBrowserWindowOptions: { parent: window, webPreferences: { sandbox: true, contextIsolation: true, nodeIntegration: false } } });
-    // The sign-in window is a plain web page: the app's preload never reaches it.
+    // 登录窗口为普通网页：app预装从未到达。
     expect((allowed?.overrideBrowserWindowOptions?.webPreferences as Record<string, unknown>).preload).toBeUndefined();
     for (const details of [
       { url: signIn, frameName: "other" },
@@ -363,14 +365,14 @@ describe("desktop window", () => {
     ])
       expect(window.onWindowOpen?.(details)).toEqual({ action: "deny" });
     expect(electron.openExternal).toHaveBeenCalledTimes(5);
-    // A locally published game signs in through OhMyGame's local test sign-in, on this computer only.
+    // 本地发布的游戏标志通过 OhMyGame 本地测试登录，仅使用于此计算机。
     expect(window.onWindowOpen?.({ url: "http://127.0.0.1:43139/v1/game-auth/authorize?state=s", frameName: "ohmygame-sign-in" })).toMatchObject({ action: "allow" });
     expect(window.onWindowOpen?.({ url: "http://127.0.0.1:43139/other", frameName: "ohmygame-sign-in" })).toEqual({ action: "deny" });
     expect(window.onWindowOpen?.({ url: "http://192.168.1.2:43139/v1/game-auth/authorize", frameName: "ohmygame-sign-in" })).toEqual({ action: "deny" });
     electron.openExternal.mockClear();
     electron.openExternal.mock.calls.length = 0;
 
-    // The child may pass through an identity provider over HTTPS, and opens no windows of its own.
+    // 儿童可通过身份提供者通过 HTTPS，不打开自己的窗口。
     const child = { handlers: new Map<string, (event: { preventDefault(): void }, url: string) => void>(), open: undefined as undefined | ((details: { url: string }) => unknown) };
     const childContents = {
       setWindowOpenHandler: (handler: (details: { url: string }) => unknown) => { child.open = handler; },

@@ -78,7 +78,7 @@ No generation or paid fallback happens during configuration.
 
 ## Extending the foundation
 
-The catalog and quota contracts in `src/shared/cloud-models.ts` mirror
+The catalog and quota contracts in `src/shared/media/cloud-models.ts` mirror
 `ohmygame-cloud/packages/contracts/src/cloud-models.ts`. Keep their changes in
 sync. Capabilities and quota units include language/image/video/3D and
 requests/tokens/images/models/credits. Quota responses contain only `personal`,

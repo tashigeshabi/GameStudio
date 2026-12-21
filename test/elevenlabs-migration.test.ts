@@ -2,27 +2,27 @@ import { cp, mkdtemp, mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { describe, expect, it, vi } from "vitest";
-import { CanvasStore } from "../src/daemon/canvas-workspace.js";
-import { ProjectManager } from "../src/daemon/projects.js";
-import { ToolRunner } from "../src/daemon/tools.js";
+import { CanvasStore } from "../src/daemon/modules/canvas/canvas-workspace.js";
+import { ProjectManager } from "../src/daemon/modules/project/project.service.js";
+import { ToolRunner } from "../src/daemon/services/tools.js";
 import {
   migratedAudioSelection,
   migratedMediaBoard,
   migratedMediaModel,
   mediaJobNotice,
-} from "../src/daemon/media-model-migration.js";
-import { createCanvasBoard } from "../src/shared/canvas-workspace.js";
-import { ELEVENLABS_RETIRED_RETRY } from "../src/shared/media-migration-errors.js";
-import type { AgentModelRef, RunToolRequest } from "../src/shared/contracts.js";
-import type { AudioKind } from "../src/shared/audio.js";
+} from "../src/daemon/modules/media/media-model-migration.js";
+import { createCanvasBoard } from "../src/shared/canvas/canvas-workspace.js";
+import { ELEVENLABS_RETIRED_RETRY } from "../src/shared/media/media-migration-errors.js";
+import type { AgentModelRef, RunToolRequest } from "../src/shared/contracts/contracts.js";
+import type { AudioKind } from "../src/shared/media/audio.js";
 
 import { ModelRuntime } from "@earendil-works/pi-coding-agent";
 import { createApp } from "../src/daemon/app.js";
-import { ELEVENLABS_MIGRATION_PACKAGES } from "../src/daemon/elevenlabs-migration-package.js";
-import { migrateElevenLabsSettings } from "../src/daemon/elevenlabs-settings-migration.js";
-import { PluginIndex } from "../src/daemon/plugin-index.js";
-import { capabilityGrants } from "../src/daemon/project-plugins.js";
-import { ELEVENLABS_RETIRED_PROVIDER } from "../src/shared/media-migration-errors.js";
+import { ELEVENLABS_MIGRATION_PACKAGES } from "../src/daemon/providers/elevenlabs/elevenlabs-migration-package.js";
+import { migrateElevenLabsSettings } from "../src/daemon/providers/elevenlabs/elevenlabs-settings-migration.js";
+import { PluginIndex } from "../src/daemon/modules/plugin/plugin-index.js";
+import { capabilityGrants } from "../src/daemon/modules/project/project-plugins.js";
+import { ELEVENLABS_RETIRED_PROVIDER } from "../src/shared/media/media-migration-errors.js";
 import { mp3Fixture } from "./audio-fixtures.js";
 import { generateOnCanvas } from "./canvas-generation.js";
 
@@ -678,7 +678,7 @@ describe("prepared ElevenLabs application ownership", () => {
           model: nativeRef,
           params: { voiceId: "voice-1" },
         });
-        // The canvas finds no audio model to run, so nothing starts.
+        // 画布找不到音频模型可以运行，所以没有开始。
         expect(result.response.statusCode).toBe(503);
         expect(request).not.toHaveBeenCalled();
         expect(await readFile(nativeFile, "utf8")).toBe(

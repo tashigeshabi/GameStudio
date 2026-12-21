@@ -1,0 +1,25 @@
+{
+  "name": "GameStudio",
+  "displayName": "GameStudio",
+  "description": "AI游戏开发工作室",
+  "company": "",
+  "copyright": "Copyright © 2026 GameStudio",
+
+  "logo": {
+    "source": "./assets/logo.svg"
+  },
+
+  "desktop": {
+    "userDataDirectory": "GameStudio",
+    "appId": "com.gamestudio.desktop",
+    "executableName": "GameStudio",
+    "installerName": "GameStudio"
+  },
+
+  "links": {
+    "website": "",
+    "documentation": "",
+    "feedback": "",
+    "privacyPolicy": ""
+  }
+}

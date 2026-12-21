@@ -3,11 +3,11 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createApp } from "../src/daemon/app.js";
-import { NetworkSettingsService } from "../src/daemon/network-settings.js";
+import { NetworkSettingsService } from "../src/daemon/services/network-settings.js";
 import {
   DEFAULT_NETWORK_SETTINGS,
   NETWORK_TEST_URL,
-} from "../src/shared/network-settings.js";
+} from "../src/shared/types/network-settings.js";
 
 const apps: ReturnType<typeof createApp>[] = [];
 const directories: string[] = [];

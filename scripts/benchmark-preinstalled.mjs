@@ -1,5 +1,4 @@
-// From each checkout, run this same script with node --conditions=ohmygame-source --import tsx.
-// The caller supplies a temporary data directory, reused on subsequent runs.
+// 从每次检查退出时，用节点 --conditions =ohmygame-source --import tsx运行这个相同的脚本。呼叫者提供临时数据目录，在后续运行时重复使用。
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
@@ -11,7 +10,7 @@ if (!profile || !prepared)
     "Expected a temporary profile path and a prepared plugin directory",
   );
 const moduleAt = (name) =>
-  pathToFileURL(path.resolve("src/daemon", name + ".ts")).href;
+  pathToFileURL(path.resolve("src/daemon/modules/plugin", name + ".ts")).href;
 const { PreinstalledPluginManager } = await import(
   moduleAt("preinstalled-plugins")
 );

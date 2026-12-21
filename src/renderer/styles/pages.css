@@ -70,7 +70,7 @@
   line-height: 16px;
 }
 
-/* Example cards in the Explore row: the card plays, Remix copies it into a project. */
+/* 探索行中的例子牌：牌局，Remix将其复制成一个项目。 */
 .home-explore-card {
   position: relative;
   display: grid;
@@ -144,7 +144,7 @@
   }
 }
 
-/* Plays an example's static build over Home. */
+/* 玩一个例子的静态建设超过家。 */
 .example-player-backdrop {
   position: fixed;
   inset: 0;

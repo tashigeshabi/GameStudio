@@ -4,17 +4,19 @@
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
-  /* Component values shared across these styles. Colours, type, radii and
-     shadows come from ui/tokens.css; see docs/design.md. */
+  /*
+   * 共享这些样式的组件值。颜色、 类型、 弧度和阴影来自 ui/tokens.css；见 docs/design.md.
+   */
   --scrollbar-thumb: rgb(255 255 255 / 8%);
   --scrollbar-thumb-hover: rgb(255 255 255 / 14%);
   --search-border: rgb(255 255 255 / 8%);
   --diff-added: #65c690;
   --diff-removed: #ef817d;
-  /* The chat column: one left line for messages, cards and the composer, and
-     the corner its bubble and composer share. */
+  /*
+   * 聊天栏：一首左行为消息，卡片和作曲，一角为它的泡泡和作曲分享。
+   */
   --chat-inset: var(--space-6);
-  /* between turns, where the speaker changes */
+  /* 交替之间，发言者改变 */
   --chat-turn-gap: 32px;
   --chat-radius: calc(var(--radius-lg) + var(--space-1) / 2);
   --composer-accent: var(--color-ink);
@@ -142,8 +144,9 @@ body {
   background: var(--color-stage);
 }
 
-/* The window's controls, over the content's top right corner: they take no
-   space, so each page's own top row reaches the window's edge. */
+/*
+ * 窗口的控制，在内容的右上角：它们没有占用空间，所以每个页面的自有顶排到达窗口的边缘。
+ */
 .desktop-window-controls {
   position: fixed;
   z-index: var(--z-window-controls);
@@ -198,14 +201,16 @@ body {
   min-height: 0 !important;
 }
 
-/* Windows: the page sheet's own top inset holds the window's controls, so the
-   page and its scrollbar begin below them instead of under them. */
+/*
+ * Windows：页面工作表的自上位内置器控制着窗口的控制，因此页面及其滚动条开始于它们下面而不是它们下面。
+ */
 .desktop-window-frame .page-sheet {
   padding-top: 32px;
 }
 
-/* Windows: each page reaches the window's top, so its top row drags the
-   window, stopping short of the controls. Project views drag by their top bar. */
+/*
+ * Windows：每个页面到达窗口的顶端，所以其顶端行拖动窗口，在控制器的短处停止。项目视图被其顶端栏拖动。
+ */
 .desktop-window-frame .page-sheet .window-drag-region,
 .desktop-window-frame .onboarding .window-drag-region,
 .desktop-window-frame .route-loading .window-drag-region {
@@ -237,20 +242,21 @@ body {
   app-region: no-drag;
 }
 
-/* The project's actions end the title bar, short of the window's controls. */
+/* 项目的动作结束了标题栏，短于窗口的控制。 */
 .desktop-window-frame .project-title-end {
   padding-right: calc(var(--window-controls-width) + 4px);
 }
 
-/* As tall as the project's title bar (project-frame.css), so its actions and
-   the window's controls share a row. */
+/*
+ * 与项目的标题栏（project-frame.css）一样高，因此它的动作和窗口的控制共享一行。
+ */
 .desktop-window-frame:has(.project-frame) .desktop-window-controls button {
   height: 42px;
 }
 
-/* The window's controls share a sheet's top corner: keep the sheet's own
-   surface behind them and start its header below, rather than lifting the
-   whole sheet off the window edge. Sheets render in a portal. */
+/*
+ * 窗口的控制器共享工作表的顶角：将工作表的表面放在后面，并开始于下面，而不是将整个工作表从窗口边缘上移开。工作表在传送门中渲染。
+ */
 :root:has(.desktop-window-frame) .ui-sheet {
   padding-top: 32px;
 }
@@ -261,7 +267,7 @@ body {
   background: transparent;
 }
 
-/* Page content still reads these; app-sidebar.css lays out the frame. */
+/* 页面内容仍然读这些； app-sidebar.css 则列出框架。 */
 .page-frame {
   --home-accent: var(--composer-accent);
   --home-accent-hover: var(--composer-accent-hover);

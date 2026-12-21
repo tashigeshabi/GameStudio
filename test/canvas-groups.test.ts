@@ -1,16 +1,16 @@
 import { describe, expect, it } from "vitest";
-import type { AssetCanvasNode } from "../src/shared/contracts.js";
+import type { AssetCanvasNode } from "../src/shared/contracts/contracts.js";
 import {
   createAssetCanvasDocument,
   isAssetCanvasDocument,
   validateAssetCanvasDocument,
-} from "../src/shared/asset-canvas.js";
-import { canvasNodeLayout } from "../src/shared/canvas-node-layout.js";
+} from "../src/shared/canvas/asset-canvas.js";
+import { canvasNodeLayout } from "../src/shared/canvas/canvas-node-layout.js";
 import {
   duplicateCanvasSelection,
   parseCanvasClipboard,
   createCanvasClipboard,
-} from "../src/renderer/asset-canvas-clipboard.js";
+} from "../src/renderer/features/canvas/asset-canvas-clipboard.js";
 import {
   clampCanvasGroupResize,
   canvasAbsolutePosition,
@@ -20,7 +20,7 @@ import {
   findCanvasFreeArea,
   orderedCanvasNodes,
   reparentCanvasNode,
-} from "../src/renderer/canvas-groups.js";
+} from "../src/renderer/features/canvas/canvas-groups.js";
 
 const group = (
   id: string,
@@ -220,7 +220,7 @@ it("fits an unmeasured image node at its tallest rendered size", () => {
 
 it("excludes descendants selected across unselected intermediate groups", async () => {
   const { canvasSelectionRoots } =
-    await import("../src/renderer/canvas-groups.js");
+    await import("../src/renderer/features/canvas/canvas-groups.js");
   const nodes = [
     group("outer", 0, 0),
     group("inner", 20, 40, "outer"),

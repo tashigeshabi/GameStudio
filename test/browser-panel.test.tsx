@@ -11,7 +11,7 @@ import type {
   BrowserTab,
   DesktopBrowserBridge,
   ProjectBrowser,
-} from "../src/shared/browser.js";
+} from "../src/shared/contracts/browser.js";
 
 let saved: ProjectBrowser;
 let settings: BrowserSettings;
@@ -27,12 +27,12 @@ const api = {
   forgetBrowserVisit: vi.fn(async () => {}),
   clearBrowserVisits: vi.fn(async () => {}),
 };
-vi.doMock(path.resolve("src/renderer/api.ts"), async () => ({
-  ...(await vi.importActual(path.resolve("src/renderer/api.ts"))),
+vi.doMock(path.resolve("src/renderer/api/api.ts"), async () => ({
+  ...(await vi.importActual(path.resolve("src/renderer/api/api.ts"))),
   ...api,
 }));
 const { BrowserPanel, failureKind, frequentSites } =
-  await import("../src/renderer/browser-panel.js");
+  await import("../src/renderer/features/preview/browser-panel.js");
 
 const tab = (
   id: string,
@@ -48,7 +48,7 @@ const tab = (
   ...extra,
 });
 
-/** A desktop side that keeps tabs in memory and reports them as the app does. */
+/** 一个桌面侧，保留内存中的标签，并像应用一样报告它们。 */
 function fakeBridge() {
   let state: BrowserState = { projectId: "p1", tabs: [] };
   const listeners = new Set<(state: BrowserState) => void>();
@@ -196,7 +196,7 @@ it("opens a new tab with the person's shortcuts, and goes where one leads", asyn
     "t1",
     "https://docs.example.com/",
   );
-  // Loading isn't a visit yet; a loaded page is, once.
+  // 加载还不是访问；加载的页是一次。
   expect(api.recordBrowserVisit).not.toHaveBeenCalled();
   await act(async () =>
     desktop.publish({

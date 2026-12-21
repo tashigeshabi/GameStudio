@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import type { ProviderSummary } from "../src/shared/contracts.js";
-import { withLocalModelProviders } from "../src/renderer/local-model-providers.js";
+import type { ProviderSummary } from "../src/shared/contracts/contracts.js";
+import { withLocalModelProviders } from "../src/renderer/features/model/local-model-providers.js";
 
 describe("local provider entries", () => {
   it("offers local setup even when no providers have been configured", () => {

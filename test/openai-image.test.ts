@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import sharp from "sharp";
-import { ImageGenerationError, OpenAIImageGenerator } from "../src/daemon/openai-image.js";
+import { ImageGenerationError, OpenAIImageGenerator } from "../src/daemon/providers/openai/openai-image.js";
 
 describe("OpenAI image generator", () => {
   it("calls GPT Image 2.5 through the native Images API", async () => {

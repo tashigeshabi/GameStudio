@@ -9,11 +9,11 @@ import {
   customModelCatalog,
   knownCustomModel,
   resolveCustomModelCapabilities,
-} from "../src/daemon/custom-model-capabilities.js";
+} from "../src/daemon/modules/model/custom-model-capabilities.js";
 import {
   clampReasoningLevel,
   supportedReasoningLevels,
-} from "../src/shared/reasoning.js";
+} from "../src/shared/agent/reasoning.js";
 
 const google = GOOGLE_MODELS["gemini-4-argon"];
 const vertex = GOOGLE_VERTEX_MODELS["gemini-4-argon"];
@@ -41,7 +41,7 @@ describe("Gemini 4 integration", () => {
   it.each([google, vertex])(
     "inherits the matching protocol for a custom $provider model",
     (model) => {
-      // The other Google protocol appears first to catch ambiguous ID lookup.
+      // 另一款Google协议出现后，首先会捕捉模棱两可的 ID 检索。
       const catalog = customModelCatalog(
         model === google ? [vertex, google] : [google, vertex],
       );
@@ -79,7 +79,7 @@ describe("Gemini 4 integration", () => {
           maxRetries: 0,
           onPayload: (payload) => {
             payloads.push(payload);
-            // Inspect the final SDK payload before any paid request or ADC lookup.
+            // 在任何付费请求或 ADC 查询之前，检查最后 SDK 有效载荷。
             throw new Error("Gemini payload captured");
           },
         };

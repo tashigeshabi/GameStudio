@@ -4,17 +4,17 @@ import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
-import { AgentManager, compatibleRuntimeModel, conversationItems, lastAssistantError, loadPiSkills, skillBlocksPrompt, type CodingSession, type RuntimeModel } from "../src/daemon/agent.js";
-import * as gameDesignContext from "../src/daemon/game-design-context.js";
-import { promptContextBlock } from "../src/daemon/prompt-context.js";
-import type { StoredConversation } from "../src/daemon/conversations.js";
-import type { AgentReasoningLevel, ProjectState } from "../src/shared/contracts.js";
-import { RuntimeEventBus } from "../src/shared/events.js";
-import { EXTENSION_SHUTDOWN_MS, shutDownExtensionsOnDispose } from "../src/daemon/session-shutdown.js";
+import { AgentManager, compatibleRuntimeModel, conversationItems, lastAssistantError, loadPiSkills, skillBlocksPrompt, type CodingSession, type RuntimeModel } from "../src/daemon/modules/agent/agent.js";
+import * as gameDesignContext from "../src/daemon/modules/project/game-design-context.js";
+import { promptContextBlock } from "../src/daemon/modules/agent/prompt-context.js";
+import type { StoredConversation } from "../src/daemon/modules/chat/conversations.js";
+import type { AgentReasoningLevel, ProjectState } from "../src/shared/contracts/contracts.js";
+import { RuntimeEventBus } from "../src/shared/contracts/events.js";
+import { EXTENSION_SHUTDOWN_MS, shutDownExtensionsOnDispose } from "../src/daemon/modules/agent/session-shutdown.js";
 import { createProviderFailureDiagnostic } from "@earendil-works/pi-ai/utils/provider-failure";
-import { AGENT_ERROR_ENTRY } from "../src/daemon/agent-errors.js";
-import { CHECKPOINT_ENTRY, CHECKPOINT_UNDONE_ENTRY, TURN_END_ENTRY, turnRange } from "../src/daemon/checkpoint-extension.js";
-import { AssistantTextStreamNormalizer, normalizeAssistantText } from "../src/daemon/assistant-thinking.js";
+import { AGENT_ERROR_ENTRY } from "../src/daemon/modules/agent/agent-errors.js";
+import { CHECKPOINT_ENTRY, CHECKPOINT_UNDONE_ENTRY, TURN_END_ENTRY, turnRange } from "../src/daemon/modules/history/checkpoint-extension.js";
+import { AssistantTextStreamNormalizer, normalizeAssistantText } from "../src/daemon/modules/agent/assistant-thinking.js";
 
 describe("assistant thinking compatibility", () => {
   it("removes only leading leaked thinking blocks", () => {
@@ -684,21 +684,21 @@ describe("conversationItems", () => {
     expect(conversationItems(turn as never)).toEqual([message, reply]);
 
     const undone = sessionEntry("undone-1", CHECKPOINT_UNDONE_ENTRY, { version: 1, checkpoint: "checkpoint-1", previous: "c".repeat(40), kept: 0 });
-    // An undo says nothing about a turn whose end is not known.
+    // 逆差对一个轮次来说是没有结果的。
     expect(conversationItems([...turn, undone] as never)).toEqual([message, reply]);
 
     const ended = [...turn, sessionEntry("end-1", TURN_END_ENTRY, { version: 1, checkpoint: "checkpoint-1", commit: "b".repeat(40), files: 2 })];
     expect(conversationItems(ended as never)).toEqual([{ ...message, changes: { files: 2 } }, reply]);
     expect(conversationItems([...ended, undone] as never)).toEqual([{ ...message, changes: { files: 2, undone: true } }, reply]);
 
-    // An undo that left files as they are says how many, until a later undo puts those back as well.
+    // 留下文件的撤销说有多少，直到以后的撤销把这些也放回去。
     const kept = sessionEntry("undone-2", CHECKPOINT_UNDONE_ENTRY, { version: 1, checkpoint: "checkpoint-1", previous: "c".repeat(40), kept: 1 });
     expect(conversationItems([...ended, kept] as never)).toEqual([{ ...message, changes: { files: 2, undone: true, kept: 1 } }, reply]);
     expect(conversationItems([...ended, kept, undone] as never)).toEqual([{ ...message, changes: { files: 2, undone: true } }, reply]);
   });
 
   it("gives a message no checkpoint when the entry before it has no commit, and not the one of the message before", () => {
-    // As after an edit: the conversation went back to before the first message, and the snapshot for the one that replaced it failed.
+    // 和编辑后一样：对话在第一个消息之前就恢复了，替换它的那个的快照失败了。
     const items = conversationItems([
       sessionEntry("checkpoint-1", CHECKPOINT_ENTRY, { version: 1, commit: "a".repeat(40) }),
       sessionEntry("checkpoint-2", CHECKPOINT_ENTRY, { version: 1 }),
@@ -715,11 +715,11 @@ describe("conversationItems", () => {
       sessionEntry("checkpoint-2", CHECKPOINT_ENTRY, { version: 1, commit: "b".repeat(40) }),
       sessionMessage("user-2", { role: "user", content: "Test", timestamp: 2 }),
       sessionMessage("assistant-2", { role: "assistant", content: [{ type: "text", text: "Tested" }], stopReason: "stop", timestamp: 3 }),
-      // The ends of both turns are written when the run is over. One that cannot be read counts for nothing.
+      // 两个轮次的结束在运行结束时被写成。一个无法读取的值为无值。
       sessionEntry("end-1", TURN_END_ENTRY, { version: 1, checkpoint: "checkpoint-1", commit: "b".repeat(40), files: 3 }),
       sessionEntry("end-2", TURN_END_ENTRY, { version: 1, checkpoint: "checkpoint-2", commit: "c".repeat(40), files: 0 }),
       sessionEntry("end-3", TURN_END_ENTRY, { version: 1, checkpoint: "checkpoint-2", commit: "not a commit", files: 9 }),
-      // What was stored for the next message stays with it, whatever is written about earlier ones in between.
+      // 保存在下一封消息上的东西都留在这上面不管之前的留言写在中间。
       sessionEntry("prompt-3", "ohmygame-user-prompt", {
         version: 1, wirePromptHash: createHash("sha256").update(wirePrompt).digest("hex"), prompt: "Polish", mentions: [],
         references: [{ type: "workspace-file", path: "index.html" }], attachments: [], attachmentContext: "",
@@ -1032,7 +1032,7 @@ describe("AgentManager", () => {
     moved.resolve();
     await archiving;
     await expect(manager.prompt(project, conversation, "Build").result).resolves.toBe("completed");
-    // A change to the idle session that has begun keeps archiving out until it is done, however long it waits.
+    // 更改闲会话，开始存档直到完成为止，不管它等待的时间有多长。
     const switched = deferred<void>();
     session.setModel.mockImplementation(() => switched.promise);
     const switching = manager.setModel(project.id, conversation.summary.id, { provider: "sandbox", id: "other" } as never, () => {});
@@ -1045,7 +1045,7 @@ describe("AgentManager", () => {
     await expect(manager.release(project.id, conversation.summary.id, async () => {})).rejects.toThrow("Wait for the agent to finish");
     await (await compacting).result;
     expect(session.compact).toHaveBeenCalledOnce();
-    // Once archiving has begun, a change is refused.
+    // 一旦归档工作开始，则拒绝更改。
     const moving = deferred<void>();
     const archivingAgain = manager.release(project.id, conversation.summary.id, () => moving.promise);
     await expect(manager.compact(project, conversation)).rejects.toThrow("This conversation is being archived");
@@ -1111,7 +1111,7 @@ describe("AgentManager", () => {
     await expect(manager.answerQuestionnaire(project.id, conversation.summary.id, "one", [{ questionId: "scope", value: "unknown", values: ["unknown"] }])).rejects.toThrow("Custom answers");
     await manager.answerQuestionnaire(project.id, conversation.summary.id, "one", [{ questionId: "scope", value: "a,b,c", values: ["a,b", "c"] }]);
     await expect(first).resolves.toMatchObject({ answers: [{ values: ["a,b", "c"], label: "A and B, C" }] });
-    controller.abort(); // A finished request cannot cancel its successor.
+    controller.abort(); // 完成的请求不能取消其后续请求。
     prompt.resolve();
     await run;
     await expect(second).resolves.toEqual({ cancelled: true, answers: [] });
@@ -1509,14 +1509,14 @@ describe("AgentManager", () => {
     expect(onLimitChange).toHaveBeenLastCalledWith(project.id, conversation.summary.id, true);
     expect(manager.agentState(conversation)).toEqual({ status: "error", error: limit });
 
-    // The next turn takes it back as soon as it starts, and another failure doesn't bring it back.
+    // 下一转一动就收回，又一次失败也回不来。
     failure = "Auth unavailable";
     onLimitChange.mockClear();
     await expect(manager.prompt(project, conversation, "Build").result).rejects.toThrow(failure);
     expect(onLimitChange.mock.calls.map(([, , reached]) => reached).every((reached) => !reached)).toBe(true);
     expect(onLimitChange).toHaveBeenCalled();
 
-    // Going on outside a plan would drop its limits.
+    // 计划外行动会降低极限。
     failure = limit;
     onLimitChange.mockClear();
     await expect(manager.prompt(project, conversation, "Plan it", [], [], "planning").result).rejects.toThrow(limit);
@@ -2230,7 +2230,7 @@ describe("AgentManager", () => {
 
     expect(session.setActiveToolsByName).toHaveBeenNthCalledWith(1, ["read"]);
     expect(session.setActiveToolsByName).toHaveBeenNthCalledWith(2, ["read", "write", "edit", "bash", "update_plan"]);
-    // The instructions go beside what the person sent, not into it, and only with a planning turn.
+    // 指示是放在人发出的之外，而不是放在里面，而只是计划性的转变。
     expect(session.prompt.mock.calls.map(([prompt]) => prompt)).toEqual(["Plan a refactor", "Do it"]);
     expect(session.prompt.mock.calls[0]?.[1]?.context).toContain("[PLAN MODE]");
     expect(session.prompt.mock.calls[1]?.[1]).toBeUndefined();
@@ -2397,7 +2397,7 @@ describe("AgentManager", () => {
     session.prompt.mockImplementation(async () => {
       userMessage("1", "a".repeat(40));
       userMessage("2", "b".repeat(40));
-      // This message has no checkpoint, so nothing says where the turn before it ended.
+      // 这个消息没有检查站，所以没有说它结束前的轮次位置。
       userMessage("3");
       userMessage("4", "d".repeat(40));
     });
@@ -2413,7 +2413,7 @@ describe("AgentManager", () => {
       expect.objectContaining({ customType: TURN_END_ENTRY, data: { version: 1, checkpoint: "checkpoint-4", commit: "e".repeat(40), files: 0 } }),
     ]);
     expect(changed.mock.calls).toEqual([[project, "a".repeat(40), "b".repeat(40)], [project, "d".repeat(40), "e".repeat(40)]]);
-    // The ends follow the event that ended the run. They name a checkpoint and no turn: turn ids do not outlast a reload.
+    // 尾端跟随结束运行的事件。它们命名为检查点，而不是轮次：轮次 ID 无法超过重装。
     expect(events.since(project.id).slice(-3).map(({ type, data, conversationId, turnId }) => ({ type, data, conversationId, turnId }))).toEqual([
       { type: "agent.completed", data: {}, conversationId: conversation.summary.id, turnId: expect.any(String) },
       { type: "checkpoint.completed", data: { checkpointId: "checkpoint-1", files: 2 }, conversationId: conversation.summary.id, turnId: undefined },
@@ -2481,7 +2481,7 @@ describe("AgentManager", () => {
 
     const turn = manager.prompt(project, conversation, "Build");
     await vi.waitFor(() => expect(events.since(project.id).at(-1)?.type).toBe("agent.completed"));
-    // The conversation already reads as idle, while the project is still busy with the end of the turn.
+    // 对话已经读作闲话，而项目仍然忙于回合结束。
     expect(manager.agentState(conversation)).toEqual({ status: "idle" });
     expect(manager.isProjectBusy(project.id)).toBe(true);
     const restoreFiles = vi.fn(async (_commit: string, rewind: (previous: string) => Promise<void>) => rewind("c".repeat(40)));
@@ -2506,7 +2506,7 @@ describe("AgentManager", () => {
     await manager.prompt(project, conversation, "Build").result;
     const previous = "c".repeat(40);
 
-    // With nothing but files to leave alone, nothing was undone: the turn is not marked.
+    // 仅留下文件，没有被撤销：轮次没有标记。
     const kept = { previous, changed: [], conflicts: ["src/game.ts"] };
     onLimitChange.mockClear();
     await expect(manager.undoCheckpoint(project, conversation, "checkpoint-1", async () => kept)).resolves.toMatchObject(kept);
@@ -2569,7 +2569,7 @@ describe("AgentManager", () => {
 
     const turn = manager.prompt(project, conversation, "Build");
     await vi.waitFor(() => expect(events.since(project.id).at(-1)?.type).toBe("agent.completed"));
-    // The conversation reads as idle, so these are messages for a new run. They are held, not queued in the run that is over.
+    // 对话读作闲置，所以这些都是新运行的信息。它们被保存，而不是在结束的运行中排队。
     const next = manager.prompt(project, conversation, "Add a title");
     const later = manager.prompt(project, conversation, "And a score");
     let taken = false;
@@ -2581,22 +2581,22 @@ describe("AgentManager", () => {
 
     snapshot.resolve("b".repeat(40));
     await Promise.all([turn.result, next.result, later.result]);
-    // Taking the message does not wait for its asynchronous context read or for the run to finish.
+    // 获取消息不会等待其同步上下文读取或运行完成。
     expect(session.prompt).toHaveBeenCalledOnce();
     metadata.resolve(undefined);
     await vi.waitFor(() => expect(session.prompt).toHaveBeenCalledTimes(2));
     expect(session.prompt).toHaveBeenLastCalledWith("Add a title");
-    // The second one found the run of the first and was queued behind it like any message sent to a working Agent.
+    // 第二张找到第一张的运行，并像发送到工作 Agent 的任何消息一样排在它的后面。
     expect(session.followUp).toHaveBeenCalledExactlyOnceWith("And a score", undefined);
     expect(manager.pendingPrompts(project.id, conversation.summary.id)).toEqual([expect.objectContaining({ turnId: later.turnId, prompt: "And a score" })]);
-    // The end of the first turn is recorded before the next run starts.
+    // 首轮的结束在下一轮运行开始前被记录下来。
     expect(events.since(project.id).map(({ type, turnId }) => ({ type, turnId }))).toEqual([
       { type: "agent.started", turnId: turn.turnId },
       { type: "checkpoint.created", turnId: turn.turnId },
       { type: "agent.completed", turnId: turn.turnId },
       { type: "checkpoint.completed", turnId: undefined },
       { type: "agent.started", turnId: next.turnId },
-      // The follow-up can be queued while the new run is still reading its context.
+      // 后续可以排队，而新运行仍在读取其上下文。
       { type: "prompt.queued", turnId: later.turnId },
       { type: "checkpoint.created", turnId: next.turnId },
     ]);
@@ -2631,7 +2631,7 @@ describe("AgentManager", () => {
     void undoing.catch(() => {});
     snapshot.resolve("b".repeat(40));
 
-    // The message is never dropped for the undo: the Agent is at work again by the time the undo looks.
+    // 信息永远不会被丢弃给撤销： Agent 在撤销的外观时又在工作了。
     await taken;
     await expect(undoing).rejects.toThrow("Wait for the agent to finish before undoing");
     expect(files).not.toHaveBeenCalled();
@@ -2650,7 +2650,7 @@ describe("AgentManager", () => {
     const conversation = createConversation(project);
 
     await expect(manager.prompt(project, conversation, "Build").result).resolves.toBe("completed");
-    // The conversation reads as idle from the end of the run, so it must be possible to go on in it.
+    // 谈话从跑步结束读作闲话，所以必须能够继续其中。
     expect(manager.isProjectBusy(project.id)).toBe(false);
     await expect(manager.prompt(project, conversation, "Next").result).resolves.toBe("completed");
     expect(session.prompt).toHaveBeenCalledTimes(2);
@@ -2670,7 +2670,7 @@ describe("AgentManager", () => {
 
     const turn = manager.prompt(project, conversation, "Build");
     await vi.waitFor(() => expect(session.prompt).toHaveBeenCalledOnce());
-    // The message is sent to a run that is at work, and the run ends before the message has been queued in it.
+    // 消息被发送到正在工作的运行中，运行在消息被排队之前结束。
     const late = manager.prompt(project, conversation, "And a title");
     first.resolve();
     await Promise.all([turn.result, late.result]);
@@ -2704,7 +2704,7 @@ describe("AgentManager", () => {
     const turn = manager.prompt(project, conversation, "Build");
     expect(manager.activeTurnId(project.id, conversation.summary.id)).toBe(turn.turnId);
     await vi.waitFor(() => expect(events.since(project.id).at(-1)?.type).toBe("agent.completed"));
-    // Its items are still listed from memory, as a turn that is over.
+    // 其物品仍从记忆中列出，作为翻转的结束。
     expect(manager.activeTurnId(project.id, conversation.summary.id)).toBeUndefined();
     expect(manager.activeItems(project.id, conversation.summary.id)).toEqual([expect.objectContaining({ type: "userMessage", turnId: turn.turnId, checkpointId: "checkpoint-1" })]);
 
@@ -2738,7 +2738,7 @@ describe("AgentManager", () => {
 
       await vi.advanceTimersToNextTimerAsync();
       await expect(turn.result).resolves.toBe("completed");
-      // What waited for the turn goes on, and finds a turn that has no end.
+      // 等待轮次的轮次继续，找到一个没有结束的轮次。
       await expect(undoing).rejects.toThrow("Checkpoint not found");
       expect(undo).not.toHaveBeenCalled();
       expect(entries).not.toContainEqual(expect.objectContaining({ customType: TURN_END_ENTRY }));
@@ -2762,7 +2762,7 @@ describe("AgentManager", () => {
     const turn = manager.prompt(project, conversation, "Build");
     await vi.waitFor(() => expect(events.since(project.id).at(-1)?.type).toBe("agent.completed"));
 
-    // The run is over, so the project is not at work, though nothing may change its files until the turn is closed.
+    // 运行已经结束，所以项目没有在工作，尽管在轮次关闭之前，没有什么事情可以改变其文件。
     expect(manager.projectActivity()).toEqual([]);
     expect(manager.isProjectBusy(project.id)).toBe(true);
     const asked = {
@@ -2777,7 +2777,7 @@ describe("AgentManager", () => {
 
     snapshot.resolve("b".repeat(40));
     await turn.result;
-    // Each is answered as it would be for a conversation that is idle, and none with "Wait for the agent to finish".
+    // 每一个都如对闲话的谈话一样得到回答，没有一个回答是"等待智能体完成"。
     await expect(asked.setModel).resolves.toBeUndefined();
     await expect(asked.setReasoningLevel).resolves.toBe("low");
     await (await asked.compact).result;
@@ -2798,7 +2798,7 @@ describe("AgentManager", () => {
 
       const turn = manager.prompt(project, createConversation(project), "Build");
       await vi.waitFor(() => expect(events.since(project.id).at(-1)?.type).toBe("agent.completed"));
-      // The bound is for the snapshot. A game window that is slow to close costs time, and not the changes of the turn.
+      // 绑定值是用于快照。一个游戏窗口，它会缓慢关闭成本时间，而不是轮次的改变。
       await vi.advanceTimersByTimeAsync(60_000);
       expect(vi.getTimerCount()).toBe(0);
       expect(snapshot).not.toHaveBeenCalled();
@@ -2870,7 +2870,7 @@ describe("AgentManager", () => {
       await vi.waitFor(() => expect(vi.getTimerCount()).toBe(1));
       await vi.advanceTimersToNextTimerAsync();
       await expect(turn.result).resolves.toBe("completed");
-      // As a change of the settings does: the conversation's session is let go.
+      // 和设置的改变一样：对话的会话是放手的。
       manager.invalidateProjectSessions(project.id);
       expect(session.dispose).toHaveBeenCalledOnce();
 
@@ -2882,7 +2882,7 @@ describe("AgentManager", () => {
       expect(events.since(project.id).filter((event) => event.type === "checkpoint.completed").map((event) => event.data)).toEqual([{ checkpointId: "checkpoint-1", files: 2 }]);
       expect(manager.turnEndsRecorded(project.id, conversation.summary.id)).toBe(1);
 
-      // An end that comes back while the file is being archived is not written where the file was.
+      // 文件存档时返回的结束不写入文件所在位置。
       const again = deferred<string>();
       const later = new AgentManager(events, { createSession: async () => session, checkpoints: { snapshot: () => again.promise, changed: async () => ({ files: 1 }) } });
       const next = later.prompt(project, conversation, "Build more");
@@ -2926,11 +2926,11 @@ describe("AgentManager", () => {
       await vi.advanceTimersToNextTimerAsync();
       await expect(turn.result).resolves.toBe("completed");
       expect(ends()).toEqual([]);
-      // The next turn starts and ends before the snapshot is there. The store would have made its checkpoint wait.
+      // 下一回合在快照出现前开始和结束，商店会让检查站等待。
       await manager.prompt(project, conversation, "Next").result;
       expect(ends()).toEqual([expect.objectContaining({ data: { version: 1, checkpoint: "checkpoint-2", commit: "c".repeat(40), files: 2 } })]);
 
-      // Whoever reads the conversation is told by this count that an end was written with no run under way.
+      // 读到谈话的人从这个数中被告知，一个结束被写了下来，没有进行中。
       expect(manager.turnEndsRecorded(project.id, conversation.summary.id)).toBe(1);
       slow.resolve("b".repeat(40));
       await vi.waitFor(() => expect(ends()).toHaveLength(2));
@@ -2940,7 +2940,7 @@ describe("AgentManager", () => {
         { checkpointId: "checkpoint-2", files: 2 },
         { checkpointId: "checkpoint-1", files: 2 },
       ]);
-      // Each end is found by the checkpoint it names, wherever it stands among the entries.
+      // 每一个端都由检查站找到，无论它位于哪个入口。
       expect(conversationItems(entries as never, true).flatMap((item) => item.type === "userMessage" ? [[item.checkpointId, item.changes]] : [])).toEqual([
         ["checkpoint-1", { files: 2 }],
         ["checkpoint-2", { files: 2 }],
@@ -2961,7 +2961,7 @@ describe("AgentManager", () => {
       const message = { role: "user", content: "1", timestamp: 1 };
       session.emit({ type: "message_start", message } as never);
       entries.push(sessionEntry("checkpoint-1", CHECKPOINT_ENTRY, { version: 1, commit: "a".repeat(40) }));
-      // The snapshot that closed an earlier turn came back late, and its end is recorded just now.
+      // 关闭了较早的轮次的快照回来较晚，它的结束就在刚才录制。
       entries.push(sessionEntry("late-end", TURN_END_ENTRY, { version: 1, checkpoint: "checkpoint-0", commit: "a".repeat(40), files: 1 }));
       session.emit({ type: "message_end", message } as never);
       entries.push(sessionMessage("user-1", message));
@@ -2999,7 +2999,7 @@ describe("AgentManager", () => {
 
   it("gives a message no checkpoint when the session's last entry was there before the message started", async () => {
     const { session, entries } = checkpointSession();
-    // As after an edit of the last message: the conversation is back before it, where its checkpoint is the last entry.
+    // 如编辑最后一条消息后：对话在它面前，其检查站是最后一个入口。
     entries.push(sessionEntry("checkpoint-replaced", CHECKPOINT_ENTRY, { version: 1, commit: "a".repeat(40) }));
     const userMessage = (id: string, commit?: string) => {
       const message = { role: "user", content: id, timestamp: 1 };
@@ -3008,7 +3008,7 @@ describe("AgentManager", () => {
       session.emit({ type: "message_end", message } as never);
       entries.push(sessionMessage(`user-${id}`, message));
     };
-    // The snapshot for the edited message failed, so no entry was added for it.
+    // 编辑消息的快照失败，因此没有为它添加条目。
     session.prompt.mockImplementationOnce(async () => userMessage("edited")).mockImplementationOnce(async () => userMessage("next", "b".repeat(40)));
     const events = new RuntimeEventBus();
     const snapshot = vi.fn(async () => "c".repeat(40));
@@ -3021,7 +3021,7 @@ describe("AgentManager", () => {
     expect(entries).not.toContainEqual(expect.objectContaining({ customType: TURN_END_ENTRY }));
     expect(snapshot).not.toHaveBeenCalled();
 
-    // An entry that was added while the message was taken in is its checkpoint.
+    // 消息收录时添加的一个条目是其检查站。
     await manager.prompt(project, conversation, "Next").result;
     expect(events.since(project.id).filter((event) => event.type === "checkpoint.created").map((event) => event.data)).toEqual([{ checkpointId: "checkpoint-next" }]);
     expect(entries.at(-1)).toMatchObject({ customType: TURN_END_ENTRY, data: { checkpoint: "checkpoint-next", commit: "c".repeat(40), files: 3 } });
@@ -3052,7 +3052,7 @@ describe("AgentManager", () => {
       await vi.waitFor(() => expect(work).toHaveBeenCalledOnce());
       expect(manager.isProjectBusy(project.id)).toBe(true);
 
-      // A turn of any conversation would write the files that are being put back, however it is started.
+      // 任何对话的转折都会写出被放回的文件，但不管它是如何开始的。
       expect(() => manager.prompt(project, conversation, "Next")).toThrow(refusal);
       expect(() => manager.prompt(project, second, "Elsewhere")).toThrow(refusal);
       await expect(manager.reviseLast(project, second, "Edited", async (reference) => reference)).rejects.toThrow(refusal);
@@ -3087,7 +3087,7 @@ describe("AgentManager", () => {
     const second = createConversation(project, "conversation-2");
     await manager.prompt(project, conversation, "Build").result;
 
-    // While the project's files are put back, it waits; then it starts.
+    // 项目文件被放回时，它会等待；然后开始。
     const files = deferred<void>();
     const puttingBack = manager.restoreUnfinished(project, () => files.promise);
     await vi.waitFor(() => expect(manager.isProjectBusy(project.id)).toBe(true));
@@ -3101,7 +3101,7 @@ describe("AgentManager", () => {
     first.resolve();
     await vi.waitFor(() => expect(manager.activeTurnId(project.id, conversation.summary.id)).toBeUndefined());
 
-    // With checkpoints, it waits for another conversation's turn too.
+    // 有了检查站，它也等着另一个对话的开始。
     const elsewhere = manager.prompt(project, second, "Elsewhere").result;
     await vi.waitFor(() => expect(others.prompt).toHaveBeenCalledOnce());
     const next = session.offer();
@@ -3129,7 +3129,7 @@ describe("AgentManager", () => {
     const conversation = createConversation(project);
     await manager.prompt(project, conversation, "Build").result;
 
-    // Another conversation of the project is changing the same workspace.
+    // 项目的另一项对话是改变同一个工作区。
     const run = manager.prompt(project, createConversation(project, "conversation-2"), "Work").result;
     const files = vi.fn(async () => "c".repeat(40));
     await expect(manager.undoCheckpoint(project, conversation, "checkpoint-1", async () => ({ previous: await files(), changed: [], conflicts: [] })))
@@ -3140,7 +3140,7 @@ describe("AgentManager", () => {
     working.resolve();
     await run;
 
-    // Of two undos that are asked for at once, one reaches the files.
+    // 一次两次要求的反弹中，有一个到达文件。
     const [first, second] = await Promise.allSettled([1, 2].map(() => manager.undoCheckpoint(project, conversation, "checkpoint-1", async () => ({ previous: await files(), changed: [], conflicts: [] }))));
     expect(first).toMatchObject({ status: "fulfilled" });
     expect(second).toMatchObject({ status: "rejected", reason: new Error("Wait until the project's files have been put back") });
@@ -3191,7 +3191,7 @@ class FakeSession implements CodingSession {
   }
 }
 
-/** A session whose agent begins turns by itself, as Codex does when its background work ends. */
+/** 其智能体开始的会话会自动转动，如 Codex 在背景工作结束后那样。 */
 class AgentTurnSession extends FakeSession {
   started = 0;
   #schedule?: (start: () => boolean) => void;
@@ -3200,7 +3200,7 @@ class AgentTurnSession extends FakeSession {
     this.#schedule = schedule;
   }
 
-  /** Offers a turn the agent began; resolving the result ends it. */
+  /** 提供轮次智能体开始；解决结果结束。 */
   offer(): ReturnType<typeof deferred<void>> {
     const turn = deferred<void>();
     this.#schedule?.(() => {
@@ -3213,9 +3213,7 @@ class AgentTurnSession extends FakeSession {
 }
 
 /**
- * A session whose entries have ids, as Pi's do, and that takes user messages
- * the way Pi does: the checkpoint entry is there when the message ends, and
- * the message is stored afterwards.
+ * 其条目有ID的会话，就像 Pi 所做的那样，并且会像 Pi 那样接收用户信息：当消息结束时，检查点条目就在那里，消息会随后被存储。
  */
 function checkpointSession() {
   const session = new FakeSession();

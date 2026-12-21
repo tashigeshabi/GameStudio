@@ -10,7 +10,7 @@ import type { GameAdapter } from "./adapters.js";
 import { compileGame } from "./define-game.js";
 import { createMultiplayerServer } from "./service.js";
 
-/** Where a game keeps rules it writes itself, relative to its workspace. */
+/** 游戏中保持规则的，相对于其工作区，它会自己写作。 */
 export const GAME_RULES_FILES = ["server/rules.ts", "server/rules.js", "server/rules.mjs"];
 
 export async function findGameRules(workspace: string): Promise<string | undefined> {
@@ -22,9 +22,7 @@ export async function findGameRules(workspace: string): Promise<string | undefin
 }
 
 /**
- * Rules import defineGame from @ohmygame/server, @ohmygame/game-sdk or the game's copy in
- * src/ohmygame/define-game.js; all resolve to the dependency-free module, so a game needs
- * no package installed to load its rules.
+ * 规则从 @ohmygame/server， @ohmygame/game-sdk 导入 defineGame 或游戏在 src/ohmygame/define-game.js 中的复制；所有解析到无依赖模块，因此游戏不需要安装包来加载其规则。
  */
 function defineGameAlias(): Plugin {
   const own = import.meta.url.endsWith(".ts")
@@ -34,9 +32,9 @@ function defineGameAlias(): Plugin {
     name: "ohmygame-define-game",
     setup(build) {
       build.onResolve({ filter: /^@ohmygame\/(server|game-sdk|game-sdk\/game)$/ }, () => ({ path: own, namespace: "ohmygame" }));
-      // The copy setup puts in a game, which may not exist yet when the rules are first written.
+      // 复制设置在游戏中，规则首次写时可能还不存在。
       build.onResolve({ filter: /(^|\/)ohmygame\/define-game(\.js)?$/ }, () => ({ path: own, namespace: "ohmygame" }));
-      // Node reads the module, since inside the desktop app it lives in an archive esbuild cannot open.
+      // 节点读取模块，因为桌面应用内部它生活在存档的 esbuilt 中无法打开。
       build.onLoad({ filter: /.*/, namespace: "ohmygame" }, async () => ({
         contents: await readFile(own, "utf8"),
         loader: own.endsWith(".ts") ? "ts" : "js",
@@ -47,13 +45,13 @@ function defineGameAlias(): Plugin {
 
 type AnyRules = GameDefinition<object, Record<string, MoveDefinition<object>>> | RealtimeGameDefinition<object, object>;
 
-/** Turn-based rules have moves; realtime rules have tick and input. */
+/** 回合制规则有动作；实时规则有勾和输入。 */
 function isRules(value: unknown): value is AnyRules {
   return isRecord(value) && isRecord(value.players) && typeof value.setup === "function" &&
     (isRecord(value.moves) || (typeof value.tick === "function" && typeof value.input === "function"));
 }
 
-/** Imports one build of the rules; a fresh file each time, since Node caches modules by URL. */
+/** 导入规则的一栋；每次导入一个新文件，因为节点缓存模块由 URL。 */
 async function importRules(code: string): Promise<AnyRules> {
   const directory = await mkdtemp(path.join(tmpdir(), "ohmygame-rules-"));
   try {
@@ -84,33 +82,32 @@ async function bundleOptions(file: string) {
   };
 }
 
-/** Bundles a game's rules file with whatever it imports and compiles it for the service. */
+/** 将游戏的规则文件加载其导入的任意内容，并为服务编译。 */
 export async function loadGameRules(file: string): Promise<GameAdapter> {
   return compileGame(await loadRulesDefinition(file));
 }
 
-/** The rules a game's rules file exports, as defineGame or defineRealtimeGame returned them. */
+/** 游戏规则文件输出，因为 defineGame 或 defineRealtimeGame 返回它们。 */
 export async function loadRulesDefinition(file: string): Promise<AnyRules> {
   const { build } = await import("esbuild");
   const result = await build(await bundleOptions(file));
   return importRules(result.outputFiles![0]!.text);
 }
 
-/** What a host needs to know of a game's rules without running them. */
+/** 主持人需要知道游戏规则而不运行它们。 */
 export interface GameRulesSummary {
   mode: GameAdapter["mode"];
   players: { min: number; max: number };
   tickMs?: number;
-  /** Whether each player sees only their own view of the game. */
+  /** 每个玩家是否只看到自己对游戏的视角。 */
   playerView: boolean;
 }
 
-/** How long a rules file may take to load before it is given up. */
+/** 规则文件在放弃前需要多长时间才能加载。 */
 export const RULES_INSPECT_TIMEOUT_MS = 10_000;
 
 /**
- * Reads the shape of the rules in a worker: the game's top-level code never runs in the
- * caller, a hang is cut off, and the module and its timers end with the worker.
+ * 解读工人规则的形状：游戏的顶级代码从未在呼叫器中运行，吊断，模块及其定时器与工人结束。
  */
 const INSPECT_WORKER = `
 const { parentPort, workerData } = require("node:worker_threads");
@@ -175,13 +172,12 @@ async function inspectRules(code: string, timeoutMs: number): Promise<RulesShape
   }
 }
 
-/** Summaries by the bundled rules' hash, so loading the same rules again runs nothing. */
+/** 由捆绑规则的散列摘要，所以加载同样的规则再次运行无所作为。 */
 const inspected = new Map<string, Promise<GameRulesSummary>>();
 const INSPECTED_MAX = 32;
 
 /**
- * Checks a game's rules file and reads its mode, seats and tick, as compileGame would,
- * without running the rules in this process.
+ * 检查游戏的规则文件，并按 compileGame 的方式读取其模式，座位和勾选，而不在此过程中运行规则。
  */
 export async function inspectGameRules(file: string, timeoutMs = RULES_INSPECT_TIMEOUT_MS): Promise<GameRulesSummary> {
   const { build } = await import("esbuild");
@@ -191,19 +187,19 @@ export async function inspectGameRules(file: string, timeoutMs = RULES_INSPECT_T
   if (!summary) {
     summary = inspectRules(code, timeoutMs).then(summarize);
     inspected.set(key, summary);
-    // A failed load is tried again next time; the file may be fixed by then.
+    // 下次再次尝试失败的负载；文件可能届时被固定。
     summary.catch(() => inspected.delete(key));
     if (inspected.size > INSPECTED_MAX) inspected.delete(inspected.keys().next().value!);
   }
   return summary;
 }
 
-/** Where a game keeps tests of its own rules, relative to its workspace. */
+/** 游戏在相对于工作区的自身规则进行测试的地方。 */
 export const GAME_RULES_TEST_FILE = "server/rules.test.ts";
-/** How long a game's rules tests may run, all together, before they are given up. */
+/** 游戏的规则测试可能要持续多久，全部在放弃之前进行。 */
 export const RULES_TEST_TIMEOUT_MS = 30_000;
 
-/** One test of a game's rules and how it went. */
+/** 一次测试游戏的规则和如何进行。 */
 export interface RulesTestOutcome {
   name: string;
   ok: boolean;
@@ -213,14 +209,12 @@ export interface RulesTestOutcome {
 
 export interface RulesTestRun {
   results: RulesTestOutcome[];
-  /** The test still running when time ran out; the tests after it did not run. */
+  /** 时间耗尽时，测试仍在进行；之后的测试没有进行。 */
   timedOut?: string;
 }
 
 /**
- * Runs a test file of a game's rules in a worker. The file registers tests with test()
- * from the game's src/ohmygame/testing.js, which, seeing the registry this sets, leaves the
- * running to the worker. A test that never ends is cut off with the rest.
+ * 在工人身上运行游戏规则的测试文件。文件注册测试用游戏的 src/ohmygame/testing.js 测试，查看此设定的注册，操作会让工人自己来完成。测试永远不会结束，其余的则被切断。
  */
 const TEST_WORKER = `
 const { parentPort, workerData } = require("node:worker_threads");
@@ -243,7 +237,7 @@ import(workerData.url).then(async () => {
 }, (error) => parentPort.postMessage({ error: String(error && error.stack || error) }));
 `;
 
-/** Bundles a test file of a game's rules with what it imports and runs its tests in a worker. */
+/** 将游戏规则的测试文件与它进口的东西捆绑起来，并在工人身上运行测试。 */
 export async function runGameRulesTests(file: string, timeoutMs = RULES_TEST_TIMEOUT_MS): Promise<RulesTestRun> {
   const { build } = await import("esbuild");
   let code: string;
@@ -283,7 +277,7 @@ export async function runGameRulesTests(file: string, timeoutMs = RULES_TEST_TIM
             clearTimeout(timer);
             resolve(true);
           } else if (message.error !== undefined && "stray" in message) {
-            // A promise a test left behind failed after it: it counts against that test.
+            // 承诺的一次测试在之后失败了：它与这项测试是背道而驰的。
             if (message.stray) strays.set(message.stray, message.error);
           } else if (message.error !== undefined) {
             clearTimeout(timer);
@@ -310,7 +304,7 @@ export async function runGameRulesTests(file: string, timeoutMs = RULES_TEST_TIM
   }
 }
 
-/** Compiles stand-ins with the rules' own settings, so they are checked exactly as compileGame checks them. */
+/** 将规则的设置编译为站台，所以它们被检查得与 compileGame 检查时的准确一样。 */
 function summarize(shape: RulesShape): GameRulesSummary {
   const players = shape.players as { min: number; max: number };
   const stub = () => ({});
@@ -340,7 +334,7 @@ function summarize(shape: RulesShape): GameRulesSummary {
   };
 }
 
-/** The deployment a local playtest declares in multiplayer.json. */
+/** 本地播放测试在 multiplayer.json 中宣布。 */
 export async function readLocalDeployment(workspace: string): Promise<MultiplayerManifestConfig> {
   let value: unknown;
   try {
@@ -359,16 +353,15 @@ export async function readLocalDeployment(workspace: string): Promise<Multiplaye
 
 export interface DevServerOptions {
   workspace: string;
-  /** Rebuild and restart when the rules or anything they import changes. Defaults to true. */
+  /** 当规则或任何规则被导入时，重建并重新启动。默认为 true。 */
   watch?: boolean;
   log?: (message: string) => void;
-  /** Rules registered by adapterId, for games without their own rules file. */
+  /** adapterId 注册的规则，用于没有自己规则文件的游戏。 */
   adapters?: Record<string, GameAdapter>;
 }
 
 /**
- * A local service for one game: its deployment from multiplayer.json, and its own rules
- * from server/rules.ts when it has them. Rooms are in memory and end on restart.
+ * 游戏的本地服务：从 multiplayer.json 的部署，以及从 server/rules.ts 的配置规则。房间在内存中，重新启动时结束。
  */
 export async function startDevServer(options: DevServerOptions) {
   const log = options.log ?? ((message: string) => console.log(message));
@@ -430,7 +423,7 @@ export async function startDevServer(options: DevServerOptions) {
               } catch (cause) {
                 const message = cause instanceof Error ? cause.message : String(cause);
                 if (wasFirst) ready(cause);
-                // A broken edit keeps the last working rules running.
+                // 断开的编辑可以维持上一个工作规则的运行。
                 else log(`The rules did not load; the previous rules keep running.\n${message}`);
               }
             });

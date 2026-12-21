@@ -1,7 +1,7 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
-import type { ProjectState, PublicationState } from "../src/shared/contracts.js";
-import { PublicationDetails, PublishContentsReport, PublishDialog } from "../src/renderer/publish-dialog.js";
+import type { ProjectState, PublicationState } from "../src/shared/contracts/contracts.js";
+import { PublicationDetails, PublishContentsReport, PublishDialog } from "../src/renderer/features/publish/publish-dialog.js";
 
 const publication: PublicationState = {
   gameId: "game-1",
@@ -75,7 +75,7 @@ describe("publication feedback", () => {
   });
 
   it("tells a page on the site from a bare play address", async () => {
-    const { hasGamePage } = await import("../src/shared/publish-v1.js");
+    const { hasGamePage } = await import("../src/shared/contracts/publish-v1.js");
     expect(hasGamePage({ name: "zombie-run", pageUrl: "https://www.ohmygame.example/g/zombie-run" })).toBe(true);
     expect(hasGamePage({ name: "ybn25b", pageUrl: "https://g-1.ohmygame.example/" })).toBe(false);
     expect(hasGamePage({ pageUrl: "https://www.ohmygame.example/g/zombie-run" })).toBe(false);

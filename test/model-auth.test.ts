@@ -1,6 +1,6 @@
 import type { ModelRuntime } from "@earendil-works/pi-coding-agent";
 import { describe, expect, it, vi } from "vitest";
-import { ModelAuthManager } from "../src/daemon/model-auth.js";
+import { ModelAuthManager } from "../src/daemon/modules/model/model-auth.js";
 
 describe("model provider authentication", () => {
   it("derives providers and methods from Pi", async () => {

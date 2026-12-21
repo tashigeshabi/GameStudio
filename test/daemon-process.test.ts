@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { describe, expect, it, vi } from "vitest";
 import * as shellEnvironment from "../src/daemon/agent-runtimes/environment.js";
-import { startDaemon } from "../src/desktop/daemon-process.js";
+import { startDaemon } from "../src/desktop/ipc/daemon-process.js";
 
 describe("desktop daemon process", () => {
   it("resolves the system proxy over private child IPC", async () => {
@@ -413,7 +413,7 @@ describe("daemon profile ownership", () => {
         const folder = path.join(root, mode);
         const owner = await start([mode, folder]);
         expect(owner.result.status).toBe("owned");
-        // What a crashed or killed app looks like from the daemon's side.
+        // 程序坠毁或被杀死的像是守护进程那边的。
         if (owner.child.connected) owner.child.disconnect();
         expect(await owner.closed).toBe(mode === "--parent-hangs" ? 1 : 0);
         expect((await start([folder])).result.status).toBe("owned");
@@ -430,8 +430,7 @@ describe("daemon profile ownership", () => {
       let releaseTimer: ReturnType<typeof setTimeout> | undefined;
       try {
         const owner = await start([root], () => {
-          // Release only after the other process actually attempts its exclusive
-          // transaction, independently of process startup or machine load.
+          // 只有在其他过程实际尝试其独家交易后，才释放，独立于过程启动或机器负载。
           releaseTimer = setTimeout(() => reader.child.send("close"), 100);
         });
         expect(owner.result, JSON.stringify(owner.result)).toMatchObject({ status: "owned" });

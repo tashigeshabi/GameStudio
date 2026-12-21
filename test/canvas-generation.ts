@@ -1,26 +1,24 @@
 import type { FastifyInstance, LightMyRequestResponse } from "fastify";
 import { expect } from "vitest";
-import { createAssetGenerationNode, type AssetCanvasStarter } from "../src/shared/asset-canvas.js";
-import type { CanvasBoardDetail, CanvasWorkspaceDetail } from "../src/shared/canvas-workspace.js";
-import type { AssetCanvasNode, AssetCanvasReference, ToolJob } from "../src/shared/contracts.js";
+import { createAssetGenerationNode, type AssetCanvasStarter } from "../src/shared/canvas/asset-canvas.js";
+import type { CanvasBoardDetail, CanvasWorkspaceDetail } from "../src/shared/canvas/canvas-workspace.js";
+import type { AssetCanvasNode, AssetCanvasReference, ToolJob } from "../src/shared/contracts/contracts.js";
 
 type Data<T extends AssetCanvasStarter> = Extract<AssetCanvasNode, { type: T }>["data"];
-/** Node settings to change; `params` changes only the settings it names. */
+/** 要更改的节点设置； `params` 只更改它命名的设置。 */
 type NodeData<T extends AssetCanvasStarter> = Partial<Omit<Data<T>, "params">> & { params?: Partial<NonNullable<Data<T>["params"]>> };
 
 export interface CanvasGeneration {
-  /** The generate request's response: 202 with the job, or the error the board or canvas refused it with. */
+  /** 生成请求的回复：202与工作，或棋盘或画布拒绝的错误。 */
   response: LightMyRequestResponse;
   projectId: string;
   nodeId: string;
-  /** Waits for the job to leave `running` and returns it with the node's output asset. */
+  /** 等待工作离开 `running`，并用节点输出素材返回。 */
   finished(timeout?: number): Promise<ToolJob & { assetId?: string }>;
 }
 
 /**
- * Generates once on a canvas node, the way a person or the Agent does: adds a
- * node with `data` to a project's board and asks the canvas to generate it.
- * `data` may be made for the project, such as with references on its canvas.
+ * 生成一次在画布节点，一个人或 Agent 的方式：在项目板上添加一个带有 `data` 的节点，并要求画布生成。 `data` 可以为项目制作，比如在画布上引用。
  */
 export async function generateOnCanvas<T extends AssetCanvasStarter>(
   app: FastifyInstance,
@@ -41,7 +39,7 @@ export async function generateOnCanvas<T extends AssetCanvasStarter>(
   board.board.nodes.push(node);
   board.board.editorLayout.nodes[node.id] = node.position;
   const saved = await app.inject({ method: "PUT", url: boardUrl, headers, payload: board });
-  // A node the board refuses to save never generates; its response is the refusal.
+  // 棋盘拒绝保存永不生成的节点；其反应是拒绝。
   const response = saved.statusCode === 200
     ? await app.inject({ method: "POST", url: `${boardUrl}/nodes/${node.id}/generate`, headers })
     : saved;
@@ -65,10 +63,10 @@ export async function generateOnCanvas<T extends AssetCanvasStarter>(
   };
 }
 
-/** A 1×1 PNG, for nodes that only need some reference image. */
+/** A 1×1 PNG，用于仅需要一些参考图像的节点。 */
 export const TINY_PNG = { mediaType: "image/png", data: "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==" } as const;
 
-/** Puts an image on a project's canvas, as a reference its nodes can use. */
+/** 在项目的画布上放置一个图像，作为它的节点可以使用的参考。 */
 export async function canvasReference(app: FastifyInstance, projectId: string, image: { mediaType: string; data: string } = TINY_PNG, headers: Record<string, string> = {}): Promise<AssetCanvasReference> {
   const query = new URLSearchParams({ name: `reference.${image.mediaType.split("/")[1]}`, mediaType: image.mediaType });
   const uploaded = await app.inject({ method: "POST", url: `/projects/${projectId}/canvas/assets?${query}`, headers: { ...headers, "content-type": "application/octet-stream" }, payload: Buffer.from(image.data, "base64") });

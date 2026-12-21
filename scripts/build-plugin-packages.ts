@@ -1,19 +1,15 @@
-// Builds the packages plugin authors install from npm, from the app's own
-// code: @ohmygame/plugin-cli (`ohmygame-plugin check` and `pack`, with the
-// manifest's JSON Schema and the page components' contracts) and
-// create-ohmygame-plugin. `bun run plugin-packages:build`; npm runs it before
-// packing either package. Each bundle ships with the licenses of the packages
-// bundled into it, in THIRD_PARTY_LICENSES.md beside it.
+// 构建套件插件作者从 npm 安装，从应用自己的代码： @ohmygame/plugin-cli ( `ohmygame-plugin check` 和 `pack`，包含表单的 JSON Schema 和页面组件的合同)，并创建-ohmygame-plugin。 `bun run plugin-packages:build`； npm 在包装任一套件之前运行。
+// 装有包许可证的每艘装船都装在 THIRD_PARTY_LICENSES.md 号船旁边。
 import { cp, mkdir, readdir, readFile, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { build } from "esbuild";
-import { PLUGIN_UI_MAJORS } from "../src/shared/plugin-ui-versions.js";
+import { PLUGIN_UI_MAJORS } from "../src/shared/plugins/plugin-ui-versions.js";
 
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
 const packages = path.join(root, "packages");
 
-// Bundled CommonJS dependencies call require, which an ES module lacks.
+// 需要Bundled CommonJS 依赖性呼叫， ES 模块缺少此请求。
 const banner = `#!/usr/bin/env node\nimport { createRequire as __createRequire } from "node:module";\nconst require = __createRequire(import.meta.url);`;
 
 async function bundle(entry: string, outfile: string): Promise<void> {

@@ -3,8 +3,8 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterEach, expect, it, vi } from "vitest";
 import yauzl from "yauzl";
-import { desktopDiagnosticsArchive } from "../src/desktop/diagnostics-export.js";
-import { createLogRedactor } from "../src/shared/log-redaction.js";
+import { desktopDiagnosticsArchive } from "../src/desktop/services/diagnostics-export.js";
+import { createLogRedactor } from "../src/shared/utils/log-redaction.js";
 
 const directories: string[] = [];
 afterEach(async () => {

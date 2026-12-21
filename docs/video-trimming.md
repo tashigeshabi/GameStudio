@@ -25,9 +25,9 @@ everything that uses it.
 ## How a trim is encoded
 
 The preview and yellow-handle timeline live in the controlled
-`src/renderer/video-trim-editor.tsx` component. It only edits a range and
+`src/renderer/features/asset/video-trim-editor.tsx` component. It only edits a range and
 previews it; it never encodes, uploads, or writes project files.
-`useVideoTrimSave` in `src/renderer/video-trimmer.tsx` holds the encode and
+`useVideoTrimSave` in `src/renderer/features/asset/video-trimmer.tsx` holds the encode and
 save; `VideoTrimmer` pairs it with the editor for the Assets and Asset Canvas
 previews. Other
 editing flows can reuse the same controls and `.video-trimmer-*` styles
@@ -40,7 +40,7 @@ cannot be cancelled by the encoder's abort signal.
 
 Trimming runs in the renderer with [Mediabunny](https://mediabunny.dev)
 (MPL-2.0) and the browser's WebCodecs encoders, so no media tools are
-installed. `src/renderer/video-trim.ts` loads Mediabunny only when a trim
+installed. `src/renderer/features/asset/video-trim.ts` loads Mediabunny only when a trim
 is saved or its frames are read.
 
 - The cut is exact: video and audio are re-encoded from the start of the

@@ -2,26 +2,24 @@ import { randomUUID } from "node:crypto";
 import type {
   ApprovalDecision,
   ApprovalRequestDetails,
-} from "../../shared/agent-runtimes.js";
-import type { NativeActivity, NativeTask } from "../../shared/contracts.js";
+} from "../../shared/agent/agent-runtimes.js";
+import type { NativeActivity, NativeTask } from "../../shared/contracts/contracts.js";
 
 interface Task extends Omit<NativeTask, "canCancel"> {
   cancelOffered: boolean;
 }
 
-/** How soon a change of what tasks run, or of an approval, is published. */
+/** 将多久公布一项任务或批准事项的变更。 */
 const STATE_PUBLISH_MS = 120;
-/** How soon new output alone is published. */
+/** 单是新产出就公布多久。 */
 const OUTPUT_PUBLISH_MS = 1_000;
-/** The output a task keeps: its latest part. */
+/** 输出任务保存：其最新部分。 */
 const MAX_OUTPUT = 4_000;
 const MAX_TASKS = 80;
 const MAX_FINISHED_SHOWN = 20;
 
 /**
- * A coding agent's work that runs apart from the conversation's turns, such as
- * subagents and background terminals: what runs, its recent output, and the
- * approvals it waits for. Drivers report it; the person sees and stops it.
+ * 一个编码智能体的作品，与对话的转折不同，例如子智能体和背景终端：运行什么，其近期输出，以及等待的批准。司机报告；人看到并阻止了它。
  */
 export class NativeActivityStore {
   #tasks = new Map<string, Task>();
@@ -34,7 +32,7 @@ export class NativeActivityStore {
     }
   >();
   #publishTimer?: ReturnType<typeof setTimeout>;
-  /** When the scheduled publish is due. */
+  /** 预定出版时间到期。 */
   #publishAt = 0;
   #closed = false;
 
@@ -62,7 +60,7 @@ export class NativeActivityStore {
     return this.#tasks.get(id)?.status;
   }
 
-  /** Shows a task as running, keeping what it already showed unless it had finished. */
+  /** 显示任务为运行，保留它已经显示的，除非它已完成。 */
   run(
     id: string,
     kind: NativeTask["kind"],
@@ -78,7 +76,7 @@ export class NativeActivityStore {
       task.status = "running";
       task.stopping = false;
       task.output = "";
-      // Running again, it is among the latest.
+      // 跑得又快了，这是最新一例。
       this.#tasks.delete(id);
       this.#tasks.set(id, task);
     }
@@ -89,7 +87,7 @@ export class NativeActivityStore {
     this.#changed();
   }
 
-  /** Whether the person may stop the task now. */
+  /** 此人现在是否可以停止任务。 */
   offerCancel(id: string, offered: boolean): void {
     const task = this.#tasks.get(id);
     if (!task || task.cancelOffered === offered) return;
@@ -97,12 +95,12 @@ export class NativeActivityStore {
     this.#changed();
   }
 
-  /** Adds output a task wrote, keeping its latest part. */
+  /** 添加输出一个任务，保留它的最新部分。 */
   output(id: string, text: string): void {
     const task = this.#tasks.get(id);
     if (!task || !text) return;
     task.output = (task.output + text.replaceAll("\r\n", "\n")).slice(-MAX_OUTPUT);
-    // Output alone, which a running command may write constantly, is published less often.
+    // 单是输出，运行中的命令可能不断写作，出版次数较少。
     this.#changed(OUTPUT_PUBLISH_MS);
   }
 
@@ -132,7 +130,7 @@ export class NativeActivityStore {
     }
   }
 
-  /** Asks the person on the task's behalf; no decision when the task ends or the request is withdrawn first. */
+  /** 以任务为代表询问人；任务结束或请求被先撤回时，没有决定。 */
   ask(
     taskId: string,
     rpcId: string | number,
@@ -161,14 +159,14 @@ export class NativeActivityStore {
     return true;
   }
 
-  /** The agent withdrew a request, for example because its turn ended. */
+  /** 智能体撤回了一项请求，例如因为其终止了。 */
   withdraw(rpcId: unknown): void {
     for (const [id, pending] of this.#approvals) {
       if (pending.rpcId === rpcId) this.#settle(id);
     }
   }
 
-  /** The agent went away: nothing still running can report its end. */
+  /** 智能体走了：没有什么东西能继续运行，。 */
   disconnect(): void {
     for (const [id] of this.#approvals) this.#settle(id);
     for (const task of this.#tasks.values()) {

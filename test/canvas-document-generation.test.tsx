@@ -1,8 +1,8 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { CanvasDocumentAI, type CanvasDocuments } from "../src/renderer/canvas-document-node.js";
-import { readDocumentGenerations, type DocumentGenerationState } from "../src/renderer/use-canvas-documents.js";
-import type { AgentModel } from "../src/shared/contracts.js";
+import { CanvasDocumentAI, type CanvasDocuments } from "../src/renderer/features/canvas/canvas-document-node.js";
+import { readDocumentGenerations, type DocumentGenerationState } from "../src/renderer/hooks/use-canvas-documents.js";
+import type { AgentModel } from "../src/shared/contracts/contracts.js";
 
 afterEach(() => vi.unstubAllGlobals());
 const model: AgentModel = { provider: "openai", providerName: "OpenAI", id: "test", name: "Test", reasoningLevels: ["off", "medium", "high"] };

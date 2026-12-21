@@ -76,7 +76,7 @@ async function prepareDesktopConfig() {
     if (error.code !== "ENOENT") throw error;
   }
   const cloudApiUrl = (process.env.CLOUD_API_URL ?? process.env.PUBLISH_API_URL)?.trim();
-  // The game service published games use for rooms, cloud saves and leaderboards.
+  // 游戏服务发布游戏用于房间，云储蓄和领板。
   const gameServiceUrl = (process.env.OHMYGAME_GAME_SERVICE_URL ?? process.env.MULTIPLAYER_PUBLISH_SERVER_URL)?.trim();
   const sentryDsn = process.env.SENTRY_DSN?.trim();
   if (cloudApiUrl) {

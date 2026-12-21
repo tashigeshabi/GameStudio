@@ -3,10 +3,10 @@
 Plugin API 2.5 introduced this contract; API 2.9 adds durable paid steps and
 2.10 adds host-owned input files; 2.11 adds 3D retexture and remesh;
 2.12 adds animation and its action library. Built: the sandbox, `host.fetch`, images, videos, audio
-and 3D models (`src/daemon/plugin-media-sandbox.ts`,
-`src/daemon/plugin-media-providers.ts`, wired into `ProviderImages`,
+and 3D models (`src/daemon/modules/plugin/plugin-media-sandbox.ts`,
+`src/daemon/modules/plugin/plugin-media-providers.ts`, wired into `ProviderImages`,
 `ProviderVideos`, `ProviderAudio` and `ProviderModels3D`), receipts for video and
-3D tasks that survive a restart (`src/daemon/media-task-journal.ts`), and the
+3D tasks that survive a restart (`src/daemon/modules/media/media-task-journal.ts`), and the
 market's kinds. What is left is in [Order of work](#order-of-work).
 
 A plugin's model provider can make images, videos, audio and 3D models, not
@@ -997,7 +997,7 @@ starting a new generation after an interrupted or unconfirmed submission.
 
 ## In the app
 
-- `PluginMediaProviders` (`src/daemon/plugin-media-providers.ts`) reads
+- `PluginMediaProviders` (`src/daemon/modules/plugin/plugin-media-providers.ts`) reads
   installed plugins' media sections. It adds their models to the image,
   video, audio and 3D catalogs under the provider's id
   (`plugin.<publisher>.<name>.<id>`), only while the key is set and the
@@ -1007,7 +1007,7 @@ starting a new generation after an interrupted or unconfirmed submission.
   shared with built-in providers.
 - Settings → Providers shows what a provider makes from what it declares, and
   on its page, its models of each kind, each with a switch, and **Load models**
-  for a kind that lists the vendor's (`src/renderer/plugin-media-models.tsx`).
+  for a kind that lists the vendor's (`src/renderer/features/plugin/plugin-media-models.tsx`).
 
 ## Market
 
@@ -1221,7 +1221,7 @@ image and video models unchanged. Its archive size and SHA-256 match the signed
 index record, and its package digest is pinned beside 0.1.0's.
 
 The application pins that release's npm SHA-512 and indexed directory digest in
-`src/daemon/seedance-migration-package.ts`. Its read-only package preflight accepts
+`src/daemon/providers/volcengine/seedance-migration-package.ts`. Its read-only package preflight accepts
 only one active, managed npmjs/npmmirror installation with matching files and
 cached metadata, compatible API, and all required every-project grants. An edited
 package, development folder, ambiguous release, stale index or missing grants
@@ -1307,7 +1307,7 @@ failure. Version `0.2.0` requires API `^2.26.0` and adds Speech 2.8 HD/Turbo and
 system voice presets. Its video adapter, video models, regional key fields and
 network grants retain the behavior of the three earlier releases.
 Exact npm SHA-512 integrity and indexed package digests are pinned in
-`src/daemon/minimax-migration-package.ts`.
+`src/daemon/providers/minimax/minimax-migration-package.ts`.
 
 All four published artifacts passed npm signature and integrity checks and the
 app's plugin validator; their packaged files match the tested source. They declare
@@ -1517,7 +1517,7 @@ that leftover copy locally. Cleanup failures are reported explicitly.
 
 #### Recoverable settings transaction
 
-The rehearsal uses `src/daemon/minimax-settings-transaction.ts` and keeps its receipt
+The rehearsal uses `src/daemon/providers/minimax/minimax-settings-transaction.ts` and keeps its receipt
 at `.minimax-settings-transaction.json` inside the temporary copy. The version-1
 receipt contains credentials (base64 is not encryption) and is written as `0600`
 on POSIX inside the `0700` copy. It has `applying`, `applied`, `rolling-back` and `rolled-back` phases. Settings
@@ -1689,7 +1689,7 @@ compatibility window for profiles whose migration has not committed.
 ### 3D Beta package preparation
 
 The reviewed optional Beta packages are Meshy 0.1.2, Tripo 0.1.1 and Hyper3D 0.1.0.
-They require API 2.16. The archive checksums and indexed package digests are pinned in `src/daemon/model3d-migration-package.ts`.
+They require API 2.16. The archive checksums and indexed package digests are pinned in `src/daemon/modules/model3d/model3d-migration-package.ts`.
 Preparation verifies the archives into provider-specific directories under `.runtime/` for integration tests. These fixtures are
 not shipped; the app ships Meshy and Tripo through the preinstalled lock instead (see
 [Moving built-in vendors to their plugins](#moving-built-in-vendors-to-their-plugins)).

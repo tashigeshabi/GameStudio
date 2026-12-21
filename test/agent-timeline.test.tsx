@@ -5,9 +5,9 @@ import { createRoot } from "react-dom/client";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 import type { ComponentProps } from "react";
-import type { ThreadItem, Turn } from "../src/shared/contracts.js";
+import type { ThreadItem, Turn } from "../src/shared/contracts/contracts.js";
 
-// The 3D viewer needs a GPU; here its place in the page is what matters.
+// 3D 查看器需要 GPU；这里它位于页面中的位置是最重要的。
 vi.mock("@google/model-viewer", () => {
   customElements.define("model-viewer", class extends HTMLElement {
     paused = true;
@@ -17,17 +17,17 @@ vi.mock("@google/model-viewer", () => {
   return {};
 });
 
-// Inspect the expanded contents in presentation tests. Mount behavior is tested separately.
-const lazyDetailsPath = path.resolve("src/renderer/lazy-details.tsx");
+// 在演示文稿测试中检查扩展的内容。Mount 行为被单独测试。
+const lazyDetailsPath = path.resolve("src/renderer/components/lazy-details.tsx");
 vi.doMock(lazyDetailsPath, () => ({
   LazyDetails: ({ className, summary, children }: { className: string; summary: React.ReactNode; children: React.ReactNode }) =>
     <details className={className}>{summary}{children}</details>,
 }));
 
-const { AgentTimeline: ThreadTimeline } = await import("../src/renderer/agent-timeline.js");
+const { AgentTimeline: ThreadTimeline } = await import("../src/renderer/features/agent/agent-timeline.js");
 
 it("does not mount the contents of a collapsed detail", async () => {
-  const { LazyDetails: ActualDetails } = await vi.importActual<typeof import("../src/renderer/lazy-details.js")>(lazyDetailsPath);
+  const { LazyDetails: ActualDetails } = await vi.importActual<typeof import("../src/renderer/components/lazy-details.js")>(lazyDetailsPath);
   const html = renderToStaticMarkup(<ActualDetails className="test-details" summary={<summary>Inspect</summary>}>
     <div>Expensive content</div>
   </ActualDetails>);
@@ -479,7 +479,7 @@ describe("AgentTimeline", () => {
     expect(html).toContain("Worked for");
     expect(html).toContain("I started checking the project.");
     expect(html).toContain("Response interrupted");
-    // The provider's response waits behind Details.
+    // 提供商的回应在细节后面等待。
     expect(html).not.toContain("OpenAI Responses stream ended before a terminal response event");
     expect(html).toContain('class="agent-error-card" role="alert"');
     expect(html).toContain('class="work-activity work-activity-failed"');
@@ -540,7 +540,7 @@ describe("AgentTimeline", () => {
     expect(rows).toContain("ENOTFOUND");
     expect(rows).toContain("req-123");
     expect(rows).toContain("Manual proxy");
-    // Beside a reconnect's own "3/3", this count has to say it covers the whole turn.
+    // 除了重新连接自己的 " 3/3 " 之外，这个计数必须说它覆盖整个轮次。
     expect(rows).toContain("Total retries this turn");
     await act(async () => button("Copy diagnostics").click());
     expect(writeText).toHaveBeenCalledWith(expect.stringContaining("DNS lookup failed"));
@@ -1031,15 +1031,15 @@ describe("AgentTimeline", () => {
       user(),
       call("running", "animate_3d_asset", "inProgress", {}),
       call("waiting", "generate_audio", "preparing", {}),
-      // Still being written by the model, so not yet waiting on anything.
+      // 仍然被模型写，所以还等什么。
       call("writing", "generate_video", "preparing"),
     ]} activeTurnId="turn-1" />);
     expect(html).toContain("Queued: Generate audio");
     expect(html).toContain("Preparing: Generate a video");
-    // The group is named for the call that is running.
+    // 团体因正在运行的呼叫而得名。
     expect(html).toMatch(/tool-group-summary[^]*?title="Animating a 3D model"/);
 
-    // With nothing running, a call about to start is not waiting in a queue.
+    // 由于没有任何行动，即将开始的呼叫不会排队等待。
     expect(renderToStaticMarkup(<AgentTimeline items={[user(), call("next", "generate_audio", "preparing", {})]} activeTurnId="turn-1" />))
       .not.toContain("Queued");
   });
@@ -1105,12 +1105,12 @@ describe("AgentTimeline", () => {
       user(),
       tool("audio-1", "generate_audio"),
       tool("audio-2", "generate_audio"),
-      // An older conversation's Library search reads as the assets it was.
+      // 旧对话图书馆的搜索读作素材。
       tool("search", "library_search"),
       tool("export", "acme__pixelfx__export_sheet"),
       tool("gone", "other__tools__make_map"),
       tool("model", "generate_3d_asset", "inProgress"),
-      // Names that are also Object's own keys read as names, not as its properties.
+      // 名称也是对象自己的键，读作名称，而不是其属性。
       tool("object", "constructor", "inProgress"),
       tool("object-tool", "acme__pixelfx__constructor"),
     ]} plugins={plugins} activeTurnId="turn-1" />);
@@ -1119,7 +1119,7 @@ describe("AgentTimeline", () => {
     expect(html).toContain("Searched assets");
     expect(html).toContain("solar-music-note-linear");
     expect(html).toContain("Pixel FX: Export sheet");
-    // A plugin that is gone is named from its id.
+    // 一个已丢失的插件从它的 id 中命名。
     expect(html).toContain("Tools: Make map");
     expect(html).toContain("Generating a 3D model");
     expect(html).toContain("Pixel FX: Constructor");
@@ -1278,7 +1278,7 @@ describe("AgentTimeline", () => {
     expect(html).toContain('src="data:image/png;base64,aW1hZ2U="');
     expect(html).toContain(".tmp/example.png");
     expect(html).toContain("Read image file [image/png]");
-    // A result with only an image still opens.
+    // 只有一个图像的结局仍然打开。
     expect(renderToStaticMarkup(<AgentTimeline items={[user(), read("read-2"), assistant("final", "Done.", "final_answer")]} />)).toContain('class="tool-result-images"');
   });
 
@@ -1299,9 +1299,9 @@ describe("AgentTimeline", () => {
       await act(async () => root.render(<AgentTimeline items={[user(), read, assistant("final", "Done.", "final_answer")]} />));
       await act(async () => thumbnail().click());
       expect(document.querySelector(".image-preview-backdrop")?.getAttribute("aria-label")).toBe("Tool result image 2");
-      // Decoded from the image's own data, which the app may not fetch.
+      // 从图像本身的数据中解码，应用可能不会获取。
       await vi.waitFor(() => expect(preview()?.querySelector("img")?.getAttribute("src")).toMatch(/^blob:/));
-      // Nothing in the preview takes focus, so Tab and Shift+Tab keep it there.
+      // 预览中没有任何内容会吸引焦点，所以 Tab 和 Shift+Tab 保持它在那里。
       for (const shiftKey of [false, true]) {
         const tab = new KeyboardEvent("keydown", { key: "Tab", shiftKey, bubbles: true, cancelable: true });
         act(() => { preview()!.dispatchEvent(tab); });
@@ -1572,14 +1572,14 @@ describe("AgentTimeline", () => {
     expect(html).toContain("+12");
     expect(html).toContain("-0");
     expect(html).not.toMatch(/>Undo<\/button>/);
-    // The footer closes the turn, below the answer.
+    // 足厥阴闭于转，在答下。
     expect(html.indexOf("1 file changed")).toBeGreaterThan(html.indexOf("Done"));
     expect(html.indexOf("1 file changed")).toBeLessThan(html.indexOf("assistant-response-footer"));
     expect(html.indexOf("1 file changed")).toBeLessThan(html.indexOf("Second"));
     expect(html).not.toContain("0 files changed");
     expect(html).not.toContain("2 files changed");
     expect(html).not.toContain("5 files changed");
-    // Nothing is listed before the user asks for it.
+    // 用户要求前，任何内容都未列出。
     expect(html).not.toContain("turn-changes-list");
     expect(html).not.toContain("Loading changes");
     expect(renderToStaticMarkup(<AgentTimeline items={items} />)).not.toContain("turn-changes");
@@ -1594,7 +1594,7 @@ describe("AgentTimeline", () => {
 
     expect(html).not.toMatch(/>(Undo|Reapply)<\/button>/);
     expect(html.match(/aria-expanded="false"[^>]*><span>\d files changed/g)).toHaveLength(2);
-    // The list can still be opened.
+    // 列表仍然可以打开。
     expect(html).not.toMatch(/<button[^>]*disabled=""[^>]*><span>3 files changed/);
   });
 
@@ -1724,7 +1724,7 @@ describe("AgentTimeline", () => {
     const thumbnail = 'button[aria-label="Open Generated image"]';
     try {
       await act(async () => root.render(<AgentTimeline projectId="project-1" items={items} activeTurnId="turn-1" />));
-      // Beside the calls, without opening them.
+      // 除了电话，没有打开。
       await vi.waitFor(() => expect(container.querySelector(`.active-work-items > .tool-artifact-strip ${thumbnail}`)).not.toBeNull());
       expect(container.querySelector(`.tool-activity-group ${thumbnail}`)).toBeNull();
       expect(container.querySelectorAll(thumbnail)).toHaveLength(1);
@@ -1746,7 +1746,7 @@ describe("AgentTimeline", () => {
 
   it("holds a place for each result still being made, opens a video in a dialog, and shows a model in its tile", async () => {
     vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
-    // Everything is on screen; happy-dom's own observer never reports.
+    // 一切都在屏幕上；快乐的王国自己的观察者从不报道。
     vi.stubGlobal("IntersectionObserver", class {
       readonly #callback: IntersectionObserverCallback;
       constructor(callback: IntersectionObserverCallback) { this.#callback = callback; }
@@ -1774,7 +1774,7 @@ describe("AgentTimeline", () => {
       call("made", "generate_3d_asset", { artifact: { type: "model", path: "generated/model.glb", mediaType: "model/gltf-binary" } }),
       call("model", "generate_3d_asset", { status: "inProgress" }),
       call("queued", "animate_3d_asset", { status: "preparing" }),
-      // Neither makes a picture, a video or a model.
+      // 既不拍照片，也不拍录像或模特儿。
       call("audio", "generate_audio", { status: "preparing" }),
       call("failed", "generate_image", { status: "failed" }),
     ];
@@ -1793,7 +1793,7 @@ describe("AgentTimeline", () => {
       expect(dialog.querySelector("video")?.hasAttribute("controls")).toBe(true);
       await act(async () => dialog.querySelector<HTMLButtonElement>('button[aria-label="Close asset preview"]')!.click());
       expect(document.querySelector('[role="dialog"]')).toBeNull();
-      // Open during the tile's first read. Closing the dialog leaves that read with the tile.
+      // 在瓷砖第一次读取时打开。关闭用瓷砖读取的对话框。
       const modelButton = container.querySelector<HTMLButtonElement>('button[aria-label="Open model.glb"]')!;
       await vi.waitFor(() => expect(modelReads).toBe(1));
       await act(async () => { modelButton.focus(); modelButton.click(); });

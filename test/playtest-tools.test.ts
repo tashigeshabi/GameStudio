@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
-import { pluginGameCapabilities } from "../src/daemon/plugin-game-runtime.js";
-import { createGameUseTool, previewUrl } from "../src/daemon/playtest-tools.js";
-import { WEB_GAME_USE_CAPABILITIES, type GameRuntimeAdapter, type GameUseCapabilities, type PlaytestRequest, type PlaytestResult, type PlaytestSnapshot } from "../src/shared/playtest.js";
+import { pluginGameCapabilities } from "../src/daemon/modules/plugin/plugin-game-runtime.js";
+import { createGameUseTool, previewUrl } from "../src/daemon/modules/preview/playtest-tools.js";
+import { WEB_GAME_USE_CAPABILITIES, type GameRuntimeAdapter, type GameUseCapabilities, type PlaytestRequest, type PlaytestResult, type PlaytestSnapshot } from "../src/shared/preview/playtest.js";
 
 const snapshot: PlaytestSnapshot = {
   sessionId: "session-1",
@@ -114,7 +114,7 @@ describe("game use tool", () => {
     await expect(tool.execute("frameless", { operation: "captureFrame", sessionId: "session-1" }, undefined, undefined, {} as never)).rejects.toThrow("frame is required");
     expect(driver.requests).toHaveLength(0);
 
-    // A plugin's game opens at its own size unless asked for another.
+    // 插件的游戏会以自己的大小打开，除非需要另一个大小。
     await tool.execute("open", { operation: "open" }, undefined, undefined, {} as never);
     expect(driver.requests[0]).toEqual({ operation: "open", target: { runtime: "plugin", provider: "ohmygame/maker:maker", projectPath: "/game" } });
     const result = await tool.execute("frame", { operation: "captureFrame", sessionId: "session-1", frame: 120 }, undefined, undefined, {} as never);
@@ -289,7 +289,7 @@ describe("game use tool", () => {
       operation: "actTogether",
       players: [{ sessionId: "a", actions: [press] }, { sessionId: "b", actions: [{ type: "click", target: { x: 1, y: 1 } }] }],
     }, undefined, undefined, {} as never)).rejects.toThrow("does not support pointer input");
-    // The schema lists each action's shape once, under actions; a player's actions are checked against it when called.
+    // 计划列出每个动作的形状一次，在动作下；一个玩家的动作在召唤时会对照它检查。
     await expect(tool.execute("together-5", {
       operation: "actTogether",
       players: [{ sessionId: "a", actions: [press] }, { sessionId: "b", actions: [{ type: "press" }] }],

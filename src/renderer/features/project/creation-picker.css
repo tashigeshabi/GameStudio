@@ -1,0 +1,15 @@
+.gs-creation {
+  display: grid;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.gs-creation-fields {
+  display: grid;
+  gap: var(--space-3);
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 170px), 1fr));
+}
+.gs-creation-fields button:disabled {
+  opacity: 1;
+  cursor: default;
+}

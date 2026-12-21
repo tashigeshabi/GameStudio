@@ -2,7 +2,7 @@ import { mkdtemp, readFile, stat } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { WebSearchSettingsStore } from "../src/daemon/web-search-settings.js";
+import { WebSearchSettingsStore } from "../src/daemon/services/web-search-settings.js";
 
 describe("web search settings", () => {
   it("defaults to automatic public search with fallback", async () => {

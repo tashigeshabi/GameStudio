@@ -3,10 +3,10 @@ import path from "node:path";
 import { act } from "react";
 import { createRoot } from "react-dom/client";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import type { AgentAccountProfileStatus, AgentRuntimeStatus } from "../src/shared/agent-runtimes.js";
-import type { AgentInstructionsView } from "../src/shared/agent-instructions.js";
-import type { AgentModelCatalog } from "../src/shared/contracts.js";
-import { MODELS_CHANGED_EVENT } from "../src/renderer/model-settings-events.js";
+import type { AgentAccountProfileStatus, AgentRuntimeStatus } from "../src/shared/agent/agent-runtimes.js";
+import type { AgentInstructionsView } from "../src/shared/agent/agent-instructions.js";
+import type { AgentModelCatalog } from "../src/shared/contracts/contracts.js";
+import { MODELS_CHANGED_EVENT } from "../src/renderer/pages/settings/model-settings-events.js";
 
 const agent = (
   id: AgentRuntimeStatus["id"],
@@ -21,7 +21,7 @@ const agent = (
   installed: true,
   version: "1.0.0",
   auth: { status: "signed-in", billing: "subscription" },
-  // Each agent's usual mode, short of asking nothing.
+  // 每个智能体的通常模式，简略地说，。
   permissionMode:
     id === "claude-code-cli"
       ? "acceptEdits"
@@ -63,11 +63,11 @@ const api = {
   setAgentInstructions: vi.fn(async (custom: string): Promise<AgentInstructionsView> => ({ ...instructions, custom: custom.trim() })),
 };
 let instructions: AgentInstructionsView;
-vi.doMock(path.resolve("src/renderer/api.ts"), async () => ({
-  ...(await vi.importActual(path.resolve("src/renderer/api.ts"))),
+vi.doMock(path.resolve("src/renderer/api/api.ts"), async () => ({
+  ...(await vi.importActual(path.resolve("src/renderer/api/api.ts"))),
   ...api,
 }));
-const { AgentsSettings } = await import("../src/renderer/agents-settings.js");
+const { AgentsSettings } = await import("../src/renderer/pages/settings/agents-settings.js");
 
 const gpt = {
   provider: "openai",
@@ -106,7 +106,7 @@ function setInput(input: HTMLInputElement, value: string): void {
   input.dispatchEvent(new Event("input", { bubbles: true }));
 }
 
-/** Toggles an account's "…" menu and returns the items showing. */
+/** 切换账户的“...”菜单，并返回显示的项目。 */
 async function accountMenu(name: string): Promise<HTMLElement[]> {
   await act(async () => host.querySelector<HTMLButtonElement>(`button[aria-label="Actions for ${name}"]`)!.click());
   return [...document.querySelectorAll<HTMLElement>('[role="menuitem"]')];
@@ -136,7 +136,7 @@ const field = (label: string) =>
     .find((item) => item.querySelector(".ui-field-label")?.textContent === label)
     ?.querySelector<HTMLInputElement>("input");
 
-it("lists OhMyGame's own agent with its default model above the coding agent CLIs", async () => {
+it("lists GameStudio's own agent with its default model above the coding agent CLIs", async () => {
   catalog = {
     models: [gpt, sonnet],
     defaultModel: { provider: "openai", id: "gpt-5" },
@@ -145,22 +145,22 @@ it("lists OhMyGame's own agent with its default model above the coding agent CLI
   const onOpen = vi.fn();
   await render({ onOpen });
   const names = [...host.querySelectorAll(".settings-row")].map(nameOf);
-  // Other agents come from plugins, which the last row leads to.
-  expect(names).toEqual(["OhMyGame", "Claude Code", "Codex", "More coding agents", "Automatically use recommended answers", "Agent instructions"]);
+  // 其他智能体来自插件，最后一行将引出插件。
+  expect(names).toEqual(["GameStudio", "Claude Code", "Codex", "More coding agents", "Automatically use recommended answers", "Agent instructions"]);
   await act(async () => [...row("More coding agents")!.querySelectorAll("button")].find((button) => button.textContent === "Browse plugins")!.click());
   expect(window.location.hash).toBe("#/plugins?section=agent");
-  expect(row("OhMyGame")!.textContent).toContain("now GPT-5");
-  expect(row("OhMyGame")!.querySelector(".ui-badge")?.textContent).toBe("Default");
+  expect(row("GameStudio")!.textContent).toContain("now GPT-5");
+  expect(row("GameStudio")!.querySelector(".ui-badge")?.textContent).toBe("Default");
   expect(row("Claude Code")!.querySelector(".ui-badge")).toBeNull();
   await act(async () =>
-    row("OhMyGame")!
-      .querySelector<HTMLButtonElement>('button[aria-label="Open OhMyGame"]')!
+    row("GameStudio")!
+      .querySelector<HTMLButtonElement>('button[aria-label="Open GameStudio"]')!
       .click(),
   );
   expect(onOpen).toHaveBeenCalledWith("ohmygame");
 });
 
-it("gives OhMyGame's own agent a page that chooses the model new conversations start on", async () => {
+it("gives GameStudio's own agent a page that chooses the model new conversations start on", async () => {
   const gpt4 = { ...gpt, id: "gpt-4.1", name: "GPT-4.1", reasoningLevels: ["low", "medium"] as ("low" | "medium")[] };
   catalog = {
     models: [gpt, gpt4, sonnet],
@@ -170,15 +170,15 @@ it("gives OhMyGame's own agent a page that chooses the model new conversations s
   const onOpenSection = vi.fn();
   const onBack = vi.fn();
   await render({ agent: "ohmygame", onOpenSection, onBack });
-  expect(host.querySelector(".settings-detail-head h1")?.textContent).toBe("OhMyGame");
-  // Only the chat model: plugins and the MCP server have pages of their own.
+  expect(host.querySelector(".settings-detail-head h1")?.textContent).toBe("GameStudio");
+  // 只有聊天模式：插件和 MCP 服务器都有自己的页面。
   expect([...host.querySelectorAll(".settings-row")].map(nameOf)).toEqual(["Chat model"]);
   const picker = row("Chat model")!.querySelector<HTMLButtonElement>('[role="combobox"]')!;
   expect(picker.textContent).toContain("GPT-5");
-  // The default also answers outside conversations.
+  // 默认还回答外部对话。
   expect(row("Chat model")!.textContent).toContain("Also writes Canvas text, ideas, project names and plugin answers.");
   await act(async () => picker.click());
-  // OhMyGame's own models; a coding agent's only while it is the default.
+  // OhMyGame 的自有模型；一个编码智能体只在默认时使用。
   expect([...document.querySelectorAll('[role="option"]')].map((option) => option.textContent)).toEqual(["GPT-5OpenAI", "GPT-4.1OpenAI"]);
   await act(async () => [...document.querySelectorAll<HTMLElement>('[role="option"]')].find((option) => option.textContent!.startsWith("GPT-4.1"))!.click());
   expect(api.updateAgentDefaults).toHaveBeenCalledWith({ model: gpt4, reasoningLevel: "medium" });
@@ -200,7 +200,7 @@ it("marks the CLI new conversations start with and opens its settings", async ()
   };
   const onOpen = vi.fn();
   await render({ onOpen });
-  expect(row("OhMyGame")!.querySelector(".ui-badge")).toBeNull();
+  expect(row("GameStudio")!.querySelector(".ui-badge")).toBeNull();
   expect(row("Claude Code")!.querySelector(".ui-badge")?.textContent).toBe(
     "Default",
   );
@@ -219,13 +219,13 @@ it("waits for a CLI still listing its models before marking OhMyGame as the defa
     defaultReasoningLevel: "medium",
   };
   await render();
-  expect(row("OhMyGame")!.querySelector(".ui-badge")).toBeNull();
+  expect(row("GameStudio")!.querySelector(".ui-badge")).toBeNull();
 });
 
 it("asks for a provider when OhMyGame has no models", async () => {
   catalog = { models: [sonnet], defaultReasoningLevel: "medium" };
   await render();
-  expect(row("OhMyGame")!.textContent).toContain(
+  expect(row("GameStudio")!.textContent).toContain(
     "No models yet. Connect a provider in Providers.",
   );
 });
@@ -289,7 +289,7 @@ it("offers each agent's own permission modes and says what the chosen one means"
   expect(identify.getAttribute("aria-checked")).toBe("true");
   await act(async () => identify.click());
   expect(api.updateAgentRuntime).toHaveBeenCalledWith("claude-code-cli", { identifyAsOhMyGame: false });
-  // The switch is only on Claude Code's page.
+  // 开关只在 Claude 代码的页面上。
   await detail("codex-cli");
   expect(host.querySelector('[aria-label="Report OhMyGame as the client"]')).toBeNull();
 });
@@ -577,7 +577,7 @@ it("explains a missing CLI capability instead of reporting an empty model catalo
   expect(host.textContent).not.toContain("Codex did not list its models");
 });
 
-it("shows OhMyGame's instructions for each kind of project and saves the person's own", async () => {
+it("shows GameStudio's instructions for each kind of project and saves the person's own", async () => {
   instructions = {
     custom: "Reply in Chinese.",
     builtIn: [

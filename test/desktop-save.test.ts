@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { DesktopSaveCoordinator } from "../src/renderer/desktop-save.js";
+import { DesktopSaveCoordinator } from "../src/renderer/features/desktop/desktop-save.js";
 
 describe("saving before desktop close", () => {
   it("pauses background work before saving and waits for every workspace", async () => {
@@ -34,7 +34,7 @@ describe("saving before desktop close", () => {
     let settled = false;
     void flushing.catch(() => { settled = true; });
     await vi.waitFor(() => expect(slow).toHaveBeenCalledOnce());
-    // It waits for the slow save before reporting the failure.
+    // 它等待缓慢的保存后，才会报告失败。
     expect(settled).toBe(false);
     finish();
     await expect(flushing).rejects.toThrow("Disk full");

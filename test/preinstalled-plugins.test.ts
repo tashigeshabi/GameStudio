@@ -5,20 +5,20 @@ import path from "node:path";
 import type { FastifyInstance } from "fastify";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createApp } from "../src/daemon/app.js";
-import { PreinstalledPluginManager } from "../src/daemon/preinstalled-plugins.js";
-import { packageSkills } from "../src/daemon/plugin-conversion.js";
+import { PreinstalledPluginManager } from "../src/daemon/modules/plugin/preinstalled-plugins.js";
+import { packageSkills } from "../src/daemon/modules/plugin/plugin-conversion.js";
 import { createPluginArchive } from "../src/daemon/publish/archive.js";
-import { isPreparedPluginIndex, type PreparedPluginIndex } from "../src/shared/preinstalled-plugins.js";
-import { updatesWithoutAsking } from "../src/daemon/project-plugins.js";
-import type { MarketRelease } from "../src/daemon/plugin-market.js";
-import { PluginSources } from "../src/daemon/plugin-sources.js";
+import { isPreparedPluginIndex, type PreparedPluginIndex } from "../src/shared/plugins/preinstalled-plugins.js";
+import { updatesWithoutAsking } from "../src/daemon/modules/project/project-plugins.js";
+import type { MarketRelease } from "../src/daemon/modules/plugin/plugin-market.js";
+import { PluginSources } from "../src/daemon/modules/plugin/plugin-sources.js";
 import { prepareNpmPlugin, isLockedNpmPlugin } from "../scripts/preinstalled-npm.js";
 import { downloadWithRetry } from "../scripts/runtime-directory.js";
 import { create as createTar } from "tar";
-import { unpackPlugin } from "../src/daemon/plugin-pack.js";
-import { PluginServices } from "../src/daemon/plugin-services.js";
+import { unpackPlugin } from "../src/daemon/modules/plugin/plugin-pack.js";
+import { PluginServices } from "../src/daemon/modules/plugin/plugin-services.js";
 
-/** The Godot release the app ships, as pinned in the lock. */
+/** Godot 号释放了应用船，作为被钉在锁内。 */
 const GODOT = (JSON.parse(await readFile("config/preinstalled-plugins.json", "utf8")) as { plugins: Array<{ pluginId: string; release: { version: string } }> })
   .plugins.find((plugin) => plugin.pluginId === "godot")!.release.version;
 
@@ -67,7 +67,7 @@ describe("preinstalled plugins", () => {
     expect(isPreparedPluginIndex({ version: 1, plugins: [{ ...npm, origin: { ...npm.origin, package: "@another/unsafe" } }] })).toBe(false);
     expect(isPreparedPluginIndex({ version: 1, plugins: [{ ...npm, origin: { ...npm.origin, version: "2.0.0" } }] })).toBe(false);
     expect(isPreparedPluginIndex({ version: 1, plugins: [{ ...release, artifactFile: "../plugin.zip" }] })).toBe(false);
-    // What an older app prepared has no plugin id, so it is prepared again.
+    // 所准备的老应用没有插件 ID，所以它又被准备了起来。
     const { id: _id, ...older } = release;
     expect(isPreparedPluginIndex({ version: 1, plugins: [{ ...older, name: "unsafe" }] })).toBe(false);
   });
@@ -91,7 +91,7 @@ describe("preinstalled plugins", () => {
     expect(icon.statusCode).toBe(200);
     expect(icon.headers["content-type"]).toContain("image/svg+xml");
     expect(icon.body).toBe(prepared.iconContent);
-    // It applies by itself, so a project's composer offers it and its Skill.
+    // 它本身就适用，所以一个项目的作曲家会提供它及其技能。
     const mentions = (await first.inject({ method: "GET", url: "/composer/capabilities" })).json();
     expect(mentions.plugins.map((plugin: { id: string }) => plugin.id)).toContain(ID);
     expect(mentions.skills.map((skill: { name: string }) => skill.name)).toContain("reference");
@@ -195,7 +195,7 @@ describe("preinstalled plugins", () => {
     await seed(none);
     expect(services.index.versions(retired).map((entry) => entry.version)).toEqual(["9.0.0"]);
     expect(JSON.parse(await readFile(path.join(dataDirectory, "plugins", "preinstalled-plugins.json"), "utf8")).plugins["98d626d2-8e51-42a9-adfe-a3a1e19372c9"]).toMatchObject({ removed: true });
-    // It is done once: the version kept apart stays on the next start.
+    // 完成一次：版本在下一个开始时保持分开。
     await seed(none);
     expect(services.index.versions(retired).map((entry) => entry.version)).toEqual(["9.0.0"]);
     await services.close();
@@ -243,7 +243,7 @@ async function listed(app: Awaited<ReturnType<typeof start>>) {
   return (await app.inject({ method: "GET", url: "/plugin-store/plugins" })).json().find((plugin: { id: string }) => plugin.id === ID);
 }
 
-/** A prepared release: a package made from a repository with one `SKILL.md` at its root, as img2threejs was. */
+/** 预制版：由寄存器制成的包，根部为一个 `SKILL.md`，像img23js一样。 */
 async function preparedPlugin(options: { npm?: boolean; signed?: boolean; configuration?: boolean; capabilities?: Record<string, unknown>; pluginId?: string; id?: string; releaseId?: string; version?: string; skillContent?: string; iconContent?: string } = {}) {
   const directory = await temporary("ohmygame-prepared-plugin-");
   const source = await temporary("ohmygame-prepared-source-");
@@ -352,7 +352,7 @@ describe("npm preinstalled migration", () => {
       expect(await readFile(path.join(services.dataFolder(ID), "kept.txt"), "utf8")).toBe("saved plugin data");
       expect(await sources.origin(ID, "1.0.0")).toEqual({ type: "npm", package: "@ohmygame/reference-tools", version: "1.0.0", registry: "npmjs" });
     } finally { await services.close(); }
-    // The old app directory still exists. It must not take the ID back.
+    // 旧的应用目录仍然存在，它不能带回 ID。
     const restarted = new PluginServices({ directory, bundled, bundledReplacements: () => manager.bundledReplacements() });
     try {
       await restarted.ready();
@@ -378,9 +378,9 @@ describe("npm preinstalled migration", () => {
     try {
       expect(await manager.seed(services, sources)).toEqual([]);
       expect(await sources.updates()).toEqual([{ id: ID, version: "2.0.0", source: { type: "market", id: ID, version: "2.0.0" } }]);
-      // The market's index says so; npm isn't asked.
+      // 市场指数是这么说的； npm 没有被问到。
       expect(fetch).not.toHaveBeenCalled();
-      // Nor does a release from anyone else's repository update it.
+      // 别人的寄存器也没有更新它。
       const posing = { ...market, listing: async () => ({ status: "ready" as const, plugins: [{ ...listed, repository: "https://github.com/evil/ohmygame-plugins" }], blocked: [] }) };
       expect(await new PluginSources(services, path.join(directory, "origins.json"), undefined, posing).updates()).toEqual([]);
       const newer = await preparedPlugin({ version: "2.0.0" });
@@ -390,7 +390,7 @@ describe("npm preinstalled migration", () => {
       expect(await new PreinstalledPluginManager(prepared.directory, data).seed(services, sources)).toEqual([]);
       expect(services.index.versions(ID).map((entry) => entry.version)).toEqual(["2.0.0"]);
       expect(services.onInEveryProject(ID)).toBe(false);
-      // A later application lock is not authority to silently update native code either.
+      // 后期的应用锁也并非静默更新本地代码的权威。
       const later = await preparedPlugin({ npm: true, version: "3.0.0", releaseId: "later" });
       expect(await new PreinstalledPluginManager(later.directory, data).seed(services, sources)).toEqual([]);
       expect(services.index.versions(ID).map((entry) => entry.version)).toEqual(["2.0.0"]);
@@ -414,7 +414,7 @@ describe("npm preinstalled migration", () => {
       expect(await sources.origin(ID, "1.1.0")).toEqual({ type: "npm", package: "@ohmygame/reference-tools", version: "1.1.0", registry: "npmjs" });
       const entry = services.index.get(ID)!;
       expect(manager.origin(ID, "1.1.0", entry.digest)).toMatchObject({ type: "npm", version: "1.1.0" });
-      // An older app's pin never downgrades it.
+      // 更古老的应用的针头永远不会降级。
       expect(await new PreinstalledPluginManager(first.directory, data).seed(services, sources)).toEqual([]);
       expect(services.index.versions(ID).map((item) => item.version)).toEqual(["1.1.0"]);
     } finally { await services.close(); }
@@ -441,7 +441,7 @@ describe("npm preinstalled migration", () => {
       const origin = { type: "github", repository: "WhiteTowerAI/ohmygame-plugins", commit: "c".repeat(40), release: "v1.1.0" };
       expect(await sources.origin(ID, "1.1.0")).toEqual(origin);
       expect(manager.origin(ID, "1.1.0", entry.digest)).toEqual(origin);
-      // A version the person went back from while it came from npm, declined by its package, stays declined for the release.
+      // 这个人从 npm 回来时被包包掉落的版本拒绝放行。
       await writeFile(path.join(directory, "declined-updates.json"), JSON.stringify({ version: 1, plugins: { "@ohmygame/reference-tools": ["1.2.0"] } }));
       const declined = await preparedPlugin({ signed: true, configuration: true, version: "1.2.0", releaseId: "declined" });
       expect(await new PreinstalledPluginManager(declined.directory, data).seed(services, sources)).toEqual([]);
@@ -493,7 +493,7 @@ describe("npm preinstalled migration", () => {
       const first = await preparedPlugin({ npm: true });
       const seed = new PreinstalledPluginManager(first.directory, data);
       expect(await seed.seed(services, sources)).toEqual([]);
-      // The person removes the seed, then adds the same package from npm.
+      // 人移除种子，然后从 npm 中添加相同的包。
       await seed.markRemoved(ID);
       await services.uninstall(ID, "1.0.0");
       await sources.installPreinstalled(first.packaged, { type: "npm", package: "@ohmygame/reference-tools", version: "1.0.0", registry: "npmjs" }, async () => {});
@@ -511,7 +511,7 @@ describe("npm preinstalled migration", () => {
     expect(updatesWithoutAsking({ capabilities: { native: true }, entrypoints: { native: "./native/index.mjs" } }, ["native"])).toBe(false);
     expect(updatesWithoutAsking({ capabilities: { processes: ["node"] } }, ["process:node"])).toBe(false);
     expect(updatesWithoutAsking({}, [])).toBe(true);
-    // Tools a panel answers need no native code, but the person never saw new ones.
+    // 工具一个面板答案不需要本地代码，但这个人从来没有看到新的代码。
     const tools = (description: string) => ({ contributes: { tools: [{ name: "show", description, input: "./show.json", panel: "main" }] } });
     expect(updatesWithoutAsking(tools("Shows an effect."), [], tools("Shows an effect."))).toBe(true);
     expect(updatesWithoutAsking(tools("Deletes every effect."), [], tools("Shows an effect."))).toBe(false);
@@ -548,7 +548,7 @@ describe("npm preinstalled migration", () => {
       expect(await seed()).toEqual([]);
       expect(install).toHaveBeenCalledTimes(1);
 
-      // An older receipt is filled in after its archive has been unpacked once.
+      // 一份旧收据在档案整理一次后就填好。
       const file = path.join(data, "plugins", "preinstalled-plugins.json");
       const previous = JSON.parse(await readFile(file, "utf8"));
       delete previous.plugins[prepared.pluginId].artifactSha256;
@@ -566,7 +566,7 @@ describe("npm preinstalled migration", () => {
       expect(install).toHaveBeenCalledTimes(3);
       expect(await readFile(skill, "utf8")).toBe("local changes");
 
-      // A damaged shipped archive is reported even when the installed copy is intact.
+      // 即便安装的副本完好无损，也报告有损坏的已运出档案。
       await writeFile(skill, prepared.skillContent);
       await writeFile(path.join(prepared.directory, prepared.releaseId + ".zip"), "damaged");
       expect(await seed()).toEqual([expect.stringContaining("archive failed integrity verification")]);
@@ -855,16 +855,16 @@ describe("shipped npm preinstalls", () => {
     expect(entries.map((entry) => entry.id).sort()).toEqual(lock.plugins.map((entry: { release: { id: string } }) => entry.release.id).sort());
     expect(entries).toHaveLength(lock.plugins.length);
     for (const entry of entries) {
-      // Signed releases of OhMyGame's own, as the market lists them.
+      // OhMyGame 的已签名发行，因为市场列出它们。
       expect(entry).toMatchObject({ beta: true, bundled: false, preinstalled: true, origin: { type: "github", repository: "WhiteTowerAI/ohmygame-plugins", release: `${entry.id.replace("ohmygame/", "")}-v${entry.version}` } });
       expect(entry.grants?.allowed ?? [], entry.id).toEqual([]);
       const icon = await app.inject({ method: "GET", url: `/plugins/${encodeURIComponent(entry.id)}/icon` });
       expect(icon.statusCode, entry.id).toBe(200);
       expect(icon.rawPayload.length, entry.id).toBeGreaterThan(0);
     }
-    // Each says where it's on, or asks first: none is on in every project by itself.
+    // 每个人说它在哪里，或者先问：每个项目中没有一个是自己在做的。
     expect(entries.filter((entry) => entry.everyProject).map((entry) => entry.id)).toEqual([]);
-    // The preinstalled Skills are installed for every project instead.
+    // 预先安装的技能是每个项目安装的。
     const skills = JSON.parse(await readFile("config/preinstalled-skills.json", "utf8")) as { skills: { release: { name: string } }[] };
     const installed = (await app.inject({ url: "/skills" })).json<{ global: { name: string }[] }>().global.map((skill) => skill.name);
     expect(installed.sort()).toEqual(skills.skills.map((entry) => entry.release.name).sort());

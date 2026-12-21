@@ -20,7 +20,7 @@ try {
   });
   if (code !== 0)
     throw new Error(`Desktop background check exited with ${code}`);
-  // A premature successful exit must not pass this check.
+  // 过早成功退出不能通过此检查。
   const result = JSON.parse(
     await readFile(path.join(directory, "passed.json"), "utf8"),
   );

@@ -1,4 +1,4 @@
-// Local test endpoints only. The fixture certificate is trusted exclusively by the probe process.
+// 仅局部测试终点。固定证书完全通过探测程序获得信任。
 import { createHash } from "node:crypto";
 import { once } from "node:events";
 import { readFile } from "node:fs/promises";

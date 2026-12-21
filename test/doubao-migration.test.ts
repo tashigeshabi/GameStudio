@@ -1,22 +1,22 @@
 import { ModelRuntime } from "@earendil-works/pi-coding-agent";
 import { createApp } from "../src/daemon/app.js";
-import { DOUBAO_RETIRED_PROVIDER } from "../src/shared/media-migration-errors.js";
+import { DOUBAO_RETIRED_PROVIDER } from "../src/shared/media/media-migration-errors.js";
 import { mp3Fixture } from "./audio-fixtures.js";
-import { migrateDoubaoSettings } from "../src/daemon/doubao-settings-migration.js";
+import { migrateDoubaoSettings } from "../src/daemon/providers/doubao/doubao-settings-migration.js";
 import {
   inspectDoubaoMigration,
   proposeDoubaoSettings,
-} from "../src/daemon/doubao-migration-settings.js";
-import { snapshot } from "../src/daemon/doubao-settings-snapshot.js";
+} from "../src/daemon/providers/doubao/doubao-migration-settings.js";
+import { snapshot } from "../src/daemon/providers/doubao/doubao-settings-snapshot.js";
 import {
   prepareSettingsTransaction,
   resumeSettingsTransaction,
   hasCommittedSettingsTransaction,
   recoverInterruptedDoubaoSettings,
   SETTINGS_TRANSACTION_BACKUP,
-} from "../src/daemon/doubao-settings-transaction.js";
-import { migrateMediaSettingsAtStartup } from "../src/daemon/media-settings-startup.js";
-import { MINIMAX_MIGRATION_PACKAGES } from "../src/daemon/minimax-migration-package.js";
+} from "../src/daemon/providers/doubao/doubao-settings-transaction.js";
+import { migrateMediaSettingsAtStartup } from "../src/daemon/modules/media/media-settings-startup.js";
+import { MINIMAX_MIGRATION_PACKAGES } from "../src/daemon/providers/minimax/minimax-migration-package.js";
 import { killAt } from "./fixtures/settings-transaction-process.js";
 import {
   cp,
@@ -33,27 +33,27 @@ import { describe, expect, it, vi } from "vitest";
 import {
   DOUBAO_MIGRATION_PACKAGES,
   doubaoMigrationPackageIssue,
-} from "../src/daemon/doubao-migration-package.js";
-import { PluginIndex } from "../src/daemon/plugin-index.js";
-import { capabilityGrants } from "../src/daemon/project-plugins.js";
+} from "../src/daemon/providers/doubao/doubao-migration-package.js";
+import { PluginIndex } from "../src/daemon/modules/plugin/plugin-index.js";
+import { capabilityGrants } from "../src/daemon/modules/project/project-plugins.js";
 
-import { CanvasStore } from "../src/daemon/canvas-workspace.js";
-import { ProjectManager } from "../src/daemon/projects.js";
-import { ToolRunner } from "../src/daemon/tools.js";
+import { CanvasStore } from "../src/daemon/modules/canvas/canvas-workspace.js";
+import { ProjectManager } from "../src/daemon/modules/project/project.service.js";
+import { ToolRunner } from "../src/daemon/services/tools.js";
 import {
   migratedMediaModel,
   migratedMediaBoard,
   migratedAudioSelection,
   mediaJobNotice,
-} from "../src/daemon/media-model-migration.js";
-import { createCanvasBoard } from "../src/shared/canvas-workspace.js";
-import { migrateLegacyAudioNodes } from "../src/shared/audio-legacy.js";
-import { DOUBAO_RETIRED_RETRY } from "../src/shared/media-migration-errors.js";
-import type { RunToolRequest, AgentModelRef } from "../src/shared/contracts.js";
-import type { AudioKind, AudioSettings } from "../src/shared/audio.js";
+} from "../src/daemon/modules/media/media-model-migration.js";
+import { createCanvasBoard } from "../src/shared/canvas/canvas-workspace.js";
+import { migrateLegacyAudioNodes } from "../src/shared/media/audio-legacy.js";
+import { DOUBAO_RETIRED_RETRY } from "../src/shared/media/media-migration-errors.js";
+import type { RunToolRequest, AgentModelRef } from "../src/shared/contracts/contracts.js";
+import type { AudioKind, AudioSettings } from "../src/shared/media/audio.js";
 import { generateOnCanvas } from "./canvas-generation.js";
 
-// The release the app ships.
+// 发布应用船。
 const pin = DOUBAO_MIGRATION_PACKAGES.at(-1)!;
 async function bytes(directory: string) {
   const files = await readdir(directory, {
@@ -167,12 +167,12 @@ describe("reviewed Doubao Beta package", () => {
         { id: "seed-tts-2.0", kinds: ["speech"] },
         { id: "seed-audio-1.0", kinds: ["speech", "sound-effect", "music"] },
       ]);
-      // Speech Synthesis 3.0 is a provider of its own, which the migration leaves alone.
+      // 语音合成3.0是其自身的提供者，而迁移则独自留下。
       expect(manifest.contributes.providers.map((p: { id: string }) => p.id)).toEqual(["doubao-voice", "seed-tts-3"]);
       const prepared = JSON.parse(
         await readFile(".runtime/preinstalled-plugins/index.json", "utf8"),
       );
-      // The app ships the reviewed release, which the migration moves settings to.
+      // 应用将审查过的发布传送到迁移设置所要移动的处。
       expect(
         prepared.plugins.find((entry: { id: string }) => entry.id === pin.id)?.version,
       ).toBe(pin.version);
@@ -212,7 +212,7 @@ describe("reviewed Doubao Beta package", () => {
       const origin = (value: object) => writeFile(file, JSON.stringify({ [`${pin.id}@${pin.version}`]: value }));
       await origin({ type: "local", path: "/unrelated" });
       await unchangedIssue(directory, "plugin-source-not-reviewed");
-      // The market's release of the same bytes from OhMyGame's repository is; a release elsewhere isn't.
+      // 市场从 OhMyGame 的寄存器中释放出相同的字节是；在别处释放的不是。
       const release = { type: "github", commit: "a".repeat(40), release: `doubao-voice-v${pin.version}` };
       await origin({ ...release, repository: "WhiteTowerAI/ohmygame-plugins" });
       await unchangedIssue(directory);
@@ -1084,7 +1084,7 @@ describe("prepared Doubao application ownership", () => {
           model: nativeRef,
           prompt: "Hello",
         });
-        // The canvas finds no audio model to run, so nothing starts.
+        // 画布找不到音频模型可以运行，所以没有开始。
         expect(result.response.statusCode).toBe(503);
         expect(request).not.toHaveBeenCalled();
         expect(await snapshot(directory)).toEqual(original);

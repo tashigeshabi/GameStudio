@@ -3,7 +3,7 @@ import { createElement, act } from "react";
 import { createRoot } from "react-dom/client";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { MarkdownContent, markdownLinkTarget, workspaceFileIconKind, workspaceLinkPath } from "../src/renderer/markdown-content.js";
+import { MarkdownContent, markdownLinkTarget, workspaceFileIconKind, workspaceLinkPath } from "../src/renderer/components/markdown-content.js";
 
 describe("workspaceLinkPath", () => {
   it("resolves relative project links and removes line fragments", () => {
@@ -115,7 +115,7 @@ describe("markdownLinkTarget", () => {
     expect(markdownLinkTarget("/tmp/other/a.png", files)).toEqual({ kind: "unresolved" });
     expect(markdownLinkTarget("javascript:alert(1)", files)).toEqual({ kind: "unresolved" });
     expect(markdownLinkTarget(undefined, files)).toEqual({ kind: "unresolved" });
-    // Where files cannot be opened, a file path is not a link.
+    // 在无法打开文件时，文件路径不是链接。
     expect(markdownLinkTarget("assets/hero.png", { files: false })).toEqual({ kind: "unresolved" });
   });
 });

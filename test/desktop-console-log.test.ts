@@ -5,7 +5,7 @@ import {
   rendererConsoleLines,
   runtimeStateLine,
   updateFailureLine,
-} from "../src/desktop/console-log.js";
+} from "../src/desktop/services/console-log.js";
 
 it("copies each console line to the log and still writes to the console", () => {
   const lines: string[] = [];

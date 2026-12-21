@@ -3,14 +3,14 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { promisify } from "node:util";
 import { crc32, deflate, inflate } from "node:zlib";
-import { PUBLISH_ARTIFACT_MAX_BYTES } from "../../shared/publish-v1.js";
-import { PNG_SIGNATURE } from "../image-format.js";
+import { PUBLISH_ARTIFACT_MAX_BYTES } from "../../shared/contracts/publish-v1.js";
+import { PNG_SIGNATURE } from "../modules/media/image-format.js";
 
 const deflateAsync = promisify(deflate);
 const inflateAsync = promisify(inflate);
 const MAX_IMAGE_BYTES = 64 * 1024 * 1024;
 
-/** Recompress PNG scanlines without changing pixels, animation, or metadata. */
+/** 重新压缩 PNG 扫描线，不改变像素，动画，或元数据。 */
 export async function compressPublishPng(bytes: Buffer): Promise<Buffer> {
   if (!bytes.subarray(0, 8).equals(PNG_SIGNATURE)) return bytes;
   const chunks: { type: string; bytes: Buffer }[] = [];
@@ -55,7 +55,7 @@ export async function compressPublishPng(bytes: Buffer): Promise<Buffer> {
   }
 }
 
-/** Exif, XMP and IPTC: where a camera or editor records place, device and author. */
+/** Exif， XMP 和 IPTC：相机或编辑器记录放置，设备及作者的地方。 */
 const JPEG_METADATA = [
   { marker: 0xe1, prefix: Buffer.from("Exif\0\0", "latin1") },
   { marker: 0xe1, prefix: Buffer.from("http://ns.adobe.com/xap/1.0/", "latin1") },
@@ -64,9 +64,7 @@ const JPEG_METADATA = [
 ];
 
 /**
- * Drop a JPEG's Exif, XMP and IPTC metadata without touching its image data,
- * colour profile or Adobe colour transform. A rotated photo keeps only its
- * Exif orientation, which browsers turn it by.
+ * 丢弃 JPEG 的 Exif、 XMP 和 IPTC 元数据，不触摸其图像数据、 色彩描述或 Adobe 色彩变换。旋转的照片只保留其 Exif 方向，浏览器会将其转动。
  */
 export function stripPublishJpegMetadata(bytes: Buffer): Buffer {
   if (bytes.length < 4 || bytes[0] !== 0xff || bytes[1] !== 0xd8) return bytes;
@@ -74,11 +72,11 @@ export function stripPublishJpegMetadata(bytes: Buffer): Buffer {
   let removed = false;
   let orientation = 1;
   for (let offset = 2; ;) {
-    // A marker may follow any number of fill bytes, which are dropped.
+    // 标记可能跟随任何填充字节数，这些字节被丢弃。
     while (bytes[offset] === 0xff && bytes[offset + 1] === 0xff) offset++;
     if (offset + 4 > bytes.length || bytes[offset] !== 0xff) return bytes;
     const marker = bytes[offset + 1]!;
-    // Start of scan: the image data and what follows are kept as they are.
+    // 扫描的开始：图像数据以及以下内容保持原样。
     if (marker === 0xda) {
       output.push(bytes.subarray(offset));
       break;
@@ -98,7 +96,7 @@ export function stripPublishJpegMetadata(bytes: Buffer): Buffer {
   return Buffer.concat(output);
 }
 
-/** The orientation an Exif block's first image directory gives, if any. */
+/** Exif块的第一个图像目录给出的方向，如果有的话。 */
 function exifOrientation(tiff: Buffer): number | undefined {
   try {
     const little = tiff.toString("latin1", 0, 2) === "II";
@@ -114,27 +112,27 @@ function exifOrientation(tiff: Buffer): number | undefined {
       }
     }
   } catch {
-    // A short or damaged block names no orientation.
+    // 短或损坏的块名没有方向。
   }
   return undefined;
 }
 
-/** An Exif segment holding nothing but an orientation. */
+/** Exif部分只保持方向性。 */
 function orientationSegment(orientation: number): Buffer {
   const segment = Buffer.alloc(36);
   segment.writeUInt16BE(0xffe1, 0);
   segment.writeUInt16BE(34, 2);
   segment.write("Exif\0\0MM\0*", 4, "latin1");
-  segment.writeUInt32BE(8, 14); // The directory follows the TIFF header.
+  segment.writeUInt32BE(8, 14); // 目录遵循 TIFF 标题。
   segment.writeUInt16BE(1, 18);
   segment.writeUInt16BE(0x0112, 20);
   segment.writeUInt16BE(3, 22); // SHORT
   segment.writeUInt32BE(1, 24);
   segment.writeUInt16BE(orientation, 28);
-  return segment; // The next directory's offset, 0, ends it.
+  return segment; // 下一个目录的偏移，0，结束它。
 }
 
-/** Temporary publish copies only; the workspace always retains originals. */
+/** 临时只出版副本；工作区总是保留原件。 */
 export class PublishMediaOptimizer {
   readonly #files = new Map<string, string>();
   #temporary?: string;
@@ -161,7 +159,7 @@ export class PublishMediaOptimizer {
   async #stripJpeg(source: string): Promise<string> {
     const { size } = await stat(source);
     let result = source;
-    // Anything larger can't publish.
+    // 任何更大的东西都无法出版。
     if (size <= PUBLISH_ARTIFACT_MAX_BYTES) {
       const original = await readFile(source);
       const stripped = stripPublishJpegMetadata(original);

@@ -1,0 +1,85 @@
+/*
+ * 主题预览会携带它自己的数据出现和数据盘，所以语义符号在另一个窗口内解决了主题的颜色。
+ */
+.theme-preview {
+  display: grid;
+  width: 100%;
+  grid-template-columns: 28% 1fr;
+  gap: var(--space-1);
+  aspect-ratio: 16 / 10;
+  padding: 6px 6px 6px 0;
+  overflow: hidden;
+  background: var(--color-app);
+}
+
+.theme-preview-rail,
+.theme-preview-sheet {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.theme-preview-rail {
+  padding: var(--space-1) 6px;
+}
+
+.theme-preview-sheet {
+  padding: var(--space-2);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-surface);
+}
+
+.theme-preview i,
+.theme-preview b {
+  display: block;
+  height: 5px;
+  border-radius: var(--radius-pill);
+  background: var(--color-border);
+}
+
+.theme-preview-rail i:first-child {
+  width: 70%;
+  background: var(--color-border-strong);
+}
+
+.theme-preview-sheet i:first-child {
+  width: 60%;
+  background: var(--color-text-tertiary);
+}
+
+.theme-preview-sheet i:nth-child(2) {
+  width: 85%;
+}
+
+/* 编曲，带有一个口音，其发送按钮坐在那里 */
+.theme-preview-sheet b {
+  height: 18px;
+  margin-top: auto;
+  border-radius: var(--radius-sm);
+  background: var(--color-fill)
+    radial-gradient(
+      circle at calc(100% - 9px) 50%,
+      var(--color-accent) 0 3.5px,
+      transparent 4px
+    );
+}
+
+/* 遵循系统：光预览，暗的则在它的右半部。 */
+.theme-preview-split {
+  position: relative;
+  display: block;
+  width: 100%;
+  overflow: hidden;
+}
+
+.theme-preview-split .theme-preview {
+  border-radius: 0;
+  box-shadow: none !important;
+}
+
+.theme-preview-split .theme-preview:last-child {
+  position: absolute;
+  inset: 0;
+  clip-path: inset(0 0 0 50%);
+}

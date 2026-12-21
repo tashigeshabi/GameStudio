@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { AnalyticsUrlScrubber, analyticsPath, type AnalyticsEvent } from "../src/renderer/analytics-url.js";
-import { parseAppRoute } from "../src/renderer/routes.js";
+import { AnalyticsUrlScrubber, analyticsPath, type AnalyticsEvent } from "../src/renderer/utils/analytics-url.js";
+import { parseAppRoute } from "../src/renderer/app/routes.js";
 
 const PATHNAME = "/C:/Users/30956/AppData/Local/Programs/ohmygame/resources/app.asar/dist/renderer/index.html";
 const PAGE = `file://${PATHNAME}`;

@@ -3,8 +3,8 @@ import { act } from "react";
 import { createRoot } from "react-dom/client";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { ProjectState } from "../src/shared/contracts.js";
-import type { CommunityProfile } from "../src/shared/publish-v1.js";
+import type { ProjectState } from "../src/shared/contracts/contracts.js";
+import type { CommunityProfile } from "../src/shared/contracts/publish-v1.js";
 
 const mocks = vi.hoisted(() => ({
   auth: {
@@ -24,18 +24,18 @@ const mocks = vi.hoisted(() => ({
   games: vi.fn(),
   detail: vi.fn(),
 }));
-vi.doMock(path.resolve("src/renderer/auth.tsx"), () => ({
+vi.doMock(path.resolve("src/renderer/features/auth/auth.tsx"), () => ({
   useAuth: () => mocks.auth,
   useOptionalAuth: () => mocks.auth,
   localDebug: false,
 }));
-vi.doMock(path.resolve("src/renderer/runtime-connection.ts"), () => ({
+vi.doMock(path.resolve("src/renderer/features/desktop/runtime-connection.ts"), () => ({
   useReadyRuntimeGeneration: () => 1,
 }));
-vi.doMock(path.resolve("src/renderer/page-frame.tsx"), () => ({
+vi.doMock(path.resolve("src/renderer/layouts/page-frame.tsx"), () => ({
   PageFrame: ({ children }: { children: React.ReactNode }) => <>{children}</>,
 }));
-vi.doMock(path.resolve("src/renderer/api.ts"), () => ({
+vi.doMock(path.resolve("src/renderer/api/api.ts"), () => ({
   waitForRuntime: async () => undefined,
   getMyCommunityGames: mocks.own,
   getCommunityProfile: mocks.public,
@@ -55,11 +55,11 @@ vi.doMock(path.resolve("src/renderer/api.ts"), () => ({
   addCommunityComment: async () => { throw new Error("not used"); },
   deleteCommunityComment: async () => undefined,
 }));
-const { DesktopWindowFrame } = await import("../src/renderer/desktop-window-frame.js");
+const { DesktopWindowFrame } = await import("../src/renderer/layouts/desktop-window-frame.js");
 const { CommunityProfilePage } =
-  await import("../src/renderer/community-profile.js");
-const { GamesPage, GamePlayer, COMMUNITY_REFRESH_AFTER_MS } = await import("../src/renderer/games.js");
-const { resetCommunityCache } = await import("../src/renderer/community-cache.js");
+  await import("../src/renderer/pages/community/community-profile.js");
+const { GamesPage, GamePlayer, COMMUNITY_REFRESH_AFTER_MS } = await import("../src/renderer/components/games.js");
+const { resetCommunityCache } = await import("../src/renderer/pages/community/community-cache.js");
 
 const profile: CommunityProfile = {
   author: { id: "creator", displayName: "Creator" },
@@ -98,7 +98,7 @@ beforeEach(() => {
   mocks.unpublish.mockResolvedValue(undefined);
   mocks.update.mockImplementation(async (_id, _token, metadata) => metadata);
   mocks.like.mockResolvedValue({ viewCount: 3, likeCount: 2, liked: true });
-  // Games opened from the list start playing its playUrl at once.
+  // 从列表中打开的游戏立即开始播放其 playUrl。
   mocks.games.mockResolvedValue(
     profile.games.map((game) => ({ ...game, playUrl: "about:blank" })),
   );
@@ -151,7 +151,7 @@ function displayedGames() {
   );
 }
 
-/** The game page, which starts its game when it opens. */
+/** 游戏页面，在打开时开始游戏。 */
 async function renderPlayer(gameId = "listed") {
   await act(async () =>
     root.render(
@@ -168,7 +168,7 @@ async function renderPlayer(gameId = "listed") {
 }
 async function chooseAction(label: string) {
   await click("More game actions");
-  // The menu is a popover on document.body.
+  // 菜单是 document.body 上的弹珠。
   const item = [
     ...document.querySelectorAll<HTMLButtonElement>('[role="menuitem"]'),
   ].find((element) => element.textContent?.includes(label));
@@ -205,7 +205,7 @@ describe("game detail management", () => {
     const open = vi.fn();
     await render(open);
     expect(displayedGames()).toEqual(["Hidden game", "Public game"]);
-    // One creator's page searches only their games.
+    // 一个创作者的页面只搜索他们的游戏。
     expect(container.querySelector<HTMLInputElement>('input[type="search"], .ui-search-input input')?.placeholder).toBe("Search games");
     expect(container.querySelector(".community-card-actions")).toBeNull();
     expect(container.textContent).not.toContain(
@@ -563,7 +563,7 @@ describe("Community card interactions", () => {
     );
   }
 
-  // The window comes back after `elapsed` ms.
+  // 窗口在 `elapsed` ms后会回来。
   async function returnAfter(elapsed: number) {
     const now = Date.now();
     vi.spyOn(Date, "now").mockReturnValue(now + elapsed);
@@ -577,7 +577,7 @@ describe("Community card interactions", () => {
     const row = container.querySelector(".community-list .community-section-head")!;
     expect([...row.querySelectorAll("button")].at(-1)?.textContent).toBe("My games");
     expect(row.querySelector('[aria-label="Refresh"]')).toBeNull();
-    // The community searches games and creators; a profile, only its games.
+    // 社区搜索游戏和创造者；一个简介，只搜索其游戏。
     expect(row.querySelector("input")?.placeholder).toBe("Games or creators");
   });
 
@@ -816,7 +816,7 @@ describe("Community player", () => {
   it("starts the game as its page opens, with share and fullscreen beside its stats", async () => {
     const open = vi.fn();
     await act(async () => root.render(<GamesPage onNavigate={() => undefined} onOhMyGame={open} />));
-    // The list has no heading of its own, and a card has no Play: it opens the game's page.
+    // 列表没有自己的标题，一张卡片没有Play：它打开了游戏的页面。
     expect(container.querySelector(".community-section-head h2")).toBeNull();
     expect(container.querySelector(".community-card-play")).toBeNull();
     await act(async () => [...container.querySelectorAll<HTMLButtonElement>(".community-card-open")].find((card) => card.textContent === "Public game")!.click());
@@ -824,11 +824,11 @@ describe("Community player", () => {
     await renderPlayer("listed");
     expect(container.querySelector("iframe")?.getAttribute("src")).toBe("about:blank");
     expect(button("Start game")).toBeUndefined();
-    // No bar under the player; outside the desktop app there is no window of its own.
+    // 播放器下方没有栏；桌面应用外没有自己的窗口。
     expect(container.querySelector(".community-player-bar")).toBeNull();
     expect(button("Play in a new window")).toBeUndefined();
     const actions = container.querySelector(".community-game-actions")!;
-    // Reloading the app starts the game again, so there is no Restart of its own.
+    // 重新加载应用再次启动游戏，所以没有自己的重启。
     expect(actions.querySelector('[aria-label="Restart"]')).toBeNull();
     expect(actions.querySelector('[aria-label="Share"]')).not.toBeNull();
     expect(actions.querySelector('[aria-label="Fullscreen (F)"]')).not.toBeNull();
@@ -851,7 +851,7 @@ describe("Community player", () => {
       await renderPlayer("listed");
       await act(async () => button("Play in a new window")!.click());
       expect(gameWindow.open).toHaveBeenCalledWith("listed", expect.any(String), "Public game");
-      // The page stops its copy while the window plays.
+      // 页面在窗口播放时停止复制。
       expect(container.querySelector("iframe")).toBeNull();
       await act(async () => root.render(null));
       await renderPlayer("listed");
@@ -863,7 +863,7 @@ describe("Community player", () => {
       expect(container.querySelector("iframe")).toBeNull();
       await act(async () => changed?.("listed", false));
       expect(container.querySelector("iframe")).not.toBeNull();
-      // Closing the window brings the game back too.
+      // 关闭窗口也带回了游戏。
       await act(async () => button("Play in a new window")!.click());
       expect(container.querySelector("iframe")).toBeNull();
       await act(async () => changed?.("listed", false));

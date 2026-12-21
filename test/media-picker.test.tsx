@@ -2,11 +2,11 @@
 import { act } from "react";
 import { createRoot } from "react-dom/client";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import type { WorkspaceFile } from "../src/shared/contracts.js";
+import type { WorkspaceFile } from "../src/shared/contracts/contracts.js";
 
 const api = vi.hoisted(() => ({ listProjects: vi.fn(), listWorkspaceFiles: vi.fn(), getWorkspaceAsset: vi.fn() }));
-vi.mock("../src/renderer/api.js", () => api);
-const { MediaPicker } = await import("../src/renderer/media-picker.js");
+vi.mock("../src/renderer/api/api.js", () => api);
+const { MediaPicker } = await import("../src/renderer/features/asset/media-picker.js");
 
 const projects = [
   { id: "forest", name: "Forest", type: "web-game", updatedAt: "2026-10-02T00:00:00Z" },
@@ -74,7 +74,7 @@ it("says when there is nothing to pick", async () => {
 });
 
 it("bounds recent gallery bytes and entries, reuses recent keys, and skips large originals", async () => {
-  const { AssetThumbnailCache } = await import("../src/renderer/asset-thumbnail-cache.js");
+  const { AssetThumbnailCache } = await import("../src/renderer/features/asset/asset-thumbnail-cache.js");
   const cache = new AssetThumbnailCache();
   const signal = new AbortController().signal;
   const bytes = new Blob([new Uint8Array(256 * 1024)]);
@@ -99,7 +99,7 @@ it("bounds recent gallery bytes and entries, reuses recent keys, and skips large
 });
 
 it("cancels offscreen queued thumbnails without interrupting remaining reads", async () => {
-  const { AssetThumbnailCache } = await import("../src/renderer/asset-thumbnail-cache.js");
+  const { AssetThumbnailCache } = await import("../src/renderer/features/asset/asset-thumbnail-cache.js");
   const cache = new AssetThumbnailCache();
   const controller = new AbortController();
   let complete!: (blob: Blob) => void;
@@ -118,8 +118,8 @@ it("cancels offscreen queued thumbnails without interrupting remaining reads", a
 });
 
 it("shares a tile fetch, cancels its last reader, and reloads on revision or project change", async () => {
-  const { AssetThumbnail } = await import("../src/renderer/asset-browser.js");
-  const { AssetThumbnailProvider } = await import("../src/renderer/asset-thumbnail-cache.js");
+  const { AssetThumbnail } = await import("../src/renderer/features/asset/asset-browser.js");
+  const { AssetThumbnailProvider } = await import("../src/renderer/features/asset/asset-thumbnail-cache.js");
   const urls = vi.spyOn(URL, "createObjectURL").mockReturnValue("blob:fixture");
   const revoked = vi.spyOn(URL, "revokeObjectURL").mockImplementation(() => {});
   const signals: AbortSignal[] = [];

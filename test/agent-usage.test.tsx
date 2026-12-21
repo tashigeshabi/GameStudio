@@ -8,8 +8,8 @@ import {
   AgentUsageInline,
   usageResetLabel,
   usageWindowLabel,
-} from "../src/renderer/agent-usage.js";
-import { AgentAccountMenu } from "../src/renderer/agent-account-menu.js";
+} from "../src/renderer/features/agent/agent-usage.js";
+import { AgentAccountMenu } from "../src/renderer/features/agent/agent-account-menu.js";
 
 let root: ReturnType<typeof createRoot>, container: HTMLDivElement;
 beforeEach(() => {
@@ -139,7 +139,7 @@ it("lists every account with its 5-hour share and a ring per window, and shows a
       id, name, directory: `/fixture/${id}`, auth: { status: "signed-in" as const, account, billing: "subscription" as const }, limits,
     });
     const onChange = vi.fn();
-    // The weekly window comes first, as a report may list it; the 5-hour share still leads.
+    // 每周窗口是第一，因为报告可能列出；5小时的分享仍然领先。
     await act(async () => root.render(<AgentAccountMenu runtime="claude-code-cli" value="system" disabled={false} onChange={onChange} onRefresh={async () => {}}
       profiles={[profile("system", "System", "me@example.com", [window_(10080, 2, 9840), window_(300, 17, 286)]), profile("b", "B", "b@example.com", [window_(300, 46, 146), window_(10080, 100, 3960)])]} />));
     const trigger = container.querySelector<HTMLButtonElement>(".agent-account-trigger")!;
@@ -153,7 +153,7 @@ it("lists every account with its 5-hour share and a ring per window, and shows a
     expect(rows.map((row) => row.querySelector(".agent-account-row-usage")?.textContent)).toEqual(["17%", "46%"]);
     expect([...rows[1]!.querySelectorAll(".agent-account-ring")].map((ring) => ring.getAttribute("class"))).toEqual(["agent-account-ring", "agent-account-ring is-danger"]);
 
-    // The chosen account's windows show on hover too, and count down while the menu is open.
+    // 选中的账户窗口也在悬浮中显示，并在菜单打开时倒数。
     await act(async () => rows[0]!.focus());
     const windows = () => [...document.querySelectorAll(".agent-account-peek .agent-account-window")].map((row) => row.textContent);
     expect(windows()).toEqual(["Weekly2%Resets in 6d 20h", "5-hour17%Resets in 4h 46m"]);
@@ -162,7 +162,7 @@ it("lists every account with its 5-hour share and a ring per window, and shows a
     await act(async () => rows[1]!.focus());
     const peek = document.querySelector(".agent-account-peek")!;
     expect(peek.querySelector("strong")?.textContent).toBe("b@example.com");
-    // A native game preview steps aside for it, as for the menu itself.
+    // 本地游戏预览步骤，如菜单本身。
     expect(peek.hasAttribute("data-native-preview-overlay")).toBe(true);
     expect(windows()).toEqual(["5-hour46%Resets in 2h 25m", "Weekly100%Resets in 2d 17h"]);
     await act(async () => rows[1]!.click());

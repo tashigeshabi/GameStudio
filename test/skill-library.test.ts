@@ -6,10 +6,10 @@ import Fastify from "fastify";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { ZipFile } from "yazl";
 import { stageSkills } from "../src/daemon/agent-runtimes/skills.js";
-import { keepRetiredPluginOff, PreinstalledSkillManager } from "../src/daemon/preinstalled-skills.js";
-import { SkillLibrary, SkillLibraryError, type SkillGitHub } from "../src/daemon/skill-library.js";
-import { registerSkillRoutes } from "../src/daemon/skill-routes.js";
-import { validateProjectFile } from "../src/shared/project-file.js";
+import { keepRetiredPluginOff, PreinstalledSkillManager } from "../src/daemon/modules/skills/preinstalled-skills.js";
+import { SkillLibrary, SkillLibraryError, type SkillGitHub } from "../src/daemon/modules/skills/skill-library.js";
+import { registerSkillRoutes } from "../src/daemon/modules/skills/skill-routes.js";
+import { validateProjectFile } from "../src/shared/project/project-file.js";
 
 vi.mock("node:fs/promises", async (original) => {
   const fs = await original<typeof import("node:fs/promises")>();
@@ -33,7 +33,7 @@ async function write(root: string, files: Record<string, string | Buffer>): Prom
 }
 const skill = (name: string, description = `Does ${name}.`) => `---\nname: ${name}\ndescription: ${description}\n---\nSteps for ${name}.\n`;
 
-/** A folder of two Skills, one with a README, scripts and media, as a skill repository has them. */
+/** 由两个技能（一个带有 README），脚本和媒体组成的目录，作为技能存储器，它们都有。 */
 async function skillsRepository(): Promise<string> {
   const root = await temporary();
   await write(root, {
@@ -73,12 +73,12 @@ describe("SkillLibrary", () => {
       collection: path.basename(source),
       scripts: true,
       readme: true,
-      // A remote image isn't a cover; the first one inside the folder is.
+      // 远程图像不是封面；目录内的第一个是。
       cover: "preview/palette.png",
     });
     expect(hit).toMatchObject({ name: "hit-feel", scripts: false, readme: false, cover: "cover.gif" });
     expect(await readFile(path.join(library.globalRoot, "pixel-16", "scripts", "check.py"), "utf8")).toBe("print('ok')\n");
-    // Nothing is left behind from staging.
+    // 行动后，没有留下任何东西。
     expect(await readdir(library.globalRoot)).toEqual(["hit-feel", "pixel-16"]);
     expect(changes).toEqual([undefined]);
   });
@@ -92,7 +92,7 @@ describe("SkillLibrary", () => {
     await write(source, { "skills/pixel-16/SKILL.md": skill("pixel-16", "Newer.") });
     await expect(library.install({ type: "directory", path: source }, { scope: "global" }))
       .rejects.toMatchObject({ statusCode: 409 });
-    // Refused as a whole: hit-feel didn't come in either.
+    // 整个拒绝：肇事费也没有进来。
     expect((await library.list()).global.map((item) => item.name)).toEqual(["pixel-16"]);
 
     await library.install({ type: "directory", path: source }, { scope: "global" }, { replace: true });
@@ -146,7 +146,7 @@ describe("SkillLibrary", () => {
     await library.install({ type: "directory", path: source }, { scope: "project", folder }, { names: ["pixel-16"] });
 
     expect(await readFile(path.join(folder, ".agents", "skills", "pixel-16", "SKILL.md"), "utf8")).toContain("name: pixel-16");
-    // The project's own pixel-16 shadows the one for every project.
+    // 这个项目的像素16 给每个项目都阴影了。
     expect((await library.sessionSkills(folder)).map((item) => item.path))
       .toEqual([path.join(library.globalRoot, "hit-feel", "SKILL.md")]);
     expect((await library.sessionSkills(folder, true)).map((item) => item.path)).toEqual([
@@ -162,7 +162,7 @@ describe("SkillLibrary", () => {
     expect(view.global.map((item) => [item.name, item.on])).toEqual([["hit-feel", false], ["pixel-16", true]]);
     expect(view.project?.map((item) => item.name)).toEqual(["pixel-16"]);
 
-    // On again leaves no trace in the file.
+    // 档案里又没有留下痕迹。
     await library.setOn(folder, "hit-feel", true, "general");
     expect(JSON.parse(await readFile(path.join(folder, "ohmygame.json"), "utf8")).skills).toBeUndefined();
     await expect(library.setOn(folder, "pixel-16-x", false, "general")).rejects.toMatchObject({ statusCode: 404 });
@@ -243,7 +243,7 @@ describe("SkillLibrary", () => {
 
     const result = await library.install({ type: "github", url: "https://github.com/acme/game-skills/blob/release/2/skills/pixel-16/SKILL.md" }, { scope: "global" });
 
-    // Branches are tried shortest first, as GitHub reads its addresses.
+    // 分行首先要经过最短的试验，因为 GitHub 读到其地址。
     expect(asked).toEqual(["release", "release/2"]);
     expect(result.installed).toMatchObject([{
       name: "pixel-16",
@@ -358,14 +358,14 @@ describe("Skill routes", () => {
 
     expect((await app.inject({ method: "DELETE", url: "/skills/project/pixel-16?project=p1" })).statusCode).toBe(204);
     expect((await app.inject({ method: "DELETE", url: "/skills/global/hit-feel" })).statusCode).toBe(204);
-    // What leaves every project, by moving or removing, is told first, so a preinstalled one doesn't come back.
+    // 任何留下的项目，通过移动或移除，被告知先，所以预先设置的一不回来。
     expect(leaving.mock.calls.map(([name]) => name)).toEqual(["pixel-16", "hit-feel"]);
     await app.close();
   });
 
   it("installs one or all of a ZIP's Skills, from the query as the daemon reads it", async () => {
     const library = new SkillLibrary(await temporary());
-    // As in app.ts: query strings aren't coerced.
+    // 和 app.ts 一样：查询字符串不是被胁迫的。
     const app = Fastify({ ajv: { customOptions: { coerceTypes: false } } });
     registerSkillRoutes(app, { library, project: () => undefined, projects: () => [] });
     const zip = new ZipFile();
@@ -450,7 +450,7 @@ describe("preinstalled Skills", () => {
     const loaded = async (type: string) => (await library.sessionSkills(folder, false, { type })).map((item) => path.basename(path.dirname(item.path))).sort();
     expect(await loaded("web-game")).toEqual(await inCollection("web-game-studio"));
     expect(await loaded("general")).toEqual(await inCollection("game-studio"));
-    // Moved over once: a plugin installed again later stays.
+    // 移过一次：稍后再次安装的插件会停留。
     expect(await start().seed(library, plugins)).toEqual([]);
     expect(plugins.uninstall).toHaveBeenCalledTimes(2);
   });
@@ -460,7 +460,7 @@ describe("preinstalled Skills", () => {
     expect(await start().seed(library, plugins)).toEqual([]);
     expect(await names(library)).toEqual(await inCollection("web-game-studio"));
     expect(plugins.uninstall).toHaveBeenCalledWith("ohmygame/game-studio");
-    // A project that turned the plugin off has its Skills off, until it turns one on.
+    // 一个关闭插件的项目将关闭它的技能，直到它打开一个。
     const folder = await temporary();
     await writeFile(path.join(folder, "ohmygame.json"), JSON.stringify({ type: "general", plugins: { "ohmygame/web-game-studio": false } }));
     const on = async () => (await library.list(folder)).global.filter((item) => item.on).map((item) => item.name);
@@ -476,8 +476,7 @@ describe("preinstalled Skills", () => {
     const id = "ohmygame/web-game-studio";
     const { library, plugins, start } = await setup();
     expect(await start().seed(library, plugins)).toEqual([]);
-    // Off for every project, on in one: the others followed the switch, one with no file yet, one unreadable,
-    // one carrying its own copy, and one whose folder is gone, which doesn't stop the rest.
+    // 关闭每个项目，一个：其它的按开关，一个还没有文件，一个无法读取，一个携带自己的副本，一个目录不见了，这不会停止其他的。
     const [on, followed, bare, broken, forked] = await Promise.all([temporary(), temporary(), temporary(), temporary(), temporary()]);
     const gone = path.join(await temporary(), "gone");
     await mkdir(path.join(forked, ".ohmygame", "plugins", "ohmygame", "web-game-studio"), { recursive: true });
@@ -508,7 +507,7 @@ describe("preinstalled Skills", () => {
     await manager.seed(library, plugins);
     await manager.markRemoved("game-qa");
     await library.remove("game-qa", { scope: "global" });
-    // Two copies from an older pin, one of them edited since.
+    // 一张是旧的针头一张是后来剪辑的。
     const old = "0000000000000000";
     const sources = path.join(data, "skill-library", "sources.json");
     const records = JSON.parse(await readFile(sources, "utf8"));

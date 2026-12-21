@@ -58,7 +58,7 @@ component values. Styles read semantic roles only. Dark is the default;
 them. An element with its own `data-appearance`, such as a theme preview,
 resolves the roles again from its own primitives; give it `data-palette` too.
 A plugin theme sets the primitives listed in `THEME_TOKENS`
-(`src/shared/plugin-manifest.ts`).
+(`src/shared/plugins/plugin-manifest.ts`).
 
 | Role      | Tokens                                                                                                                                                                                                                                                                                                                                  |
 | --------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

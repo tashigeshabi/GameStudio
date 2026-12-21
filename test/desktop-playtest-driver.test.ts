@@ -1,7 +1,7 @@
 import { Window as DOMWindow, type HTMLInputElement as TestInput } from "happy-dom";
-import { FOCUS_TARGET_SCRIPT } from "../src/desktop/page-input.js";
+import { FOCUS_TARGET_SCRIPT } from "../src/desktop/windows/page-input.js";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import type { PlaytestSnapshot } from "../src/shared/playtest.js";
+import type { PlaytestSnapshot } from "../src/shared/preview/playtest.js";
 
 const electron = vi.hoisted(() => {
   class FakeImage {
@@ -61,18 +61,18 @@ const electron = vi.hoisted(() => {
     readonly showInactive = vi.fn();
     readonly hide = vi.fn();
     readonly loadURL = vi.fn(async (url: string) => { this.loadedUrl = url; });
-    /** Page load listeners, for a reload. */
+    /** 页面加载听器，用于重装。 */
     readonly loadListeners = new Map<string, Set<(...args: any[]) => void>>();
-    /** How the next reload ends. */
+    /** 下回重载如何结束。 */
     reloadOutcome: "finish" | "fail" = "finish";
-    /** Child frames of the page, such as a Playable Nodes sandbox. */
+    /** 页面的子框，例如可播放节点沙盒。 */
     readonly childFrames: { url: string; executeJavaScript: (script: string) => Promise<unknown> }[] = [];
     frameBoxes: { url: string; x: number; y: number; scaleX: number; scaleY: number }[] = [];
-    /** What the game's playtest bridge `snapshot` returns; left out, the game has no bridge. */
+    /** 游戏的玩家测试桥 `snapshot` 返回什么；被忽略，游戏没有桥。 */
     bridgeState?: () => unknown;
-    /** Whether the game's bridge takes `bridge` actions. */
+    /** 游戏的桥是否采取 `bridge` 动作。 */
     bridgeActions = true;
-    // Electron throws when a destroyed window's webContents is read.
+    // Electron 在读取一个被破坏的窗口的 webContents 时会抛出。
     get webContents() {
       if (this.destroyed) throw new TypeError("Object has been destroyed");
       return this.contents;
@@ -138,7 +138,7 @@ const electron = vi.hoisted(() => {
 
 vi.mock("electron", () => ({ BrowserWindow: electron.FakeWindow }));
 
-import { analyzeBitmap, ElectronPlaytestDriver, validatedPlaytestUrl } from "../src/desktop/playtest-driver.js";
+import { analyzeBitmap, ElectronPlaytestDriver, validatedPlaytestUrl } from "../src/desktop/windows/playtest-driver.js";
 
 beforeEach(() => { electron.windows.length = 0; });
 
@@ -348,7 +348,7 @@ describe("electron playtest driver", () => {
     start(3, "http://127.0.0.1:43123/missing.png");
     window.navigationStartHandler!({ isMainFrame: true, isSameDocument: true });
     fail(3, "http://127.0.0.1:43123/missing.png", "net::ERR_FAILED");
-    // Leaving for the sign-in page drops what the page was still loading.
+    // 离开去登录页面将下载的页面删除。
     window.navigationStartHandler!({ isMainFrame: true, isSameDocument: false });
     fail(1, "http://127.0.0.1:43123/__ohmygame_preview_bridge__.js?document=1&events=1", "net::ERR_FAILED");
     fail(2, "http://127.0.0.1:43123/battle.mp3", "net::ERR_ABORTED");
@@ -386,7 +386,7 @@ describe("electron playtest driver", () => {
     const opened = await driver.request({ operation: "open", target: { runtime: "web", url: "http://127.0.0.1:43123/" }, viewport: { width: 800, height: 600 } });
     if (opened.operation !== "open") throw new Error("Expected open result");
     const window = electron.windows[0]!;
-    // Keep the session registered until Electron delivers the closed event.
+    // 将会话登记到 Electron 发送闭会事件为止。
     window.destroyed = true;
     expect(driver.watchState().activeSessions).toBe(1);
 
@@ -473,11 +473,11 @@ describe("electron playtest driver", () => {
     });
 
     if (result.operation !== "actTogether") throw new Error("Expected actTogether result");
-    // Both keys are down before either is released.
+    // 两把钥匙都下架了要么就放出来。
     expect(order.slice(0, 2).sort()).toEqual(["0:keyDown", "1:keyDown"]);
     expect(order.slice(2).sort()).toEqual(["0:keyUp", "1:keyUp"]);
     expect(result.snapshots.map((snapshot) => snapshot.sessionId)).toEqual([first, second]);
-    // Each player held its key for 60 ms, and the call took no longer than the slowest of them.
+    // 每名玩家持有60ms的钥匙，通话时间不长于其中最慢的。
     expect(result.timing.players.map((player) => player.sessionId)).toEqual([first, second]);
     for (const player of result.timing.players) expect(player.elapsedMs).toBeGreaterThanOrEqual(60);
     expect(result.timing.elapsedMs).toBeGreaterThanOrEqual(Math.max(...result.timing.players.map((player) => player.elapsedMs)));
@@ -501,7 +501,7 @@ describe("electron playtest driver", () => {
       ],
     });
     await expect(failing).rejects.toThrow(`Player 2 (${second}): The game playtest bridge does not support reset`);
-    // The error says the first player was stopped, long before its 5 s hold would have ended.
+    // 错误说第一个玩家被停止了，早在它的5s控球会结束之前。
     const message = await failing.then(() => "", (error: Error) => error.message);
     expect(message).toMatch(/player 1 stopped after (\d+) ms, player 2 failed after \d+ ms; \d+ ms in all/);
     expect(Number(/player 1 stopped after (\d+) ms/.exec(message)![1])).toBeLessThan(5_000);

@@ -63,8 +63,8 @@ document.querySelector('#add').onclick = () => { game.memory++; void save(game.m
 let server, proxy, games;
 app.whenReady().then(async () => {
   try {
-    const { WebGamePlayerWindows } = await import(pathToFileURL(path.join(root, 'dist/desktop/web-game-player.js')).href);
-    const { createPreviewProxy } = await import(pathToFileURL(path.join(root, 'dist/daemon/preview-proxy.js')).href);
+    const { WebGamePlayerWindows } = await import(pathToFileURL(path.join(root, 'dist/desktop/windows/web-game-player.js')).href);
+    const { createPreviewProxy } = await import(pathToFileURL(path.join(root, 'dist/daemon/modules/preview/preview-proxy.js')).href);
     server = createServer((_request, response) => response.writeHead(200, { 'content-type': 'text/html' }).end(html));
     await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
     const navigation = [], diagnostics = [];

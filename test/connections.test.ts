@@ -3,9 +3,9 @@ import { createServer } from "node:http";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { ConnectionService } from "../src/daemon/connections.js";
-import { PluginConfigurationStore } from "../src/daemon/plugin-configuration.js";
-import { PluginMcpHost } from "../src/daemon/plugin-mcp-host.js";
+import { ConnectionService } from "../src/daemon/services/connections.js";
+import { PluginConfigurationStore } from "../src/daemon/modules/plugin/plugin-configuration.js";
+import { PluginMcpHost } from "../src/daemon/modules/plugin/plugin-mcp-host.js";
 
 const cleanup: Array<() => Promise<unknown>> = [];
 afterEach(async () => {
@@ -43,14 +43,14 @@ describe("connections", () => {
     for (const file of ["plugin-configuration.json", "connections.json"])
       expect(await readFile(path.join(directory, file), "utf8")).not.toContain("tracker-secret");
 
-    // Saving the masked definition back keeps the credential.
+    // 将蒙面定义保存回，保留了证书。
     await connections.setDefinition("issue-tracker", { ...editable, url: "https://tracker.example.com/v2/mcp" });
     expect(connections.effective().mcpServers["connection-issue-tracker"]).toMatchObject({
       url: "https://tracker.example.com/v2/mcp",
       headers: { Authorization: "Bearer tracker-secret" },
     });
 
-    // Reading the definition wrote nothing; dropping the header drops its generated field.
+    // 读取定义时没有写；丢弃信头会丢弃它生成的字段。
     await connections.setDefinition("issue-tracker", { url: "https://tracker.example.com/v2/mcp" });
     expect(connections.configurationView("issue-tracker")).toMatchObject({ fields: {}, configuredSecrets: [], missing: [] });
 
@@ -139,7 +139,7 @@ describe("connections", () => {
     expect(authorization).toBe("Bearer fixture-secret");
     expect(JSON.stringify(result)).not.toContain("fixture-secret");
 
-    // A credential replaced while a test runs stays masked in what that test returns.
+    // 证书被替换，而测试运行却被掩盖在测试结果中。
     const probe = vi.spyOn(host, "probe").mockImplementationOnce(async () => {
       const [key] = connections.configurationView("fixture").configuredSecrets;
       await connections.saveConfiguration("fixture", { [key!]: "replacement-secret" });
@@ -148,7 +148,7 @@ describe("connections", () => {
     expect((await connections.test("fixture")).message).not.toContain("fixture-secret");
     probe.mockRestore();
 
-    // An error thrown on the way out is masked too.
+    // 出门时发生的错误也被掩盖了。
     vi.spyOn(host, "probe").mockRejectedValueOnce(new Error("Rejected token replacement-secret"));
     await expect(connections.test("fixture")).rejects.not.toThrow("replacement-secret");
   }, 45_000);

@@ -2,7 +2,7 @@
 import { act } from "react";
 import { createRoot } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { GameTuningState } from "../src/shared/game-tuning.js";
+import type { GameTuningState } from "../src/shared/contracts/game-tuning.js";
 
 const api = vi.hoisted(() => ({
   getGameTuning: vi.fn(),
@@ -10,8 +10,8 @@ const api = vi.hoisted(() => ({
   saveGameTuning: vi.fn(),
   undoProjectPluginChange: vi.fn(),
 }));
-vi.mock("../src/renderer/api.js", () => api);
-import { GameTuningPanel } from "../src/renderer/game-tuning-panel.js";
+vi.mock("../src/renderer/api/api.js", () => api);
+import { GameTuningPanel } from "../src/renderer/features/workspace/game-tuning-panel.js";
 
 const STATE: GameTuningState = {
   sequence: 1,
@@ -88,7 +88,7 @@ describe("the tuning panel", () => {
     expect(api.setGameTuningDraft.mock.calls).toEqual([["p", { jump: 500 }]]);
     expect(host.querySelector("output")?.textContent).toBe("520");
 
-    // An older announcement can't move the slider back.
+    // 旧的公告不能将滑子移回。
     await render({ announced: { ...STATE, draft: { jump: 500 } } });
     expect(host.querySelector("output")?.textContent).toBe("520");
 
@@ -156,7 +156,7 @@ describe("the tuning panel", () => {
     api.setGameTuningDraft.mockImplementation(() => new Promise((resolve) => { answer = resolve; }));
     const { host, render } = await show();
     await drag(host, 600);
-    // The file's range shrank while the move was on its way.
+    // 移动时文件的射程缩小了。
     await render({ announced: { ...STATE, sequence: 3, values: [{ id: "jump", label: "Jump", value: 420, min: 100, max: 500 }], draft: { jump: 500 } } });
     await act(async () => answer({ ...STATE, sequence: 2, draft: { jump: 600 } }));
     expect(host.querySelector("output")?.textContent).toBe("500");

@@ -10,10 +10,10 @@ import { checkClientAddressOptions, clientAddress, trustForwardingHeaders } from
 describe("client addresses", () => {
   it("believes forwarding headers only as configured", () => {
     const forged = { "x-forwarded-for": "6.6.6.6", "x-real-ip": "7.7.7.7" };
-    // Without trust, the connecting address, whatever the headers say.
+    // 信不信由你，连线地址，不管信头怎么说。
     expect(clientAddress(forged, "10.0.0.1", {})).toBe("10.0.0.1");
     expect(clientAddress(forged, "10.0.0.1", { clientIpHeader: "x-real-ip" })).toBe("7.7.7.7");
-    // One trusted proxy appended the address it saw; what the client wrote before it does not count.
+    // 一个信任的代理附在其看到的地址；客户在不计数之前写的东西。
     expect(clientAddress({ "x-forwarded-for": "6.6.6.6, 203.0.113.9" }, "10.0.0.1", { trustProxyHops: 1 })).toBe("203.0.113.9");
     expect(clientAddress({ "x-forwarded-for": "6.6.6.6, 203.0.113.9, 10.1.1.1" }, "10.0.0.1", { trustProxyHops: 2 })).toBe("203.0.113.9");
     expect(clientAddress({}, "10.0.0.1", { trustProxyHops: 1 })).toBe("10.0.0.1");
@@ -50,11 +50,11 @@ describe("client addresses", () => {
         fetch(`http://127.0.0.1:${port}/v1/guests`, { method: "POST", headers: headers(index) }).then((response) => response.status)));
     try {
       const direct = await start();
-      // Every forged address is still this one connection's address.
+      // 每个伪造的地址仍然是这个连接地址。
       expect((await guests(direct.port, (index) => ({ "x-forwarded-for": `198.51.100.${index}` }))).filter((status) => status === 429)).toHaveLength(1);
       await direct.stop();
       const proxied = await start("x-real-ip");
-      // Behind an ingress, each client its own count.
+      // 入侵背后，每个客户自己的计数。
       expect((await guests(proxied.port, (index) => ({ "x-real-ip": `198.51.100.${index}` }))).every((status) => status === 201)).toBe(true);
       await proxied.stop();
     } finally {

@@ -12,10 +12,10 @@ import path from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { AgentRuntimeService } from "../src/daemon/agent-runtimes/service.js";
 import { createApp } from "../src/daemon/app.js";
-import { OnboardingStore } from "../src/daemon/onboarding.js";
-import { MediaProviderKeyStore } from "../src/daemon/media-provider-settings.js";
-import { ProviderModelSettingsStore } from "../src/daemon/provider-model-settings.js";
-import { INITIAL_ONBOARDING_STATE } from "../src/shared/onboarding.js";
+import { OnboardingStore } from "../src/daemon/services/onboarding.js";
+import { MediaProviderKeyStore } from "../src/daemon/modules/media/media-provider-settings.js";
+import { ProviderModelSettingsStore } from "../src/daemon/modules/model/provider-model-settings.js";
+import { INITIAL_ONBOARDING_STATE } from "../src/shared/types/onboarding.js";
 
 const directories: string[] = [];
 const apps: ReturnType<typeof createApp>[] = [];

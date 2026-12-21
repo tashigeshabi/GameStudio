@@ -1,0 +1,48 @@
+import type { GameRuntimeAdapter, PlaytestRequest, PlaytestResult } from "../../../shared/preview/playtest.js";
+
+/** 将智能体工具限制在打开的窗口内并进行清理。 */
+export class OwnedPlaytestDriver implements GameRuntimeAdapter {
+  readonly #sessions = new Set<string>();
+  readonly #pending = new Set<Promise<PlaytestResult>>();
+
+  constructor(private readonly driver: GameRuntimeAdapter) {}
+
+  get available() { return this.driver.available; }
+  get capabilities() { return this.driver.capabilities; }
+
+  /** 是否限制运行时间。 */
+  wraps(driver: GameRuntimeAdapter): boolean { return this.driver === driver; }
+
+  async request(request: PlaytestRequest, signal?: AbortSignal): Promise<PlaytestResult> {
+    if (request.operation === "closeAll") {
+      await this.cleanup();
+      return { operation: "closeAll" };
+    }
+    const sessionIds = request.operation === "open" ? []
+      : request.operation === "actTogether" ? request.players.map((player) => player.sessionId)
+      : [request.sessionId];
+    if (sessionIds.some((sessionId) => !this.#sessions.has(sessionId))) {
+      throw new Error("Game session does not belong to this conversation");
+    }
+    const pending = this.driver.request(request, signal);
+    this.#pending.add(pending);
+    try {
+      const result = await pending;
+      if (result.operation === "open") this.#sessions.add(result.snapshot.sessionId);
+      if (request.operation === "close") this.#sessions.delete(request.sessionId);
+      return result;
+    } finally {
+      this.#pending.delete(pending);
+    }
+  }
+
+  async cleanup(): Promise<void> {
+    await Promise.allSettled(this.#pending);
+    await Promise.allSettled([...this.#sessions].map(async (sessionId) => {
+      await this.driver.request({ operation: "close", sessionId });
+      this.#sessions.delete(sessionId);
+    }));
+  }
+
+  close(): void { void this.cleanup(); }
+}

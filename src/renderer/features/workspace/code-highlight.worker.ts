@@ -1,0 +1,9 @@
+// 棱镜安装其字符串消息工人处理器。包线只包含文件查看器提供的语法。
+import "prismjs";
+import "prismjs/components/prism-typescript.js";
+import "prismjs/components/prism-jsx.js";
+import "prismjs/components/prism-tsx.js";
+import "prismjs/components/prism-json.js";
+import "prismjs/components/prism-markdown.js";
+import "prismjs/components/prism-python.js";
+import "prismjs/components/prism-yaml.js";

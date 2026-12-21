@@ -24,10 +24,7 @@ const cloudRoot = path.resolve(
     path.join(root, "..", "ohmygame-cloud"),
 );
 const groups = ["shared", "daemon", "renderer", "desktop"];
-// Some contract tests exercise build scripts, packaged dependencies, or a Vite
-// server through a generated fixture rather than importing ../src directly.
-// Keep those tests in the inventory instead of silently dropping them from the
-// ablation experiment. New infrastructure tests must be classified here.
+// 一些合同测试练习会通过生成的固定程序构建脚本、包装依赖性或 Vite 服务器，而不是直接导入 ../src。将这些测试保留在库存中，而不是默默地从衰竭实验中丢弃。新的基础设施测试必须在这里分类。
 const explicitTestGroups = {
   "elevenlabs-settings.test.ts": "daemon",
   "network-runtime.test.ts": "daemon",
@@ -45,7 +42,7 @@ const explicitTestGroups = {
   "desktop-update-ranges.test.ts": "desktop",
   "taptap-maker.test.ts": "daemon",
   "godot-plugin.test.ts": "daemon",
-  // The game service and the browser SDK live in packages/; the daemon runs and installs both.
+  // 游戏服务和浏览器 SDK 以包/为单位；守护进程运行和安装两者。
   "built-in-rules.test.ts": "daemon",
   "client-address.test.ts": "daemon",
   "cloud-saves.test.ts": "daemon",
@@ -56,9 +53,7 @@ const explicitTestGroups = {
   "multiplayer-protocol.test.ts": "daemon",
   "multiplayer-testing.test.ts": "daemon",
 };
-// These skip without a local Blender or a platform-specific process feature.
-// Cloud contract tests are not listed: skipping them means the cloud root is
-// missing, which invalidates the run.
+// 这些跳过没有本地 Blender 或平台专用进程特性。云合同测试没有列出：跳过它们意味着云根缺失，从而使得运行无效。
 const expectedPendingTestFiles = new Set([
   "test/blender-export.test.ts",
   "test/daemon-process.test.ts",
@@ -82,11 +77,11 @@ assert(
   "--runs must be a positive integer",
 );
 
-// One feature or safeguard is removed per mutation. Exact matches fail closed after source changes.
+// 每个变异都会移除一个特性或保护。精确匹配在源变化后会关闭。
 const mutants = [
   {
     id: "S3",
-    file: "src/shared/agent-models.ts",
+    file: "src/shared/agent/agent-models.ts",
     feature: "Explicit model priority",
     before:
       "findAgentModel(models, selected) ?? findAgentModel(models, configuredDefault)",
@@ -95,7 +90,7 @@ const mutants = [
   },
   {
     id: "D1",
-    file: "src/daemon/access.ts",
+    file: "src/daemon/middleware/access.ts",
     feature: "Bearer token equality",
     before:
       "return actual.length === expected.length && timingSafeEqual(actual, expected);",
@@ -103,7 +98,7 @@ const mutants = [
   },
   {
     id: "D2",
-    file: "src/daemon/package-manager.ts",
+    file: "src/daemon/services/package-manager.ts",
     feature: "Configured package manager",
     before: 'if (configured) return { manager: configured, source: "Project setting" };',
     after: "",
@@ -111,14 +106,14 @@ const mutants = [
   },
   {
     id: "D3",
-    file: "src/daemon/prompt-context.ts",
+    file: "src/daemon/modules/agent/prompt-context.ts",
     feature: "Private editor context extraction",
     before: "const index = value.lastIndexOf(OPENING);",
     after: "const index = -1;",
   },
   {
     id: "R1",
-    file: "src/renderer/state.ts",
+    file: "src/renderer/app/state.ts",
     feature: "Conversation event isolation",
     before:
       "if (conversationScopedEvent && (!conversation || event.conversationId !== conversation.id)) return next;",
@@ -127,7 +122,7 @@ const mutants = [
   },
   {
     id: "R2",
-    file: "src/renderer/prompt-history.ts",
+    file: "src/renderer/features/chat/prompt-history.ts",
     feature: "Draft restoration",
     before:
       "prompt: index === history.entries.length ? history.draft : history.entries[index],",
@@ -136,7 +131,7 @@ const mutants = [
   },
   {
     id: "R3",
-    file: "src/renderer/state.ts",
+    file: "src/renderer/app/state.ts",
     feature: "Duplicate event rejection",
     before: "if (action.event.id <= state.lastEventId) return state;",
     after: "if (action.event.id < state.lastEventId) return state;",
@@ -491,7 +486,7 @@ async function run(label, excluded) {
 }
 
 try {
-  // Copy current files, including local edits, without sharing production sources with the experiment.
+  // 复制当前文件，包括本地编辑，而不与实验共享生产源。
   const listed = spawnSync(
     "git",
     ["ls-files", "--cached", "--others", "--exclude-standard", "-z"],
@@ -511,7 +506,7 @@ try {
 
   const variants = [undefined, ...groups];
   for (let repetition = 0; repetition < repetitions; repetition++) {
-    // Rotate order so each variant does not always receive the same cache or thermal conditions.
+    // 旋转顺序，使每个变体都并不总是得到相同的缓存或热条件。
     const ordered = [
       ...variants.slice(repetition % variants.length),
       ...variants.slice(0, repetition % variants.length),

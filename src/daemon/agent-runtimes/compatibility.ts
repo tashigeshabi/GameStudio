@@ -1,7 +1,7 @@
-import type { AgentRuntimeId } from "../../shared/agent-runtimes.js";
+import type { AgentRuntimeId } from "../../shared/agent/agent-runtimes.js";
 import { versionAtLeast } from "./definitions.js";
 
-/** The prefix survives native turn records and session replay, which store error text. */
+/** 前缀在原生的转折记录和会话重放中存活下来，而重放则存储错误文本。 */
 export class AgentRuntimeCompatibilityError extends Error {
   readonly code = "AGENT_RUNTIME_INCOMPATIBLE";
 
@@ -27,7 +27,7 @@ export class AgentRuntimeProbeError extends Error {
   }
 }
 
-/** A startup failure occurred before a model turn; keep its local origin on replay. */
+/** 模式转机前发生了启动失败；保持其本地源头的重播。 */
 export function runtimeStartupError(cause: unknown): Error {
   if (
     cause instanceof AgentRuntimeCompatibilityError ||
@@ -40,15 +40,14 @@ export function runtimeStartupError(cause: unknown): Error {
 }
 
 /**
- * Only use a version rule when a required behavior cannot be read back from
- * the CLI. Keep its source beside the rule.
+ * 仅在不能从 CLI 读回需要的行为时使用版本规则。保留其源码在规则之外。
  */
 export function checkRuntimeVersionRequirement(
   id: AgentRuntimeId,
   version: string | undefined,
 ): void {
   if (id !== "opencode-cli") return;
-  // V2 deliberately replaced the server contract; V1 is no longer supported.
+  // V2故意取代服务器合同；V1不再被支持。
   // https://opencode.ai/v2/docs/migrate-v1/
   if (!version)
     throw new AgentRuntimeProbeError(
@@ -61,7 +60,7 @@ export function checkRuntimeVersionRequirement(
     );
 }
 
-/** A failed launch is not evidence of incompatibility unless the CLI rejects the command. */
+/** 除非 CLI 拒绝命令，否则失败的发射不能成为不兼容的证据。 */
 export function cliProbeError(name: string, detail: string): Error {
   return /unknown (?:argument|option|command)|unrecognized (?:argument|option|command)|unexpected argument|method not found|unsupported (?:method|control request)/i.test(
     detail,

@@ -4,25 +4,25 @@ import { act, useContext, type ComponentType } from "react";
 import { createRoot } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ReactFlowProvider, type Edge, type Node } from "@xyflow/react";
-import type { EditorCanvas } from "../src/renderer/editor-canvas.js";
-import type { AssetCanvasNode, ImageModel, ProjectState, ToolJob } from "../src/shared/contracts.js";
+import type { EditorCanvas } from "../src/renderer/features/canvas/editor-canvas.js";
+import type { AssetCanvasNode, ImageModel, ProjectState, ToolJob } from "../src/shared/contracts/contracts.js";
 import type { CanvasOp } from "../src/shared/canvas-core/ops.js";
-import type { CanvasBoardDetail, CanvasNodeVersion, CanvasOpsEvent } from "../src/shared/canvas-workspace.js";
-import type { CanvasAssetCatalogEntry } from "../src/shared/canvas-assets.js";
-import type { ProjectCanvasNode } from "../src/shared/plugins.js";
-import type { CanvasDocuments } from "../src/renderer/canvas-document-node.js";
-import type { CanvasTables } from "../src/renderer/canvas-table-node.js";
+import type { CanvasBoardDetail, CanvasNodeVersion, CanvasOpsEvent } from "../src/shared/canvas/canvas-workspace.js";
+import type { CanvasAssetCatalogEntry } from "../src/shared/canvas/canvas-assets.js";
+import type { ProjectCanvasNode } from "../src/shared/plugins/plugins.js";
+import type { CanvasDocuments } from "../src/renderer/features/canvas/canvas-document-node.js";
+import type { CanvasTables } from "../src/renderer/features/canvas/canvas-table-node.js";
 
 type CanvasProps = Parameters<typeof EditorCanvas<Node>>[0];
-type Interactions = NonNullable<React.ContextType<typeof import("../src/renderer/canvas-node-interactions.js")["CanvasInteractions"]>>;
+type Interactions = NonNullable<React.ContextType<typeof import("../src/renderer/features/canvas/canvas-node-interactions.js")["CanvasInteractions"]>>;
 const captured = { props: undefined as CanvasProps | undefined, interactions: undefined as Interactions | undefined };
-const { CanvasInteractions } = await import("../src/renderer/canvas-node-interactions.js");
-vi.doMock(path.resolve("src/renderer/editor-canvas.tsx"), async (original) => ({
-  ...(await original<typeof import("../src/renderer/editor-canvas.js")>()),
-  // Draws each node's body, as React Flow would, without laying them out.
+const { CanvasInteractions } = await import("../src/renderer/features/canvas/canvas-node-interactions.js");
+vi.doMock(path.resolve("src/renderer/features/canvas/editor-canvas.tsx"), async (original) => ({
+  ...(await original<typeof import("../src/renderer/features/canvas/editor-canvas.js")>()),
+  // 绘制每个节点的身体，像 React 流那样，不把它们放出来。
   EditorCanvas: (props: CanvasProps) => {
     captured.props = props;
-    // What a node's ports call.
+    // 节点的端口怎么叫的？
     captured.interactions = useContext(CanvasInteractions);
     return <ReactFlowProvider><div className="react-flow">{props.nodes.map((node) => {
       const Body = props.nodeTypes![node.type!] as ComponentType<{ id: string; data: unknown; selected: boolean }>;
@@ -32,8 +32,8 @@ vi.doMock(path.resolve("src/renderer/editor-canvas.tsx"), async (original) => ({
 }));
 const plugin: ProjectCanvasNode = { id: "studio/pixel:pixelate", plugin: "studio/pixel", pluginName: "Pixel", title: "Pixelate", inputs: [{ id: "image", title: "Image", accepts: "image" }], params: [], output: "image" };
 const model: ImageModel = { provider: "studio", providerName: "Studio", id: "painter", name: "Painter", protocol: "openai-images", sizes: [], generationOptions: [{ resolution: "1K", aspectRatio: "1:1" }], supportsReferenceImage: false, maxOutputs: 1 };
-vi.doMock(path.resolve("src/renderer/api.ts"), async (original) => ({
-  ...(await original<typeof import("../src/renderer/api.js")>()),
+vi.doMock(path.resolve("src/renderer/api/api.ts"), async (original) => ({
+  ...(await original<typeof import("../src/renderer/api/api.js")>()),
   listImageModelCatalog: async () => ({ models: [model], providers: [], defaultModel: { provider: "studio", id: "painter" } }),
   listVideoModelCatalog: async () => ({ models: [], providers: [] }),
   listAudioModelCatalog: async () => ({ models: [], providers: [] }),
@@ -41,14 +41,14 @@ vi.doMock(path.resolve("src/renderer/api.ts"), async (original) => ({
   listModel3DOperations: async () => [],
   getProjectPluginCanvas: async () => ({ nodes: [plugin] }),
 }));
-vi.doMock(path.resolve("src/renderer/agent-model-catalog.ts"), async (original) => ({
-  ...(await original<typeof import("../src/renderer/agent-model-catalog.js")>()),
+vi.doMock(path.resolve("src/renderer/features/agent/agent-model-catalog.ts"), async (original) => ({
+  ...(await original<typeof import("../src/renderer/features/agent/agent-model-catalog.js")>()),
   useTextModels: () => ({ models: [], status: "ready" }),
 }));
 const sent: CanvasOp[][] = [];
 let detail: CanvasBoardDetail;
-vi.doMock(path.resolve("src/renderer/canvas-api.ts"), async (original) => ({
-  ...(await original<typeof import("../src/renderer/canvas-api.js")>()),
+vi.doMock(path.resolve("src/renderer/features/canvas/canvas-api.ts"), async (original) => ({
+  ...(await original<typeof import("../src/renderer/features/canvas/canvas-api.js")>()),
   getCanvasBoard: async (_project: string, _board: string, known?: string) => known === detail.revision ? undefined : structuredClone(detail),
   sendCanvasOps: async (_project: string, _board: string, ops: CanvasOp[]) => { sent.push(ops); const from = detail.revision; detail = { ...detail, revision: String(Number(from) + 1) }; return { from, revision: detail.revision }; },
   saveCanvasBoardView: async () => {},
@@ -62,25 +62,25 @@ const started: Array<{ nodeId: string; sent: number }> = [];
 const job = (nodeId: string, status: ToolJob["status"], more: Partial<ToolJob> = {}): ToolJob => ({ id: `${nodeId}-${status}`, toolId: "generate-image", createdAt: "2026-12-04T00:00:00Z", status, title: "Knight", context: { projectId: "p1", boardId: "main", nodeId }, ...more });
 let event: (event: CanvasOpsEvent) => void = () => {};
 let jobsChanged: () => void = () => {};
-vi.doMock(path.resolve("src/renderer/canvas-sync.ts"), () => ({
+vi.doMock(path.resolve("src/renderer/features/canvas/canvas-sync.ts"), () => ({
   followCanvasOps: (_project: string, listener: typeof event) => { event = listener; return () => {}; },
   followCanvasChanges: (_project: string, scope: string, listener: () => void) => { if (scope === "jobs") jobsChanged = listener; return () => {}; },
 }));
 
-vi.doMock(path.resolve("src/renderer/asset-canvas-clipboard.ts"), async (original) => {
-  const actual = await original<typeof import("../src/renderer/asset-canvas-clipboard.js")>();
-  // The system clipboard holds what was last copied here.
+vi.doMock(path.resolve("src/renderer/features/canvas/asset-canvas-clipboard.ts"), async (original) => {
+  const actual = await original<typeof import("../src/renderer/features/canvas/asset-canvas-clipboard.js")>();
+  // 系统剪贴板保存了上次复制到这里的。
   return { ...actual, writeCanvasClipboard: async () => true, readCanvasClipboard: async () => actual.lastCanvasClipboard() };
 });
 const selections: string[][] = [];
 
-const { CanvasBoardEditorV2, formOffset } = await import("../src/renderer/canvas-editor-v2.js");
-const { CanvasTableStorage } = await import("../src/renderer/canvas-table-storage.js");
+const { CanvasBoardEditorV2, formOffset } = await import("../src/renderer/features/canvas/canvas-editor-v2.js");
+const { CanvasTableStorage } = await import("../src/renderer/features/canvas/canvas-table-storage.js");
 
 const nodes: AssetCanvasNode[] = [
   { id: "brief", type: "text", position: { x: 0, y: 0 }, width: 300, height: 190, data: { text: "A knight", instruction: "" } },
   { id: "notes", type: "text", position: { x: 700, y: 0 }, width: 300, height: 190, data: { text: "", instruction: "", references: [{ type: "node", nodeId: "brief" }] } },
-  // A group listed after what it holds is still drawn behind it.
+  // 一个按它持有的东西列出的团体仍然在后面。
   { id: "hero", type: "group", position: { x: 0, y: 400 }, width: 600, height: 400, data: { name: "Hero" } },
   { id: "render", type: "image", position: { x: 1100, y: 0 }, data: { prompt: "Knight", promptSource: { type: "node", nodeId: "brief" }, model: { provider: "studio", id: "painter" }, params: { resolution: "1K", aspectRatio: "1:1" }, images: [] } },
 ];
@@ -156,7 +156,7 @@ describe("the new canvas editor", () => {
     expect(sent).toEqual([[{ op: "update-node", id: "render", patch: { data: { prompt: "Knight," } } }, { op: "update-node", id: "render", patch: { data: { prompt: "Knight, front view" } } }]]);
     act(() => node("render").querySelector<HTMLButtonElement>('button[aria-label="Generate image"]')!.click());
     await flush();
-    // The prompt reached the daemon before the run started.
+    // 启动运行前，提示到达守护进程。
     expect(started).toEqual([{ nodeId: "render", sent: 1 }]);
     expect(node("render").querySelector(".canvas-media-generation")).not.toBeNull();
     jobs = [job("render", "failed", { error: "The provider refused the prompt" })];
@@ -198,7 +198,7 @@ describe("the new canvas editor", () => {
       { op: "add-node", node: { id: "sheet", type: "table", position: { x: 500, y: 1400 }, width: 480, height: 300, data: { tableId: "stats" } } },
       { op: "add-node", node: { id: "readme", type: "file", position: { x: 1100, y: 1400 }, data: { path: "docs/README.md" } } },
       { op: "add-node", node: { id: "pixel", type: "plugin", position: { x: 1500, y: 1400 }, data: { node: plugin.id, params: {}, inputs: { image: [{ type: "node", nodeId: "render" }] } } } },
-      // An image reads the document as its prompt.
+      // 图像读取文档为提示。
       { op: "update-node", id: "render", patch: { data: { promptSource: { type: "node", nodeId: "story" } } } },
     ] }));
     await flush();
@@ -210,7 +210,7 @@ describe("the new canvas editor", () => {
     select("render");
     const linked = () => node("render").querySelector(".canvas-text-reference")?.getAttribute("title");
     expect(linked()).toBe("A knight who guards the bridge.");
-    // A new draft of the document shows on its node and on what reads it.
+    // 文件的新草稿显示在它的节点和阅读内容上。
     documents = { ...documents, documents: [doc("A knight who guards the gate.")] } as CanvasDocuments;
     await act(async () => { root.render(editor()); });
     expect(node("story").textContent).toContain("A knight who guards the gate.");
@@ -243,7 +243,7 @@ describe("the new canvas editor", () => {
     expect(copyId).not.toBe("brief");
     expect(flowNodes().filter((node) => node.selected).map((node) => node.id)).toEqual([copyId]);
     expect(selections.at(-1)).toEqual([copyId]);
-    // Duplicating puts a copy a little below and right.
+    // 复制品在下面和右边。
     act(() => { container.querySelector<HTMLElement>(".canvas-surface")!.dispatchEvent(new KeyboardEvent("keydown", { key: "d", metaKey: true, ctrlKey: true, bubbles: true })); });
     await flush();
     expect(sent[1]).toEqual([{ op: "add-node", node: expect.objectContaining({ type: "text", position: { x: 440, y: 1640 } }) }]);
@@ -259,7 +259,7 @@ describe("the new canvas editor", () => {
     expect(sent[0]).toEqual([{ op: "add-node", node: expect.objectContaining({ type: "document", position: { x: 400, y: 1600 }, data: { documentId: "new-doc" } }) }]);
     const id = sent[0]![0]!.op === "add-node" ? sent[0]![0]!.node.id : "";
     expect(flowNodes().filter((node) => node.selected).map((node) => node.id)).toEqual([id]);
-    // A file dropped on the board comes in the same way.
+    // 板上掉的档案也是这样。
     const drop = Object.assign(new Event("drop", { bubbles: true, cancelable: true }), { dataTransfer: { types: ["Files"], items: [], files: [new File(["more"], "Notes.txt")] } });
     await act(async () => { container.querySelector(".canvas-surface")!.dispatchEvent(drop); });
     await flush();
@@ -277,7 +277,7 @@ describe("the new canvas editor", () => {
     const added = sent[0]![0]!.op === "add-node" ? sent[0]![0]!.node : undefined;
     expect(added!.position.x).toBeGreaterThan(300);
     expect(flowNodes().filter((node) => node.selected).map((node) => node.id)).toEqual([added!.id]);
-    // From an input port, the new node is what the port's node reads.
+    // 从输入端口，新节点是端口节点读取的内容。
     act(() => captured.interactions!.openPort("notes", "target", { x: 10, y: 10 }));
     expect(menuItem("Pick from canvas")).toBeTruthy();
     await act(async () => menuItem("Text").click());
@@ -295,11 +295,11 @@ describe("the new canvas editor", () => {
     act(() => captured.props!.onNodeClick!({} as React.MouseEvent, flowNodes().find((node) => node.id === "notes")!));
     await flush();
     expect(sent[0]).toEqual([{ op: "update-node", id: "render", patch: { data: { promptSource: { type: "node", nodeId: "notes" } } } }]);
-    // Escape ends it; the nodes look as before.
+    // 逃逸结束；节点看起来像以前一样。
     act(() => { window.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" })); });
     expect(container.querySelector(".canvas-reference-mode")).toBeNull();
     expect(flowNodes().every((node) => node.className === undefined)).toBe(true);
-    // A plugin node's input reads through its own port.
+    // 一个插件节点的输入读取通过自己的端口。
     act(() => event({ boardId: "main", from: detail.revision, revision: "9", ops: [{ op: "add-node", node: { id: "pixel", type: "plugin", position: { x: 0, y: 1400 }, data: { node: plugin.id, params: {}, inputs: {} } } }] }));
     detail = { ...detail, revision: "9" };
     await flush();
@@ -324,7 +324,7 @@ describe("the new canvas editor", () => {
     expect(flowNodes()).toHaveLength(4);
     drag({ x: 0, y: -300 });
     await flush();
-    // One change: the original moved, and a copy where it was.
+    // 一种变化：原作移位，副本原址。
     expect(sent).toHaveLength(1);
     expect(sent[0]).toEqual(expect.arrayContaining([
       { op: "update-node", id: "brief", patch: { position: { y: -300 } } },
@@ -367,7 +367,7 @@ function select(id: string): void {
   act(() => captured.props!.onNodesChange?.([{ type: "select", id, selected: true }]));
 }
 
-/** Types into a controlled field, as a person would. */
+/** 进入一个控制区域，像一个人会。 */
 function type(field: HTMLTextAreaElement, value: string): void {
   act(() => {
     Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, "value")!.set!.call(field, value);

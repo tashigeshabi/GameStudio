@@ -1,18 +1,18 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { applyCanvasOps, CanvasOpError, type CanvasBoardContent, type CanvasOp } from "../src/shared/canvas-core/ops.js";
-import type { AssetCanvasNode } from "../src/shared/contracts.js";
-import type { CanvasOpsEvent } from "../src/shared/canvas-workspace.js";
-import { CanvasBoardStore, type CanvasBoardTransport } from "../src/renderer/canvas-board-store.js";
+import type { AssetCanvasNode } from "../src/shared/contracts/contracts.js";
+import type { CanvasOpsEvent } from "../src/shared/canvas/canvas-workspace.js";
+import { CanvasBoardStore, type CanvasBoardTransport } from "../src/renderer/features/canvas/canvas-board-store.js";
 
 const text = (id: string, x = 0): AssetCanvasNode => ({ id, type: "text", position: { x, y: 0 }, data: { text: id, instruction: "" } });
 
-/** The daemon in small: it applies operations to its board in turn and tells every window, as `/canvas/events` does. */
+/** 小守护进程：它依次将操作应用到它的棋盘上，并像 `/canvas/events` 一样告诉每个窗口。 */
 class Daemon {
   board: CanvasBoardContent = { id: "main", version: 2, viewport: { width: 1280, height: 720 }, nodes: [text("brief"), text("notes", 400)], edges: [] };
   revision = 1;
   sent: CanvasOp[][] = [];
   windows: CanvasBoardStore[] = [];
-  /** Events wait here until `deliver`, as they would on the stream. */
+  /** 事情在这里等待到 `deliver`，就像他们在溪流上。 */
   events: CanvasOpsEvent[] = [];
   apply(ops: readonly CanvasOp[], batch?: string) {
     let next: CanvasBoardContent;
@@ -24,7 +24,7 @@ class Daemon {
     this.events.push({ boardId: "main", from, revision: String(this.revision), ops, ...(batch ? { batch } : {}) });
     return { from, revision: String(this.revision) };
   }
-  /** Changes the board's file, as an edit outside the app does. */
+  /** 更改棋盘文件，如应用以外的编辑。 */
   edit(change: (board: CanvasBoardContent) => CanvasBoardContent) { this.board = change(this.board); this.revision++; }
   transport(): CanvasBoardTransport {
     return {
@@ -55,7 +55,7 @@ describe("canvas board store", () => {
     const before = store.state().board.nodes[1];
     store.apply([{ op: "update-node", id: "brief", patch: { position: { x: 40 } } }]);
     expect(store.state().board.nodes[0]!.position).toEqual({ x: 40, y: 0 });
-    // A node that didn't change keeps its object, so its body isn't drawn again.
+    // 一个没有改变的节点保留着它的对象，所以它的身体不再被绘制。
     expect(store.state().board.nodes[1]).toBe(before);
     expect(seen).toHaveBeenCalledTimes(1);
     await settle();
@@ -70,7 +70,7 @@ describe("canvas board store", () => {
     one.apply([{ op: "update-node", id: "brief", patch: { data: { text: "From one" } } }]);
     other.apply([{ op: "add-node", node: text("idea", 800) }]);
     await settle();
-    // The second change was applied after the first, which `other` hasn't heard of yet: its events bring both.
+    // 第二处更改在第一处之后应用， `other` 还没有听说过：它的事件带来了两者。
     daemon.deliver();
     await settle();
     for (const window of [one, other]) {
@@ -105,7 +105,7 @@ describe("canvas board store", () => {
     const daemon = new Daemon(), errors: string[] = [], one = await daemon.open(errors), other = await daemon.open();
     other.apply([{ op: "remove-node", id: "notes" }]);
     await settle();
-    // `one` is still typing in the node the other window removed.
+    // `one` 仍在被移除的另外窗口的节点中打字。
     one.apply([{ op: "update-node", id: "notes", patch: { data: { text: "Late" } } }], { coalesce: "text:notes" });
     daemon.deliver();
     expect(ids(one)).toEqual(["brief"]);
@@ -119,7 +119,7 @@ describe("canvas board store", () => {
     daemon.edit((board) => ({ ...board, nodes: [...board.nodes, text("outside", 900)] }));
     await store.refresh();
     expect(ids(store)).toEqual(["brief", "notes", "outside"]);
-    // An event from a revision this window never had means it missed one.
+    // 修订后的事件从未导致它错过过一次。
     daemon.edit((board) => ({ ...board, nodes: board.nodes.slice(1) }));
     store.receive({ boardId: "main", from: "99", revision: "100", ops: [] });
     await settle();
@@ -139,7 +139,7 @@ describe("canvas board store", () => {
 
   it("puts back a change the daemon refused and reads the board again on a conflict", async () => {
     const daemon = new Daemon(), errors: string[] = [], store = await daemon.open(errors);
-    // The node is gone on disk, but this window doesn't know yet.
+    // 节点已经消失在磁盘上，但这个窗口还不知道。
     daemon.edit((board) => ({ ...board, nodes: [board.nodes[0]!] }));
     store.apply([{ op: "update-node", id: "notes", patch: { title: "Notes" } }]);
     await settle();

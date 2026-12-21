@@ -1,6 +1,6 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { DesktopWindowFrame } from "../src/renderer/desktop-window-frame.js";
+import { DesktopWindowFrame } from "../src/renderer/layouts/desktop-window-frame.js";
 
 afterEach(() => vi.unstubAllGlobals());
 

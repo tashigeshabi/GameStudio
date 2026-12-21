@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { defineGame, defineRealtimeGame } from "@ohmygame/game-sdk/game";
 import { runRulesTests, SIMULATED_ROUND_RESTART_MS, simulateRoom, test } from "@ohmygame/game-sdk/testing";
 
-/** Each player is dealt cards from a shuffled deck; on their turn they play one, and the first to empty their hand wins. */
+/** 每个玩家都是从一个洗牌牌堆中发牌；在他们轮次时，他们打一个牌，第一个空手的就赢了。 */
 const cards = defineGame({
   players: { min: 2, max: 3 },
   turnSeconds: 30,
@@ -48,13 +48,13 @@ describe("simulated rooms for turn-based rules", () => {
     expect(() => room.move("b", "play", { card: 1 })).toThrow("It is another player's turn.");
     expect(() => room.move("a", "play", { card: 99 })).toThrow("You do not hold that card.");
     expect(() => room.move("a", "fly")).toThrow("This game has no such move.");
-    // A refused move leaves the room as it was.
+    // 拒绝的举动离开了房间原样。
     expect(room.game).toEqual(before);
     expect(room.currentPlayer).toBe("a");
 
     room.move("a", "play", { card: first });
     expect(room.currentPlayer).toBe("b");
-    // A move anyone may make leaves the turn where it is.
+    // 任何人都可以做出一个动作离开轮次的地方。
     room.move("a", "chat");
     expect(room.currentPlayer).toBe("b");
     expect(() => room.join("c")).toThrow("This game has already started.");
@@ -87,7 +87,7 @@ describe("simulated rooms for turn-based rules", () => {
     room.advance(1);
     expect(room.game!.missed).toEqual(["a"]);
     expect(room.currentPlayer).toBe("b");
-    // Each deadline that passes is a turn missed.
+    // 每过一个最后期限，都会错过轮次。
     room.advance(60_000);
     expect(room.game!.missed).toEqual(["a", "b", "a"]);
     expect(room.now).toBe(91_000);
@@ -97,7 +97,7 @@ describe("simulated rooms for turn-based rules", () => {
     const deal = (seed: number) => simulateRoom(cards, { players: ["a", "b", "c"], seed }).start().game;
     expect(deal(7)).toEqual(deal(7));
     expect([1, 2, 3, 4, 5].map((seed) => JSON.stringify(deal(seed)))).not.toEqual(Array(5).fill(JSON.stringify(deal(1))));
-    // The seed is the simulation's, not the game's.
+    // 种子是模拟的，不是游戏的。
     expect(simulateRoom(cards, { players: ["a", "b"] }).start().state).not.toHaveProperty("seed");
   });
 
@@ -115,7 +115,7 @@ describe("simulated rooms for turn-based rules", () => {
   });
 });
 
-/** Players walk on a line toward a goal at 10; a dash jumps them 3. The first to reach it wins. */
+/** 玩家在10点向进球方向行进；破折号跳跃他们3号，第一个到达它就获胜。 */
 const race = defineRealtimeGame({
   players: { min: 2, max: 4 },
   tickMs: 100,
@@ -161,7 +161,7 @@ describe("simulated rooms for realtime rules", () => {
   it("drops an input once its player misses five ticks", () => {
     const room = simulateRoom(race, { players: ["a", "b"] }).start();
     room.input("a", { dir: 1 }).advance(1_000);
-    // 100 ms ticks: the input counts for the ticks up to 500 ms after it was sent.
+    // 100毫秒滴：寄出后，滴答最多500毫秒的输入计数。
     expect(room.game!.x).toEqual({ a: 5, b: 0 });
   });
 

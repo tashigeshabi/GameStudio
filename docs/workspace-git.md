@@ -75,8 +75,8 @@ checkpoint store is separate from the project's Git repository.
 The daemon exposes read-only `GET /projects/:projectId/git/changes` and
 `GET /projects/:projectId/git/file?path=...` routes. The latter accepts only a
 currently changed path in that project's repository. Start with
-`src/daemon/workspace-git.ts`, `src/shared/workspace-git.ts` and
-`src/renderer/workspace-git-changes.tsx`; tests are in
+`src/daemon/modules/project/workspace-git.ts`, `src/shared/project/workspace-git.ts` and
+`src/renderer/features/workspace/workspace-git-changes.tsx`; tests are in
 `test/workspace-git.test.ts` and `test/workspace-git-renderer.test.tsx`.
 
 `GET /projects/:projectId/files?directory=` returns immediate root entries;

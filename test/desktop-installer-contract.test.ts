@@ -38,7 +38,7 @@ describe("Windows desktop installer safety", () => {
   });
 
   it("compiles every installer message in each installer language", async () => {
-    // Runs electron-builder's own message generation, which build/messages.yml only reaches through the patch.
+    // 运行电子建构器自己的消息生成， build/messages.yml 只通过补丁到达。
     const config = parse(await readFile("electron-builder.yml", "utf8"));
     expect(config.nsis.installerLanguages).toEqual(["en_US", "zh_CN"]);
     const require = createRequire(import.meta.url);
@@ -62,7 +62,7 @@ describe("Windows desktop installer safety", () => {
           expect(compiled, `${key} in ${language}`).toMatch(new RegExp(`^LangString ${key} ${lcid[language]} "`, "m"));
         }
       }
-      // Only the installer languages are compiled, so NSIS never finds a language without our messages.
+      // 只有安装者语言被编译，所以 NSIS 没有我们的消息就永远找不到语言。
       expect(new Set([...compiled.matchAll(/^LangString \w+ (\d+) /gm)].map((match) => Number(match[1])))).toEqual(
         new Set([lcid.en_US, lcid.zh_CN]),
       );

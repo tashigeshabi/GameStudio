@@ -1,44 +1,42 @@
 /**
- * Stable reasons a game can branch on. Messages are for people and may change;
- * codes only gain new members.
+ * 游戏可以分支的稳定原因。消息是给人，可能会改变；代码只获得新成员。
  */
 export type OhMyGameErrorCode =
-  /** The game has no deployment for this feature, or its manifest is invalid. */
+  /** 游戏没有为这个功能部署，或者其外观无效。 */
   | "not_configured"
-  /** An option passed to the SDK is outside its allowed range. */
+  /** 传递给 SDK 的选项超出其允许的范围。 */
   | "invalid_option"
-  /** The deployment requires an OhMyGame account and no player is signed in. */
+  /** 部署需要 OhMyGame 账户，没有玩家签名。 */
   | "sign_in_required"
-  /** The call needs a connected room. */
+  /** 电话需要一个连接的房间。 */
   | "not_connected"
-  /** A connection is already opening or open on this client. */
+  /** 连接已经打开或打开了此客户端。 */
   | "busy"
-  /** The call does not apply to this deployment's room policy. */
+  /** 电话不适用于这一部署的房间政策。 */
   | "unsupported"
-  /** The service did not answer in time. */
+  /** 服务没有及时答复。 */
   | "timeout"
-  /** The service has reached its room limit; retry later. */
+  /** 服务已达房间限制；稍后再试。 */
   | "room_limit"
-  /** The service rejected a request, such as an expired invitation. */
+  /** 服务拒绝了一项请求，例如一份过期的邀请。 */
   | "request_failed"
-  /** The service could not be reached, as when the player is offline. */
+  /** 无法到达服务，如玩家离线时。 */
   | "offline"
-  /** The player keeps as much as the service allows, such as their number of saves or a save's size. */
+  /** 玩家保留了服务允许的多少，如他们的保存数量或保存的大小。 */
   | "quota_exceeded"
-  /** The player sent too many requests, such as scores; retry in a minute. */
+  /** 玩家发出太多的请求，如分数；一分钟后重试。 */
   | "rate_limited"
-  /** The data changed since it was read, or a leaderboard ranks in the other order. */
+  /** 数据自读后有所变化，或者在另一顺序中排行榜。 */
   | "conflict"
   /**
-   * The game and the multiplayer service share no protocol version: the message says
-   * which side to update.
+   * 游戏和多人服务共享没有协议版本：消息说要更新的是哪一边。
    */
   | "protocol_unsupported"
-  /** The service answered with something the SDK does not understand. */
+  /** 服务以 SDK 不明白的东西回答。 */
   | "invalid_response"
-  /** The room closed or the service ended the connection. */
+  /** 房间关闭或服务结束连接。 */
   | "connection_closed"
-  /** A newer call replaced this one, or the client was disposed. */
+  /** 换了这个电话，不然客户就被处理掉。 */
   | "cancelled";
 
 export class OhMyGameError extends Error {

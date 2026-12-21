@@ -4,12 +4,12 @@ import { createRoomAdapter, finishMatch, type GameAdapter } from "@ohmygame/serv
 import { moveToward, validateDirection } from "./direction.js";
 
 const ARENA_SPAWN_RADIUS = 35;
-/** Successive seats turn by the golden angle, so any number of players spreads around the ring. */
+/** 连续的座位由金色角度轮次，因此任意数量的玩家都会在环球圈周围分布。 */
 export const GOLDEN_ANGLE = Math.PI * (3 - Math.sqrt(5));
-/** Map units a racer covers per second; the ring is 35 units from the goal. */
+/** 地图单位每秒一个赛车手覆盖；环距球门35个单位。 */
 export const ARENA_UNITS_PER_SECOND = 20;
 
-/** Speed, arena bounds and victory are server rules. Everyone who reaches the goal in the same tick wins together. */
+/** 速度，竞技场的界限和胜利都是服务器规则，每个在同一勾选中达到目标的人一起获胜。 */
 export function stepArena(
   state: MultiplayerGameState,
   inputs: ReadonlyMap<string, { input: RealtimeInput; at: number }>,
@@ -22,13 +22,13 @@ export function stepArena(
     if (!player.connected || !entry) continue;
     moveToward(player, entry.input, ARENA_UNITS_PER_SECOND, dt);
   }
-  // Seat order must not decide a tie: every player in the goal after this tick's moves wins.
+  // 座位顺序不能决定平局：此勾选动作后，每个进球的选手都会获胜。
   const arrived = next.players.filter((player) => player.connected && Math.hypot(player.x - 50, player.y - 50) < 4);
   if (arrived.length) finishMatch(next, arrived.map((player) => player.playerId));
   return next;
 }
 
-/** Every seat starts the same distance from the centre goal, including a drop-in latecomer. */
+/** 每个座位都从中心球门开始相同距离，包括一个落地的后进球。 */
 export function spawnArenaPlayers(state: MultiplayerGameState, only?: string): MultiplayerGameState {
   const next = structuredClone(state);
   next.players.forEach((player, index) => {
@@ -39,7 +39,7 @@ export function spawnArenaPlayers(state: MultiplayerGameState, only?: string): M
   return next;
 }
 
-/** A realtime race to the centre; reaching it ends the round. */
+/** 实时竞速到中心；到达它就结束了回合。 */
 export function createArenaAdapter(): GameAdapter {
   return {
     ...createRoomAdapter("realtime"),

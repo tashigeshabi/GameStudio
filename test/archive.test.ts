@@ -26,7 +26,7 @@ describe("publish archives", () => {
   const projectAt = (workspacePath: string) => ({ id: "local-board", name: "Board", type: "web-game" as const, updatedAt: new Date(0).toISOString(), workspacePath, preview: { status: "stopped" as const } });
 
   it("publishes and exports games that bring their own networking, such as PeerJS", async () => {
-    // Games made before OhMyGame's multiplayer may use PeerJS; they keep publishing and exporting.
+    // OhMyGame 的多人游戏之前制作的游戏可能使用 PeerJS；它们会不断发布和输出。
     const directory = await mkdtemp(path.join(tmpdir(), "ohmygame-peerjs-publish-"));
     await writeFile(path.join(directory, "index.html"), '<script src="https://unpkg.com/peerjs@1.5.5/dist/peerjs.min.js"></script>');
     await expect(new ArtifactBuilder().create(projectAt(directory)).then(archiveBytes)).resolves.toBeInstanceOf(Buffer);
@@ -47,15 +47,14 @@ describe("publish archives", () => {
     await writeFile(path.join(directory, "index.html"), "board");
     await writeFile(path.join(directory, "manifest.json"), JSON.stringify({ multiplayer: localConfig }));
     const builder = new ArtifactBuilder();
-    // Public publishing registers the rooms with OhMyGame's game service, which this builder has none of.
+    // 公共出版公司将房间登记在 OhMyGame 的游戏服务上，这个建筑商没有这个功能。
     await expect(builder.create(projectAt(directory))).rejects.toThrow(/needs OhMyGame's game service/);
     const fetchDeployment = vi.fn(async () => Response.json(localConfig));
     vi.stubGlobal("fetch", fetchDeployment);
     await expect(builder.createLocal(projectAt(directory)).then(archiveBytes)).resolves.toBeInstanceOf(Buffer);
     expect(fetchDeployment).toHaveBeenCalledWith(new URL("http://127.0.0.1:43130/v1/games/gomoku/deployments/local-v1"), expect.objectContaining({ redirect: "error" }));
 
-    // An export has no OhMyGame game to register rooms for: it keeps the deployment the
-    // build names, with or without a game service, and asks no service about it.
+    // 导出没有 OhMyGame 游戏来注册房间，用于：它保持了配置的构建名称，是否提供游戏服务，并且不询问服务内容。
     fetchDeployment.mockClear();
     for (const exporter of [builder, new ArtifactBuilder({ gameServiceUrl: "https://games.example" })]) {
       await expect(exporter.build(projectAt(directory)).then(archiveBytes)).resolves.toBeInstanceOf(Buffer);
@@ -64,14 +63,14 @@ describe("publish archives", () => {
       expect(JSON.parse(fs.readFileSync(path.join(folder, "manifest.json"), "utf8")).multiplayer).toEqual(localConfig);
     }
     expect(fetchDeployment).not.toHaveBeenCalled();
-    // It still refuses a build that names another deployment than the game declares.
+    // 它仍然拒绝一个命名另一个部署的建筑，而这个建筑比游戏宣布的还要重要。
     await writeFile(path.join(directory, "multiplayer.json"), JSON.stringify({ multiplayer: { ...localConfig, deploymentId: "other" } }));
     await expect(builder.build(projectAt(directory))).rejects.toThrow(/do not match/);
   });
 
   it("uses OhMyGame's production game service for the production cloud unless told otherwise", () => {
     expect(gameServiceUrlFor({}, "https://cloud.ohmygame.ai/")).toBe(PRODUCTION_GAME_SERVICE_URL);
-    // A local or test cloud never reaches production's game service by default.
+    // 本地或测试云默认不会达到制作的游戏服务。
     expect(gameServiceUrlFor({}, "http://127.0.0.1:43130")).toBeUndefined();
     expect(gameServiceUrlFor({}, undefined)).toBeUndefined();
     expect(gameServiceUrlFor({ OHMYGAME_GAME_SERVICE_URL: "https://games.test.example" }, "https://cloud.ohmygame.ai")).toBe("https://games.test.example");
@@ -104,7 +103,7 @@ describe("publish archives", () => {
       mode: localConfig.mode, adapterId: localConfig.adapterId, maxClients: localConfig.maxClients,
       roomPolicy: localConfig.roomPolicy, reconnectSeconds: localConfig.reconnectSeconds,
     });
-    // A refusal or an answer for other rooms stops the publish.
+    // 拒绝或回答其他房间停止出版。
     vi.stubGlobal("fetch", vi.fn(async () => Response.json({ error: "Only the game's publisher may register its deployments." }, { status: 403 })));
     await expect(prepared.package("game-1", { accessToken: "other" })).rejects.toThrow(/refused the game's rooms: Only the game's publisher/);
     vi.stubGlobal("fetch", vi.fn(async () => Response.json({ ...registered, maxClients: 8 })));
@@ -152,7 +151,7 @@ describe("publish archives", () => {
     const account = { issuer: "https://api.ohmygame.example" };
     expect(() => new ArtifactBuilder({ account: { issuer: "http://api.ohmygame.example" } })).toThrow("HTTPS");
     const builder = new ArtifactBuilder({ account });
-    // A game without a manifest does not load the SDK, so it gets none.
+    // 没有列表的游戏不会加载 SDK，所以没有获得。
     expect((await zipEntries(await builder.create(projectAt(directory)))).map((entry) => entry.fileName)).not.toContain("manifest.json");
     await writeFile(path.join(directory, "manifest.json"), JSON.stringify({ title: "Board" }));
     expect(JSON.parse(await zipFile(await builder.create(projectAt(directory)), "manifest.json"))).toEqual({ title: "Board", account });
@@ -172,7 +171,7 @@ describe("publish archives", () => {
       title: "Puzzle",
       cloud: { serverUrl: "https://games.ohmygame.example/", gameId: "game-1" },
     });
-    // The local service's test sign-in and saves give way to OhMyGame's, or go.
+    // 本地服务测试的登录并保存给 OhMyGame '，或者去。
     const local = { account: { issuer: "http://127.0.0.1:43139" }, cloud: { serverUrl: "http://127.0.0.1:43139/", gameId: "project-1" } };
     await writeFile(path.join(directory, "manifest.json"), JSON.stringify({ title: "Puzzle", ...local }));
     const replaced = await builder.prepare(projectAt(directory));
@@ -183,7 +182,7 @@ describe("publish archives", () => {
     await replaced.dispose();
     expect(JSON.parse(await zipFile(await builder.createLocal(projectAt(directory)), "manifest.json"))).toEqual({ title: "Puzzle", ...local });
     await writeFile(path.join(directory, "manifest.json"), JSON.stringify({ title: "Puzzle" }));
-    // Without the game's ID, or in a local build, saves stay in the browser.
+    // 没有游戏的 ID，或者在本地的架构中，可以省下留在浏览器中。
     expect(JSON.parse(await zipFile(await builder.create(projectAt(directory)), "manifest.json"))).toEqual({ title: "Puzzle" });
     expect(JSON.parse(await zipFile(await builder.createLocal(projectAt(directory)), "manifest.json"))).toEqual({ title: "Puzzle" });
   });
@@ -277,7 +276,7 @@ describe("publish archives", () => {
     await mkdir(path.join(workspacePath, "canvas", "documents"), { recursive: true });
     await writeFile(path.join(workspacePath, "canvas", "documents", "design.md"), "# Plans");
     await writeFile(path.join(workspacePath, "canvas", "index.json"), "{}");
-    // A game may keep its own code in a canvas/ folder too.
+    // 游戏也可能将自己的代码保存在画布/目录中。
     await writeFile(path.join(workspacePath, "canvas", "renderer.js"), "the game's own");
     await mkdir(path.join(workspacePath, ".ohmygame", "media", "generated"), { recursive: true });
     await writeFile(path.join(workspacePath, ".ohmygame", "media", "generated", "draft.png"), "draft");
@@ -325,7 +324,7 @@ describe("publish archives", () => {
         { path: "assets/sprites/hero.png", bytes: 400 }, { path: "src/main.js", bytes: 300 }, { path: "index.html", bytes: 100 },
       ],
     });
-    // With a build script, the last build is what it reports, and with none yet, nothing.
+    // 有了一个建筑剧本，最后的建筑就是它所报道的，还没有，什么都没有。
     await writeFile(path.join(workspacePath, "package.json"), JSON.stringify({ scripts: { build: "vite build" } }));
     expect(await publishContents(project)).toMatchObject({ source: "pending", files: 0 });
     await file("dist/index.html", 50);
@@ -442,7 +441,7 @@ async function archiveWithMode(source: string, mode: number): Promise<Buffer> {
   }
 }
 
-/** Check the upload metadata against the bytes a consumer gets, then release its temporary file. */
+/** 对照消费者得到的字节检查上传元数据，然后发布其临时文件。 */
 async function archiveBytes(archive: GameArchive): Promise<Buffer> {
   try {
     const bytes = await fs.promises.readFile(archive.file);
@@ -454,7 +453,7 @@ async function archiveBytes(archive: GameArchive): Promise<Buffer> {
   }
 }
 
-/** The text of one file in a ZIP. */
+/** ZIP 中的一个文件的文本。 */
 async function zipFile(file: GameArchive, name: string): Promise<string> {
   const archive = await archiveBytes(file);
   return new Promise((resolve, reject) => {

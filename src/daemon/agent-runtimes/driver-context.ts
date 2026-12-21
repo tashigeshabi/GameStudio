@@ -1,81 +1,73 @@
-import type { AgentPermissionMode } from "../../shared/agent-runtimes.js";
+import type { AgentPermissionMode } from "../../shared/agent/agent-runtimes.js";
 import type { NativeToolResult } from "./native-session.js";
-import type { NativeActivity } from "../../shared/contracts.js";
+import type { NativeActivity } from "../../shared/contracts/contracts.js";
 import type { ToolBridge } from "./tool-bridge.js";
 
-/** Why a planning turn refused a request, so the agent can adjust instead of stopping. */
+/** 为什么一个规划回合拒绝了请求，所以智能体可以调整而不是停止。 */
 /**
- * How a native agent's proposed plan is kept in the conversation: as a call of
- * this name, whose `plan` argument holds the plan's Markdown.
+ * 谈话中如何保留一个本地智能体提出的计划：作为这个名字的呼唤，其 `plan` 的论据持有计划的马克当。
  */
 export const PROPOSED_PLAN_TOOL = "proposed_plan";
 
 export const PLANNING_DENIAL =
   "This is a planning turn: do not change anything. Read files and run only commands that need no approval.";
 
-/** Imports a native image through the project's existing generated-asset pipeline. */
+/** 通过项目的现有生成-素材管道导入本地图像。 */
 export type SaveGeneratedImage = (
   fileName: string,
   bytes: Uint8Array,
   prompt?: string,
 ) => Promise<string>;
 
-/** What every protocol adapter is given to run one conversation. */
+/** 每个协议适配器都用来运行一个对话。 */
 export interface DriverContext {
   binaryPath: string;
-  /** Hears what the agent runs apart from its turns, such as subagents and background commands. */
+  /** 听到智能体运行与其轮次不同的，如子智能体和背景指令。 */
   onNativeActivity?: (activity?: NativeActivity) => void;
   workspacePath: string;
   env: Record<string, string>;
-  /** A folder of the daemon's for this session's generated files, outside the workspace and removed with the session. */
+  /** 用于此会话生成的文件的守护进程目录，在工作区外，并随会话一起删除。 */
   privateDirectory: string;
   processDirectory?: string;
-  /** OhMyGame's instructions for the project, added to the agent's own. */
+  /** OhMyGame 的项目说明，添加到智能体的自己。 */
   instructions: string;
   bridge: ToolBridge;
   saveGeneratedImage?: SaveGeneratedImage;
-  /** The person's choice: the CLI's usual permission mode, or no asking at all. */
+  /** 人物的选择： CLI 的通常许可模式，或者根本不问。 */
   permissionMode: AgentPermissionMode;
-  /** Folders that each hold a SKILL.md: plugin Skills and OhMyGame's own. */
+  /** 目录，每个目录都持有 SKILL.md：插件技能与 OhMyGame 的自有。 */
   skillDirectories: readonly string[];
   /**
-   * A loopback MCP endpoint for agents that can only reach tools over HTTP. Its
-   * token belongs to one turn, is revoked when that turn ends, and answers
-   * only while `active` says this turn is running.
+   * 智能体的回转 MCP 端点只能通过 HTTP 到达工具。它的符号属于一个轮次，当轮次结束时会被撤销，只有 `active` 表示这个轮次正在运行时才能回答。
    */
   httpBridge?: (
     handlers: HttpBridgeHandlers,
   ) => Promise<{ url: string; token: string; revoke: () => void }>;
   model: string;
   reasoningLevel?: string;
-  /** Run the model in the agent's fast mode; set only for a model that offers it. */
+  /** 在智能体快模式中运行模型；只设定为提供它的模型。 */
   fastMode?: boolean;
   contextWindow?: number;
-  /** The native session to continue, if the conversation has one. */
+  /** 如果对话有的话，土著会议要继续。 */
   resume?: string;
   /**
-   * The pooled Codex app server this conversation shares with others of the
-   * same configuration; `idleMs` keeps it that long after the last one.
+   * 集合 Codex app服务器此对话与其它同构配置共享； `idleMs` 保留了在上一个之后很长一段时间。
    */
   codexServer?: { key: string; directory: string; idleMs?: number };
   /**
-   * A turn outside a conversation, such as a canvas answer or a panel's
-   * assistant: the CLI runs with none of its own tools, MCP servers, hooks,
-   * Skills, commands or configured instructions, only `bridge`'s tools, and
-   * `instructions` replace its system prompt. `ephemeral` keeps no session
-   * to resume.
+   * 对话外的转动，如画布解答或面板助手： CLI 运行时没有自己的工具， MCP 服务器，钩子，技能，命令或配置指令，只有 `bridge` 的工具， `instructions` 替换其系统提示。 `ephemeral` 保持没有会话恢复。
    */
   sealed?: { ephemeral?: boolean };
 }
 
 export interface HttpBridgeHandlers {
   signal: AbortSignal;
-  /** Lists every tool, for agents that read the list once per session; calls still follow the current mode. */
+  /** 列出每个工具，对于每次会话读取列表一次的智能体；呼叫仍然遵循当前模式。 */
   listAll?: boolean;
-  /** The signal a tool call runs under, when it is shorter than `signal`, such as the current turn's. */
+  /** 工具调用在下面，当它比 `signal` 短时，如当前轮次时。 */
   callSignal?(): AbortSignal | undefined;
   active(): boolean;
-  /** A tool call began; `observe` follows when it ends. */
+  /** 工具调用开始； `observe` 结束时随即出现。 */
   onStart?(call: { name: string; args: unknown; callId: string }): void;
   observe(
     call: { name: string; args: unknown; callId: string },
@@ -83,7 +75,7 @@ export interface HttpBridgeHandlers {
   ): void;
 }
 
-/** Stores what a bridged OhMyGame tool returned, so its record keeps the artifact and not just MCP's text. */
+/** 存储一个桥接 OhMyGame 工具返回的内容，所以其记录保存了文物，而不仅仅是 MCP 的文本。 */
 export class BridgeResults {
   #results = new Map<string, { result: NativeToolResult; isError: boolean }>();
 
@@ -105,7 +97,7 @@ export class BridgeResults {
   }
 }
 
-/** Text a CLI returned for a tool, as OhMyGame's tool result. */
+/** CLI 文本返回工具，作为 OhMyGame 工具的结果。 */
 export function textResult(value: unknown): NativeToolResult {
   if (typeof value === "string")
     return { content: [{ type: "text", text: value }] };
@@ -139,7 +131,7 @@ export function textResult(value: unknown): NativeToolResult {
   return { content: [{ type: "text", text: JSON.stringify(value) }] };
 }
 
-/** Pi's names for the file and shell tools every agent has, so their cards look the same whoever ran them. */
+/** Pi 的名是文件名和每个智能体的 shell 工具，所以他们的卡看起来和运行它们的人一样。 */
 export function piToolCall(
   name: string,
   args: Record<string, unknown>,
@@ -206,14 +198,14 @@ function stringValue(value: unknown): string | undefined {
   return typeof value === "string" && value ? value : undefined;
 }
 
-/** An object field of a native protocol message, if it is one. */
+/** 本地协议消息的对象字段，如果是的话。 */
 export function record(value: unknown): Record<string, unknown> | undefined {
   return value && typeof value === "object" && !Array.isArray(value)
     ? (value as Record<string, unknown>)
     : undefined;
 }
 
-/** A token count a native protocol reported, or 0. */
+/** 表示一个本地协议，或0。 */
 export function number(value: unknown): number {
   return typeof value === "number" && Number.isFinite(value) ? value : 0;
 }

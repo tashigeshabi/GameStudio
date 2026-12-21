@@ -3,11 +3,11 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createApp } from "../src/daemon/app.js";
-import { PAGE_TOOL_DEFAULT_MS, PAGE_TOOL_START_MS, PluginPageTools } from "../src/daemon/plugin-page-tools.js";
-import { createPanelScreenshotTool, PANEL_SCREENSHOT_CAPTURE_MS, PANEL_SCREENSHOT_START_MS, PanelScreenshots } from "../src/daemon/panel-screenshots.js";
+import { PAGE_TOOL_DEFAULT_MS, PAGE_TOOL_START_MS, PluginPageTools } from "../src/daemon/modules/plugin/plugin-page-tools.js";
+import { createPanelScreenshotTool, PANEL_SCREENSHOT_CAPTURE_MS, PANEL_SCREENSHOT_START_MS, PanelScreenshots } from "../src/daemon/modules/preview/panel-screenshots.js";
 import type { ModelRuntime } from "@earendil-works/pi-coding-agent";
-import type { ProjectState, RuntimeEvent, RuntimeEventData } from "../src/shared/contracts.js";
-import { readPluginUiRequest, readPluginUiToolMessage } from "../src/shared/plugin-ui-protocol.js";
+import type { ProjectState, RuntimeEvent, RuntimeEventData } from "../src/shared/contracts/contracts.js";
+import { readPluginUiRequest, readPluginUiToolMessage } from "../src/shared/plugins/plugin-ui-protocol.js";
 
 type Published = { type: "plugin.page.tool" | "plugin.page.tool.cancel"; data: RuntimeEventData["plugin.page.tool"] | RuntimeEventData["plugin.page.tool.cancel"] };
 
@@ -31,21 +31,21 @@ describe("plugin page tools", () => {
     const progress: string[] = [];
     const result = call({ onProgress: (message) => progress.push(message) });
     expect(published[0]).toMatchObject({ type: "plugin.page.tool", data: { plugin: "acme/fx", version: "1.0.0", panel: "main", tool: "select", input: { id: 1 } } });
-    // Another project can't answer it, and the page's writes aren't the caller's until it has the call.
+    // 另一个项目无法回答，页面的写作在接到电话之前不是呼叫者的。
     expect(tools.answer("other", request(), { started: true })).toBe(false);
     expect(tools.running("p", "acme/fx", "main")).toBe(false);
     expect(tools.answer("p", request(), { started: true })).toBe(true);
-    // One window takes it; another that asks too lets it go.
+    // 一个窗口接住它，另一个窗口也问它是否放过它。
     expect(tools.answer("p", request(), { started: true })).toBe(false);
     expect(tools.running("p", "acme/fx", "main")).toBe(true);
-    // Only the panel answering it: the plugin's other panels' changes stay their own.
+    // 只有面板回答：插件的其他面板的更改保留自己的。
     expect(tools.running("p", "acme/fx", "side")).toBe(false);
     expect(tools.running("p", "acme/other", "main")).toBe(false);
     tools.answer("p", request(), { progress: "Halfway" });
     tools.answer("p", request(), { result: { ok: true } });
     await expect(result).resolves.toEqual({ ok: true });
     expect(progress).toEqual(["Halfway"]);
-    // Answered once: a late answer finds nothing waiting.
+    // 答一次：迟到的答复没有等待。
     expect(tools.running("p", "acme/fx", "main")).toBe(false);
     expect(tools.answer("p", request(), { result: 2 })).toBe(false);
   });
@@ -68,7 +68,7 @@ describe("plugin page tools", () => {
     published.length = 0;
     const slow = call({ timeoutMs: 5_000 });
     const failed = slow.catch((error: Error) => error.message);
-    // Once taken, the page has the tool's own time, from then on.
+    // 页面一旦被拍下，就拥有工具自己的时间，从此开始。
     await vi.advanceTimersByTimeAsync(PAGE_TOOL_START_MS - 1);
     tools.answer("p", request(), { started: true });
     await vi.advanceTimersByTimeAsync(4_999);
@@ -83,7 +83,7 @@ describe("plugin page tools", () => {
     const { tools, published, call, request } = broker(2);
     const declined = call();
     expect(tools.answer("p", request(), { declined: "The panel is hidden here" })).toBe(true);
-    // The other window may still take it.
+    // 另一扇窗可能还开着。
     expect(tools.answer("p", request(), { started: true })).toBe(true);
     tools.answer("p", request(), { result: "shown" });
     await expect(declined).resolves.toBe("shown");
@@ -141,7 +141,7 @@ describe("panel screenshots", () => {
       windows: () => windows,
       panels: async () => panels,
     });
-    /** The next request, once published: it waits for the project's panels first. */
+    /** 下一项要求，一旦公布：它首先等待项目的小组。 */
     const request = (index = published.length) => vi.waitFor(() => {
       if (!published[index]) throw new Error("Not published yet");
       return published[index].request;
@@ -154,7 +154,7 @@ describe("panel screenshots", () => {
     const taken = service.capture("p", { plugin: "acme/map" });
     const id = await request();
     expect(published[0]).toMatchObject({ plugin: "acme/map", panel: "main" });
-    // Only one window takes it, and only that window's image counts.
+    // 只有一扇窗子能取，只有那扇窗子的图像才算数。
     expect(service.answer("other", id, { started: true })).toBe(false);
     expect(service.answer("p", id, { image })).toBe(false);
     expect(service.answer("p", id, { started: true })).toBe(true);
@@ -181,7 +181,7 @@ describe("panel screenshots", () => {
       service.answer("p", id, { declined: "This window is a browser" });
       service.answer("p", id, { declined: "The panel is hidden here" });
     });
-    // The agent hears every window's reason, as either may be the one that matters.
+    // 经纪人会听到每个窗口的原因，可能其中之一才是关键。
     await expect(declined).rejects.toThrow("This window is a browser The panel is hidden here");
 
 
@@ -189,7 +189,7 @@ describe("panel screenshots", () => {
     const failing = service.capture("p", { plugin: "acme/map" });
     const second = await next;
     service.answer("p", second, { started: true });
-    // A window that declines after another took it changes nothing.
+    // 窗口会随另一面而下降它不会改变任何东西。
     service.answer("p", second, { declined: "Hidden" });
     service.answer("p", second, { error: "The panel has no size to capture" });
     await expect(failing).rejects.toThrow("no size");
@@ -201,12 +201,12 @@ describe("panel screenshots", () => {
     expect(cancelled.at(-1)).toBe(published.at(-1)!.request);
     const count = published.length;
     const slow = service.capture("p", { plugin: "acme/map" }).catch((error: Error) => error.message);
-    // Once taken, the window has the capture's own time from then on.
+    // 一旦被抢走，窗口有自己的时间捕捉从那时起。
     await vi.advanceTimersByTimeAsync(PANEL_SCREENSHOT_START_MS - 1);
     service.answer("p", published[count]!.request, { started: true });
     await vi.advanceTimersByTimeAsync(PANEL_SCREENSHOT_CAPTURE_MS);
     expect(await slow).toMatch(/wasn't captured in time/);
-    // The window that took it hears the agent stopped waiting, so it stops showing the panel.
+    // 拿走它的那扇窗口听到智能体停止等待，于是停止显示面板。
     expect(cancelled.at(-1)).toBe(published[count]!.request);
   });
 
@@ -278,7 +278,7 @@ describe("plugin page tools in the app", () => {
     return { app, project, dataDirectory };
   }
 
-  /** Opens the project's events as a window does and waits for the requested event. */
+  /** 打开项目的事件，视窗进行，等待请求的事件。 */
   async function openWindow(app: ReturnType<typeof createApp>, project: ProjectState) {
     const address = await app.listen({ host: "127.0.0.1", port: 0 });
     const controller = new AbortController();
@@ -307,7 +307,7 @@ describe("plugin page tools in the app", () => {
 
   it("runs a panel's tool from a command, with the page's writes in the command's change", async () => {
     const { app, project } = await setup();
-    // With no window, there is no page to ask.
+    // 没有窗口，就没有页面可问。
     const closed = await app.inject({ method: "POST", url: `/projects/${project.id}/plugin-commands`, payload: { command: "acme/fx:pick" } });
     expect(closed.statusCode).toBeGreaterThanOrEqual(400);
     expect(closed.json().error).toMatch(/must be open in OhMyGame/);
@@ -319,7 +319,7 @@ describe("plugin page tools in the app", () => {
       expect(call.data).toMatchObject({ plugin: "acme/fx", version: "1.0.0", panel: "main", tool: "select", input: { id: "impacts/ricochet" } });
       const answer = (body: unknown) => app.inject({ method: "POST", url: `/projects/${project.id}/plugin-page-tools/${call.data.request}`, payload: body as Record<string, unknown> });
       expect((await answer({ started: true })).statusCode).toBe(204);
-      // The command holds the workspace; the page's write is part of its change rather than waiting for it.
+      // 命令持有工作区；页面的写法是其更改的一部分，而不是等待。
       const written = await app.inject({ method: "PUT", url: `/projects/${project.id}/plugin-files/acme/fx/content?path=fx/ricochet.js`, headers: { "content-type": "application/octet-stream", "x-plugin-panel": "main" }, payload: "export const meta = {};" });
       expect(written.statusCode, written.body).toBe(200);
       expect((await answer({ result: { shown: "impacts/ricochet" } })).statusCode).toBe(204);
@@ -329,7 +329,7 @@ describe("plugin page tools in the app", () => {
       expect(await readFile(path.join(project.workspacePath, "fx/ricochet.js"), "utf8")).toBe("export const meta = {};");
       const history = (await app.inject({ method: "GET", url: `/projects/${project.id}/plugin-changes` })).json<Array<{ title: string }>>();
       expect(history.map((change) => change.title)).toEqual(["Pick"]);
-      // Nothing waits for an answer that comes again.
+      // 没有什么等待着一个又来得及的答案。
       expect((await answer({ result: 1 })).statusCode).toBe(404);
     } finally {
       window.close();
@@ -341,7 +341,7 @@ describe("plugin page tools in the app", () => {
     const base = `/projects/${project.id}`;
     const answer = (request: string, body: unknown) => app.inject({ method: "POST", url: `${base}/plugin-panel-captures/${request}`, payload: body as Record<string, unknown> });
     expect((await answer("missing", { started: true })).statusCode).toBe(404);
-    // An image is checked whole before anything hears of it.
+    // 在听到任何声音之前，图像会被检查整张。
     expect((await answer("missing", { image: { panel: "main" } })).statusCode).toBe(400);
 
     const window = await openWindow(app, project);
@@ -388,7 +388,7 @@ describe("plugin page tools in the app", () => {
     await mkdir(path.join(project.workspacePath, "fx"), { recursive: true });
     await writeFile(path.join(project.workspacePath, effect), original);
     const base = `/projects/${project.id}/plugin-assistant/acme/fx`;
-    // Only a panel of the plugin has one.
+    // 只有插件的面板有一块。
     expect((await app.inject({ method: "POST", url: base, payload: { panel: "other", text: "hi" } })).statusCode).toBe(403);
     const window = await openWindow(app, project);
     try {
@@ -398,7 +398,7 @@ describe("plugin page tools in the app", () => {
       const answer = (body: unknown) => app.inject({ method: "POST", url: `/projects/${project.id}/plugin-page-tools/${call.data.request}`, payload: body as Record<string, unknown> });
       expect((await answer({ started: true })).statusCode).toBe(204);
       expect(completeSimple).toHaveBeenNthCalledWith(1, expect.anything(), expect.objectContaining({ tools: [expect.objectContaining({ name: "select" })] }), expect.anything());
-      // The claimed page can list, read and edit files while its caller holds the workspace.
+      // 所主张的页面可以列出，读取和编辑文件，而其调用者则持有工作区。
       const files = `/projects/${project.id}/plugin-files/acme/fx`;
       const headers = { "x-plugin-panel": "main" };
       const listed = await app.inject({ method: "GET", url: `${files}?path=fx`, headers });

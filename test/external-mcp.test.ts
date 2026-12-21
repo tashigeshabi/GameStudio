@@ -5,12 +5,12 @@ import path from "node:path";
 import { Type } from "typebox";
 import { afterEach, expect, it, vi } from "vitest";
 import { createApp } from "../src/daemon/app.js";
-import { ExternalMcpService } from "../src/daemon/external-mcp.js";
-import type { ProjectState } from "../src/shared/contracts.js";
+import { ExternalMcpService } from "../src/daemon/modules/mcp/external-mcp.js";
+import type { ProjectState } from "../src/shared/contracts/contracts.js";
 import type {
   ExternalMcpCatalog,
   ExternalMcpEndpoint,
-} from "../src/shared/external-mcp.js";
+} from "../src/shared/contracts/external-mcp.js";
 
 const cleanup: Array<() => unknown | Promise<unknown>> = [];
 afterEach(async () => {
@@ -361,7 +361,7 @@ it("turns slow generations into jobs that outlive the request", async () => {
     "still running",
   );
 
-  // Another session, such as a reconnected client, can still collect the result.
+  // 另一个会话，如重新连接的客户端，仍然可以收集结果。
   const later = await open();
   finish();
   expect(await call(later, "wait_job", { jobId, timeoutSeconds: 1 })).toEqual({
@@ -398,13 +398,13 @@ it("releases a session's playtest windows when it ends or changes project", asyn
   expect(await service.end(authorization, session)).toBe(404);
 });
 
-/** Removal refuses a folder, as it refuses a file another program holds on Windows. */
+/** 删除拒绝目录，因为拒绝文件另外一个程序持有在 Windows 上。 */
 async function holdEndpointFile(root: string) {
   const file = path.join(root, "external-mcp", "endpoint.json");
   await rm(file);
   await mkdir(file);
   const warned = vi.spyOn(console, "warn").mockImplementation(() => {});
-  // Undone before the fixture closes the service, which then has nothing to warn of.
+  // 固定关闭前解除了它，它没有警告。
   cleanup.push(async () => {
     await rm(file, { recursive: true });
     warned.mockRestore();
@@ -501,7 +501,7 @@ it("serves the public contract from the daemon without the app token", async () 
   const names = (
     listed.json() as { result: { tools: Array<{ name: string }> } }
   ).result.tools.map((tool) => tool.name);
-  // Additive tools are compatible; retain every existing tool, see docs/external-agents.md.
+  // 添加工具是兼容的；保留所有已有工具，参见 docs/external-agents.md.
   expect(names).toEqual([
     "list_projects",
     "open_project",
@@ -566,7 +566,7 @@ it("lists and runs the plugin tools of the project a session uses", async () => 
     text: "tiles in game",
     isError: false,
   });
-  // The plugin's schema is checked like any other tool's.
+  // 插件的图案会像其它工具一样被检查。
   expect(await call(inGame, "acme__tiles__where", { detail: 1 })).toMatchObject(
     { isError: true },
   );

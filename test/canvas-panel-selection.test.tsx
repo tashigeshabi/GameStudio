@@ -1,23 +1,23 @@
 // @vitest-environment happy-dom
 import path from "node:path";
 import { act, useContext } from "react";
-import { CanvasInteractions } from "../src/renderer/canvas-node-interactions.js";
+import { CanvasInteractions } from "../src/renderer/features/canvas/canvas-node-interactions.js";
 import { createRoot } from "react-dom/client";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import type { Node } from "@xyflow/react";
-import type { EditorCanvas } from "../src/renderer/editor-canvas.js";
-import type { CanvasBoardStorage } from "../src/renderer/canvas-board-storage.js";
-import type { CanvasDocuments } from "../src/renderer/canvas-document-node.js";
-import type { ProjectState } from "../src/shared/contracts.js";
+import type { EditorCanvas } from "../src/renderer/features/canvas/editor-canvas.js";
+import type { CanvasBoardStorage } from "../src/renderer/features/canvas/canvas-board-storage.js";
+import type { CanvasDocuments } from "../src/renderer/features/canvas/canvas-document-node.js";
+import type { ProjectState } from "../src/shared/contracts/contracts.js";
 import {
   createAssetCanvasDocument,
   createAssetGenerationNode,
-} from "../src/shared/asset-canvas.js";
+} from "../src/shared/canvas/asset-canvas.js";
 
 type CanvasProps = Parameters<typeof EditorCanvas<Node>>[0];
 const captured = { props: undefined as CanvasProps | undefined, actions: undefined as React.ContextType<typeof CanvasInteractions> };
-vi.doMock(path.resolve("src/renderer/editor-canvas.tsx"), async (original) => ({
-  ...(await original<typeof import("../src/renderer/editor-canvas.js")>()),
+vi.doMock(path.resolve("src/renderer/features/canvas/editor-canvas.tsx"), async (original) => ({
+  ...(await original<typeof import("../src/renderer/features/canvas/editor-canvas.js")>()),
   EditorCanvas: (props: CanvasProps) => {
     captured.props = props;
     captured.actions = useContext(CanvasInteractions);
@@ -39,14 +39,14 @@ vi.doMock(path.resolve("src/renderer/editor-canvas.tsx"), async (original) => ({
   },
 }));
 vi.doMock(
-  path.resolve("src/renderer/model-selector.tsx"),
+  path.resolve("src/renderer/features/model/model-selector.tsx"),
   async (original) => ({
-    ...(await original<typeof import("../src/renderer/model-selector.js")>()),
+    ...(await original<typeof import("../src/renderer/features/model/model-selector.js")>()),
     useAgentModels: () => ({ models: [], status: "ready" }),
   }),
 );
-vi.doMock(path.resolve("src/renderer/api.ts"), async (original) => ({
-  ...(await original<typeof import("../src/renderer/api.js")>()),
+vi.doMock(path.resolve("src/renderer/api/api.ts"), async (original) => ({
+  ...(await original<typeof import("../src/renderer/api/api.js")>()),
   listAudioModelCatalog: async () => ({ models: [], providers: [] }),
   listImageModelCatalog: async () => ({ models: [], providers: [] }),
   listVideoModelCatalog: async () => ({ models: [], providers: [] }),
@@ -55,9 +55,9 @@ vi.doMock(path.resolve("src/renderer/api.ts"), async (original) => ({
 }));
 
 const { CanvasBoardEditor } =
-  await import("../src/renderer/asset-canvas-workspace.js");
+  await import("../src/renderer/features/canvas/asset-canvas-workspace.js");
 const { CanvasTableStorage } =
-  await import("../src/renderer/canvas-table-storage.js");
+  await import("../src/renderer/features/canvas/canvas-table-storage.js");
 let root: ReturnType<typeof createRoot>;
 let container: HTMLDivElement;
 beforeEach(async () => {
@@ -262,7 +262,7 @@ it("selects and removes canvas references through the same semantic connection, 
   await act(async () => clickText());
   expect(flowNode("image").data.promptSource).toBeUndefined();
   expect(captured.props!.edges).not.toContainEqual(expect.objectContaining({ source: "text", target: "image" }));
-  // Parked behind another panel, the canvas leaves Escape to that panel.
+  // 画布被另一块板子挡住了逃到那个板子上。
   const parent = container.parentElement!, parked = document.createElement("div");
   parked.className = "dock-parking";
   parent.append(parked);

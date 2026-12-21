@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { findCanvasAlignmentGuides, snapCanvasPosition } from "../src/renderer/canvas-alignment.js";
+import { findCanvasAlignmentGuides, snapCanvasPosition } from "../src/renderer/features/canvas/canvas-alignment.js";
 
 describe("canvas alignment guides", () => {
   it("snaps positions to the canvas grid", () => {

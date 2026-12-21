@@ -1,11 +1,10 @@
 import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
-import type { ToolMediaFiles } from "../src/daemon/tools.js";
-import { getWorkspaceMedia } from "../src/daemon/workspace.js";
+import type { ToolMediaFiles } from "../src/daemon/services/tools.js";
+import { getWorkspaceMedia } from "../src/daemon/modules/project/workspace.js";
 
 /**
- * A project's media as a tool reads its references: `files` written into a
- * folder of `directory`, found by their paths in the project `project`.
+ * 一个项目的媒体作为一个工具读取其参考文献： `files` 写到 `directory` 的目录中，由他们在项目 `project` 中的路径找到。
  */
 export async function projectMedia(directory: string, files: Record<string, Uint8Array>): Promise<ToolMediaFiles> {
   const folder = path.join(directory, "project");

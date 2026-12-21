@@ -1,5 +1,4 @@
-// Design tokens and base components every screen builds on; see docs/design.md.
-// Class names start with `ui-` so they never collide with a screen's own.
+// 设计符号和基础组件每个屏幕都建立在上；见 docs/design.md. 类名称从 `ui-` 开始，所以它们从不与屏幕本身碰撞。
 import "./tokens.css";
 import "./base.css";
 

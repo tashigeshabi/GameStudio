@@ -14,8 +14,8 @@ import checks. Import one archive at a time. A folder dragged onto the page
 opens like **Import folder** (desktop app): as the project that already uses
 it, or in the new-project dialog, which keeps the files where they are.
 
-Start with `src/daemon/project-archive.ts`, `src/shared/project-archive.ts`
-and `src/renderer/project-card.tsx`. The focused suites are
+Start with `src/daemon/modules/project/project-archive.ts`, `src/shared/project/project-archive.ts`
+and `src/renderer/features/project/project-card.tsx`. The focused suites are
 `test/project-archive.test.ts` and
 `test/project-archive-ui.test.tsx`.
 

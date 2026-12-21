@@ -10,8 +10,9 @@
   animation: ui-pop-in var(--duration-fast) var(--ease-out);
 }
 
-/* Menus and popovers grow out of their trigger (useAnchoredPosition sets the
-   origin), and close at once. */
+/*
+ * 菜单和流行乐从扳机中生长（useAnchoredPosition 设定起源），并立即关闭。
+ */
 @keyframes ui-pop-in {
   from {
     opacity: 0;
@@ -32,13 +33,13 @@
   pointer-events: none;
 }
 
-/* A control's title, shown by TooltipLayer: its line breaks kept, long words broken. */
+/* 一个控件的标题，用 TooltipLayer 显示：它的行折断保留，长的字断开。 */
 .ui-tooltip-text {
   overflow-wrap: anywhere;
   white-space: pre-line;
 }
 
-/* menu */
+/* 菜单 */
 .ui-popover-menu {
   min-width: 200px;
 }
@@ -55,7 +56,7 @@
   height: 30px;
   padding: 0 var(--space-2);
   border: 0;
-  /* Concentric with the popover: its corner less its padding. */
+  /* 与弹珠的同心：它的角少了它的垫子。 */
   border-radius: var(--radius-md);
   background: transparent;
   color: var(--color-text);
@@ -122,7 +123,7 @@
   line-height: 1.4;
 }
 
-/* kbd defaults to monospace, which draws ⌘ thin and small. */
+/* kbd 默认为单空间，其画的 QQ 细小。 */
 .ui-menu-shortcut {
   color: var(--color-text-tertiary);
   font-family: var(--font-sans);
@@ -152,7 +153,7 @@
   height: 0;
 }
 
-/* dialog and sheet */
+/* 对话框和工作表 */
 .ui-backdrop {
   position: fixed;
   z-index: var(--z-dialog);
@@ -162,7 +163,7 @@
   padding: var(--space-4);
   background: var(--color-scrim);
   animation: ui-fade-in var(--duration-base) var(--ease-out);
-  /* Over the desktop title bar, clicks reach the modal instead of dragging the window. */
+  /* 在桌面标题栏上，单击可以达到模式，而不是拖动窗口。 */
   app-region: no-drag;
 }
 
@@ -172,8 +173,9 @@
   }
 }
 
-/* One dialog anatomy: the title (15/600) and its description, the body, and
-   the actions at the bottom right with the primary last, all on one inset. */
+/*
+ * 一个对话框解剖学：标题（15/600）及其描述，身体，以及右下方的动作，都与主最后一个，全部在一个内置上。
+ */
 .ui-dialog {
   display: flex;
   flex-direction: column;
@@ -193,7 +195,7 @@
   }
 }
 
-/* Three widths, after opencode-rune's: a question, a form, a workspace. */
+/* 三个宽度，在开码-rune's之后：一个问题，一个形式，一个工作区。 */
 .ui-dialog-sm {
   max-width: 480px;
 }
@@ -254,10 +256,10 @@
   padding: var(--space-2) var(--dialog-inset) var(--dialog-inset);
 }
 
-/* A fixed column, so content that does not wrap cannot push the sheet off screen. */
+/* 固定的列，所以不包的内容不能将工作表推离屏幕。 */
 .ui-backdrop-sheet {
   grid-template-columns: minmax(0, 1fr);
-  /* A bounded row too, so a long sheet scrolls its body instead of growing past the window. */
+  /* 一条有界限的行，所以长的纸片滚动它的身体而不是从窗口上生长。 */
   grid-template-rows: minmax(0, 1fr);
   place-items: stretch end;
   padding: var(--space-2);
@@ -292,7 +294,7 @@
   overflow: auto;
 }
 
-/* toast */
+/* 轻提示 */
 .ui-toasts {
   position: fixed;
   z-index: var(--z-toast);
@@ -352,9 +354,10 @@
   cursor: pointer;
 }
 
-/* The command menu: a search field over a grouped list, near the top. */
-/* Above every popover, so one left open stays beneath; modal dialogs never sit
-   under it, since the menu waits for them to close. */
+/* 命令菜单：一个搜索字段，覆盖在分组列表之上，靠近顶部。 */
+/*
+ * 在每个弹珠上，所以一个留了开，放在下面；模式对话框从不坐在那里，因为菜单等待它们关闭。
+ */
 .ui-command-backdrop {
   z-index: var(--z-workspace-tool);
   place-items: start center;

@@ -79,7 +79,7 @@ read.
 
 A source holds one Skill or many. Every `SKILL.md` it reaches becomes a Skill,
 the way [packaging a repository of Skills](plugins.md#packaging-a-repository-of-skills)
-finds them (`copySkills` in `src/daemon/plugin-conversion.ts`): a Skill nested
+finds them (`copySkills` in `src/daemon/modules/plugin/plugin-conversion.ts`): a Skill nested
 in another's folder gets its own, and a file a `SKILL.md` links to outside its
 folder is copied into its `_shared/` folder. Hidden files and `node_modules`
 are left out, and a link anywhere refuses the source.
@@ -155,7 +155,7 @@ project.
 
 An agent writes a Skill into the project's `.agents/skills/<name>/` when a
 message asks it to save one. The message carries a `skill-request` context
-(`src/shared/skill-request.ts`): the conversation shows its label, and the
+(`src/shared/agent/skill-request.ts`): the conversation shows its label, and the
 agent reads how to write the folder (the name rules, `SKILL.md`'s `name` and
 `description`, files in `assets/`, a README for people, a cover, nothing
 secret) and to say afterwards that `$<name>` calls it. Three ways ask:
@@ -184,7 +184,7 @@ publishes them to its own mirror:
 digest, and the index lists the categories, collections and Skills, with each
 Skill's cover, moving preview and release. `OHMYGAME_SKILL_INDEX_URL` replaces
 the address; set empty, it turns the market off. The index is read as the
-plugin market's is (`MarketSource` in `src/daemon/plugin-market.ts`): it is
+plugin market's is (`MarketSource` in `src/daemon/modules/plugin/plugin-market.ts`): it is
 saved, shown from the saved copy first and read again every half hour, and a
 saved copy shown because the market can't be reached says so.
 
@@ -279,14 +279,14 @@ for every project, the project's for its own.
 
 ## Code
 
-`src/daemon/skill-library.ts` (the library), `src/daemon/skill-routes.ts`,
-`src/daemon/skill-market.ts` (the market), `src/daemon/preinstalled-skills.ts`
+`src/daemon/modules/skills/skill-library.ts` (the library), `src/daemon/modules/skills/skill-routes.ts`,
+`src/daemon/modules/skills/skill-market.ts` (the market), `src/daemon/modules/skills/preinstalled-skills.ts`
 (preinstalled Skills, with `scripts/pin-preinstalled-skills.ts` and
-`scripts/prepare-preinstalled-plugins.ts`), `src/shared/skills.ts` (the
+`scripts/prepare-preinstalled-plugins.ts`), `src/shared/agent/skills.ts` (the
 shapes), and in `src/daemon/app.ts`,
 `projectPluginSkills`, which gives agent sessions plugins' Skills and these.
-The page: `src/renderer/skills.tsx`, `skill-discover.tsx`, `skill-detail.tsx`,
+The page: `src/renderer/pages/skills/skills.tsx`, `skill-discover.tsx`, `skill-detail.tsx`,
 `skill-add-dialog.tsx` and `skill-media.tsx`; saving as a Skill:
-`src/shared/skill-request.ts` and `src/renderer/composer.tsx`. Tests:
+`src/shared/agent/skill-request.ts` and `src/renderer/features/chat/composer.tsx`. Tests:
 `test/skill-library.test.ts`, `test/skill-market.test.ts`,
 `test/skills-page.test.tsx`.

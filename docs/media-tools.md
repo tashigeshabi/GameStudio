@@ -2,7 +2,7 @@
 
 The image-node toolbar shows three menus: **Image tools** (background removal and crop),
 **Grid split**, and **Frame Animation** (GIF extraction and GIF/video composition).
-The shared catalog is `src/shared/media-tools.ts`.
+The shared catalog is `src/shared/media/media-tools.ts`.
 
 Remove background creates a background removal node; see
 [dedicated background removal](canvas-agent.md#dedicated-background-removal) for its data. It needs a connected provider that
@@ -33,8 +33,8 @@ GIF extraction saves individually numbered image assets.
 Single-image Canvas operations use the first selected image. GIF/video
 composition accepts the complete selection and provides a numbered thumbnail
 strip with left/right controls to reorder inputs before execution.
-The implementations live in `src/daemon/media-tools.ts`; the agent-facing
-wrappers live in `src/daemon/agent-tools.ts`. Image work uses Sharp/libvips,
+The implementations live in `src/daemon/modules/media/media-tools.ts`; the agent-facing
+wrappers live in `src/daemon/modules/agent/agent-tools.ts`. Image work uses Sharp/libvips,
 and video work invokes `ffmpeg` with argument arrays (without a shell). Input
 paths are resolved through the current project workspace, so paths outside the
 workspace and symlinks are rejected.
@@ -94,7 +94,7 @@ I/O timeout.
 
 Image generation nodes offer a **Character asset** mode in the prompt input.
 When the user generates, `characterAssetPrompt` from
-`src/shared/canvas-character-tools.ts` expands the description into a complete
+`src/shared/canvas/canvas-character-tools.ts` expands the description into a complete
 image prompt. The existing image model, reference images, generation history,
 and output remain in use. The prompt requests a 16:9 character reference
 sheet with one dominant upper-body illustration on the left and smaller front/side/back full-body views on the right,

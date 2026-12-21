@@ -2,9 +2,9 @@ import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
-import { refreshStoryGuides, STORY_GUIDE_NOTE, STORY_GUIDES } from "../src/daemon/story-guides.js";
+import { refreshStoryGuides, STORY_GUIDE_NOTE, STORY_GUIDES } from "../src/daemon/modules/project/story-guides.js";
 
-// The AGENTS.md and README.md OhMyGame wrote into a web story before the Story editor was removed.
+// AGENTS.md 和 README.md OhMyGame 在"故事"编辑器被移除前写成网络故事。
 const written = {
   agents: await readFile("test/fixtures/story-guides/AGENTS.md", "utf8"),
   readme: await readFile("test/fixtures/story-guides/README.md", "utf8"),

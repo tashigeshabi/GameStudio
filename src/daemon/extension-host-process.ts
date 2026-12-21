@@ -1,4 +1,4 @@
-import type { PluginSessionRequest, PluginSessionResults, PluginSessions } from "../shared/plugin-sessions.js";
+import type { PluginSessionRequest, PluginSessionResults, PluginSessions } from "../shared/plugins/plugin-sessions.js";
 import { AsyncLocalStorage } from "node:async_hooks";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
@@ -23,23 +23,21 @@ import {
   type PluginBrowserRequest,
   type PluginModelsHostRequest,
   type ToolHandler,
-} from "../shared/extension-host-protocol.js";
-import type { PluginModelInfo, PluginModelRequest, PluginModelResult } from "../shared/plugin-models.js";
-import { panelStateIssue } from "../shared/plugin-panel-state.js";
-import { errorMessageWithCause } from "../shared/network-errors.js";
-import type { GameUseSnapshot, PlaytestAction } from "../shared/playtest.js";
+} from "../shared/contracts/extension-host-protocol.js";
+import type { PluginModelInfo, PluginModelRequest, PluginModelResult } from "../shared/plugins/plugin-models.js";
+import { panelStateIssue } from "../shared/plugins/plugin-panel-state.js";
+import { errorMessageWithCause } from "../shared/utils/network-errors.js";
+import type { GameUseSnapshot, PlaytestAction } from "../shared/preview/playtest.js";
 
-// The extension host process: loads plugins' native entries on request and
-// runs their tools. It is started by `ExtensionHosts` with an IPC channel and
-// owns nothing the daemon depends on; when the channel closes, it exits.
+// 扩展主机进程：应要求加载插件的本地条目并运行工具。它由 `ExtensionHosts` 启动，并有一个 IPC 通道，并且没有守护进程所依赖的；当频道关闭时，它退出。
 
 interface LoadedPlugin {
   version: string;
   tools: Map<string, ToolHandler>;
   commands: Map<string, ToolHandler>;
-  /** Project type hooks, keyed `<type>:<hook>`. */
+  /** 项目型钩子，键为 `<type>:<hook>`。 */
   projectTypes: Map<string, ToolHandler>;
-  /** Event hooks, by event. */
+  /** 事件钩，按事件排列。 */
   hooks: Map<string, ToolHandler>;
   disposers: Array<() => void | Promise<void>>;
   deactivate?: () => void | Promise<void>;
@@ -48,7 +46,7 @@ interface LoadedPlugin {
 
 const plugins = new Map<string, LoadedPlugin>();
 const calls = new Map<number, AbortController>();
-/** Activations and deactivations still running, which shutdown waits for. */
+/** 启动和停用仍在进行，等待关闭。 */
 const lifecycle = new Set<Promise<unknown>>();
 function track<T>(promise: Promise<T>): Promise<T> {
   lifecycle.add(promise);
@@ -102,16 +100,16 @@ function openBrowser(plugin: string, url: string, lifetime: AbortSignal): Promis
   return showInWindow(plugin, { operation: "open", url }, lifetime, "Browser");
 }
 
-/** One of the plugin's panels, as `context.panels.open` shows it; the daemon checks it is the plugin's. */
+/** `context.panels.open` 显示的插件的面板之一；守护进程检查它就是插件的。 */
 function openPanel(plugin: string, panel: string, options: { state?: unknown } | undefined, lifetime: AbortSignal): Promise<void> {
   if (typeof panel !== "string") return Promise.reject(new Error("panels.open needs the id of one of the plugin's panels"));
-  // Checked here, before it is sent, so a state that isn't JSON fails as such.
+  // 检查过了，在发送之前，所以一个不是 JSON 的状态失败了。
   const issue = options?.state === undefined ? undefined : panelStateIssue(options.state);
   if (issue) return Promise.reject(new Error(issue));
   return showInWindow(plugin, { operation: "panel", panel, ...(options?.state !== undefined ? { state: options.state } : {}) }, lifetime, "Panel");
 }
 
-/** Shows something in the project's window, a Browser page or a panel, which the daemon checks and answers. */
+/** 显示项目窗口、 浏览器页面或面板中的某些内容，守护进程检查并回答这些内容。 */
 function showInWindow(plugin: string, request: PluginBrowserRequest, lifetime: AbortSignal, kind: "Browser" | "Panel"): Promise<void> {
   const invocation = runningPlugin.getStore()?.signal;
   const signal = AbortSignal.any([lifetime, ...(invocation ? [invocation] : []), AbortSignal.timeout(30_000)]);
@@ -162,7 +160,7 @@ function pluginSessions(plugin: string, lifetime: AbortSignal): PluginSessions {
   };
 }
 
-/** `context.models` requests waiting for the daemon's `models-reply`. */
+/** `context.models` 请求等待守护进程 `models-reply`。 */
 const modelCalls = new Map<number, { resolve(value: unknown): void; reject(error: unknown): void }>();
 let nextModelCall = 1;
 
@@ -187,12 +185,12 @@ function askModels(plugin: string, request: PluginModelsHostRequest, lifetime: A
   });
 }
 
-/** A plugin's `context.models`; the daemon checks each request and that the plugin may ask. */
+/** 插件的 `context.models`；守护进程检查每个请求，并且该插件可以询问。 */
 function pluginModels(plugin: string, lifetime: AbortSignal): NonNullable<PluginContext["models"]> {
   return Object.freeze({
     list: () => askModels(plugin, { operation: "list" }, lifetime) as Promise<PluginModelInfo[]>,
     complete: (request: PluginModelRequest, options: { signal?: AbortSignal } = {}) => {
-      // A request made while a call runs stops with it, as well as on its own signal.
+      // 电话通话时提出的要求随即停止，以及自己的信号。
       const call = runningPlugin.getStore()?.signal;
       const signal = call && options.signal ? AbortSignal.any([call, options.signal]) : call ?? options.signal;
       return askModels(plugin, { operation: "complete", request }, lifetime, signal) as Promise<PluginModelResult>;
@@ -200,7 +198,7 @@ function pluginModels(plugin: string, lifetime: AbortSignal): NonNullable<Plugin
   });
 }
 
-/** `context.game` requests waiting for the daemon's `game-reply`. */
+/** `context.game` 请求等待守护进程 `game-reply`。 */
 const gameCalls = new Map<number, { resolve(value: unknown): void; reject(error: unknown): void }>();
 let nextGameCall = 1;
 
@@ -211,7 +209,7 @@ function askGame(plugin: string, request: PluginGameRequest, signal?: AbortSigna
   return new Promise((resolve, reject) => {
     const abort = () => {
       if (!gameCalls.has(id)) return;
-      // The daemon may have opened the session already; one that arrives late is closed.
+      // 守护进程可能已经打开了会话；晚到的会话是关闭的。
       if (request.operation === "open")
         gameCalls.set(id, {
           resolve: (value) => {
@@ -235,7 +233,7 @@ function askGame(plugin: string, request: PluginGameRequest, signal?: AbortSigna
   });
 }
 
-/** A plugin's `context.game`: each method one request to the daemon. */
+/** 一个插件的 `context.game`：每种方法都向守护进程请求一个。 */
 function pluginGame(plugin: string): PluginGame {
   const ask = <T>(request: PluginGameRequest, options?: PluginGameCallOptions) =>
     askGame(plugin, request, options?.signal) as Promise<T>;
@@ -276,9 +274,7 @@ const cut = (text: string) =>
     ? `${text.slice(0, HOST_MESSAGE_MAX_CHARS - 1)}…`
     : text;
 
-// What a plugin prints through `console` while its code runs (activating, a
-// call, or what those started) goes to the daemon under its id, for its log.
-// Anything else, such as a child process's output, stays the host's.
+// 插件在代码运行时会怎样打印 `console`，启动、 呼叫或启动的是什么 )，转到守护进程 ID 下，以获取日志。其它任何信息，如一个程序输出，都会保留主机。
 const runningPlugin = new AsyncLocalStorage<{ plugin: string; signal?: AbortSignal }>();
 for (const [method, level] of [["log", "info"], ["info", "info"], ["debug", "info"], ["warn", "warn"], ["error", "error"]] as const) {
   const original = console[method].bind(console);
@@ -298,7 +294,7 @@ for (const [method, level] of [["log", "info"], ["info", "info"], ["debug", "inf
   };
 }
 
-// A failed request says why, such as a connect timeout, not only "fetch failed".
+// 一个失败的请求说明了为什么，比如连接超时，而不仅仅是"fatch失败"。
 const errorMessage = (error: unknown) => {
   try {
     return cut(errorMessageWithCause(error));
@@ -313,7 +309,7 @@ async function activate(id: number, plugin: ExtensionHostPlugin) {
   const relative = path.relative(plugin.root, entry);
   if (relative.startsWith("..") || path.isAbsolute(relative))
     throw new Error("Plugin entry must be inside the plugin");
-  // Another version of it may still be loaded; it goes first.
+  // 另一版本的它可能仍然被加载；它先进行。
   await deactivate(plugin.id);
   const loaded: LoadedPlugin = {
     version: plugin.version,
@@ -323,8 +319,7 @@ async function activate(id: number, plugin: ExtensionHostPlugin) {
     hooks: new Map(),
     disposers: [],
   };
-  // Only what the manifest declares can be registered, so the index, the
-  // agent and the person see every tool before it runs.
+  // 只有表单的申报可以注册，所以索引，智能体和人物在运行前都能看到每一个工具。
   const register = (
     kind: "tool" | "command" | "projectType" | "hook",
     declared: string[],
@@ -388,7 +383,7 @@ async function activate(id: number, plugin: ExtensionHostPlugin) {
     onDispose(dispose) {
       loaded.disposers.push(dispose);
     },
-    // The daemon checks again on every request that the plugin may play.
+    // 守护进程再次检查插件可能播放的每个请求。
     ...(plugin.game && project ? { game: pluginGame(plugin.id) } : {}),
   };
   const module = (await import(pathToFileURL(entry).href)) as {
@@ -400,7 +395,7 @@ async function activate(id: number, plugin: ExtensionHostPlugin) {
   try {
     await module.activate(context);
   } catch (error) {
-    // Undo what it registered before it failed.
+    // 取消它注册的失败前的操作。
     await disposeAll(loaded);
     throw error;
   }
@@ -459,8 +454,7 @@ async function invoke(
   const value = await handler(request.input, {
     signal: controller.signal,
     progress: (message, options) => {
-      // Progress is a hint: frequent updates are dropped, long ones cut. A
-      // link the person needs always goes through.
+      // 进步是一种提示：经常的更新被删除，长的剪切。需要连接的链接总是会通过。
       const url = isProgressLink(options?.url) ? options?.url : undefined;
       const now = performance.now();
       if (!url && now - lastProgress < HOST_PROGRESS_INTERVAL_MS) return;
@@ -471,8 +465,7 @@ async function invoke(
     ...(request.build ? { build: Object.freeze({ ...request.build }) } : {}),
     configuration: Object.freeze({ ...request.configuration }),
   });
-  // Serializing here both bounds the size and turns values IPC can't carry
-  // (BigInt, cycles) into the call's error rather than a lost reply.
+  // 在此进行序列化，既会限制大小，又会使值 IPC 不能携带（BigInt，循环）到呼叫错误中，而不是丢失的回复。
   const size = Buffer.byteLength(JSON.stringify(value ?? null));
   if (size > HOST_RESULT_MAX_BYTES)
     throw new Error(
@@ -573,8 +566,7 @@ process.on("message", (message: HostRequest) => {
   }
 });
 
-// Asked to stop, or without the daemon to serve: cancel what is running,
-// clean up and leave. The daemon stops the process if this takes too long.
+// 请求停止，或者没有守护进程服务：取消运行、 清理和离开。如果需要时间，守护进程会停止。
 let leaving = false;
 async function leave() {
   if (leaving) return;
@@ -589,7 +581,7 @@ async function leave() {
     send({ type: "browser-cancel", id });
     call.finish(new Error("Extension host stopping"));
   }
-  // A plugin still activating gets its cleanup too, once it is active.
+  // 一旦启动，仍然激活的插件也会得到清理。
   while (lifecycle.size) await Promise.allSettled([...lifecycle]);
   await Promise.allSettled([...plugins.keys()].map(deactivate));
   process.exit(0);

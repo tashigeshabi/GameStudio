@@ -3,10 +3,10 @@ import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { indexImage, marketScore, PluginMarket, PluginMarketError } from "../src/daemon/plugin-market.js";
-import { PluginMarketSettingsError, PluginMarketSettingsStore } from "../src/daemon/plugin-market-settings.js";
-import { releaseMessage } from "../src/daemon/plugin-releases.js";
-import type { MarketPlugin } from "../src/shared/plugins.js";
+import { indexImage, marketScore, PluginMarket, PluginMarketError } from "../src/daemon/modules/plugin/plugin-market.js";
+import { PluginMarketSettingsError, PluginMarketSettingsStore } from "../src/daemon/modules/plugin/plugin-market-settings.js";
+import { releaseMessage } from "../src/daemon/modules/plugin/plugin-releases.js";
+import type { MarketPlugin } from "../src/shared/plugins/plugins.js";
 
 const URL_INDEX = "https://plugins.example.com/plugins/index.json";
 const cleanup: string[] = [];
@@ -23,13 +23,13 @@ const { publicKey, privateKey } = generateKeyPairSync("ed25519");
 const KEYS = { test: { publicKey: publicKey.export({ format: "der", type: "spki" }).toString("base64"), publishers: "*" as const } };
 const SHA256 = "a".repeat(64);
 const MIRROR = "https://plugins.example.com/plugins";
-/** The market's signed record of a release, as the index job writes it. */
+/** 市场已经签了发行记录，如指数工作所写。 */
 const signed = (id: string, version: string, fields: object = {}) => {
   const record = { id, version, url: `${MIRROR}/packages/${id}/${version}-${SHA256}.zip`, size: 2048, sha256: SHA256, key: "test", ...fields };
   return { ...record, signature: sign(null, releaseMessage(record), privateKey).toString("base64") };
 };
 
-/** A release of `repository` (`owner/repo`) the index accepted, holding plugin `id`. */
+/** 发布 `repository` ( `owner/repo` ) 已接受的索引，持有插件 `id`。 */
 const version = (repository: string, ver: string, id: string, fields: object = {}) => ({
   repository,
   tag: `v${ver}`,
@@ -41,11 +41,11 @@ const version = (repository: string, ver: string, id: string, fields: object = {
   github: `https://github.com/${repository}/releases/download/v${ver}/plugin.zip`,
   ...fields,
 });
-/** A release the index turned away: it no longer says which plugin it holds, nor has a release. */
+/** 索引的发布转而：它不再说它持有的插件，也没有发布。 */
 const rejected = (repository: string, ver: string, reasons: string[]) => ({ repository, tag: `v${ver}`, commit: "", version: ver, rejected: reasons });
 const index = (fields: object = {}) => ({ schemaVersion: 2, versions: [], repositories: {}, featured: [], ...fields });
 
-/** Serves an index as the job writes it, and any other files beside it, counting what's read. */
+/** 工作上做索引和其他文件都算什么。 */
 function server(body: unknown) {
   const reads: string[] = [];
   const state = { body, up: true, files: {} as Record<string, Buffer>, redirects: [] as Array<RequestRedirect | undefined> };
@@ -110,7 +110,7 @@ describe("PluginMarket listing", () => {
     const { status, plugins } = await subject.listing("zh-CN");
     expect(status).toBe("ready");
     expect(plugins.map((plugin) => [plugin.id, plugin.version, plugin.featured])).toEqual([
-      // OhMyGame's own publisher is listed from its own repositories; the Plugin Builder's and projects' aren't.
+      // OhMyGame 的自发出版商从自己的寄存器中列出；插件构建器和项目不是'。
       ["a/picked", "1.0.0", true], ["a/top", "1.2.0", false], ["a/low", "1.0.0", false], ["ohmygame/studio", "1.0.0", false],
     ]);
     expect(plugins[1]).toMatchObject({
@@ -133,7 +133,7 @@ describe("PluginMarket listing", () => {
   it("dates a plugin sharing a repository by its first release, and puts one released more often first among equals", async () => {
     const { market: subject } = await market(index({
       versions: [
-        // Published the same day, so they score the same.
+        // 同日出版，故得分相同。
         version("a/pair", "1.1.0", "a/one"), version("a/pair", "1.4.0", "a/one"),
         version("a/pair", "1.4.0", "a/two"),
         version("a/solo", "1.4.0", "a/solo"),
@@ -144,7 +144,7 @@ describe("PluginMarket listing", () => {
     expect(Object.fromEntries(plugins.map((plugin) => [plugin.id, plugin.createdAt]))).toEqual({
       "a/one": "2026-01-01T00:00:00.000Z", "a/two": "2026-01-04T00:00:00.000Z", "a/solo": "2025-02-01T00:00:00.000Z",
     });
-    // The same score; a/one has two releases.
+    // 同分； a/one 有两版发行。
     expect(plugins.map((plugin) => plugin.id).slice(0, 1)).toEqual(["a/one"]);
   });
 
@@ -157,14 +157,14 @@ describe("PluginMarket listing", () => {
     const score = (fields: Partial<MarketPlugin>) => marketScore(plugin(fields), most, now);
     expect(score({})).toBe(0);
     expect(score({ stars: 100, publishedAt: "2026-11-01T00:00:00.000Z", sourceVerified: true, longDescription: "L", screenshots: [{ path: "a.png" }], categories: ["art"] })).toBeCloseTo(1);
-    // Stars weigh most, on a log scale: ten times as many isn't ten times the score.
+    // 星辰重度最大，按日志尺度：十倍数不等于十倍分。
     expect(score({ stars: 100 })).toBeCloseTo(0.4);
     expect(score({ stars: 10 })).toBeGreaterThan(0.2);
-    // Freshness fades from a month to a year.
+    // 新鲜度从一个月到一年逐渐消退。
     expect(score({ publishedAt: "2026-10-20T00:00:00.000Z" })).toBeCloseTo(0.3);
     expect(score({ publishedAt: "2025-10-01T00:00:00.000Z" })).toBe(0);
     expect(score({ publishedAt: "not a date" })).toBe(0);
-    // A well-kept page lifts a quiet plugin over one only downloaded a little more.
+    // 一个精密的页面将一个静静的插件移到一个上，只下载了一点点。
     expect(score({ stars: 20, sourceVerified: true, longDescription: "L", categories: ["art"] })).toBeGreaterThan(score({ stars: 40 }));
     expect(score({ stars: 100, beta: true })).toBeCloseTo(0.34);
   });
@@ -173,13 +173,13 @@ describe("PluginMarket listing", () => {
     const list = async (...versions: string[]) => (await (await market(index({
       versions: versions.map((ver, order) => version("a/b", ver, "a/b", { publishedAt: `2026-01-0${order + 1}T00:00:00.000Z` })),
     }))).market.listing("en")).plugins.map((plugin) => plugin.version);
-    // A maintenance release after 2.0.0 doesn't hide it.
+    // 2.0.0之后的维护发布并不隐瞒。
     expect(await list("2.0.0", "1.9.1")).toEqual(["2.0.0"]);
     expect(await list("1.9.1", "2.0.0")).toEqual(["2.0.0"]);
-    // A prerelease shows only when there's no release.
+    // 预释品只在没有释品时才会出现。
     expect(await list("1.9.1", "3.0.0-beta.1")).toEqual(["1.9.1"]);
     expect(await list("3.0.0-beta.1", "3.0.0-beta.2")).toEqual(["3.0.0-beta.2"]);
-    // A hyphen in build metadata doesn't make a prerelease.
+    // 构建元数据中的连字符并不能使预释。
     expect(await list("1.0.0", "2.0.0+build-1")).toEqual(["2.0.0+build-1"]);
   });
 
@@ -190,30 +190,29 @@ describe("PluginMarket listing", () => {
     };
     const list = async (...versions: ReturnType<typeof needing>[]) =>
       (await (await market(index({ versions }))).market.listing("en")).plugins.map((plugin) => [plugin.version, plugin.needsApp]);
-    // The released app can't run 1.2.0 yet: it keeps 1.1.0, and says 1.2.0 waits for the app.
+    // 发布应用尚不能运行1.2.0：它保持1.1.0，并说1.2.0等待应用。
     expect(await list(needing("1.0.0", "^2.0.0"), needing("1.1.0", "^2.0.0"), needing("1.2.0", "^9.0.0"))).toEqual([["1.1.0", "1.2.0"]]);
-    // None runs here: the newest shows, as one that needs the app.
+    // 最新节目，因为需要应用软件。
     expect(await list(needing("1.0.0", "^9.0.0"))).toEqual([["1.0.0", "1.0.0"]]);
-    // One made for an API this app has left is passed over without blaming the app.
+    // 一台为 API 开发的，这个应用已经留下的，被传递了，而没有责备该应用。
     expect(await list(needing("1.0.0", "^2.0.0"), needing("1.1.0", "^1.0.0"))).toEqual([["1.0.0", undefined]]);
-    // A newer version made for an API this app has left doesn't hide one that waits for the app.
+    // 这个应用已经留下的 API 新版本没有隐藏等待该应用的版本。
     expect(await list(needing("1.0.0", "^2.0.0"), needing("1.1.0", "^9.0.0"), needing("1.2.0", "^1.0.0"))).toEqual([["1.0.0", "1.1.0"]]);
-    // A range this app can't read doesn't run here.
+    // 这个应用不能读的范围不会在这里运行。
     expect(await list(needing("1.0.0", "^2.0.0"), needing("1.1.0", ">=3.0.0 <4.0.0"))).toEqual([["1.0.0", undefined]]);
-    // An older index doesn't say, so its newest version shows as before.
+    // 旧指数没有说，所以它的最新版本显示的和以前一样。
     expect(await list(needing("1.0.0"), needing("1.1.0"))).toEqual([["1.1.0", undefined]]);
   });
 
   it("leaves out a version installing wouldn't find signed as listed", async () => {
-    // Installing looks for exactly the plugin and version on the card. A card for one of
-    // these would miss the index when installing, and so the signature check.
+    // 安装时要寻找卡片上的插件和版本。其中之一的卡片在安装时会错过索引，所以签名检查会丢失。
     const { market: subject } = await market(index({ versions: [
       version("a/unsigned", "1.0.0", "a/unsigned", { release: undefined }),
       version("a/other", "1.0.0", "a/other", { release: signed("a/elsewhere", "1.0.0") }),
       version("a/older", "1.1.0", "a/older", { release: signed("a/older", "1.0.0") }),
       version("a/tagged", "latest", "a/tagged", { release: signed("a/tagged", "latest") }),
       version("a/nocommit", "1.0.0", "a/nocommit", { commit: "" }),
-      // A broken duplicate of a version it lists changes nothing.
+      // 其列出的版本的破损副本不会改变任何东西。
       version("a/good", "1.0.0", "a/good", { release: undefined, commit: "" }),
       version("a/good", "1.0.0", "a/good"),
     ] }));
@@ -234,7 +233,7 @@ describe("PluginMarket listing", () => {
     const oddPointer = (async () => Response.json({ latest: "../../evil.json" })) as unknown as typeof fetch;
     for (const options of [{ fetcher: wrongFile }, { fetcher: oddPointer }])
       expect((await (await market(index(), options)).market.listing("en")).status).toBe("unavailable");
-    // The npm index, schema 1, is for older apps.
+    // npm 指数，schema 1，是针对较老的应用。
     for (const body of ["{", index({ schemaVersion: 1 }), index({ versions: [{ repository: "a/b" }] }), index({ versions: [version("https://evil.example.com/a/b", "1.0.0", "a/b")] })])
       expect((await (await market(body)).market.listing("en")).status).toBe("unavailable");
   });
@@ -256,7 +255,7 @@ describe("PluginMarket listing", () => {
     const first = await market(index({ versions: [version("a/b", "1.0.0", "a/b")] }), { directory, now: () => now });
     expect((await first.market.listing("en")).plugins).toHaveLength(1);
 
-    // A restart without network shows what was saved. The refresh runs behind the answer.
+    // 没有网络的重新启动显示保存了什么。刷新运行在答案后面。
     const offline = server(index());
     offline.state.up = false;
     const restarted = await market(index(), { directory, fetcher: offline.fetcher, now: () => now });
@@ -269,12 +268,12 @@ describe("PluginMarket listing", () => {
       ...version("a/b", "1.0.0", "a/b").plugin,
       categories: ["art", "hologram", "3d"], appliesTo: ["web-game"], beta: true,
       longDescription: { en: "Long", "zh-CN": "长" },
-      // Each in the person's language, or English, once.
+      // 每个人用自己的语言，或者英语，一次。
       keywords: [{ en: "image", "zh-CN": "图片" }, { en: "pixel" }, { en: "art", "zh-CN": "图片" }],
       names: [{ en: "SiliconFlow", "zh-CN": "硅基流动" }],
-      // In the app's order, without a kind it doesn't know.
+      // 应用的顺序，没有一种它不知道。
       providerKinds: ["video", "hologram", "language"],
-      // An index field from a later schema is passed over.
+      // 后期计划中的索引字段被传递过来。
       rating: 5,
       icon: "assets/icon.svg",
       screenshots: [
@@ -310,22 +309,22 @@ describe("PluginMarket listing", () => {
     state.files[at("assets/bad.svg")] = Buffer.from('<svg xmlns="http://www.w3.org/2000/svg"><script>alert(1)</script></svg>');
     expect(await subject.image("assets/icon.svg", "icon")).toMatchObject({ mediaType: "image/svg+xml", bytes: svg });
     expect(await subject.image("assets/one.png", "screenshot")).toMatchObject({ mediaType: "image/png", bytes: png });
-    // Kept once read: they're named by their contents.
+    // 一次读到：它们被内容命名。
     await subject.image("assets/one.png", "screenshot");
     expect(reads.filter((url) => url.endsWith("one.png"))).toHaveLength(1);
-    // A screenshot is a PNG, JPEG or WebP; an icon is checked as an installed one's is.
+    // 截图是 PNG， JPEG 或 WebP；图标被检查为安装的图标。
     await expect(subject.image("assets/page.png", "screenshot")).rejects.toThrow();
     await expect(subject.image("assets/script.svg", "screenshot")).rejects.toThrow();
     await expect(subject.image("assets/bad.svg", "icon")).rejects.toThrow();
-    // An icon is the type its name says.
+    // 图标是它的名字所显示的类型。
     state.files[at("assets/icon.png")] = svg;
     await expect(subject.image("assets/icon.png", "icon")).rejects.toThrow();
-    // Each as the role it's asked for: one screenshot isn't read as an icon.
+    // 每个都作为它要求的角色：一个截图不读作图标。
     expect(await subject.image("assets/one.png", "icon")).toBeUndefined();
-    // Nothing the index doesn't list.
+    // 指数上没有列出什么。
     expect(await subject.image("assets/other.png", "screenshot")).toBeUndefined();
     expect(reads.some((url) => url.endsWith("other.png"))).toBe(false);
-    // A redirect could lead anywhere, so it isn't followed.
+    // 轮次可以引向任何地方，所以没有被跟踪。
     expect(new Set(state.redirects)).toEqual(new Set(["error"]));
   });
 
@@ -343,7 +342,7 @@ describe("PluginMarket listing", () => {
     expect(await subject.avatar("42")).toMatchObject({ mediaType: "image/png", bytes: png });
     await subject.avatar("42");
     expect(reads.filter((url) => url.includes("/u/42"))).toHaveLength(1);
-    // Not for anyone the index doesn't name.
+    // 指数不为任何人命名。
     expect(await subject.avatar("7")).toBeUndefined();
     expect(await subject.avatar("1")).toBeUndefined();
     expect(reads.some((url) => url.includes("/u/7") || url.includes("/u/1?"))).toBe(false);
@@ -399,7 +398,7 @@ describe("PluginMarket listing", () => {
     await subject.listing("en");
     await vi.waitFor(() => expect(reads).toHaveLength(3));
     state.body = index({ versions: [version("a/b", "1.0.0", "a/b")] });
-    // A refresh runs behind the answer, so each try moves on to when another is due.
+    // 一个刷新在答案后面，所以每个人都尝试在另一个到期时继续前进。
     await vi.waitFor(async () => {
       now += 31 * 60_000;
       expect((await subject.listing("en")).plugins).toHaveLength(1);
@@ -432,7 +431,7 @@ describe("PluginMarket release", () => {
     expect((await abroad.release("a/b", "1.0.0", "zh-CN"))?.urls).toEqual([mirror, github]);
     const shanghai = (await market(body, { timeZone: "Asia/Shanghai" })).market;
     expect((await shanghai.release("a/b", "1.0.0", "en"))?.urls).toEqual([mirror, github]);
-    // Hong Kong reaches GitHub as well as anywhere.
+    // 香港的 GitHub 也到处都有。
     expect((await (await market(body, { timeZone: "Asia/Hong_Kong" })).market.release("a/b", "1.0.0", "en"))?.urls).toEqual([github, mirror]);
     shanghai.setDownload({ download: "github", proxy: "" });
     expect((await shanghai.release("a/b", "1.0.0"))?.urls).toEqual([github]);
@@ -440,7 +439,7 @@ describe("PluginMarket release", () => {
     expect((await shanghai.release("a/b", "1.0.0"))?.urls).toEqual([mirror]);
     shanghai.setDownload({ download: "proxy", proxy: "https://proxy.example.cn/" });
     expect((await shanghai.release("a/b", "1.0.0"))?.urls).toEqual([`https://proxy.example.cn/${github}`]);
-    // A tag's source isn't on GitHub byte for byte, so it comes from the mirror whatever is set.
+    // 一个标记的来源不是 GitHub 字节上的字节，所以它来自镜像中的任何设定。
     expect((await shanghai.release("a/b", "1.1.0"))?.urls).toEqual([signed("a/b", "1.1.0").url]);
   });
 
@@ -448,11 +447,11 @@ describe("PluginMarket release", () => {
     const directory = await temporary();
     const first = await market(index({ versions: [entry("1.1.0")] }), { directory });
     expect(await first.market.vouchedRelease("a/b", "1.1.0")).toMatchObject({ release: signed("a/b", "1.1.0") });
-    // Blocked since: a saved copy that still lists it isn't enough.
+    // 被封禁了：保存下来的拷贝，。
     const blocked = server(index({ versions: [entry("1.0.0"), rejected("a/b", "1.1.0", ["blocked: steals keys"])] }));
     const restarted = await market(index(), { directory, fetcher: blocked.fetcher });
     await expect(restarted.market.vouchedRelease("a/b", "1.1.0")).rejects.toThrow("blocked");
-    // Offline, the saved copy vouches for nothing.
+    // 下线，保存的复制品白白地担保。
     const offline = server(index());
     offline.state.up = false;
     const away = await market(index(), { directory, fetcher: offline.fetcher });
@@ -465,9 +464,9 @@ describe("PluginMarket release", () => {
         entry("1.0.0"),
         rejected("a/b", "1.1.0", ["blocked: steals keys"]),
         rejected("a/b", "1.2.0", ["has a postinstall script"]),
-        // Another repository's rejected version says nothing about a/b.
+        // 另一个寄存器被否决的版本却对 a/b. 一无所知
         rejected("evil/b", "1.3.0", ["blocked: not this one"]),
-        // A second release of a listed version is turned away, not the version.
+        // 上市版本的第二版被转而发行，而不是该版本。
         version("a/b", "1.0.0", "a/b", { tag: "b-v1.0.0", plugin: undefined, release: undefined, rejected: ["a/b 1.0.0 is already released as a/b v1.0.0"] }),
       ],
     }));
@@ -487,7 +486,7 @@ describe("PluginMarket release", () => {
     await expect(subject.release("a/swapped", "1.0.0")).rejects.toThrow("invalid signature");
     await expect(subject.release("a/garbled", "1.0.0")).rejects.toThrow("invalid signature");
     await expect(subject.release("a/unknown", "1.0.0")).rejects.toThrow("a key this app doesn't know");
-    // Another key than the market's, which never signed this.
+    // 另一把钥匙，不是市场，它从来没有签署过这个。
     const { publicKey: otherKey } = generateKeyPairSync("ed25519");
     const other = new PluginMarket({ url: URL_INDEX, directory: await temporary(), fetch: server(index({ versions: [entry("1.0.0")] })).fetcher,
       keys: { test: { publicKey: otherKey.export({ format: "der", type: "spki" }).toString("base64"), publishers: "*" } } });
@@ -497,7 +496,7 @@ describe("PluginMarket release", () => {
 
 describe("PluginMarket sources", () => {
   const EXTRA = "https://lists.example.org/ohmygame/index.json";
-  /** Serves an index at each address, as the job writes it. */
+  /** 工作书写时，每个地址都提供索引。 */
   function servers(bodies: Record<string, unknown>) {
     const files: Record<string, Buffer> = {};
     const fetcher = (async (input: string | URL) => {
@@ -521,7 +520,7 @@ describe("PluginMarket sources", () => {
         versions: [
           version("acme/a", "2.0.0", "acme/a", { plugin: { ...version("acme/a", "2.0.0", "acme/a").plugin, displayName: { en: "Not the main one's" } } }),
           version("acme/b", "1.0.0", "acme/b"),
-          // OhMyGame's seal comes only from the main index.
+          // OhMyGame 的封印只来自主索引。
           version("acme/fake", "1.0.0", "ohmygame/fake"),
         ],
         repositories: { "acme/b": facts },
@@ -531,7 +530,7 @@ describe("PluginMarket sources", () => {
     const subject = new PluginMarket({ url: URL_INDEX, extra: [EXTRA, "http://lists.example.org/index.json"], directory: await temporary(), fetch: fetcher, keys: KEYS });
     const listing = await subject.listing("en");
     expect(listing.status).toBe("ready");
-    // The address that isn't HTTPS is passed over.
+    // 不是 HTTPS 的地址是传过来的。
     expect(listing.sources).toEqual([{ url: URL_INDEX, status: "ready" }, { url: EXTRA, status: "ready" }]);
     expect(listing.plugins.map((plugin) => [plugin.id, plugin.version, plugin.displayName, plugin.featured])).toEqual([
       ["acme/a", "1.0.0", "acme/a name", true],
@@ -560,7 +559,7 @@ describe("PluginMarket sources", () => {
 
   it("lets the first index that lists a version decide about it, the main one first", async () => {
     const { fetcher } = servers({
-      // All of acme/c's versions are blocked; acme/mono holds two plugins, one of them blocked.
+      // acme/c 的所有版本都被封禁； acme/mono 持有两个插件，其中一个被封禁。
       [URL_INDEX]: index({ versions: [version("acme/a", "0.9.0", "acme/a"), rejected("acme/a", "1.0.0", ["blocked: steals keys"]),
         version("acme/c", "1.0.0", "acme/c", { rejected: ["blocked: mines coins"], release: undefined, github: undefined }),
         version("acme/mono", "1.0.0", "acme/x", { rejected: ["blocked: broken"], release: undefined, github: undefined })] }),
@@ -589,7 +588,7 @@ describe("PluginMarket sources", () => {
     const offline = new PluginMarket({ url: URL_INDEX, directory, fetch: (async () => { throw new Error("offline"); }) as unknown as typeof fetch, keys: KEYS });
     expect(await offline.listing("en")).toMatchObject({ status: "stale", plugins: [{ id: "acme/a", version: "1.0.0" }] });
     const online = new PluginMarket({ url: URL_INDEX, directory, fetch: fetcher, keys: KEYS });
-    // It shows what it has while it reads the new one.
+    // 它在读新书时会显示它有什么。
     await vi.waitFor(async () => expect(await online.listing("en")).toMatchObject({ status: "ready", plugins: [{ id: "acme/a", version: "1.1.0" }] }));
     await vi.waitFor(() => expect(readFile(path.join(directory, "market-index.json"))).rejects.toThrow());
   });
@@ -637,7 +636,7 @@ describe("PluginMarketSettingsStore", () => {
   it("keeps where plugins download from, a proxy as a prefix ending in a slash, in a file an older app still reads", async () => {
     const directory = await temporary();
     const file = path.join(directory, "plugin-market-sources.json");
-    // A file an older app wrote, without them, downloads by where the person is.
+    // 一个更古老的应用软件没有他们写，下载的人在哪里。
     await writeFile(file, JSON.stringify({ version: 1, extra: [] }));
     const store = new PluginMarketSettingsStore(directory, URL_INDEX);
     await store.load();
@@ -650,10 +649,10 @@ describe("PluginMarketSettingsStore", () => {
     const reloaded = new PluginMarketSettingsStore(directory, URL_INDEX);
     await reloaded.load();
     expect(reloaded.downloads()).toEqual({ download: "proxy", proxy: "https://proxy.example.cn/gh/" });
-    // The proxy is kept while another source is chosen, unless it's one the hidden field can't say is wrong.
+    // 代理保存时选择了另一个源，除非是隐藏字段不能说错的源。
     expect(await reloaded.set({ index: "", extra: [], download: "mirror", proxy: "https://proxy.example.cn/gh/" })).toMatchObject({ download: "mirror", proxy: "https://proxy.example.cn/gh/" });
     expect(await reloaded.set({ index: "", extra: [], download: "auto", proxy: "proxy.example" })).toMatchObject({ download: "auto", proxy: "" });
-    // A source this app doesn't know is a file it can't read.
+    // 这个应用不知道的源是它无法读取的文件。
     await writeFile(file, JSON.stringify({ version: 1, extra: [], download: "carrier-pigeon" }));
     await expect(new PluginMarketSettingsStore(directory, URL_INDEX).load()).rejects.toThrow("can read");
   });

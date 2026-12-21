@@ -6,12 +6,12 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type {
   ProjectCoverState,
   ProjectState,
-} from "../src/shared/contracts.js";
+} from "../src/shared/contracts/contracts.js";
 const getProjectCover = vi.fn<() => Promise<Blob | undefined>>();
 const getProjectCoverState = vi.fn<() => Promise<ProjectCoverState>>();
 const setProjectCover = vi.fn<() => Promise<void>>();
 const setProjectCoverMode = vi.fn<() => Promise<void>>();
-vi.doMock(path.resolve("src/renderer/api.ts"), () => ({
+vi.doMock(path.resolve("src/renderer/api/api.ts"), () => ({
   getProjectCover,
   getProjectCoverState,
   getPublishContents: async () => ({ source: "pending", bytes: 0, files: 0, folders: [], largest: [] }),
@@ -19,10 +19,10 @@ vi.doMock(path.resolve("src/renderer/api.ts"), () => ({
   setProjectCoverMode,
   getExploreGameCover: vi.fn(),
 }));
-vi.doMock(path.resolve("src/renderer/image.ts"), () => ({
+vi.doMock(path.resolve("src/renderer/features/asset/image.ts"), () => ({
   imageToWebP: vi.fn(async () => new Blob(["custom"], { type: "image/webp" })),
 }));
-const { PublishDialog } = await import("../src/renderer/publish-dialog.js");
+const { PublishDialog } = await import("../src/renderer/features/publish/publish-dialog.js");
 
 const project: ProjectState = {
   id: "project-1",

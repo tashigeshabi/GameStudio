@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
-import { OwnedPlaytestDriver } from "../src/daemon/owned-playtest.js";
-import { WEB_GAME_USE_CAPABILITIES, type GameRuntimeAdapter, type PlaytestRequest, type PlaytestResult } from "../src/shared/playtest.js";
+import { OwnedPlaytestDriver } from "../src/daemon/modules/preview/owned-playtest.js";
+import { WEB_GAME_USE_CAPABILITIES, type GameRuntimeAdapter, type PlaytestRequest, type PlaytestResult } from "../src/shared/preview/playtest.js";
 
 function driver() {
   let nextId = 1;

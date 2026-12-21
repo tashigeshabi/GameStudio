@@ -1,10 +1,10 @@
 import type { ModelRuntime } from "@earendil-works/pi-coding-agent";
 import { describe, expect, it, vi } from "vitest";
 import { createProviderFailureDiagnostic } from "@earendil-works/pi-ai/utils/provider-failure";
-import { generateCreativeText, generateDesignDocumentMarkdown, generateDesignTable, generateGameIdea, generateProjectName } from "../src/daemon/text-generation.js";
-import { createCanvasTable } from "../src/shared/canvas-table.js";
-import type { RuntimeModel } from "../src/daemon/agent.js";
-import { TextModels, type TextModel, type TextModelsOptions } from "../src/daemon/text-models.js";
+import { generateCreativeText, generateDesignDocumentMarkdown, generateDesignTable, generateGameIdea, generateProjectName } from "../src/daemon/modules/model/text-generation.js";
+import { createCanvasTable } from "../src/shared/canvas/canvas-table.js";
+import type { RuntimeModel } from "../src/daemon/modules/agent/agent.js";
+import { TextModels, type TextModel, type TextModelsOptions } from "../src/daemon/modules/model/text-models.js";
 import type { AgentRunRequest } from "../src/daemon/agent-runtimes/service.js";
 
 const model: RuntimeModel = {
@@ -225,7 +225,7 @@ describe("text generation", () => {
     expect(streamSimple).not.toHaveBeenCalled();
     expect(runs[0]).toMatchObject({ runtime: "claude-code-cli", model: "sonnet", reasoningLevel: "high", prompt: "Make a moon garden game" });
     expect(runs[0]!.instructions).toContain("Use the language of the request");
-    // The person's choice of effort wins over the default's; images go with their labels.
+    // 人物的择精择精胜于默认；图像随其标签而去。
     expect(runs[1]).toMatchObject({ reasoningLevel: "low", images: [{ type: "image", mimeType: "image/png", data: "aW1hZ2U=" }] });
     expect(runs[1]!.prompt).toContain("Attached images: image 1 (Reference image: Forest).");
   });

@@ -1,10 +1,10 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { KeyboardEvent } from "react";
-import { clipboardFiles, pasteNativeFiles, transferredFiles } from "../src/renderer/file-transfer.js";
-import { canvasImportKind, droppedFolders, importCanvasFiles, isIgnoredImportPath, type CanvasImportTarget } from "../src/renderer/canvas-file-import.js";
-import { appendAttachments, attachmentFiles, uploadAttachments } from "../src/renderer/composer-attachments.js";
-import * as api from "../src/renderer/api.js";
-import { MAX_ATTACHMENT_BYTES } from "../src/shared/file-transfer.js";
+import { clipboardFiles, pasteNativeFiles, transferredFiles } from "../src/renderer/utils/file-transfer.js";
+import { canvasImportKind, droppedFolders, importCanvasFiles, isIgnoredImportPath, type CanvasImportTarget } from "../src/renderer/features/canvas/canvas-file-import.js";
+import { appendAttachments, attachmentFiles, uploadAttachments } from "../src/renderer/features/chat/composer-attachments.js";
+import * as api from "../src/renderer/api/api.js";
+import { MAX_ATTACHMENT_BYTES } from "../src/shared/utils/file-transfer.js";
 
 afterEach(() => { vi.unstubAllGlobals(); vi.restoreAllMocks(); });
 
@@ -55,7 +55,7 @@ describe("renderer file transfers", () => {
       projectId: "p1", askFolders, onAssetsAdded: added,
       documents: { add: async () => "doc-1", update },
       tables: { add: async () => "table-1", storage: { sessions: new Map([["table-1", {}]]), update } as unknown as CanvasImportTarget["tables"]["storage"] },
-      // A node already sits where the first import would go.
+      // 一个节点已经坐落到第一个导入的地方了。
       nodes: () => [{ type: "image", position: { x: 0, y: 0 }, measured: { width: 400, height: 400 } }],
     };
     const { nodes, failures } = await importCanvasFiles([
@@ -79,7 +79,7 @@ describe("renderer file transfers", () => {
     expect(added).toHaveBeenCalledWith([expect.objectContaining({ id: "hero-png" })]);
     expect(nodes[0]!.position.y).toBeGreaterThan(400);
     expect(failures).toEqual(["broken.psd: disk full"]);
-    // Choosing nothing for a dropped folder imports nothing.
+    // 选择任何已丢弃的目录都不要导入任何内容。
     askFolders.mockResolvedValueOnce(undefined as never);
     expect(await importCanvasFiles([{ file: new File(["x"], "skin.png"), relativePath: "pack/skin.png" }], { x: 0, y: 0 }, target)).toEqual({ nodes: [], failures: [] });
   });

@@ -1,5 +1,5 @@
-import * as lifecycle from "../src/daemon/process-lifecycle.js";
-import { SettingsWrites } from "../src/daemon/settings-writes.js";
+import * as lifecycle from "../src/daemon/utils/process-lifecycle.js";
+import { SettingsWrites } from "../src/daemon/storage/settings-writes.js";
 import {
   cp,
   mkdir,
@@ -14,20 +14,20 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import sharp from "sharp";
-import { PluginValues } from "../src/daemon/plugin-values.js";
-import type { PluginIndexEntry } from "../src/daemon/plugin-index.js";
+import { PluginValues } from "../src/daemon/modules/plugin/plugin-values.js";
+import type { PluginIndexEntry } from "../src/daemon/modules/plugin/plugin-index.js";
 import {
   ExtensionHostError,
   ExtensionHosts,
 } from "../src/daemon/extension-hosts.js";
 import { ToolBridge } from "../src/daemon/agent-runtimes/tool-bridge.js";
 import { createApp } from "../src/daemon/app.js";
-import { NativePlugins } from "../src/daemon/native-plugins.js";
-import { applyImageChange, PluginHooks, type PluginNotice } from "../src/daemon/plugin-hooks.js";
-import { ProjectFileWatches, watchedPath } from "../src/daemon/project-file-watch.js";
-import { PluginServices } from "../src/daemon/plugin-services.js";
-import { PluginIndex, pluginAdds } from "../src/daemon/plugin-index.js";
-import { pluginSettingsView } from "../src/shared/plugin-settings.js";
+import { NativePlugins } from "../src/daemon/modules/plugin/native-plugins.js";
+import { applyImageChange, PluginHooks, type PluginNotice } from "../src/daemon/modules/plugin/plugin-hooks.js";
+import { ProjectFileWatches, watchedPath } from "../src/daemon/modules/project/project-file-watch.js";
+import { PluginServices } from "../src/daemon/modules/plugin/plugin-services.js";
+import { PluginIndex, pluginAdds } from "../src/daemon/modules/plugin/plugin-index.js";
+import { pluginSettingsView } from "../src/shared/plugins/plugin-settings.js";
 import {
   adoptTypedProject,
   availableProjectTypes,
@@ -38,19 +38,19 @@ import {
   projectKind,
   projectKindAt,
   recognizeProjectTypes,
-} from "../src/daemon/project-types.js";
-import { PluginGameRuntime } from "../src/daemon/plugin-game-runtime.js";
+} from "../src/daemon/modules/project/project-types.js";
+import { PluginGameRuntime } from "../src/daemon/modules/plugin/plugin-game-runtime.js";
 import {
   PluginGrants,
   projectFolderKey,
   resolveProjectPlugins,
   setProjectPlugin,
   writeProjectFile,
-} from "../src/daemon/project-plugins.js";
-import type { BrowserDriver } from "../src/shared/browser-use.js";
-import { isHostMessage, type ExtensionHostPlugin } from "../src/shared/extension-host-protocol.js";
+} from "../src/daemon/modules/project/project-plugins.js";
+import type { BrowserDriver } from "../src/shared/contracts/browser-use.js";
+import { isHostMessage, type ExtensionHostPlugin } from "../src/shared/contracts/extension-host-protocol.js";
 
-// Plugins that behave, and plugins that hang, crash or fail to activate.
+// 行为插件，以及挂起、崩溃或未激活的插件。
 const SOURCES: Record<string, string> = {
   models: `
     export function activate(context) {
@@ -275,7 +275,7 @@ const plugin = (name: string, version = "1.0.0"): ExtensionHostPlugin => ({
   hooks: [],
 });
 
-/** Two versions of one plugin, in their own folders. */
+/** 一个插件的两个版本，在自己的目录中。 */
 const versioned = (version: 1 | 2): ExtensionHostPlugin => ({
   ...plugin(`versioned-${version}`, `${version}.0.0`),
   id: "test/versioned",
@@ -338,7 +338,7 @@ describe("native model requests", () => {
     cancel.abort();
     expect((await cancelled).code).toBe("cancelled");
     await vi.waitFor(() => expect(handle.mock.calls[2]![2].aborted).toBe(true));
-    // Without a signal of its own, it stops with the call it was made in.
+    // 没有自己的信号，它就停止了它的电话是用它来打的。
     const loose = new AbortController();
     const dropped = failure(invoke("askLoose", { messages: [{ role: "user", text: "wait" }] }, loose.signal));
     await vi.waitFor(() => expect(handle).toHaveBeenCalledTimes(4));
@@ -607,8 +607,7 @@ describe("extension hosts", () => {
       await new Promise((resolve) => setTimeout(resolve, 250));
       await services.native.closeProject(path.join(data, "project"));
       expect(services.hosts.generation("app")).toBe(generation);
-      // Activation records its start before the asynchronous event request arrives.
-      // Cancel only after this generation has registered the waiter being asserted.
+      // 激活记录了在同步事件请求到达之前的开始。只有在这代人登记了被断言的服务员后才会取消。
       await waitForEvents(1);
       await services.configure("acme/messenger", { label: "second" });
       expect((await starts()).at(-1)).toMatchObject({ label: "second" });
@@ -652,20 +651,20 @@ describe("extension hosts", () => {
       const entry = services.index.get("acme/engine")!;
       expect(pluginSettingsView(entry.manifest)).toMatchObject({ fields: ["path"], status: true, connection: false });
       expect(services.onInEveryProject("acme/engine")).toBe(false);
-      // Nothing of it runs until the person allows what it asks for.
+      // 除非当事人同意它的要求，否则一切都不会发生。
       expect(await services.settingsPlugin("acme/engine")).toBeUndefined();
       await expect(services.native.runSettingsCommand("acme/engine", "settings-status", "en")).rejects.toThrow("not allowed");
       expect(services.hosts.active("app")).toEqual({});
       await services.grants.consent("acme/engine", ["native"]);
       expect(await services.native.runSettingsCommand("acme/engine", "settings-status", "zh-CN")).toEqual({ message: "Found nothing (zh-CN)", actions: [] });
-      // A refresh keeps its app activation, where work its actions started goes on.
+      // 更新后它就能启动应用开始工作。
       expect(services.hosts.active("app")["acme/engine"]).toBeDefined();
       await services.native.refresh();
       expect(services.hosts.active("app")["acme/engine"]).toBeDefined();
       await services.configure("acme/engine", { path: "/Applications/Engine.app" });
       expect(await services.native.runSettingsCommand("acme/engine", "settings-status", "en")).toEqual({ message: "Found /Applications/Engine.app (en)", actions: [] });
       expect(await services.settingsPlugins()).toEqual(new Set(["acme/engine"]));
-      // Rows a plugin can't answer leave its settings as they always were.
+      // 列插件无法按原样离开其设置。
       const { commands: _commands, ...unanswered } = entry.manifest.contributes!;
       expect(pluginSettingsView({ ...entry.manifest, contributes: unanswered })).toBeUndefined();
     } finally { await services.close(); await rm(data, { recursive: true, force: true }); }
@@ -703,7 +702,7 @@ describe("extension hosts", () => {
       const entry = services.index.get("acme/connect")!;
       expect(services.values.forNative(entry)).toEqual({ appId: "app", token: "created-secret" });
       expect(services.values.view(entry)).toEqual({ appId: { type: "text", value: "app" }, token: { type: "secret", configured: true }, legacy: { type: "text", value: null } });
-      // Both writes are admitted before either reaches disk; CAS must run inside the write queue.
+      // 两种写都先被允许，然后才能到达磁盘； CAS 必须运行在写队列内。
       const expected = services.values.forNative(entry);
       const manual = services.values.update(entry, { appId: "manual" });
       const stale = services.values.update(entry, { appId: "overwritten", token: "wrong" }, expected);
@@ -732,9 +731,9 @@ describe("extension hosts", () => {
     });
     expect(first).toEqual({ input: { a: 1 }, activations: 1 });
     expect(second).toEqual({ input: 2, activations: 1 });
-    // Updates close together are dropped, except one with an https link.
+    // 关闭在一起的更新被删除，除了有 https 链接的更新。
     expect(progress).toEqual([["halfway"], ["Sign in", "https://example.com/device"]]);
-    // Native code can send its own messages, so the daemon checks links too.
+    // 本地代码可以发送自己的消息，所以守护进程检查链接也存在。
     for (const url of ["http://example.com/login", "javascript:alert(1)", "file:///etc/passwd"])
       expect(isHostMessage({ type: "progress", id: 1, message: "Sign in", url })).toBe(false);
     expect(isHostMessage({ type: "progress", id: 1, message: "Sign in", url: "https://example.com/device" })).toBe(true);
@@ -847,7 +846,7 @@ describe("extension hosts", () => {
     expect((await failure(crash())).code).toBe("crashed");
     expect((await failure(crash())).code).toBe("crashed");
     expect((await failure(crash())).code).toBe("quarantined");
-    // Other plugins keep working.
+    // 其他插件继续工作。
     await extensionHosts.invoke({
       scope: "app",
       plugin: plugin("other"),
@@ -870,14 +869,14 @@ describe("extension hosts", () => {
     const call = (name: string, tool: string) => extensionHosts.invoke({ scope: "app", plugin: plugin(name), tool });
     expect(await call("chatty", "later")).toBe("ok");
     await failure(call("chatty", "fail"));
-    // A failed request says why, not only "fetch failed".
+    // 一个失败的请求说明了原因，不仅"失败了"。
     await expect(call("chatty", "offline")).rejects.toThrow("fetch failed (UND_ERR_CONNECT_TIMEOUT: Connect Timeout Error (attempted address: example.com:443))");
-    // Another plugin's name can't be borrowed.
+    // 另一个插件的名称不能被借用。
     expect(await call("chatty", "forge")).toBe("sent");
     await failure(call("tools", "crash"));
     await failure(call("tools", "crash"));
     await vi.waitFor(() => expect(logged.filter(([id]) => id === "test/tools")).toHaveLength(5));
-    // What a plugin's own code printed or threw is in order; a crash also says its host stopped, twice here, then that it is off.
+    // 插件的自用代码被打印或扔出去是正常的；崩溃中还称它的宿主停止了两次，然后就关闭了。
     expect(logged.filter(([id]) => id === "test/chatty")).toEqual([
       ["test/chatty", "info", "native", "starting { ready: true }"],
       ["test/chatty", "warn", "native", "after a while"],
@@ -889,7 +888,7 @@ describe("extension hosts", () => {
     expect(tools.filter((line) => line.startsWith("host: Its extension host stopped"))).toHaveLength(2);
     expect(tools).toContainEqual(expect.stringMatching(/^host: Turned off: it stopped its extension host 2 times/));
     expect(logged.some(([id]) => id === "test/elsewhere")).toBe(false);
-    // A refused call isn't the plugin's failure.
+    // 拒绝的呼叫不是插件的失败。
     await failure(call("tools", "echo"));
     expect(logged.filter(([, , , text]) => text.includes("quarantined"))).toEqual([]);
   });
@@ -925,7 +924,7 @@ describe("extension hosts", () => {
       });
     expect(await echo()).toMatchObject({ activations: 1 });
     await extensionHosts.deactivate("app", "test/tools");
-    // onDispose reset the counter; the next call activates it again.
+    // onDispose 重置计数器；下一部调用再次激活。
     expect(await echo()).toMatchObject({ activations: 1 });
   });
 
@@ -947,7 +946,7 @@ describe("extension hosts", () => {
         input: "there",
       }),
     ).toBe("hi there");
-    // A tool and a command are separate names.
+    // 工具和命令是单独的名称。
     expect(
       (
         await failure(
@@ -1032,8 +1031,7 @@ describe("extension hosts", () => {
     expect(extensionHosts.active("app")).toEqual({});
   });
 
-  // The heap limit is a V8 flag; under Bun, which runs these tests, hosts run
-  // on JavaScriptCore and ignore it.
+  // 堆积限制是V8旗；在运行这些测试的 Bun 下，主机运行在 JavaScriptCore 上，而忽略它。
   it.skipIf(Boolean(process.versions.bun))(
     "counts running out of memory as a crash",
     async () => {
@@ -1090,7 +1088,7 @@ describe("extension hosts", () => {
           )
         ).code,
       ).toBe("failed");
-    // The refused input's time limit passing doesn't stop the host.
+    // 被拒绝的输入时限通过不会阻止主机。
     await new Promise((resolve) => setTimeout(resolve, 500));
     expect(await pid()).toBe(before);
     expect(extensionHosts.quarantined("test/tools")).toBe(false);
@@ -1207,7 +1205,7 @@ describe("extension hosts", () => {
         if (request.operation === "open" && !request.viewport)
           return new Promise((_resolve, reject) => signal.addEventListener("abort", () => { cancelled = true; reject(new Error("gave up")); }));
         if (request.operation === "open" && request.viewport!.width < 240) throw new Error("viewport too small");
-        // Opens after the plugin gave up, as if the reply was already on its way.
+        // 插件放弃后打开，好像回复已经在路上了。
         if (request.operation === "open" && request.viewport!.width === 999) {
           await new Promise((resolve) => setTimeout(resolve, 100));
           return { sessionId: "late1", runtime: "web", capabilities: { operations: ["open", "close"] } };
@@ -1233,11 +1231,11 @@ describe("extension hosts", () => {
     ]);
     const generation = requests[0]!.caller.generation;
     expect(requests[0]!.caller).toMatchObject({ scope: project, plugin: "test/player" });
-    // Giving up reaches the app; an error comes back as the plugin's.
+    // 放弃到达了应用；错误会作为插件的返回。
     expect(await extensionHosts.invoke({ scope: project, project, plugin: player, tool: "giveUp" })).toBe("enough");
     await vi.waitFor(() => expect(cancelled).toBe(true));
     expect(await extensionHosts.invoke({ scope: project, project, plugin: player, tool: "refused" })).toBe("viewport too small");
-    // Reloading, the network and several players at once each go to the app as one request.
+    // 重新加载，网络和几个玩家一次一次作为一个请求前往应用。
     const before = requests.length;
     expect(await extensionHosts.invoke({ scope: project, project, plugin: player, tool: "players" })).toBe(2);
     const wait = [{ type: "wait", milliseconds: 10 }];
@@ -1248,17 +1246,17 @@ describe("extension hosts", () => {
       { operation: "network", session: "s1", online: false },
       { operation: "actTogether", players: [{ session: "s1", actions: wait }, { session: "s1", actions: wait }] },
     ]);
-    // A plugin that doesn't ask for it has no context.game.
+    // 不要求的插件没有 context.game。
     const other = path.join(root, "other");
     expect(await extensionHosts.invoke({ scope: other, project: other, plugin: plugin("player"), tool: "play" })).toBe("no game");
-    // A session the app opened after the plugin gave up is closed for it.
+    // 插件放弃后打开的应用会话。
     expect(await extensionHosts.invoke({ scope: project, project, plugin: player, tool: "late" })).toBe("too slow");
     await vi.waitFor(() => expect(requests.map(({ request }) => request)).toContainEqual({ operation: "close", session: "late1" }));
-    // A plugin's game can be played while it activates.
+    // 插件的游戏在激活时可以玩。
     const early = path.join(root, "early-player");
     expect(await extensionHosts.invoke({ scope: early, project: early, plugin: { ...plugin("early-player"), game: true }, tool: "early" })).toBe("s1");
 
-    // Unloading the plugin gives up its requests still running before its sessions end.
+    // 卸载插件时，会在会话结束前放弃它仍在运行的请求。
     cancelled = false;
     expect(await extensionHosts.invoke({ scope: project, project, plugin: player, tool: "hang" })).toBe("waiting");
     await vi.waitFor(() => expect(requests.at(-1)!.request).toEqual({ operation: "open" }));
@@ -1283,7 +1281,7 @@ describe("extension hosts", () => {
     const pid = Number(await readFile(marker, "utf8"));
     await new Promise((resolve) => setTimeout(resolve, 300));
     expect(await extensionHosts.status()).toHaveLength(1);
-    // Keep the old editor alive while a new generation takes over the same scope.
+    // 旧编辑要活着，而新一代则要接管相同的范围。
     const terminate = lifecycle.terminateProjectProcess;
     let finish!: () => void;
     const gate = new Promise<void>((resolve) => { finish = resolve; });
@@ -1339,9 +1337,9 @@ describe("extension hosts", () => {
   });
 });
 
-// --- Native plugins in projects ------------------------------------------
+// --- 项目 ------------------------------------------ 中的本地插件
 
-/** A native plugin package; later versions can ask for more. */
+/** 本地插件包；后期版本可以要求更多。 */
 async function nativePackage(
   version: string,
   options: { network?: string[]; answer?: string; slowActivate?: boolean } = {},
@@ -1501,8 +1499,7 @@ describe("native plugins", () => {
           folder: setup.folder,
         }),
       ).toBe("tidy");
-      // The plugin's data folder is made before the call, and a command's
-      // declared timeout replaces the default.
+      // 插件的数据目录在调用前制作，一个命令的宣布超时替换默认值。
       const invoke = vi.spyOn(setup.extensionHosts, "invoke");
       expect(
         await setup.runtime.runCommand("acme/tiles:data-folder", {
@@ -1511,7 +1508,7 @@ describe("native plugins", () => {
       ).toEqual({ folder: path.join(setup.data, "plugin-data", "acme/tiles"), made: true });
       expect(invoke.mock.calls[0]![0]).toMatchObject({ timeoutMs: 120_000 });
       invoke.mockRestore();
-      // Only what the manifest declares, checked before the host is asked.
+      // 只有在寄件人问到前核对过清单的申报。
       for (const call of [
         () =>
           setup.runtime.callTool("acme/tiles:tidyUp", { folder: setup.folder }),
@@ -1648,7 +1645,7 @@ describe("plugin tools", () => {
         type: "general",
         plugins: { "acme/tiles": "1.0.0" },
       });
-      // Asked for but not allowed: no tools.
+      // 被问到但不允许：没有工具。
       expect(await services.agentTools(folder)).toEqual([]);
       const key = await projectFolderKey(folder);
       await services.grants.consent("acme/tiles", ["native"]);
@@ -1693,7 +1690,7 @@ describe("plugin tools", () => {
           undefined as never,
         ),
       ).rejects.toThrow("doesn't match its output schema");
-      // Commands call tools through the same checks as agents.
+      // 命令通过与智能体相同的检查调用工具。
       const entry = services.index.get("acme/tiles", "1.0.0")!;
       await expect(
         services.callTool(entry, "count", { folder, input: { wrong: "yes" } }),
@@ -1702,7 +1699,7 @@ describe("plugin tools", () => {
         services.callTool(entry, "count", { folder, input: { wrong: true } }),
       ).rejects.toMatchObject({ statusCode: 502 });
       expect(await services.callTool(entry, "count", { folder })).toEqual({ n: 3 });
-      // A page's input reaches a native command only through the schema it declares.
+      // 页面输入只通过它所宣布的策略到达本地命令。
       const command = (id: string) => entry.manifest.contributes!.commands!.find((item) => item.id === id)!;
       expect(await services.runCommand(entry, command("rename"), { folder, input: { name: "map" } })).toBe("renamed map");
       await expect(services.runCommand(entry, command("rename"), { folder })).rejects.toMatchObject({ statusCode: 400 });
@@ -1712,7 +1709,7 @@ describe("plugin tools", () => {
       });
       expect(await services.runCommand(entry, command("tidy-up"), { folder })).toBe("tidy");
 
-      // The coding agents and external agents get the same definitions.
+      // 编码智能体和外部智能体得到相同的定义。
       const bridge = new ToolBridge(tools);
       expect(bridge.names).toContain("acme__tiles__where");
       const bridged = await bridge.call("acme__tiles__where", {}, "call-3");
@@ -1725,17 +1722,14 @@ describe("plugin tools", () => {
         (await bridge.call("acme__tiles__count", {}, "call-5")).result,
       ).toMatchObject({ structuredContent: { n: 3 } });
 
-      // A newer version makes older definitions refuse to run, and tells listeners.
+      // 较新的版本使得旧的定义拒绝运行，并告诉听众。
       const changes: Array<string | undefined> = [];
       services.onChange((changed) => changes.push(changed));
       expect((await services.install(await nativePackage("1.1.0"))).ok).toBe(
         true,
       );
       expect(changes).toContain(undefined);
-      // Stop the folder watcher, which drops a report it still owes for an
-      // earlier write and waits for one already sent, so only the method
-      // itself can report this one. Asking for the project's tools below
-      // watches the folder again.
+      // 停止目录监视器，它会丢掉它仍然欠下一个更早的写作报告，并等待已经发送的写作，所以只有方法本身可以报告这个。询问下面的项目工具会再次监视目录。
       await services.closeProject(folder);
       changes.length = 0;
       await services.setProjectPlugin(folder, "acme/tiles", true);
@@ -1746,9 +1740,7 @@ describe("plugin tools", () => {
       expect(
         (await services.agentTools(folder)).map((tool) => tool.name),
       ).toContain("acme__tiles__count");
-      // Editing ohmygame.json outside OhMyGame counts too. On macOS a watcher
-      // just started can miss the first event, so the edit is made again
-      // until it is seen.
+      // OhMyGame 外的 ohmygame.json 编辑也算数。在 macOS 上，刚刚开始的监视器会错过第一个事件，所以编辑会再次进行，直到看到它。
       changes.length = 0;
       await vi.waitFor(
         async () => {
@@ -1775,16 +1767,16 @@ describe("plugin tools", () => {
   });
 });
 
-// --- Project types --------------------------------------------------------
+// -项目类型 --------------------------------------------------------
 
-/** A plugin project type with a template, recognized by `board.txt`, built for the web. */
+/** 由 `board.txt` 所识别的带有模板的插件项目类型，为网络所建。 */
 async function boardPackage(build: "good" | "outside" | "empty") {
   const dir = path.join(root, `packages/board-${build}`);
   await mkdir(path.join(dir, ".ohmygame-plugin"), { recursive: true });
   await mkdir(path.join(dir, "templates/board/levels"), { recursive: true });
   await writeFile(path.join(dir, "templates/board/board.txt"), "board");
   await writeFile(path.join(dir, "templates/board/levels/one.txt"), "1");
-  // The host writes the project file; a template's own is skipped.
+  // 主机写入项目文件；模板的自有文件被跳过。
   await writeFile(path.join(dir, "templates/board/ohmygame.json"), "{}");
   await writeFile(
     path.join(dir, "index.mjs"),
@@ -1931,7 +1923,7 @@ describe("project types", () => {
         entry: "index.html",
       });
       expect(progress).toContain("building");
-      // A core type isn't built.
+      // 核心类型没有建立。
       const plain = path.join(parent, "plain");
       await createTypedProject({
         folder: plain,
@@ -1967,7 +1959,7 @@ describe("project types", () => {
       const project = (await app.inject({ method: "POST", url: "/projects", payload: { projectType: "acme/board:board", name: "Board" } })).json();
       const file = path.join(project.workspacePath, "ohmygame.json");
       expect(project.pluginType.preview).toBe("web-build");
-      // The file names 1.0.0, which no longer selects a package after the update.
+      // 文件名 1.0.0，在更新后不再选择软件包。
       expect(JSON.parse(await readFile(file, "utf8")).plugins["acme/board"]).toBe("1.0.0");
       await app.close();
       await install(update);
@@ -2033,12 +2025,12 @@ describe("project types", () => {
       if (opened.operation !== "open") throw new Error("not opened");
       expect(opened.snapshot.viewport).toEqual({ width: 320, height: 240 });
       const generation = await services.native.hostGeneration(folder);
-      // The open session keeps the host running past its idle time.
+      // 开放会话让主机运行过闲暇时间。
       await new Promise((resolve) => setTimeout(resolve, 400));
       expect(await services.native.hostGeneration(folder)).toBe(generation);
       const captured = await runtime.request({ operation: "captureFrame", sessionId: opened.snapshot.sessionId, frame: 30 });
       expect(captured).toMatchObject({ operation: "captureFrame", capture: { width: 320, height: 240, source: "fresh-run", frame: 30 } });
-      // A host that stopped took the session with it.
+      // 有个主持人停止了会议。
       await services.native.closeProject(folder);
       await expect(runtime.request({ operation: "captureFrame", sessionId: opened.snapshot.sessionId, frame: 30 })).rejects.toThrow("restarted");
       runtime.close();
@@ -2068,8 +2060,7 @@ describe("project types", () => {
         entry: "index.html",
       });
 
-      // A fresh clone already has the file: its type plugin is allowed in the
-      // folder at the version it pins, and the file stays as it is.
+      // 一个新克隆已经拥有文件：其类型插件被允许在其所寄出的版本的目录中，文件保持不变。
       const clone = path.join(parent, "clone");
       await mkdir(clone);
       const cloned = JSON.stringify({ type: "acme/board:board", plugins: { "acme/board": "1.0.0" } });
@@ -2084,7 +2075,7 @@ describe("project types", () => {
         entry: "index.html",
       });
 
-      // A project file that names another type is the folder's own.
+      // 一个给另一个类型命名的项目文件是目录自己的。
       await writeFile(
         path.join(folder, "ohmygame.json"),
         JSON.stringify({ type: "general" }),
@@ -2181,19 +2172,19 @@ describe("plugin settings and commands", () => {
       await expect(services.configure("acme/keys", { mode: "slow" })).rejects.toThrow("must be one of");
       await expect(services.configure("acme/keys", { engine: "relative/godot" })).rejects.toThrow("absolute path");
       await services.configure("acme/keys", { engine: "/opt/engine", token: "s3cret" });
-      // Without `capabilities.secrets`, native code never sees the token.
+      // 没有 `capabilities.secrets`，本地代码就看不到这个符号。
       expect(await call()).toEqual({ engine: "/opt/engine", mode: "safe" });
-      // Its errors reach a toast, a page or an agent with saved secrets taken out, as its log does.
+      // 其错误如其日志一样，达到了一个祝酒词、一个页面或一个有保存秘密的智能体。
       await expect(services.callTool(services.index.get("acme/keys")!, "leak", { folder })).rejects.toThrow("The service refused [redacted]");
       expect(services.values.view(services.index.get("acme/keys")!)).toEqual({
         engine: { type: "path", value: "/opt/engine" },
         mode: { type: "select", value: "safe" },
         token: { type: "secret", configured: true },
       });
-      // The file holds secrets, so only the person can read it.
+      // 档案有秘密，所以只有人才能读到。
       if (process.platform !== "win32")
         expect((await stat(path.join(data, "configuration.json"))).mode & 0o077).toBe(0);
-      // A version that declares the token as plain text never sees the secret.
+      // 一个声明该符号为纯文本的版本从不看这个秘密。
       const entry = services.index.get("acme/keys")!;
       const retyped = structuredClone(entry);
       (retyped.manifest.configuration as Record<string, unknown>).token = { type: "text", title: "Token" };
@@ -2208,7 +2199,7 @@ describe("plugin settings and commands", () => {
         ["acme/keys:ask", "ask"],
       ]);
       expect(commands[0]!.slots).toEqual([{ slot: "project.menu", when: "project.plugin('acme/keys')" }, { slot: "home.starters" }]);
-      // Home shows only prompts, which fill the box; a tool has no project there to run in.
+      // 主页显示只显示提示，填充框；一个工具没有可运行的项目。
       expect(await services.starters()).toEqual({ plugins: [], commands: [] });
       await services.setEveryProject("acme/keys", true);
       expect(await services.starters()).toEqual({ plugins: ["acme/keys"], commands: [
@@ -2219,7 +2210,7 @@ describe("plugin settings and commands", () => {
       expect(await services.preview(folder)).toEqual({
         devices: [{ id: "acme/keys:handheld", plugin: "acme/keys", title: "Handheld", width: 800, height: 480 }],
         filters: [{ id: "acme/keys:grey", plugin: "acme/keys", title: "Grey", source: "Rec. 709 luma", colorSpace: "linearRGB", matrix: [[0.2126, 0.7152, 0.0722], [0.2126, 0.7152, 0.0722], [0.2126, 0.7152, 0.0722]] }],
-        // Ready for the preview's bridge: button indexes and axis directions.
+        // 准备预览桥：按钮索引和轴向。
         inputMaps: [{ id: "acme/keys:pad", plugin: "acme/keys", title: "Pad", map: { buttons: [[0, "Space"], [9, "Enter"]], axes: [[0, -1, "ArrowLeft"], [0, 1, "ArrowRight"]], deadZone: 0.5 } }],
       });
     } finally {
@@ -2229,9 +2220,9 @@ describe("plugin settings and commands", () => {
   });
 });
 
-// --- Hooks -------------------------------------------------------------------
+// -- 虎克 ------------------------------------------------------------------- 型号
 
-/** A native plugin that hears `hooks`, with `code` as its activate's body. */
+/** 一个能听到 `hooks` 的本地插件，以 `code` 为激活体。 */
 async function hookPackage(name: string, hooks: string[], code: string) {
   const dir = path.join(root, `packages/hooks-${name}`);
   await mkdir(path.join(dir, ".ohmygame-plugin"), { recursive: true });
@@ -2296,7 +2287,7 @@ const STYLE_PACK = `
     ...(input.resolution ? { aspectRatio: "16:9" } : {}),
   }));`;
 
-/** Checks the files a turn changed for anything that looks like a key. */
+/** 检查文件的转折，查看任何看起来像键的东西。 */
 const SECRET_CHECK = `
   const { readFile } = await import("node:fs/promises");
   const path = await import("node:path");
@@ -2356,14 +2347,14 @@ describe("plugin hooks", () => {
 
   it("refuses an image change a plugin may not make, and keeps the request", () => {
     const sized = { prompt: "a cat", size: "1024x1024" } as const;
-    // A sized request can't switch to resolution and aspect ratio.
+    // 一个大小的请求不能切换到分辨率和宽度比。
     expect(() => applyImageChange(sized, { aspectRatio: "16:9" })).toThrow("uses size");
     expect(() => applyImageChange(sized, { images: [] })).toThrow("can't change images");
     expect(() => applyImageChange(sized, { prompt: "" })).toThrow("prompt");
     expect(() => applyImageChange(sized, { size: "999x999" })).toThrow("size must be one of");
     expect(() => applyImageChange(sized, "pixel art")).toThrow("object of changes");
     expect(applyImageChange(sized, undefined)).toEqual({ request: sized, fields: [] });
-    // Setting what is already there changes nothing.
+    // 设置已经存在的东西没有什么变化。
     expect(applyImageChange(sized, { prompt: "a cat", size: "1024x1024" }).fields).toEqual([]);
     expect(applyImageChange(sized, { imageModel: { provider: "openai", id: "gpt-image-1", extra: true } })).toEqual({
       request: { ...sized, imageModel: { provider: "openai", id: "gpt-image-1" } },
@@ -2389,14 +2380,14 @@ describe("plugin hooks", () => {
       });
       expect(setup.notices).toEqual([{ plugin: "acme/secrets", message: "Possible secret in config.js", tone: "danger" }]);
       expect(setup.errors).toEqual([{ plugin: "acme/broken", event: "turn.completed", message: "broken on purpose" }]);
-      // The failure is in the plugin's log, named as a hook.
+      // 失败在插件的日志中，以钩子命名。
       expect(logged).toContainEqual(["acme/broken", "call: Hook turn.completed failed: broken on purpose"]);
-      // Only the plugins that hear the event are asked; the style pack isn't.
+      // 只有听到事件的插件被问及；样式包不是。
       expect(invoke.mock.calls.map(([id]) => id).sort()).toEqual(["acme/broken", "acme/secrets"]);
-      // A plugin that lists an event but never registered a handler fails quietly.
+      // 列出事件但从未注册过处理器的插件会悄悄失败。
       await setup.hooks.notify(setup.folder, "asset.added", { path: "assets/a.png", origin: "generated" });
       expect(setup.errors.at(-1)).toMatchObject({ plugin: "acme/broken", event: "asset.added" });
-      // Hearing an event the manifest doesn't list is refused before the host is asked.
+      // 听到一个事件，名单没有列出在被问到主机之前被拒绝。
       expect((await failure(setup.runtime.hook("acme/secrets", "build.started", { folder: setup.folder }))).code).toBe("unavailable");
     } finally {
       await setup.cleanup();
@@ -2434,8 +2425,7 @@ describe("plugin hooks", () => {
       expect(watches.watching(folder)).toBe(true);
       await mkdir(path.join(folder, "node_modules"), { recursive: true });
       await writeFile(path.join(folder, "node_modules", "dep.js"), "1");
-      // OS notifications are advisory, especially during macOS watch startup.
-      // Retry the stimulus, not the assertions about delivered paths and ignored folders.
+      // OS 通知是一种咨询，特别是在 macOS 监视启动期间。重试刺激，而不是关于已发送路径和被忽略目录的断言。
       await vi.waitFor(async () => {
         if (!changes.some((change) => change.paths.includes("notes.md")))
           await writeFile(path.join(folder, "notes.md"), "# Notes");
@@ -2473,7 +2463,7 @@ describe("plugin configuration preservation", () => {
       await restored.load();
       expect(restored.view(plugin).workflow).toEqual({ type: "json", value: workflow });
       expect(restored.secret(plugin, "cn")).toBe("keep-key");
-      // A secret changed to a JSON field is not exposed or overwritten on load.
+      // 更改为 JSON 字段的秘密不会暴露，也不会在负载上覆盖。
       const changed = { ...plugin, manifest: { ...plugin.manifest, configuration: { cn: { type: "json", title: "New type" } } } } as PluginIndexEntry;
       expect(restored.view(changed).cn).toEqual({ type: "json", value: null });
       await restored.update(plugin, { workflow: null });

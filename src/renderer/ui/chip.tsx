@@ -24,7 +24,7 @@ const CATEGORY_ICON: Record<Category, typeof Box> = {
   data: Database,
 };
 
-/** A kind of content: its icon in its category hue, the same set the file tree uses. */
+/** 一类内容：其类别 hue 中的图标，相同的设置文件树使用。 */
 export function CategoryMark({
   category,
   size = 12,

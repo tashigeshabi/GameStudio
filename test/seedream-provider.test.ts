@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
-import { seedreamModel } from "../src/daemon/seedream-models.js";
-import { SeedreamProvider } from "../src/daemon/seedream-provider.js";
+import { seedreamModel } from "../src/daemon/providers/volcengine/seedream-models.js";
+import { SeedreamProvider } from "../src/daemon/providers/volcengine/seedream-provider.js";
 
 describe("Seedream provider", () => {
   it("generates a Pro image with references and the documented pixel size", async () => {

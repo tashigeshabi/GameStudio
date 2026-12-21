@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { AgentNotifications, trayBadgeBitmap, waitingDotBitmap } from "../src/desktop/agent-notifications.js";
-import type { AgentNotice, AgentNoticesResponse, AgentWaiting } from "../src/shared/agent-notices.js";
-import { NotificationPermission, permissionFromSettings, type MacNotificationCenter } from "../src/desktop/notification-permission.js";
-import { DEFAULT_AGENT_NOTIFICATION_PREFERENCES, parseAgentNotificationPreferences, parseAgentNotificationTarget, parseAgentResultRead, type AgentNotificationPermission, type AgentNotificationTarget } from "../src/shared/agent-notifications.js";
+import { AgentNotifications, trayBadgeBitmap, waitingDotBitmap } from "../src/desktop/services/agent-notifications.js";
+import type { AgentNotice, AgentNoticesResponse, AgentWaiting } from "../src/shared/agent/agent-notices.js";
+import { NotificationPermission, permissionFromSettings, type MacNotificationCenter } from "../src/desktop/services/notification-permission.js";
+import { DEFAULT_AGENT_NOTIFICATION_PREFERENCES, parseAgentNotificationPreferences, parseAgentNotificationTarget, parseAgentResultRead, type AgentNotificationPermission, type AgentNotificationTarget } from "../src/shared/agent/agent-notifications.js";
 
 function notice(seq: number, kind: AgentNotice["kind"], conversationId = "c1", waitingId?: string): AgentNotice {
   const result = kind === "completed" || kind === "failed";
@@ -162,7 +162,7 @@ describe("agent notifications", () => {
     test.notifications.markResultRead({ ...target, eventId: 40 });
     expect(test.unreadBadges).toEqual([1, 0]);
 
-    // The latest result was seen while focused, but the notice arrived after blur.
+    // 最近的结果在集中时就被看到，但通知是在模糊之后送达的。
     test.notifications.markResultRead({ ...target, eventId: 30 });
     test.publish([notice(4, "completed")]);
     await test.notifications.poll();
@@ -194,7 +194,7 @@ describe("agent notifications", () => {
     await test.notifications.poll();
     test.publish([notice(1, "completed")]);
     await test.notifications.poll();
-    // The renderer can observe the new daemon epoch before the desktop poll.
+    // 渲染器可以在桌面民调前观察新的守护进程时代。
     test.notifications.markResultRead({ projectId: "p1", conversationId: "c1", epoch: "e2", eventId: 20 });
     test.publish([notice(1, "completed")], [], "e2");
     await test.notifications.poll();
@@ -330,7 +330,7 @@ describe("agent notifications", () => {
     expect(test.shown).toEqual([]);
     expect(test.badges).toEqual([1]);
 
-    // Undecided: Electron asks macOS itself when it shows one.
+    // 未定： Electron 在显示一个时，会询问 macOS 本身。
     test.permit("not-determined");
     test.publish([notice(2, "completed", "c2")], [waitingApproval]);
     await test.notifications.poll();

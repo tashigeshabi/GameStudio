@@ -38,7 +38,7 @@ async function buildAndRun() {
             if (
               !id
                 .replaceAll("\\", "/")
-                .endsWith("/src/renderer/asset-canvas-workspace.tsx")
+                .endsWith("/src/renderer/features/canvas/asset-canvas-workspace.tsx")
             )
               return;
             const ast = ts.createSourceFile(

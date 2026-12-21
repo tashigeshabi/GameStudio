@@ -1,17 +1,17 @@
-import type { ApprovalDecision, ApprovalRequestDetails } from "../../shared/agent-runtimes.js";
-import type { NativeActivity, NativeTask } from "../../shared/contracts.js";
+import type { ApprovalDecision, ApprovalRequestDetails } from "../../shared/agent/agent-runtimes.js";
+import type { NativeActivity, NativeTask } from "../../shared/contracts/contracts.js";
 import { record } from "./driver-context.js";
 import type { NativeActivityStore } from "./native-activity.js";
 
-/** A thread Codex started for a subagent of this conversation's thread, or of another subagent. */
+/** 一条线 Codex 开始用于这个对话线的子剂，或者另一个子剂。 */
 export interface CodexChild {
   threadId: string;
   title: string;
-  /** Started while planning, so it may only read too. */
+  /** 开始于规划，所以可能只读。 */
   readOnly: boolean;
-  /** Its running turn, to stop it with. */
+  /** 轮次了，停止它。 */
   turnId?: string;
-  /** The turn of the conversation's thread the running turn works for. */
+  /** 对话的线的转动运行转动工作。 */
   rootTurnId?: string;
 }
 
@@ -22,33 +22,31 @@ interface Command {
   processId?: string;
   command: string;
   output: string;
-  /** It outlived its turn, so it shows as a task. */
+  /** 它已经超越了它的轮回，所以它表现为一项任务。 */
   background: boolean;
 }
 
-/** What the tracker asks of the app server. */
+/** 追踪器向应用服务器询问什么。 */
 export interface CodexTaskControl {
-  /** Routes a subagent thread's messages to this conversation. */
+  /** 将子代理线条的信息路径到此对话中。 */
   bind(threadId: string): void;
-  /** The thread's commands still running, by item. */
+  /** 线程命令仍然运行，按项目排列。 */
   terminals(threadId: string): Promise<Array<{ itemId: string; processId?: string }>>;
   terminate(threadId: string, processId: string): Promise<void>;
   interrupt(threadId: string, turnId: string): Promise<void>;
 }
 
-/** How often running background commands are checked, as Codex may not report a command's end. */
+/** 运行的背景命令被检查的次数，因为 Codex 可能不会报告命令的结束。 */
 const TERMINAL_POLL_MS = 2_000;
 const MAX_COMMAND_OUTPUT = 4_000;
-/** Commands of finished turns that never reported their end are dropped after this many. */
+/** 完成的轮次的指令从未报告过，但经过这么多次后会被删除。 */
 const MAX_COMMANDS = 200;
 
 const subagentTask = (threadId: string) => `subagent:${threadId}`;
 const terminalTask = (threadId: string, itemId: string) => `terminal:${threadId}:${itemId}`;
 
 /**
- * Follows Codex's subagents and background commands across turns, from the
- * app server's notifications for the conversation's thread and its subagents'
- * threads, and shows them as the conversation's native tasks.
+ * 遵循 Codex 的子代理和背景命令横跨转折，从应用服务器对对话线索及其子代理线索的通知中，将其显示为对话的本土任务。
  */
 export class CodexTasks {
   readonly #children = new Map<string, CodexChild>();
@@ -79,8 +77,7 @@ export class CodexTasks {
   }
 
   /**
-   * Reads one notification of the conversation's thread (`root`) or a subagent's.
-   * `readOnly` says whether the root's current turn is a planning one.
+   * 读取对话线程（`root`）或子剂线程的一条通知。 `readOnly` 表示根当前转动是否为计划。
    */
   notification(root: string, method: string, params: Record<string, unknown>, readOnly: boolean): void {
     if (this.#closed) return;
@@ -134,7 +131,7 @@ export class CodexTasks {
     }
   }
 
-  /** Asks the person about a subagent's request; no decision once it stops. */
+  /** 询问某人有关副智能体的请求；一旦停止，则无决定权。 */
   ask(threadId: string, rpcId: string | number, request: ApprovalRequestDetails): Promise<ApprovalDecision | undefined> {
     const child = this.#children.get(threadId);
     if (!child) return Promise.resolve(undefined);
@@ -160,7 +157,7 @@ export class CodexTasks {
     });
   }
 
-  /** Stops what still runs, as the conversation lets go of the server it runs on. */
+  /** 停止运行，因为对话让它运行的服务器离开。 */
   async stopAll(): Promise<void> {
     const stops: Array<Promise<unknown>> = [];
     for (const command of this.#commands.values())
@@ -171,7 +168,7 @@ export class CodexTasks {
     await Promise.allSettled(stops);
   }
 
-  /** The app server went away, and with it everything it ran. */
+  /** 应用服务器消失了，它运行的一切。 */
   disconnect(): void {
     clearTimeout(this.#poll);
     this.#poll = undefined;
@@ -191,7 +188,7 @@ export class CodexTasks {
       const agent = item.agentThreadId;
       if (typeof agent !== "string" || !agent) return;
       if (item.kind === "started") this.#register(agent, agentTitle(item.agentPath), readOnly);
-      // A subagent that ends after its parent's turn reports it here, after its own turn's end.
+      // 子代理在父母轮次后结束自己轮次后在这里报告。
       else if (item.kind === "interrupted") this.store.finish(subagentTask(agent), "cancelled");
       return;
     }
@@ -242,7 +239,7 @@ export class CodexTasks {
     this.store.finish(id, item.status === "failed" || (typeof item.exitCode === "number" && item.exitCode !== 0) ? "failed" : "completed");
   }
 
-  /** Commands still running when their turn ended carry on in the background. */
+  /** 命令在回合结束时仍然运行，在后台继续。 */
   #detach(threadId: string, turnId: string | undefined): void {
     let detached = false;
     for (const command of this.#commands.values()) {
@@ -271,7 +268,7 @@ export class CodexTasks {
     this.#poll.unref?.();
   }
 
-  /** Codex can end a turn without reporting the end of a command whose shell already exited. */
+  /** Codex 可以结束一个轮次，而不报告一个已经退出的弹壳的命令的结束。 */
   async #check(): Promise<void> {
     this.#poll = undefined;
     const threads = new Set([...this.#commands.values()].filter(({ background }) => background).map(({ threadId }) => threadId));
@@ -283,7 +280,7 @@ export class CodexTasks {
         try {
           live = await this.control.terminals(threadId);
         } catch {
-          // Without the list, each command's own end is what tells.
+          // 没有列表，每个命令的结束就是它所告诉我们的。
           continue;
         }
         const running = new Map(live.map((entry) => [entry.itemId, entry.processId]));
@@ -309,7 +306,7 @@ export class CodexTasks {
   }
 }
 
-/** A command as the person would type it, without the shell Codex wraps it in. */
+/** 命令，如该人会打它，没有贝壳 Codex 包它。 */
 export function commandText(value: unknown): string {
   const text = Array.isArray(value)
     ? value.map(String).join(" ")

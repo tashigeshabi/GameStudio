@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
-import { ProviderAudio } from "../src/daemon/audio-generation.js";
-import { ElevenLabsAudioProvider, languageCode, speechSpeed } from "../src/daemon/elevenlabs-audio-provider.js";
+import { ProviderAudio } from "../src/daemon/modules/media/audio-generation.js";
+import { ElevenLabsAudioProvider, languageCode, speechSpeed } from "../src/daemon/providers/elevenlabs/elevenlabs-audio-provider.js";
 import { mp3Fixture } from "./audio-fixtures.js";
 
 const MP3 = new Uint8Array(mp3Fixture(48000));

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { compactInstructions, matchesCompactCommand, matchesPlanCommand } from "../src/renderer/plan-mode-control.js";
+import { compactInstructions, matchesCompactCommand, matchesPlanCommand } from "../src/renderer/features/agent/plan-mode-control.js";
 
 describe("composer plan command", () => {
   it("matches only prefixes of the plan command", () => {

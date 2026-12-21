@@ -12,23 +12,23 @@ import { createServer } from "node:http";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { AgentManager } from "../src/daemon/agent.js";
+import { AgentManager } from "../src/daemon/modules/agent/agent.js";
 import { createApp } from "../src/daemon/app.js";
-import { ProviderImages } from "../src/daemon/provider-images.js";
-import { ProviderVideos } from "../src/daemon/provider-videos.js";
-import { ProviderAudio } from "../src/daemon/audio-generation.js";
+import { ProviderImages } from "../src/daemon/modules/model/provider-images.js";
+import { ProviderVideos } from "../src/daemon/modules/model/provider-videos.js";
+import { ProviderAudio } from "../src/daemon/modules/media/audio-generation.js";
 import {
   CheckpointIncompleteError,
   CheckpointStore,
   checkpointDirectory,
-} from "../src/daemon/checkpoints.js";
-import { ConversationManager } from "../src/daemon/conversations.js";
+} from "../src/daemon/modules/history/checkpoints.js";
+import { ConversationManager } from "../src/daemon/modules/chat/conversations.js";
 import {
   ArtifactBuilder,
   PublishError,
 } from "../src/daemon/publish/archive.js";
-import { ProjectWrites } from "../src/daemon/project-writes.js";
-import { RuntimeEventBus } from "../src/shared/events.js";
+import { ProjectWrites } from "../src/daemon/modules/project/project-writes.js";
+import { RuntimeEventBus } from "../src/shared/contracts/events.js";
 import type {
   CheckpointChangeItem,
   CheckpointFileView,
@@ -36,7 +36,7 @@ import type {
   RuntimeEvent,
   RuntimeEventType,
   ThreadItem,
-} from "../src/shared/contracts.js";
+} from "../src/shared/contracts/contracts.js";
 
 const cleanup: Array<() => Promise<unknown>> = [];
 afterEach(async () => {
@@ -53,8 +53,7 @@ function gate() {
 }
 
 /**
- * Makes one call of a method of the store wait, after it really did its
- * work, until it is released: the nth call from now.
+ * 使一个商店方法的呼叫等待，之后它真的完成了它的工作，直到它被释放：nth呼叫从现在开始。
  */
 function hold(method: "snapshot" | "undo" | "restore", nth = 1) {
   const original = CheckpointStore.prototype[method] as (
@@ -90,10 +89,7 @@ interface ModelRequest {
 }
 
 /**
- * A model that answers each request with the next scripted step: files to
- * write with the `write` tool, a command for the `bash` tool, a final reply,
- * an HTTP error, or no answer at all, which keeps the turn open until it is
- * stopped. It keeps what it was sent.
+ * 用下一脚本步骤回答每个请求的模型：用 `write` 工具写入的文件， `bash` 工具的命令，最后的回复， HTTP 错误，或者完全没有答案，它会保持轮次打开直到停止，它会保留它发送的内容。
  */
 async function scriptedModel(steps: Step[]) {
   let calls = 0;
@@ -166,14 +162,14 @@ async function scriptedModel(steps: Step[]) {
   };
 }
 
-/** A daemon with a project, a conversation and the scripted model selected. */
+/** 一个守护进程，它包含一个项目，一个对话以及所选择的脚本模型。 */
 async function studio(steps: Step[], type = "web-game") {
   const directory = await mkdtemp(
     path.join(tmpdir(), "ohmygame-agent-checkpoints-"),
   );
   cleanup.push(() => rm(directory, { recursive: true, force: true }));
   const { baseUrl, requests } = await scriptedModel(steps);
-  // A model request that fails is not tried again, so a step that fails ends the turn at once.
+  // 失败的模型请求不会再次尝试，所以失败的一步会同时结束轮次。
   await writeFile(
     path.join(directory, "settings.json"),
     JSON.stringify({ retry: { enabled: false } }),
@@ -257,8 +253,7 @@ async function studio(steps: Step[], type = "web-game") {
       payload: { name: "Checkpoints", type },
     })
   ).json();
-  // Indexing the bundled plugins ends by dropping the project's idle agent sessions.
-  // This route waits for the indexing, so the drop can't land between a test's turns.
+  // 将捆绑的插件索引通过删除项目的闲置智能体会话结束。此路径等待索引，所以投放无法在测试的轮次间降落。
   await app.inject({ method: "GET", url: `/projects/${project.id}/plugins` });
   const converse = async () =>
     (
@@ -270,7 +265,7 @@ async function studio(steps: Step[], type = "web-game") {
     ).json();
   const conversation = await converse();
   const base = `/projects/${project.id}/conversations/${conversation.id}`;
-  /** Opens another conversation of the project and returns where its routes start. */
+  /** 打开项目的另外一个对讲器，返回其路线起始的地方。 */
   const another = async () =>
     `/projects/${project.id}/conversations/${(await converse()).id}`;
   type App = ReturnType<typeof createApp>;
@@ -285,7 +280,7 @@ async function studio(steps: Step[], type = "web-game") {
         (item): item is Extract<ThreadItem, { type: "userMessage" }> =>
           item.type === "userMessage",
       );
-  /** Sends a message and returns the answer, whatever it is. */
+  /** 发信还答，随其何物。 */
   const post = (prompt: string, to = base) =>
     app.inject({ method: "POST", url: `${to}/turns`, payload: { prompt } });
   const send = async (prompt: string, from: App = app) => {
@@ -322,7 +317,7 @@ async function studio(steps: Step[], type = "web-game") {
       method: "POST",
       url: `${base}/checkpoints/${checkpointId}/restore`,
     });
-  /** Waits until the turn of a message has ended, however it ended, and returns the message, which then says what the turn changed. */
+  /** 等到消息的转折结束，不管它怎样结束，然后返回消息，然后它说它改变了什么。 */
   const ended = (text: string, from: App = app) =>
     vi.waitFor(
       async () => {
@@ -351,7 +346,7 @@ async function studio(steps: Step[], type = "web-game") {
     expect(response.statusCode, response.body).toBe(200);
     return response.json() as CheckpointFileView;
   };
-  /** Undoes a turn. To overwrite, it names the files the player was shown. */
+  /** 撤消转动。要覆盖，它会给显示的玩家文件命名。 */
   const undo = (
     checkpointId: string,
     conflicts?: "keep" | string[],
@@ -367,7 +362,7 @@ async function studio(steps: Step[], type = "web-game") {
           : { conflicts: "overwrite", expected: conflicts },
     });
   let address: Promise<string> | undefined;
-  /** Reads the project's events from the first one on, as the app does, until so many of one type have come, and returns those. */
+  /** 阅读项目事件从第一个开始，如应用一样，直到这么多类型已经来了，并返回这些。 */
   const published = async <T extends RuntimeEventType>(type: T, count = 1) => {
     address ??= app.listen({ host: "127.0.0.1", port: 0 });
     const stream = await fetch(
@@ -457,7 +452,7 @@ describe("Agent checkpoints", () => {
     expect((await detail()).settings).toMatchObject(expected);
 
     expect((await app.inject({ method: "POST", url: `${base}/revise-last`, payload: { prompt: "Edited" } })).statusCode).toBe(202);
-    // A reply writes its model again, so this looks before it comes.
+    // 复函又写了它的模型，所以这看起来在它出现之前。
     await vi.waitFor(async () => expect((await userMessages()).map((message) => message.text)).toEqual(["Edited"]), { timeout: 10_000 });
     expect((await detail()).settings).toMatchObject(expected);
     const edited = await ended("Edited");
@@ -487,7 +482,7 @@ describe("Agent checkpoints", () => {
       payload: { prompt: "Say something else" },
     });
     expect(revised.statusCode, revised.body).toBe(202);
-    // The mark is written again when the edited message starts, which is after its run started.
+    // 标记在编辑后的消息开始时再次写入，这是在它运行开始后。
     await vi.waitFor(
       async () =>
         expect((await userMessages()).map((message) => message.text)).toEqual([
@@ -526,14 +521,13 @@ describe("Agent checkpoints", () => {
       async () => expect(await file("notes.txt")).toBe("first"),
       { timeout: 15_000 },
     );
-    // Queued behind the running turn, so the ends of both turns are written after this message.
+    // 运行轮次后排队，因此两个轮次的结束都写在本消息之后。
     expect((await send("Say something")).queued).toBe(true);
     reply.open();
     await idle(2);
     const first = await ended("Write the notes");
 
-    // Navigation must succeed even if the previous session was invalidated.
-    // Lose auth after the edit navigates, so only the replacement turn fails.
+    // 导航即使上一会话无效也必须成功。编辑导航后失去认证，所以只有替换轮次失败。
     const navigate = AgentSession.prototype.navigateTree;
     const navigation = vi.spyOn(AgentSession.prototype, "navigateTree").mockImplementation(async function (this: AgentSession, ...args) {
       const result = await navigate.apply(this, args);
@@ -554,7 +548,7 @@ describe("Agent checkpoints", () => {
     expect(navigation).toHaveBeenCalledOnce();
     vi.restoreAllMocks();
 
-    // The edit holds, and the first turn can still be shown and undone.
+    // 编辑时会保持，第一个轮次仍然可以显示和取消。
     await vi.waitFor(
       async () =>
         expect(
@@ -594,7 +588,7 @@ describe("Agent checkpoints", () => {
     );
     const [name] = await readdir(folder);
     await app.close();
-    // As the app left it when it was killed while the model answered: the message is the last entry.
+    // 当应用在模型回答时被杀死时留下它：消息是最后一个条目。
     await writeFile(path.join(folder, name!), saved);
 
     const restarted = start();
@@ -604,7 +598,7 @@ describe("Agent checkpoints", () => {
     expect(restored.statusCode, restored.body).toBe(204);
     expect(await missing("later.txt")).toBe(true);
     expect(await userMessages(restarted)).toEqual([]);
-    // The message is gone from what is saved too.
+    // 消息从所救之物中消失。
     await restarted.close();
     expect(await userMessages(start())).toEqual([]);
   });
@@ -779,7 +773,7 @@ describe("Agent checkpoints", () => {
     ).toBe(true);
     expect(messages[0]!.checkpointId).not.toBe(messages[1]!.checkpointId);
 
-    // Back to before the second message: its changes are gone, the first turn's stay.
+    // 回第二条信息前：其变化已去，第一转即止。
     const second = await restore(messages[1]!.checkpointId!);
     expect(second.statusCode, second.body).toBe(204);
     expect(await file("notes.txt")).toBe("first");
@@ -788,7 +782,7 @@ describe("Agent checkpoints", () => {
     expect((await userMessages()).map((message) => message.text)).toEqual([
       "Write the notes",
     ]);
-    // The message that checkpoint belonged to is gone, so the checkpoint is too.
+    // 检查站所属的信息已经消失，所以检查站也随之消失。
     expect((await restore(messages[1]!.checkpointId!)).statusCode).toBe(404);
 
     await app.close();
@@ -797,7 +791,7 @@ describe("Agent checkpoints", () => {
       (await userMessages(restarted)).map((message) => message.text),
     ).toEqual(["Write the notes"]);
 
-    // Back to before the first message: only what the player had is left.
+    // 回首第一消息前：仅剩玩家的遗物。
     const first = await restore(messages[0]!.checkpointId!, restarted);
     expect(first.statusCode, first.body).toBe(204);
     expect(await missing("notes.txt")).toBe(true);
@@ -831,7 +825,7 @@ describe("Agent checkpoints", () => {
       "Write the notes",
       "Change the notes another way",
     ]);
-    // The new message has its own checkpoint, taken after the restore.
+    // 新消息有自己的检查站，在恢复后被接收。
     expect(messages[1]!.checkpointId).not.toBe(second!.checkpointId);
     expect((await restore(messages[1]!.checkpointId!)).statusCode).toBe(204);
     expect(await file("notes.txt")).toBe("first");
@@ -1030,7 +1024,7 @@ describe("Agent turn changes", () => {
     );
     await send("Change the notes");
     const second = await ended("Change the notes");
-    // Within a day the next completed run leaves the store alone.
+    // 第二天完成的运行离开商店。
     expect(JSON.parse(await readFile(record, "utf8"))).toEqual(pruned);
     expect((await undo(second.checkpointId!)).statusCode).toBe(200);
     expect(await file("notes.txt")).toBe("first");
@@ -1046,12 +1040,12 @@ describe("Agent turn changes", () => {
     const HOUR = 60 * 60 * 1000;
     await send("Write the notes");
     const first = await ended("Write the notes");
-    // An hour passes before the second turn, so that a time lies between the two.
+    // 在第二回合之前一小时，时间就到了。
     vi.useFakeTimers({ toFake: ["Date"], now: Date.now() + HOUR });
     try {
       await send("Change the notes");
       const second = await ended("Change the notes");
-      // The day's grace keeps what was written in the last day: let two pass.
+      // 日恩守上日所记：放两条过。
       vi.setSystemTime(Date.now() + 48 * HOUR);
       const history = `/projects/${project.id}/checkpoints/history`;
       const before = Date.now() - 48 * HOUR - HOUR / 2;
@@ -1061,13 +1055,13 @@ describe("Agent turn changes", () => {
         return response.json() as { bytes: number; removableBytes?: number; turns?: number };
       };
 
-      // What a clear would remove is read first. Only the store's size comes without a time.
+      // 清除的清晰度是先读的，只有商店的大小没有时间。
       const preview = await read(before);
       expect(preview.turns).toBe(1);
       expect(preview.removableBytes).toBeGreaterThan(0);
       expect(preview.bytes).toBeGreaterThan(preview.removableBytes!);
       expect(await read()).toEqual({ bytes: preview.bytes });
-      // A time ahead of now would take every turn for one of the past.
+      // 今后一段时间，将历经每一轮。
       expect((await app.inject({ method: "POST", url: `${history}/clear`, payload: { before: Date.now() + 1 } })).statusCode).toBe(400);
 
       const cleared = await app.inject({ method: "POST", url: `${history}/clear`, payload: { before } });
@@ -1075,7 +1069,7 @@ describe("Agent turn changes", () => {
       expect(cleared.json()).toEqual({ removed: expect.any(Number), bytes: preview.removableBytes });
       expect(await published("history.cleared")).toMatchObject([{ data: { before } }]);
 
-      // The conversation says so, also after a restart, and the files and the conversation are as they were.
+      // 谈话说，同样在重启之后，文件和谈话都如故。
       const stands = async () => (await userMessages()).map((message) => message.changes?.cleared);
       expect(await stands()).toEqual([true, undefined]);
       expect((await read(before))).toMatchObject({ turns: 0, removableBytes: 0 });
@@ -1086,7 +1080,7 @@ describe("Agent turn changes", () => {
       expect(taken.statusCode, taken.body).toBe(404);
       expect(taken.json().code).toBe("checkpoint_cleared");
       expect(await file("notes.txt")).toBe("second");
-      // The later turn keeps its history.
+      // 后转法轮能保持其历史。
       expect((await undo(second.checkpointId!)).statusCode).toBe(200);
       expect(await file("notes.txt")).toBe("first");
       expect(await stands()).toEqual([true, undefined]);
@@ -1109,7 +1103,7 @@ describe("Agent turn changes", () => {
     expect((await app.inject({ method: "PUT", url: settings, payload: { autoClearDays: 3 } })).statusCode).toBe(400);
     await send("Write the notes");
     const first = await ended("Write the notes");
-    // The prune after the run comes first, so that the one the setting starts does not find it under way.
+    // 跑步后的棱柱是先来的，这样设定开始的棱柱就不会发现它正在进行中。
     await vi.waitFor(() => readFile(path.join(checkpointDirectory(project), "ohmygame-pruned.json"), "utf8"), { timeout: 15_000 });
     vi.useFakeTimers({ toFake: ["Date"], now: Date.now() + 8 * DAY });
     try {
@@ -1118,7 +1112,7 @@ describe("Agent turn changes", () => {
       const chosen = await app.inject({ method: "PUT", url: settings, payload: { autoClearDays: 7 } });
       expect(chosen.statusCode, chosen.body).toBe(200);
       expect(chosen.json()).toEqual({ autoClearDays: 7 });
-      // A conversation that is open hears of it, as of a clear the user asks for.
+      // 公开的对话听到它，如用户要求的清晰。
       const [event] = await published("history.cleared");
       expect(event!.data.before).toBeGreaterThan(Date.now() - 7 * DAY - 60_000);
       expect(event!.data.before).toBeLessThanOrEqual(Date.now() - 7 * DAY);
@@ -1127,7 +1121,7 @@ describe("Agent turn changes", () => {
       expect(await file("notes.txt")).toBe("second");
       expect((await undo(second.checkpointId!)).statusCode).toBe(200);
       expect(await file("notes.txt")).toBe("first");
-      // The choice is kept, and turning it off clears nothing more.
+      // 选择是保持的，而关闭它就更没有了。
       const later = start();
       expect((await later.inject({ method: "GET", url: settings })).json()).toEqual({ autoClearDays: 7 });
       expect((await later.inject({ method: "PUT", url: settings, payload: { autoClearDays: 0 } })).json()).toEqual({ autoClearDays: 0 });
@@ -1202,7 +1196,7 @@ describe("Agent turn changes", () => {
       ],
     });
 
-    // Each turn lists its own files only. The second turn changed the notes again after the first one.
+    // 每个回合只列出自己的文件。第二个回合在第一个回合之后再次更改了注释。
     expect(await changes(first.checkpointId!)).toMatchObject([
       { path: "notes.txt", kind: "added", state: "changed" },
       { path: "old.txt", kind: "removed", state: "applied" },
@@ -1251,7 +1245,7 @@ describe("Agent turn changes", () => {
     expect(await file("notes.txt")).toBe("first");
     expect(await missing("extra")).toBe(true);
 
-    // Only the files went back: both turns are still there, and the second one says that its changes were undone.
+    // 只有文件退了：两个轮次都还在，第二个则说其变化被取消。
     expect((await detail()).turns.map((turn) => turn.status)).toEqual([
       "completed",
       "completed",
@@ -1303,7 +1297,7 @@ describe("Agent turn changes", () => {
       (await userMessages()).map((message) => message.changes),
     ).toMatchObject([{ files: 1, undone: true }, { files: 1 }]);
 
-    // The edit takes the entries after the last message away, the one that says the first turn was undone among them. The files stay.
+    // 编辑会将最后一个消息后的项目带走，其中一个是第一个轮次被取消。文件会保留。
     const revised = await app.inject({
       method: "POST",
       url: `${base}/revise-last`,
@@ -1319,7 +1313,7 @@ describe("Agent turn changes", () => {
       ["Write a title", { files: 1 }],
     ]);
 
-    // The mark now stands before the edited message, as the undo did: going back to before that message keeps both.
+    // 现在标记站在编辑后的信息前，和撤销一样：回到信息保存之前。
     expect((await restore(edited.checkpointId!)).statusCode).toBe(204);
     expect(await missing("notes.txt")).toBe(true);
     expect(await file("other.txt")).toBe("other");
@@ -1344,7 +1338,7 @@ describe("Agent turn changes", () => {
       conflicts: [],
     });
 
-    // The files go back to before the second message, when the notes had not been undone yet.
+    // 文件会追溯到第二个消息之前，当时的笔记还没有被撤消。
     expect((await restore(second.checkpointId!)).statusCode).toBe(204);
     expect(await file("notes.txt")).toBe("first");
     expect(
@@ -1417,7 +1411,7 @@ describe("Agent turn changes", () => {
     );
     await send("Write the notes");
     const turn = await ended("Write the notes");
-    // Where the removed file was there is now a folder with files that checkpoints never touch.
+    // 被移除的文件所在的地方现在有一个目录，里面有检查站从来不碰过的文件。
     await mkdir(path.join(project.workspacePath, "old.txt/node_modules"), {
       recursive: true,
     });
@@ -1573,7 +1567,7 @@ describe("Agent turn changes", () => {
         ).toBe(204);
       reply.open();
 
-      // Both messages were handled in one run, and each turn ends where the next one starts.
+      // 两个消息都在一个运行中处理，每个轮次结束在下一个开始的地方。
       const second = await ended("Write the second file");
       const first = await ended("Write the first file");
       expect(await changes(first.checkpointId!)).toMatchObject([
@@ -1705,7 +1699,7 @@ describe("Agent turn changes", () => {
       { run: "rm old.txt long.txt story.txt" },
       { say: "Changed the notes." },
     ]);
-    // Three bytes a character, so the cut after 256 KB falls inside one.
+    // 3字节一个字符，所以256 KB 之后的切口掉在一个内。
     const story = "\u4e2d".repeat(100_000);
     await writeFile(path.join(project.workspacePath, "notes.txt"), "first");
     await writeFile(path.join(project.workspacePath, "old.txt"), "old");
@@ -1733,7 +1727,7 @@ describe("Agent turn changes", () => {
       before: { binary: false, content: "old" },
       after: null,
     });
-    // A file is binary by what it holds, and media by its name alone.
+    // 一份文件是二进制的，仅凭它持有的，而媒体则仅凭它的名字。
     expect(await view(id, "data.bin")).toEqual({
       path: "data.bin",
       before: null,
@@ -1753,7 +1747,7 @@ describe("Agent turn changes", () => {
       },
       after: null,
     });
-    // The cut moves back to where a character starts, so text in another script is still text.
+    // 切片会移动回字符起始位置，所以另一个脚本中的文本仍然是文本。
     expect(await view(id, "story.txt")).toEqual({
       path: "story.txt",
       before: {
@@ -1770,7 +1764,7 @@ describe("Agent turn changes", () => {
         url: `${base}/checkpoints/${checkpointId}/file`,
         query,
       });
-    // Only the files of the turn can be read.
+    // 只有轮次时的文件才能被读取。
     expect((await get(id, { path: "player.txt" })).statusCode).toBe(404);
     expect((await get(id, { path: "../project.json" })).statusCode).toBe(404);
     expect((await get(id, {})).statusCode).toBe(400);
@@ -1805,13 +1799,13 @@ describe("Agent turn changes", () => {
     ).toBe(false);
     expect(told(requests.at(-1)!)).toMatch(note);
     expect(told(requests.at(-1)!)).toContain("What is there now?");
-    // The note is for the model; the player sees the turn marked as undone instead.
+    // 注释是给模型的；玩家将标记的轮次视为未撤销。
     expect((await userMessages()).map((message) => message.text)).toEqual([
       "Write the notes",
       "What is there now?",
     ]);
 
-    // The durable project notice still reaches the model after a restart.
+    // 耐久项目通知在重启后仍会到达模型。
     await app.close();
     const restarted = start();
     await userMessages(restarted);
@@ -1839,7 +1833,7 @@ describe("Agent turn changes", () => {
     const busy = await undo(first.checkpointId!, ["notes.txt"]);
     expect(busy.statusCode, busy.body).toBe(409);
     expect(await file("notes.txt")).toBe("second");
-    // The files do not hold still, so the list does not say how they stand.
+    // 文件不静止，所以列表没有说明它们的立场。
     expect(await changes(first.checkpointId!)).toMatchObject([
       { path: "notes.txt", kind: "added" },
     ]);
@@ -1907,7 +1901,7 @@ describe("Agent turn changes", () => {
         .statusCode,
     ).toBe(404);
 
-    // The store offers no way to stop it half way, so what it leaves behind then is written here under the store's own file name.
+    // 店里没有办法阻止它所以它留下的东西都写在店里自己的档案名下。
     const whole = await new CheckpointStore().snapshot(project);
     await writeFile(
       path.join(checkpointDirectory(project), "ohmygame-unfinished.json"),
@@ -1935,7 +1929,7 @@ describe("Agent turn changes", () => {
     expect(
       (await app.inject({ method: "GET", url: unfinished })).json(),
     ).toEqual({ unfinished: false });
-    // The whole project went back, not one conversation.
+    // 整个项目都过去了，没有一次谈话。
     const [event] = await published("workspace.restored");
     expect(event).toMatchObject({
       data: { version: expect.any(String), changed: [], recovery: true },
@@ -1969,7 +1963,7 @@ describe("Agent turn changes", () => {
     });
     expect(unnamed.statusCode, unnamed.body).toBe(400);
 
-    // Before the player answers, another file of the turn is changed as well: the answer does not cover it.
+    // 在玩家回答之前，另一个轮次文件也有所改变：答案没有覆盖。
     await write("b.txt", "edited by the player later");
     const grown = await undo(turn.checkpointId!, ["a.txt"]);
     expect(grown.statusCode, grown.body).toBe(409);
@@ -1980,7 +1974,7 @@ describe("Agent turn changes", () => {
     expect(await file("a.txt")).toBe("edited by the player");
     expect(await file("b.txt")).toBe("edited by the player later");
 
-    // A file that is no longer in the way does not have to be named.
+    // 不再有碍的文件无需命名。
     await write("b.txt", "after b");
     const overwritten = await undo(turn.checkpointId!, ["a.txt", "gone.txt"]);
     expect(overwritten.statusCode, overwritten.body).toBe(200);
@@ -1990,7 +1984,7 @@ describe("Agent turn changes", () => {
     });
     expect(await file("a.txt")).toBe("before a");
     expect(await file("b.txt")).toBe("before b");
-    // With nothing in the way there is nothing to overwrite, and the undo is the plain one.
+    // 道中无物可覆，而逆者为平。
     expect((await undo(turn.checkpointId!, ["a.txt"])).json()).toMatchObject({
       changed: [],
       conflicts: [],
@@ -2056,7 +2050,7 @@ describe("Agent turn changes", () => {
     await edit("notes.txt");
     await edit("other.txt");
 
-    // Nothing was put back: the turn is not marked, and the project is as it was.
+    // 没有任何东西被放回去：轮次没有标记，项目也照原样。
     const before = await updatedAt();
     expect((await undo(turn.checkpointId!, "keep")).json()).toMatchObject({
       changed: [],
@@ -2065,7 +2059,7 @@ describe("Agent turn changes", () => {
     expect((await userMessages())[0]!.changes).toMatchObject({ files: 2 });
     expect(await updatedAt()).toBe(before);
 
-    // One file went back and one was kept: the project changed.
+    // 一个文件被退回，一个被保存：项目被改变。
     await rm(path.join(project.workspacePath, "other.txt"));
     await writeFile(path.join(project.workspacePath, "other.txt"), "other");
     expect((await undo(turn.checkpointId!, "keep")).json()).toMatchObject({
@@ -2075,7 +2069,7 @@ describe("Agent turn changes", () => {
     const afterKeep = await updatedAt();
     expect(afterKeep).not.toBe(before);
 
-    // The player removed the last file themselves, so there is nothing left to put back, and the turn says so.
+    // 玩家自己移除了最后的文件，所以没有剩余放回，轮次就这么说了。
     await rm(path.join(project.workspacePath, "notes.txt"));
     expect((await undo(turn.checkpointId!)).json()).toMatchObject({
       changed: [],
@@ -2086,7 +2080,7 @@ describe("Agent turn changes", () => {
       undone: true,
     });
     expect(await updatedAt()).toBe(afterKeep);
-    // The undo that kept every file published nothing: the first event is the one of the undo that put a file back.
+    // 保存每个文件的撤消没有发表任何内容：第一个事件是将文件放回的撤消事件之一。
     expect(
       (await published("workspace.undone", 2)).map((event) => event.data),
     ).toEqual([
@@ -2104,7 +2098,7 @@ describe("Agent turn changes", () => {
       ]);
       await send("Write the notes");
       const turn = await ended("Write the notes");
-      // The store gets there only when a write fails and taking it back fails too, so its answer is put in its place.
+      // 店只当写作失败，又收回失败时，才能到达，所以它的答案就放在它的位子上。
       vi.spyOn(CheckpointStore.prototype, how).mockRejectedValue(
         new CheckpointIncompleteError(
           "a".repeat(40),
@@ -2144,7 +2138,7 @@ describe("Agent turn changes", () => {
       path.join(checkpointDirectory(project), "ohmygame-unfinished.json"),
       JSON.stringify({ previous: whole }),
     );
-    // What was done since goes with it: the list is of the workspace as it is now.
+    // 之后所做的一切随同它一起：清单是现在的工作区。
     await write("notes.txt", "changed since");
     await write("new.txt", "made since");
     await rm(path.join(project.workspacePath, "old.txt"));
@@ -2161,7 +2155,7 @@ describe("Agent turn changes", () => {
         { path: "old.txt", kind: "added" },
       ],
     });
-    // Listing changes nothing, and putting back does what was listed.
+    // 列出任何变化，放回原样。
     expect(await file("notes.txt")).toBe("changed since");
     const updatedAt = async () =>
       (
@@ -2196,7 +2190,7 @@ describe("Agent turn changes", () => {
       path.join(checkpointDirectory(project), "ohmygame-unfinished.json"),
       JSON.stringify({ previous: "0".repeat(40) }),
     );
-    // The conversation still names the snapshots of its turn, and the store has lost them.
+    // 谈话中仍然将轮到它的快照命名，商店也失去了它们。
     await rm(path.join(checkpointDirectory(project), "objects"), {
       recursive: true,
     });
@@ -2229,7 +2223,7 @@ describe("Agent turn changes", () => {
         ),
       });
     }
-    // A damaged recovery target remains an error; recovery is never silently hidden.
+    // 受损的恢复目标仍然是一个错误；恢复从未被隐匿。
     for (const request of [
       { method: "GET", url: unfinished },
       { method: "GET", url: `${unfinished}/changes` },
@@ -2267,7 +2261,7 @@ describe("Agent turn changes", () => {
     undoing.release();
     expect((await undone).statusCode, (await undone).body).toBe(200);
 
-    // The put-back after an interruption is no conversation's own, and holds the project just the same.
+    // 中断后退后不是对话的本分并且把项目也搁置了。
     await writeFile(
       path.join(checkpointDirectory(project), "ohmygame-unfinished.json"),
       JSON.stringify({
@@ -2324,7 +2318,7 @@ describe("Agent turn changes", () => {
       "written by the player after the turn",
     );
 
-    // The snapshot before the edited message fails once, as a full disk would make it.
+    // 编辑消息前的快照失败一次，因为一个完整的磁盘会让它成功。
     vi.spyOn(CheckpointStore.prototype, "snapshot").mockRejectedValueOnce(
       new Error("ENOSPC: no space left on device"),
     );
@@ -2334,7 +2328,7 @@ describe("Agent turn changes", () => {
       payload: { prompt: "Write another file" },
     });
     expect(revised.statusCode, revised.body).toBe(202);
-    // Once the turn is closed it is read from the stored conversation, where it has another id.
+    // 一旦轮次关闭，它就会从存储的谈话中读出，在那里它还有另一个身份证明。
     await vi.waitFor(
       async () => {
         const current = await detail();
@@ -2348,7 +2342,7 @@ describe("Agent turn changes", () => {
     expect(edited).toMatchObject({ text: "Write another file" });
     expect(edited!.checkpointId).toBeUndefined();
     expect(edited!.changes).toBeUndefined();
-    // No range reaches back to before the message that was replaced: its files and the player's stay.
+    // 在被替换的消息之前没有到达范围：它的文件和玩家的停留。
     expect((await undo(replaced.checkpointId!)).statusCode).toBe(404);
     expect(await file("first.txt")).toBe(
       "written by the first version of the turn",
@@ -2372,7 +2366,7 @@ describe("A plugin change left unrecorded", () => {
     await send("Write the level");
     const first = await ended("Write the level");
 
-    // A plugin changed the level, and the app stopped before recording it.
+    // 一个插件改变了关卡，在录制之前应用停止了。
     const history = path.join(project.storagePath!, "plugin-changes.json");
     const before = await new CheckpointStore().snapshot(project);
     await writeFile(path.join(project.workspacePath, "level.txt"), "from the plugin");
@@ -2384,7 +2378,7 @@ describe("A plugin change left unrecorded", () => {
       }),
     );
 
-    // It can't be recorded yet, though snapshots still work.
+    // 虽然快照仍然有效，但目前还无法录制。
     const cannotRecord = vi
       .spyOn(CheckpointStore.prototype, "diff")
       .mockRejectedValue(new Error("ENOSPC: no space left on device"));
@@ -2405,7 +2399,7 @@ describe("A plugin change left unrecorded", () => {
     expect(await missing("other.txt")).toBe(true);
     cannotRecord.mockRestore();
 
-    // Once it can be, the restore records it first, so undoing it can't take the restore back.
+    // 一旦可以，恢复记录就先进行，所以取消不能收回恢复。
     const restored = await restore(first.checkpointId!);
     expect(restored.statusCode, restored.body).toBe(204);
     expect(await missing("level.txt")).toBe(true);
@@ -2435,12 +2429,12 @@ describe("The end of a turn", () => {
   it("takes a message, ignores Stop and shows the turn as over while its end is being recorded", async () => {
     const { app, base, detail, userMessages, post, send, ended, published } =
       await studio([...turn(), { say: "Added a title." }]);
-    // The first snapshot is the checkpoint of the message, the second one closes the turn.
+    // 第一次快照是消息的检查点，第二次关闭轮次。
     const closing = hold("snapshot", 2);
     const { turnId } = await send("Write the notes");
     await closing.reached;
 
-    // The run is over and the conversation says so, though what the turn changed is not known yet.
+    // 跑步结束了，谈话也这么说虽然轮次的改变还不知道。
     const during = await detail();
     expect(during.agent).toEqual({ status: "idle" });
     expect(during.turns.map((item) => item.status)).toEqual(["completed"]);
@@ -2456,7 +2450,7 @@ describe("The end of a turn", () => {
     ).toBe(202);
     expect((await detail()).agent).toEqual({ status: "idle" });
 
-    // The next message waits for the end of the turn and is then taken.
+    // 下一则消息等待轮次结束，然后被拍摄。
     let answered = false;
     const next = post("Add a title").then((response) => {
       answered = true;
@@ -2474,7 +2468,7 @@ describe("The end of a turn", () => {
       ["Add a title", { files: 0 }],
     ]);
     expect((await detail()).agent).toEqual({ status: "idle" });
-    // Whoever loaded the conversation in between is told what the turn changed by the event that follows.
+    // 将谈话内容加载谈话中的人，将被告知随后的事件改变了什么。
     const [event] = await published("checkpoint.completed");
     expect(event!.id).toBeGreaterThan(during.cursor);
   });
@@ -2485,8 +2479,7 @@ describe("The end of a turn", () => {
     await send("Write the notes");
     await closing.reached;
 
-    // The last read of the session file for one request is kept from returning until the turn is closed, so that
-    // request has the file as it was before the end of the turn was written.
+    // 最后一个读取一个请求的会话文件，从返回一直到回合结束为止，因此该请求拥有了在回合结束前的文件。
     const view = ConversationManager.prototype.view;
     let views = 0;
     const counting = vi
@@ -2517,7 +2510,7 @@ describe("The end of a turn", () => {
     const [event] = await published("checkpoint.completed");
     resume.open();
 
-    // Either the answer says what the turn changed, or the event that says so is still to come.
+    // 要么回答说轮次改变了什么要么说这样的事情还有待于来。
     const loaded = await loading;
     const [message] = loaded.turns
       .flatMap((item) => item.items)
@@ -2545,7 +2538,7 @@ describe("The end of a turn", () => {
       (await app.inject({ method: "GET", url: "/projects/activity" })).json().activity,
     ).toEqual([]);
 
-    // The conversation reads as idle, so the edit is not refused. It waits for the end of the turn and then starts.
+    // 对话读作闲话，所以编辑不被拒绝，它等待轮次结束然后开始。
     let answered = false;
     const revising = app
       .inject({
@@ -2577,12 +2570,12 @@ describe("The end of a turn", () => {
     ]);
     await send("Write the notes");
     const first = await ended("Write the notes");
-    // From here on the first snapshot is the checkpoint of the second message, and the second one closes its turn.
+    // 从这里开始，第一个快照是第二个信息的检查点，第二个关闭它的转机。
     const closing = hold("snapshot", 2);
     await send("Write a title");
     await closing.reached;
 
-    // The app reads its lists again when a run ends. The project is still busy then, and the answer waits for that.
+    // 应用在运行结束后再次读取其列表。项目到时仍然繁忙，答案等待着。
     let answered = false;
     const reading = app
       .inject({
@@ -2684,7 +2677,7 @@ describe("The end of a turn", () => {
     await detail();
     const perRequest = view.mock.calls.length;
 
-    // As when a snapshot that took long comes back while the file is read: the count of ends moves, and no run does.
+    // 像是在读文件时，一个需要很长时间的快照会回来：结束的数动，没有运行。
     vi.spyOn(AgentManager.prototype, "turnEndsRecorded")
       .mockReturnValueOnce(0)
       .mockReturnValue(1);
@@ -2744,8 +2737,7 @@ describe("The end of a turn", () => {
         { say: "Wrote another title." },
       ]);
       cleanup.push(async () => firstReply.open());
-      // The second message is queued behind the first, so the ends of both turns are written when the run is over,
-      // which is after the second message.
+      // 第二条消息排在第一条消息后面，所以两个轮次的结尾在运行结束时写成，也就是在第二条消息之后。
       await send("Write the notes");
       await vi.waitFor(
         async () => expect(await file("notes.txt")).toBe("first"),
@@ -2789,7 +2781,7 @@ describe("The end of a turn", () => {
         ]);
         expect(await file("other.txt")).toBe("Another title");
       }
-      // The first turn can still be looked at and undone.
+      // 第一次轮次仍然可以看和取消。
       expect(await changes(first.checkpointId!)).toMatchObject([
         { path: "notes.txt", kind: "added", state: "applied" },
       ]);

@@ -3,12 +3,12 @@ import { chmod, mkdir, mkdtemp, readdir, readFile, rm, stat, writeFile } from "n
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
-import { packRelease, publishedFiles, stagePublished } from "../src/daemon/plugin-pack.js";
-import { extractArchive } from "../src/daemon/archive-extraction.js";
-import { PLUGIN_TEMPLATE_PARTS, pluginTemplate } from "../src/shared/plugin-template.js";
+import { packRelease, publishedFiles, stagePublished } from "../src/daemon/modules/plugin/plugin-pack.js";
+import { extractArchive } from "../src/daemon/storage/archive-extraction.js";
+import { PLUGIN_TEMPLATE_PARTS, pluginTemplate } from "../src/shared/plugins/plugin-template.js";
 import { checkFolder } from "../scripts/plugin-check.js";
 import { buildPluginPackages } from "../scripts/build-plugin-packages.js";
-import { PLUGIN_HOST_API_VERSION } from "../src/shared/plugin-manifest.js";
+import { PLUGIN_HOST_API_VERSION } from "../src/shared/plugins/plugin-manifest.js";
 import { apiVersionProblems } from "../scripts/plugin-api-version.js";
 
 const cleanup: string[] = [];
@@ -35,7 +35,7 @@ const npm = (() => {
   }
 })();
 
-/** What npm itself would pack. */
+/** npm 会装什么？ */
 function npmPack(root: string): string[] {
   const output = execFileSync("npm", ["pack", "--dry-run", "--json", "--ignore-scripts"], { cwd: root, encoding: "utf8", shell: process.platform === "win32", stdio: ["ignore", "pipe", "ignore"] });
   const [result] = JSON.parse(output) as [{ files: { path: string }[] }];
@@ -124,7 +124,7 @@ describe("plugin template", () => {
     expect(() => pluginTemplate({ publisher: "acme", name: "maker", displayName: " ", description: "Makes", parts: [] })).toThrow(/displayName/);
     const make = (publisher: string, name = "maker") => () => pluginTemplate({ publisher, name, displayName: "Maker", description: "Makes", parts: [] });
     expect(make("personal")).toThrow("kept for OhMyGame");
-    // OhMyGame makes its own plugins for its npm scope, and the check takes them.
+    // OhMyGame 为它的 npm 范围制作自己的插件，检查会将它们带走。
     expect(make("ohmygame")).not.toThrow();
     expect(await checkFolder(await folder(make("ohmygame")()))).toEqual([]);
     expect(make("Acme")).toThrow("isn't a publisher");

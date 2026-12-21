@@ -10,7 +10,7 @@ it("manages connections through the API", async () => {
   const app = createApp({ dataDirectory, piAgentDirectory });
   try {
     await app.ready();
-    // The old settings page API stays retired.
+    // 旧设置页面 API 仍然退出。
     expect((await app.inject({ method: "GET", url: "/settings/connections" })).statusCode).toBe(404);
     expect((await app.inject({ method: "GET", url: "/connections" })).json()).toEqual([]);
 

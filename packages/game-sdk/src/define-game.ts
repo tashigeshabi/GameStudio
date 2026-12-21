@@ -1,147 +1,128 @@
 /**
- * Game rules as plain functions: turn-based rules with defineGame, realtime rules with
- * defineRealtimeGame. The service runs them; clients only send a move or their input.
- * Everything here is free of dependencies so a game's rules file can import it on the
- * service and its page can import the types.
+ * 游戏规则为普通功能：回合规则与 defineGame，实时规则与 defineRealtimeGame。服务运行它们；客户端只发送一个动作或输入。这里的一切都是没有依赖性的，所以游戏的规则文件可以在服务上导入，其页面可以导入类型。
  */
 
 export interface GameContext {
-  /** Seated players in join order. */
+  /** 已按顺序排列。 */
   readonly players: readonly string[];
   readonly ownerId: string;
-  /** The player whose turn it is. */
+  /** 轮到谁了。 */
   readonly currentPlayer: string;
-  /** A random number in [0, 1) from the service. Use it instead of Math.random. */
+  /** 在 [0，1] 中随机编号。使用它而不是 Math.random。 */
   random(): number;
-  /** A shuffled copy, using random(). */
+  /** 洗牌副本，使用随机（）。 */
   shuffle<T>(items: readonly T[]): T[];
-  /** The service's clock in milliseconds. Use it instead of Date.now. */
+  /** 服务时钟以毫秒计，使用它代替 Date.now。 */
   now(): number;
 }
 
 export interface MoveContext extends GameContext {
-  /** The player making this move. */
+  /** 玩家这样做。 */
   readonly playerId: string;
-  /** Who acts next. Without a call, a turn move passes the turn to the next seat. */
+  /** 下一个是谁，没有电话，轮次就转到下一个座位。 */
   setCurrentPlayer(playerId: string): void;
 }
 
 /**
- * Change G in place or return a new one. Throw an Error to reject the move; its message
- * reaches the player.
+ * 更改 G 的位置或返回新一个。丢出一个错误来拒绝移动；它的消息会到达玩家。
  */
 export type MoveFunction<G, Args> = (G: G, ctx: MoveContext, args: Args) => G | void;
 
 export interface MoveOptions<G, Args> {
   run: MoveFunction<G, Args>;
   /**
-   * "current" (default): only the player whose turn it is, and the turn then passes on.
-   * "owner": only the room owner, at any time. "any": any seated player, at any time.
+   * "当前"(默认)：只有轮次的玩家，然后轮次。"所有者"：只有房间所有者，随时都可以。"任何"：任何坐着的玩家，随时都可以。
    */
   by?: "current" | "owner" | "any";
-  /** Also accepted after the game ended; when it is accepted, play continues. */
+  /** 游戏结束后也接受；当被接受时，游戏继续。 */
   afterEnd?: boolean;
 }
 
-// Each move names its own argument type, so the record cannot share one.
+// 每个移动名称都属于自己的参数类型，因此记录不能共享一个。
 export type MoveDefinition<G> = MoveFunction<G, any> | MoveOptions<G, any>;
 
-/** winners is empty for a draw. */
+/** 胜者空着，来画一幅图。 */
 export interface GameResult {
   winners: string[];
   draw?: boolean;
 }
 
 export interface GameDefinition<G extends object, Moves extends Record<string, MoveDefinition<G>>> {
-  /** Seats the rules support. A match starts once at least min players are connected. */
+  /** 设置规则支持位置。匹配开始一次，至少分钟的玩家连接到。 */
   players: { min: number; max: number };
   /**
-   * The game when the owner starts a match. previous is the finished match's game when the
-   * owner starts another one, so a score can carry over; it is undefined for the first.
+   * 当所有者开始匹配时，游戏。之前是当所有者开始另一个匹配时，完成的匹配的游戏，因此一个分数可以结转；第一个是 undefined。
    */
   setup(ctx: GameContext, previous?: G): G;
   moves: Moves;
-  /** Checked after every accepted move. A result ends the match. */
+  /** 在每个被接受的动作后检查过，结果结束比赛。 */
   endIf?(G: G, ctx: GameContext): GameResult | undefined;
-  /** What one player may see, such as their own hand. playerId is undefined for a spectator. */
+  /** 一个玩家可能看到的，比如自己的手。 playerId 是 undefined 的旁观者。 */
   playerView?(G: G, ctx: GameContext, playerId: string | undefined): object;
-  /** Seconds a player has for their turn. Defaults to 60. */
+  /** 秒数是玩家的，默认为60。 */
   turnSeconds?: number;
   /**
-   * Runs when the current player's time runs out, with ctx.playerId the player who ran out
-   * of time; endIf then runs as after a move, for example to make them lose. Change G in
-   * place or return a new one. Without it, or when it chooses no one with
-   * ctx.setCurrentPlayer, the turn passes to the next seat.
+   * 当当前玩家的时间耗尽时运行， ctx.playerId 的玩家会耗尽时间； endIf 之后运行，比如让他们输掉。改变 G 的位置或返回一个新的位置。没有它，或者它选择没有 ctx.setCurrentPlayer 的，轮次会通过到下一个座位。
    */
   timeout?(G: G, ctx: MoveContext): G | void;
-  /** Reserved for bots and automated testing; the service does not call it yet. */
+  /** 用于测试和自动测试；服务尚未调用。 */
   legalMoves?(G: G, ctx: GameContext, playerId: string): { move: keyof Moves & string; args?: object }[];
 }
 
-/** Checks the shape of the rules and returns them unchanged, with their types inferred. */
+/** 检查规则的形状，并按其类型返回。 */
 export function defineGame<G extends object, Moves extends Record<string, MoveDefinition<G>>>(
   definition: GameDefinition<G, Moves>,
 ): GameDefinition<G, Moves> {
   return definition;
 }
 
-/** What realtime rules see each tick: the players, and the service's randomness and clock. */
+/** 实时规则见每个勾选：玩家，以及服务随机性和时钟。 */
 export interface RealtimeGameContext {
-  /** Seated players in join order, connected or not. */
+  /** 将玩家按顺序排列，是否连接。 */
   readonly players: readonly string[];
-  /** Seated players with an open connection. */
+  /** 已空置连接的玩家。 */
   readonly connected: readonly string[];
-  /** The room owner; empty in a drop-in room. */
+  /** 房主；空在滴滴房间。 */
   readonly ownerId: string;
   /**
-   * A random number in [0, 1). Use it instead of Math.random: in a lockstep room every
-   * player's browser runs the rules and must draw the same numbers.
+   * 在[0] 1中随机编号，用它代替 Math.random：在一个锁步室中，每个玩家的浏览器运行规则，必须绘制相同的数字。
    */
   random(): number;
   shuffle<T>(items: readonly T[]): T[];
-  /** The tick's time in milliseconds. Use it instead of Date.now, for the same reason. */
+  /** 勾选时间以毫秒计。出于同样的原因，使用它代替 Date.now。 */
   now(): number;
 }
 
-/** One player's action, as tick reads it. */
+/** 一个玩家的动作，正如滴答读到的。 */
 export interface PlayerAction<Action> {
   playerId: string;
   action: Action;
 }
 
 /**
- * Realtime rules: the service calls tick at a fixed rate with each player's latest input,
- * whether or not anyone is pressing anything. A player who stops sending drops out of
- * inputs after five ticks, so keep anything that should persist, such as a snake's
- * heading, in G. Something that happens once, such as firing or jumping, is an action:
- * tick reads each action exactly once.
+ * 实时规则：服务呼叫按固定的速率与每个玩家的最新输入，无论是否有人按下任何内容。
+ * 玩家在5个滴答后停止发送输入退出，所以保留任何应该持续，如蛇头的动作，以G表示。
+ * 一次发生的事情，比如射击或跳跃，是动作：勾选对每个动作都读一次。
  */
 export interface RealtimeGameDefinition<G extends object, Input extends object, Action extends object = never> {
-  /** Seats the rules support. A round starts once at least min players are connected. */
+  /** 设置规则支持位置。回合开始一次，至少分钟的玩家连接到。 */
   players: { min: number; max: number };
-  /** Milliseconds between ticks, 20 to 1000. Defaults to 50. */
+  /** 滴答之间为毫秒，20到1000。默认为50。 */
   tickMs?: number;
   /**
-   * The game when a round starts: the owner starts or restarts the match, or a drop-in
-   * room starts or restarts a round. previous is the finished round's game when there is
-   * one, so a score can carry over.
+   * 回合开始时的游戏：主人公开始或重启比赛，或一个滴入室开始或重启回合。之前是完成回合的比赛，当有回合时，因此得分可以结转。
    */
   setup(ctx: RealtimeGameContext, previous?: G): G;
   /**
-   * Reads one input as the player sent it, such as { dir: "up" }, and returns it in the
-   * shape tick reads. Throw an Error to reject it; its message reaches the player.
+   * 读取玩家发送的输入，如 { dir："up"}，并按已读的形状勾选返回。扔出一个错误以拒绝它；它的消息会到达玩家。
    */
   input(value: Record<string, unknown>, playerId: string): Input;
   /**
-   * Reads one action as the player sent it with sendAction, such as { fire: true }, and
-   * returns it in the shape tick reads. Throw an Error to refuse it; its message reaches
-   * the player. Without it the game takes no actions.
+   * 读取玩家用 sendAction 发送的动作，如 { fire： true }，并返回时读取的形状勾选。丢出一个错误以拒绝它；其消息到达玩家。没有它，游戏就不会有任何动作。
    */
   action?(value: Record<string, unknown>, playerId: string): Action;
   /**
-   * Advances the game by dt seconds. Change G in place or return a new one. actions holds
-   * every action since the last tick, in the order they arrived; the next tick will not
-   * see them again.
+   * 将游戏提前 dt 秒。更改 G 的位置或返回一个新的。动作会按其到达的顺序，保留自上次勾选以来的每个动作；下一勾选将不再看到它们。
    */
   tick(
     G: G,
@@ -150,46 +131,46 @@ export interface RealtimeGameDefinition<G extends object, Input extends object, 
     dt: number,
     actions: readonly PlayerAction<Action>[],
   ): G | void;
-  /** A player takes a seat while a round is running, as in a drop-in room. */
+  /** 玩家在一回合跑步时会坐到一个位置，就像在滴滴的房间。 */
   join?(G: G, ctx: RealtimeGameContext, playerId: string): G | void;
-  /** A player gives up their seat while a round is running: they left a drop-in room or were removed. */
+  /** 玩家在一回合比赛中放弃座位：他们离开了一个空投房间或被移除。 */
   leave?(G: G, ctx: RealtimeGameContext, playerId: string): G | void;
-  /** Checked after every tick. A result ends the round; a drop-in room then starts another. */
+  /** 每次勾选后检查。结果结束回合；进入后再开始另一个房间。 */
   endIf?(G: G, ctx: RealtimeGameContext): GameResult | undefined;
-  /** What one player may see. playerId is undefined for a spectator. */
+  /** 玩家可能看到的 playerId 是 undefined 的旁观者。 */
   playerView?(G: G, ctx: RealtimeGameContext, playerId: string | undefined): object;
 }
 
-/** Checks the shape of realtime rules and returns them unchanged, with their types inferred. */
+/** 检查实时规则的形状，并按其类型返回。 */
 export function defineRealtimeGame<G extends object, Input extends object, Action extends object = never>(
   definition: RealtimeGameDefinition<G, Input, Action>,
 ): RealtimeGameDefinition<G, Input, Action> {
   return definition;
 }
 
-/** Whether rules are realtime rules from defineRealtimeGame. */
+/** 规则是否是来自 defineRealtimeGame 的实时规则。 */
 export function isRealtimeGameDefinition(value: unknown): value is RealtimeGameDefinition<object, object, object> {
   return typeof value === "object" && value !== null && typeof (value as { tick?: unknown }).tick === "function";
 }
 
-/** The input client.sendInput takes for a game: what its rules' input function returns. */
+/** 输入 client.sendInput 用于游戏：其规则的输入函数返回什么。 */
 export type ClientInput<Game> = Game extends { input(value: never, playerId: never): infer Input extends object }
   ? Input
   : Record<string, unknown>;
 
-/** The action client.sendAction takes for a game: what its rules' action function returns. */
+/** client.sendAction 对游戏的动作：其规则的动作函数返回什么。 */
 export type ClientAction<Game> = Game extends { action?(value: never, playerId: never): infer Action extends object }
   ? Action
   : Record<string, unknown>;
 
-// A move is a function or { run }; its third parameter is the move's arguments.
+// 移动是函数或{运行}；其第三个参数是移动的参数。
 type MoveArgs<M> = M extends { run: (G: never, ctx: never, args: infer A) => unknown }
   ? A
   : M extends (G: never, ctx: never, args: infer A) => unknown
     ? A
     : never;
 
-/** client.moves for a game: one function per move, taking that move's arguments. */
+/** client.moves 游戏：每动作一个函数，取该动作的参数。 */
 export type ClientMoves<Game> = Game extends { moves: infer Moves extends object }
   ? {
       [K in keyof Moves & string]: unknown extends MoveArgs<Moves[K]>

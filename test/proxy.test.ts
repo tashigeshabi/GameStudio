@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { applyNetworkProxyEnvironment, networkBypassList, normalizeProxyUrl, proxyUrlsFromEnvironment, resolveNetworkProxy } from "../src/daemon/proxy.js";
-import { DEFAULT_NETWORK_SETTINGS } from "../src/shared/network-settings.js";
+import { applyNetworkProxyEnvironment, networkBypassList, normalizeProxyUrl, proxyUrlsFromEnvironment, resolveNetworkProxy } from "../src/daemon/services/proxy.js";
+import { DEFAULT_NETWORK_SETTINGS } from "../src/shared/types/network-settings.js";
 
 const automaticSettings = { ...DEFAULT_NETWORK_SETTINGS, mode: "auto" as const };
 

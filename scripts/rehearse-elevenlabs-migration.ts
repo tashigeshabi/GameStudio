@@ -1,17 +1,17 @@
-// Exercises settings migration on a disposable copy, never on the supplied data.
+// 练习在一次性副本上进行迁移，从提供的数据上不进行。
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 import { rehearseSettingsMigration } from "./rehearse-media-settings.js";
 import { inspectElevenLabsMigration } from "./inspect-elevenlabs-migration.js";
-import { snapshot, same } from "../src/daemon/elevenlabs-settings-snapshot.js";
+import { snapshot, same } from "../src/daemon/providers/elevenlabs/elevenlabs-settings-snapshot.js";
 import {
   prepareSettingsTransaction,
   resumeSettingsTransaction,
   rollbackSettingsTransaction,
   forgetSettingsTransaction,
-} from "../src/daemon/elevenlabs-settings-transaction.js";
-import { proposeElevenLabsSettings } from "../src/daemon/elevenlabs-migration-settings.js";
+} from "../src/daemon/providers/elevenlabs/elevenlabs-settings-transaction.js";
+import { proposeElevenLabsSettings } from "../src/daemon/providers/elevenlabs/elevenlabs-migration-settings.js";
 
 export function rehearseElevenLabsMigration(dataDirectory: string) {
   return rehearseSettingsMigration(dataDirectory, {

@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { activePluginMentions, formatPluginInvocation, formatSkillInvocation, insertMention, matchingMentions, mentionQuery, parseSkillInvocation, skillDisplayName, slashCommandQuery, toPluginMention } from "../src/renderer/composer-mentions.js";
-import type { ConversationCapabilities } from "../src/shared/contracts.js";
-import { parsePluginMentions, serializePluginMentions } from "../src/shared/plugins.js";
-import { skillMentionRanges } from "../src/shared/skill-mentions.js";
+import { activePluginMentions, formatPluginInvocation, formatSkillInvocation, insertMention, matchingMentions, mentionQuery, parseSkillInvocation, skillDisplayName, slashCommandQuery, toPluginMention } from "../src/renderer/features/chat/composer-mentions.js";
+import type { ConversationCapabilities } from "../src/shared/contracts/contracts.js";
+import { parsePluginMentions, serializePluginMentions } from "../src/shared/plugins/plugins.js";
+import { skillMentionRanges } from "../src/shared/agent/skill-mentions.js";
 
 const capabilities: ConversationCapabilities = {
   plugins: [{ id: "plugin-1", name: "image-generation", displayName: "Image Generation", description: "Create images", marketplaceId: "ohmygame", marketplaceDisplayName: "OhMyGame" }],
@@ -13,7 +13,7 @@ describe("composer mentions", () => {
   it("finds a mention at the cursor without matching email-like text", () => {
     expect(mentionQuery("Use @image", 10)).toEqual({ start: 4, end: 10, trigger: "@", query: "image" });
     expect(mentionQuery("mail@example", 12)).toBeUndefined();
-    // Any number of Skills can be named anywhere; "/" opens the commands only at the start.
+    // 任意的Swill数都可以在任何地方命名；"/"只在开头打开命令。
     expect(mentionQuery("Use $review", 11)).toEqual({ start: 4, end: 11, trigger: "$", query: "review" });
     expect(mentionQuery("/review", 7)).toEqual({ start: 0, end: 7, trigger: "/", query: "review" });
     expect(mentionQuery("Use /review", 11)).toBeUndefined();
@@ -61,14 +61,14 @@ describe("composer mentions", () => {
     const third = insert(second.value, plugins[2]!);
     expect(third.value).toBe("@像素画 (alice) @像素画 (bob/pixel) @像素画 (bob/sprites) ");
     expect(insert("", plugins[3]!).value).toBe("@地图 ");
-    // A label that is another plugin's display name falls back to the ID.
+    // 一个标签是另一个插件的显示名称，它会回到 ID。
     expect(toPluginMention(plugins[0]!, [...plugins, plugin("dave/pixel", "像素画 (alice)")]).displayName).toBe("像素画 (alice/pixel)");
 
     const mentions = [first.plugin!, second.plugin!, third.plugin!];
     const wire = serializePluginMentions(third.value.trim(), mentions);
     expect(wire).toBe("[@像素画 (alice)](plugin://pixel@alice) [@像素画 (bob/pixel)](plugin://pixel@bob) [@像素画 (bob/sprites)](plugin://sprites@bob)");
     expect(parsePluginMentions(wire)).toEqual({ text: third.value.trim(), mentions });
-    // The picker finds plugins by ID too.
+    // 采摘者也找到 ID 的插件。
     expect(matchingMentions({ plugins, skills: [] }, mentionQuery("@bob/", 5)!)).toHaveLength(2);
   });
 
@@ -107,7 +107,7 @@ describe("composer mentions", () => {
       { start: 13, end: 25, name: "game-design" },
       { start: 31, end: 38, name: "review" },
     ]);
-    // Unknown names, prices and text joined to a word stay text.
+    // 未知名称、价格和文本加入到一个字句保留文本中。
     expect(skillMentionRanges("costs $5, a$review, $reviews", ["review"])).toEqual([]);
     expect(skillMentionRanges("use $v1.2 now", ["v1.2"])).toEqual([{ start: 4, end: 9, name: "v1.2" }]);
   });

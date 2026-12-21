@@ -2,7 +2,7 @@ import { mkdtemp, readdir, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { saveServiceDownload, serviceDownloadPath } from "../src/desktop/service-download.js";
+import { saveServiceDownload, serviceDownloadPath } from "../src/desktop/services/service-download.js";
 
 const runtime = { url: "http://127.0.0.1:43110", token: "secret" };
 let folder: string;
@@ -14,7 +14,7 @@ afterEach(async () => {
   await rm(folder, { recursive: true, force: true });
 });
 
-/** A response whose body arrives in chunks, failing after them if asked. */
+/** 如果被问到尸体会成块地运来无法处理。 */
 function chunked(chunks: string[], fail?: Error): Response {
   const body = new ReadableStream<Uint8Array>({
     start(controller) {

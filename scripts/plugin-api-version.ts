@@ -1,15 +1,13 @@
-// Checks the plugin API version against the last app release: the minor rises
-// at most once per release, so every addition until the next release shares
-// one version (docs/plugins.md#api-versions), and docs/plugins.md has its row.
+// 对照上一个应用发布检查插件 API 版本：小版本最多每发布一次，因此，在下个发布之前，每个添加都共享一个版本（docs/plugins.md #api-versions）， docs/plugins.md 有其行。
 //
-// bun run plugin-api:check [--base <git ref>], the base defaulting to the
-// newest v* tag reachable from HEAD. CI fetches the newest release tag first.
+// bun run plugin-api:check [--base <git ref>] 默认使用从 HEAD 可达的最新 v* 标签。
+// CI 会先拉取最新的发布标签。
 import { execFileSync } from "node:child_process";
 import { readFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
-import { PLUGIN_HOST_API_VERSION } from "../src/shared/plugin-manifest.js";
+import { PLUGIN_HOST_API_VERSION } from "../src/shared/plugins/plugin-manifest.js";
 
-const MANIFEST = "src/shared/plugin-manifest.ts";
+const MANIFEST = "src/shared/plugins/plugin-manifest.ts";
 const VERSION = /PLUGIN_HOST_API_VERSION\s*=\s*"(\d+)\.(\d+)\.(\d+)"/;
 
 const parse = (version: string) => {
@@ -18,7 +16,7 @@ const parse = (version: string) => {
   return match.slice(1).map(Number) as [number, number, number];
 };
 
-/** What's wrong with `current` when `released` is the last release's API, or nothing. */
+/** `released` 是最后发行的 API，或无， `current` 有什么问题。 */
 export function apiVersionProblems(released: string, current: string, docs: string): string[] {
   const [major, minor] = parse(released), [nowMajor, nowMinor, nowPatch] = parse(current);
   const next = `${major}.${minor + 1}.0`;
@@ -36,7 +34,7 @@ export function apiVersionProblems(released: string, current: string, docs: stri
   return problems;
 }
 
-/** The plugin API version at a git ref. */
+/** 插件 API 版本在 git ref 中。 */
 export function apiVersionAt(ref: string): string {
   const text = execFileSync("git", ["show", `${ref}:${MANIFEST}`], { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] });
   const match = VERSION.exec(text);

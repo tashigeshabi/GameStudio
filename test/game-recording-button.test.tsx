@@ -2,13 +2,13 @@
 import { act } from "react";
 import { createRoot } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { GameRecordingBridge, GameRecordingState } from "../src/shared/game-recording.js";
+import type { GameRecordingBridge, GameRecordingState } from "../src/shared/contracts/game-recording.js";
 
 const toast = vi.hoisted(() => vi.fn());
 vi.mock("../src/renderer/ui/index.js", async (original) => ({ ...await original<typeof import("../src/renderer/ui/index.js")>(), useToast: () => toast }));
-import { GameRecordStatus, GameRecordingNotices, recordMenuItem, useGameRecording } from "../src/renderer/game-recording.js";
+import { GameRecordStatus, GameRecordingNotices, recordMenuItem, useGameRecording } from "../src/renderer/features/preview/game-recording.js";
 
-/** What the game's toolbar shows: the ··· menu's item that starts a recording, and the one under way. */
+/** 游戏工具栏显示的内容：开始录制的QQ菜单项目，以及正在进行中的项目。 */
 function GameRecordButton({ projectId, gameRunning }: { projectId: string; gameRunning: boolean }) {
   const recording = useGameRecording(projectId);
   const item = recordMenuItem(recording, gameRunning);

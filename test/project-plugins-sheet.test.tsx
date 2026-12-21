@@ -3,8 +3,8 @@ import path from "node:path";
 import { act } from "react";
 import { createRoot } from "react-dom/client";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import type { ProjectPluginChange, ProjectPluginsView } from "../src/shared/plugins.js";
-import type { InstalledSkill, SkillsView } from "../src/shared/skills.js";
+import type { ProjectPluginChange, ProjectPluginsView } from "../src/shared/plugins/plugins.js";
+import type { InstalledSkill, SkillsView } from "../src/shared/agent/skills.js";
 
 let view: ProjectPluginsView;
 let changes: ProjectPluginChange[];
@@ -32,14 +32,14 @@ const api = {
     changes = changes.map((change) => change.id === id ? { ...change, undone: true } : change);
   }),
 };
-// The Skills tab is hidden in the app for now; these tests cover it as it is when shown.
-vi.doMock(path.resolve("src/renderer/skills-entry.ts"), () => ({ SKILLS_ENTRY_VISIBLE: true }));
-vi.doMock(path.resolve("src/renderer/api.ts"), async () => ({
-  ...(await vi.importActual(path.resolve("src/renderer/api.ts"))),
+// 技能标签目前隐藏在应用中；这些测试将按显示时覆盖它。
+vi.doMock(path.resolve("src/renderer/pages/skills/skills-entry.ts"), () => ({ SKILLS_ENTRY_VISIBLE: true }));
+vi.doMock(path.resolve("src/renderer/api/api.ts"), async () => ({
+  ...(await vi.importActual(path.resolve("src/renderer/api/api.ts"))),
   ...api,
 }));
-const { ProjectPluginsSheet } = await import("../src/renderer/project-plugins-sheet.js");
-const { PluginChanges } = await import("../src/renderer/project-plugin-contributions.js");
+const { ProjectPluginsSheet } = await import("../src/renderer/features/project/project-plugins-sheet.js");
+const { PluginChanges } = await import("../src/renderer/features/project/project-plugin-contributions.js");
 
 let host: HTMLDivElement;
 let root: ReturnType<typeof createRoot>;
@@ -73,7 +73,7 @@ it("switches each plugin here, locks the type's plugin, and turns one on without
   const onChanged = vi.fn();
   await act(async () => root.render(<ProjectPluginsSheet projectId="p1" open busy={false} onClose={() => {}} onChanged={onChanged} />));
   expect(toggle("Godot").disabled).toBe(true);
-  // One on in every project is on here, says so, and can be turned off here.
+  // 每个项目都有一个，说，可以关闭这里。
   expect(toggle("Game Studio").getAttribute("aria-checked")).toBe("true");
   expect(toggle("Game Studio").disabled).toBe(false);
   expect(document.querySelector(".project-plugin:nth-child(3)")?.textContent).toContain("Every project");
@@ -81,7 +81,7 @@ it("switches each plugin here, locks the type's plugin, and turns one on without
   expect(api.setProjectPlugin).toHaveBeenLastCalledWith("p1", "ohmygame/game-studio", false);
   expect(toggle("Game Studio").getAttribute("aria-checked")).toBe("false");
 
-  // Turning it on is allowing it; its review said what it asks for when it was added.
+  // 启动它就是允许它；审查时，它说明了它加入时所要求的内容。
   await act(async () => toggle("Tiles").click());
   expect(document.querySelector(".ui-dialog")).toBeNull();
   expect(api.setProjectPlugin).toHaveBeenLastCalledWith("p1", "acme/tiles", true);
@@ -89,7 +89,7 @@ it("switches each plugin here, locks the type's plugin, and turns one on without
 
   await act(async () => toggle("Tiles").click());
   expect(api.setProjectPlugin).toHaveBeenLastCalledWith("p1", "acme/tiles", false);
-  // Each change tells the chat to read its skills and commands again.
+  // 每一次更改都告诉聊天者再次阅读其技能和命令。
   expect(onChanged).toHaveBeenCalledTimes(3);
 });
 
@@ -151,7 +151,7 @@ it("copies a plugin on here into the project, then replaces or deletes the copy"
     await act(async () => document.querySelector<HTMLButtonElement>(`button[aria-label="Actions for ${name}"]`)!.click());
     return [...document.querySelectorAll<HTMLElement>('[role="menuitem"]')];
   };
-  // Only a plugin on here can be copied; Tiles is off.
+  // 只有此处的插件可以复制；蒂尔斯关闭。
   expect(document.querySelector('button[aria-label="Actions for Tiles"]')).toBeNull();
   const copy = await menu("Game Studio");
   expect(copy.map((item) => item.querySelector(".ui-menu-label")?.firstChild?.textContent)).toEqual(["Copy to project"]);
@@ -200,7 +200,7 @@ it("lists what plugins changed outside a turn, behind the Plugins sheet's Change
   expect(document.body.textContent).toContain("Upload build");
   expect(document.body.textContent).toContain("2 files");
   const undo = () => [...document.querySelectorAll("button")].filter((button) => button.textContent === "Undo");
-  // The change already taken back has no Undo.
+  // 已经收回的更改没有撤消。
   expect(undo()).toHaveLength(1);
   await act(async () => undo()[0]!.click());
   expect(api.undoProjectPluginChange).toHaveBeenCalledWith("p1", "c2");
@@ -216,9 +216,9 @@ it("says when a plugin change isn't recorded yet, and when it was recorded late"
   await act(async () => root.render(<PluginChanges projectId="p1" busy={false} />));
   expect(document.body.textContent).toContain("not recorded yet");
   expect(document.body.textContent).toContain("Recorded late");
-  // Each says what to do about it, so it wraps rather than being cut off.
+  // 每说其事，故包之，而非断绝。
   expect(document.querySelectorAll("small.project-plugin-note")).toHaveLength(2);
-  // The unrecorded one has no file count and no Undo; the late one has both.
+  // 未录者无文件数，无复文；后者有两者。
   expect(document.body.textContent).not.toContain("0 files");
   expect([...document.querySelectorAll("button")].filter((button) => button.textContent === "Undo")).toHaveLength(1);
 });
@@ -230,13 +230,13 @@ it("switches Skills for every project here, beside the project's own and those i
     section.querySelector("h3")!.firstChild!.textContent,
     ...[...section.querySelectorAll(".project-plugin-text strong")].map((name) => name.textContent),
   ]);
-  // Only plugins running here bring Skills: Tiles is off.
+  // 只有在此运行的插件会带出技能：梯队关闭。
   expect(groups).toEqual([
     ["This project", "Pixel 16"],
     ["All projects", "Hit Feel", "Pixel 16", "Level Pacing"],
     ["From plugins", "Godot", "Game Studio"],
   ]);
-  // The project's own Pixel 16 wins over the one for every project.
+  // 这个项目自己的像素16胜过每个项目的1分。
   expect(toggle("Pixel 16").disabled).toBe(true);
   expect(toggle("Level Pacing").getAttribute("aria-checked")).toBe("false");
   expect(document.querySelector(".project-skills-count")?.textContent).toBe("5 Skills on here");

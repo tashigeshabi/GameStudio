@@ -2,9 +2,9 @@
 import { act, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { MarketPlugin, PluginMarketListing, PluginMarketSettings, StorePlugin } from "../src/shared/plugins.js";
-import { PluginsSettings } from "../src/renderer/plugins.js";
-import type { PluginsTab } from "../src/renderer/routes.js";
+import type { MarketPlugin, PluginMarketListing, PluginMarketSettings, StorePlugin } from "../src/shared/plugins/plugins.js";
+import { PluginsSettings } from "../src/renderer/pages/plugins/plugins.js";
+import type { PluginsTab } from "../src/renderer/app/routes.js";
 
 function storePlugin(name: string, displayName: string, overrides: Partial<StorePlugin> = {}): StorePlugin {
   return {
@@ -33,7 +33,7 @@ let container: HTMLDivElement, root: ReturnType<typeof createRoot>;
 let store: StorePlugin[];
 let market: PluginMarketListing;
 let marketSettings: PluginMarketSettings;
-/** What the plugin the install route adds asks for, as a test sets it. */
+/** 安装路由添加的插件作为测试设置要求。 */
 let freshSettings: StorePlugin["settings"];
 beforeEach(() => {
   freshSettings = [];
@@ -102,7 +102,7 @@ afterEach(async () => {
   vi.unstubAllGlobals();
 });
 
-/** The page as the app routes it: opening a plugin or a tab changes what it's given. */
+/** 页面作为应用路径：打开插件或标签会改变它给出的内容。 */
 function Routed({ pluginId, tab, section }: { pluginId?: string; tab?: PluginsTab; section?: "create-art" }) {
   const [route, setRoute] = useState<{ pluginId?: string; tab?: PluginsTab }>({ pluginId, tab });
   return <PluginsSettings {...(route.pluginId ? { pluginId: route.pluginId } : {})} {...(route.tab ? { tab: route.tab } : {})} {...(section ? { section } : {})}
@@ -110,7 +110,7 @@ function Routed({ pluginId, tab, section }: { pluginId?: string; tab?: PluginsTa
     onTabChange={(next) => setRoute({ tab: next })} onTryPlugin={async () => {}} />;
 }
 
-/** The page on a tab, Installed unless said; Discover is the page's own first. */
+/** 标签上的页面，除非说已安装；发现是页面本身的第一。 */
 async function renderCatalog(pluginId?: string, tab: "installed" | "discover" = "installed") {
   await act(async () =>
     root.render(
@@ -155,13 +155,13 @@ async function search(value: string, label = "Search plugins") {
 describe("plugin catalog browsing", () => {
   it("lists every installed plugin once, including those a project turns on, and the person's own in Mine too", async () => {
     await renderCatalog();
-    // In Discover's groups, each by name; what the person made is in Mine as well.
+    // 在发现者团体中，每个团体都有名字；人物制作的作品也出现在Mine中。
     const own = ["Alpha", "Zebra"];
     expect([...cards()].sort()).toEqual(store.map((plugin) => plugin.displayName).sort());
     expect([...container.querySelectorAll(".installed-plugin-group h2")].map((item) => item.textContent)).toEqual([
       "Engines & platforms", "Creation", "Testing & publishing", "Workflow & integrations", "Other",
     ].filter((title) => container.querySelector(`section[aria-label="${title}"]`)));
-    // An engine's agent and services are part of it.
+    // 发动机的智能体和服务是其中的一部分。
     const engines = container.querySelector('.installed-plugin-inventory:not([hidden]) section[aria-label="Engines & platforms"]')!;
     expect([...engines.querySelectorAll(".installed-plugin-name")].map((name) => name.textContent)).toEqual(["Cocos Creator", "Unity", "Unreal Engine"]);
     const unreal = [...container.querySelectorAll(".installed-plugin-row")].find((item) => item.textContent?.includes("Unreal Engine"))!;
@@ -201,12 +201,12 @@ describe("plugin catalog browsing", () => {
     expect(cards()).toEqual(["Douyin Mini Games", "WeChat Mini Games"]);
     await search("a");
     expect(cards()).toContain("Blender");
-    // Keywords and what a plugin adds by name are searched too.
+    // 关键词和插件添加的名称也被搜索。
     await search("sculpt");
     expect(cards()).toEqual(["Blender"]);
     await search("unreal agent");
     expect(cards()).toEqual(["Unreal Engine"]);
-    // Each tab searches its own list.
+    // 每个标签搜索自己的列表。
     await search("publish-wechat");
     expect(cards()).toEqual(["Alpha"]);
     await click("Mine");
@@ -232,7 +232,7 @@ describe("plugin catalog browsing", () => {
       ...document.querySelectorAll<HTMLButtonElement>('[role="menuitem"]'),
     ];
     expect(items.map((item) => item.textContent)).toEqual(["Create with AI", "From GitHub or this computer", "Add MCP service"]);
-    // The market is a tab, so the menu doesn't offer it again.
+    // 市场是分帐，所以菜单不再提供。
     expect(items.map((item) => item.textContent)).not.toContain("Browse plugins");
     expect(document.activeElement).toBe(items[0]);
     await act(async () =>
@@ -277,33 +277,33 @@ describe("plugin catalog browsing", () => {
       const opened: Array<string | undefined> = [];
       await act(async () => root.render(<PluginsSettings onPluginChange={(id) => opened.push(id)} onTryPlugin={async () => {}} />));
       expect(container.querySelector('[role="tab"][aria-selected="true"]')?.textContent).toBe("Discover");
-      // Featured waits for the market's picks: the index marking one neither shows the section nor moves it up.
+      // 特色等待市场采摘：指数标记一个既不显示一节，也不移动上。
       expect(container.querySelector('section[aria-label="Featured"]')).toBeNull();
       expect([...container.querySelectorAll(".plugins-rail-item")].map((item) => item.textContent)).not.toContain("Featured");
-      // A plugin no section takes is in Other, by name.
+      // 区域不取的插件在其它区域，名称。
       expect(cards(section("Other"))).toEqual(["Market avatar", "Market official", "Market owned", "Market picked", "Market popular"]);
       await click("Other");
       expect(container.querySelector('.plugins-rail-item[aria-current="true"] .plugins-rail-label')?.textContent).toBe("Other");
       expect(cards(section("Other"))).toEqual(["Market avatar", "Market official", "Market owned", "Market picked", "Market popular"]);
       const card = (name: string) => [...section("Other").querySelectorAll(".plugin-card")].find((item) => item.textContent?.includes(name))!;
-      // A card is one button: it is added from its page.
+      // 一张卡是一键：从它的页面中添加。
       expect(card("Market popular").querySelectorAll("button")).toHaveLength(1);
       expect(card("Market owned").querySelector(".ui-badge")?.textContent).toBe("Installed");
-      // A community plugin says whose it is; OhMyGame's say nothing more.
+      // 一个社区插件说它是谁的； OhMyGame 的说无所謂。
       expect(card("Market popular").querySelector(".plugin-card-fact")?.textContent).toBe("Community · @acme");
       expect(card("Market official").querySelector(".plugin-card-fact")).toBeNull();
-      // Installed is a card's one mark: Official, Beta and a verified source are on the plugin's page.
+      // 安装是卡片的一个标记：官方，Beta和经核实的来源都在插件的页面上。
       expect(card("Market official").querySelector('[aria-label="Official"]')).toBeNull();
       expect(card("Market popular").querySelector('[aria-label="Source verified"]')).toBeNull();
-      // Without an icon, a card shows the plugin's first letter, in the same colour each time.
+      // 没有图标，卡片会显示插件的第一个字母，每次使用相同的颜色。
       const letter = card("Market popular").querySelector<HTMLElement>(".plugin-monogram")!;
       expect(letter.textContent).toBe("M");
       expect(letter.style.getPropertyValue("--monogram-hue")).toMatch(/^var\(--hue-[a-z]+\)$/);
-      // With one, its own icon, read from the package file mirror; a publisher's avatar is only on its page.
+      // 有了它自己的图标，从包文件镜中读取；出版商的化身只在其页面上。
       await vi.waitFor(() => expect(card("Market avatar").querySelector(".plugin-tile img")).toBeTruthy());
       expect(card("Market official").querySelector(".plugin-tile img")).toBeNull();
       expect(card("Market official").querySelector(".plugin-monogram")?.textContent).toBe("M");
-      // A card opens the plugin's page, installed or not.
+      // 一张卡打开插件的页面，安装与否。
       await act(async () => card("Market popular").querySelector<HTMLButtonElement>(".plugin-card-link")!.click());
       await act(async () => card("Market owned").querySelector<HTMLButtonElement>(".plugin-card-link")!.click());
       expect(opened).toEqual(["acme/popular", "acme/owned"]);
@@ -322,7 +322,7 @@ describe("plugin catalog browsing", () => {
       expect(document.querySelector(".plugin-head h1")?.textContent).toContain("Market official");
       expect(document.querySelector('.plugin-head [aria-label="Official"]')).toBeTruthy();
       expect(document.querySelector(".plugin-head")?.textContent).toContain("Beta");
-      // It opens over the cards, which stay.
+      // 它打开了牌，它留下。
       expect(container.querySelector(".plugins-grid")).not.toBeNull();
       await click("Close");
       expect(cards()).toEqual(["Market official", "Market popular"]);
@@ -339,7 +339,7 @@ describe("plugin catalog browsing", () => {
       expect(open()?.getAttribute("aria-label")).toBe("Market voices");
       expect(open()?.querySelector(".plugin-head h1")?.textContent).toBe("Market voices");
       expect(cards()).toEqual(["Market other", "Market voices"]);
-      // The last card has nothing after it; ← steps to the one before.
+      // 最后一张牌后面什么都没有；QQ步到前面的一张。
       expect(open()!.querySelector<HTMLButtonElement>('[aria-label="Next"]')!.disabled).toBe(true);
       const press = (key: string) => act(async () => open()!.querySelector(".discover-dialog-body")!.dispatchEvent(new KeyboardEvent("keydown", { key, bubbles: true })));
       await press("ArrowLeft");
@@ -357,7 +357,7 @@ describe("plugin catalog browsing", () => {
       await act(async () => root.render(<Routed tab="discover" section="create-art" />));
       expect(current()).toBe("Art");
       expect(cards()).toEqual(["Market pixels"]);
-      // Kept across tabs, and beside a plugin opened from it.
+      // 横跨标签，并附带打开的插件。
       await click("Installed");
       await click("Discover");
       expect(cards()).toEqual(["Market pixels"]);
@@ -368,7 +368,7 @@ describe("plugin catalog browsing", () => {
       expect(current()).toBe("Art");
       await click("All");
       expect(cards()).toEqual(["Market pixels", "Market voices"]);
-      // All closes the group; picking it opens it again.
+      // 全部关闭组；选择它再次打开它。
       expect(container.querySelector('.plugins-rail [role="group"]')).toBeNull();
       await click("Creation");
       await click("Audio");
@@ -387,7 +387,7 @@ describe("plugin catalog browsing", () => {
       await vi.waitFor(() => expect(document.querySelector(".ui-dialog-title")?.textContent).toBe("Add Fresh?"));
       await act(async () => document.querySelector<HTMLFormElement>("#plugin-add-form")!.requestSubmit());
       await vi.waitFor(() => expect(document.querySelector(".plugin-head h1")?.textContent).toContain("Fresh"));
-      // Still over the cards, now the installed plugin's page.
+      // 仍然在牌面上，现在安装的插件的页面。
       expect(document.querySelector('.discover-dialog [role="tab"][aria-selected="true"]')?.textContent).toBe("Settings");
     });
 
@@ -409,7 +409,7 @@ describe("plugin catalog browsing", () => {
       await click("Close");
       await act(async () => [...container.querySelectorAll<HTMLButtonElement>(".plugin-card-link")].find((item) => item.textContent?.includes("Market flow"))!.click());
       expect([...document.querySelectorAll(".plugin-keyword")].map((item) => item.textContent)).toEqual(["aggregator", "LLM"]);
-      // A keyword on the page searches for it.
+      // 页面搜索中的关键词。
       await act(async () => document.querySelector<HTMLButtonElement>(".plugin-keyword")!.click());
       expect(document.querySelector(".plugin-head")).toBeNull();
       expect(container.querySelector<HTMLInputElement>('[aria-label="Search plugins"]')?.value).toBe("aggregator");
@@ -423,14 +423,14 @@ describe("plugin catalog browsing", () => {
         listed("studio", { ...provider, categories: ["gateway", "provider"], providerKinds: ["language", "image", "video"] }),
         listed("canvas", { ...provider, categories: ["provider"], providerKinds: ["image", "video"] }),
         listed("voices", { ...provider, categories: ["provider"], providerKinds: ["audio"], description: "Speech for characters" }),
-        // Its own models and a Skill for using them: a model service and an art tool.
+        // 其自己的模型和一种使用它们的技能：一种模型服务和一种艺术工具。
         listed("sprites", { adds: { providers: 1, skills: 1 }, categories: ["art"], providerKinds: ["image"] }),
         listed("coder", { adds: { agents: 1, providers: 1 }, categories: ["agent", "provider"], providerKinds: ["language"] }),
         listed("pixels", { categories: ["art"] }),
-        // An engine's tools and Skills are part of it, whatever else it says it is.
+        // 引擎的工具和技能是它的一部分，不管它说什么。
         listed("engine", { adds: { projectTypes: 1, tools: 3, skills: 1 }, categories: ["engine", "publishing"] }),
         listed("look", { adds: { themes: 1 }, categories: ["theme"] }),
-        // A model service whose kinds the market doesn't say is in Other, not lost.
+        // 一个市场不说的那种模式服务是在其他的，而不是丢失的。
         listed("bare", { adds: { providers: 1 }, categories: ["provider"] }),
       ] };
       await renderCatalog(undefined, "discover");
@@ -438,35 +438,35 @@ describe("plugin catalog browsing", () => {
       const listedIn = async (label: string, heading = label) => { await click(label); return cards(section(heading)); };
       const nav = container.querySelector(".plugins-rail")!;
       const rail = () => [...nav.querySelectorAll("button")].map((item) => item.getAttribute("data-nested") ? `- ${item.textContent}` : item.textContent);
-      // The side list has the groups the market has something in; one with more than one section opens to them.
+      // 副列表有市场有东西的组；一个有多个部分的组向它们开放。
       expect(rail()).toEqual(["All10", "Engines & platforms1", "Agents1", "AI models6", "Creation2", "Other2"]);
       expect(await listedIn("Engines & platforms")).toEqual(["Market engine"]);
       expect(await listedIn("Agents")).toEqual(["Market coder"]);
       await click("AI models");
       expect(rail()).toEqual(["All10", "Engines & platforms1", "Agents1", "AI models6",
         "- Gateways1", "- Language3", "- Image3", "- Video2", "- Audio1", "Creation2", "Other2"]);
-      // A group lists each plugin once, in the first section it's in, so a gateway only under Gateways.
+      // 一组列出每个插件一次，在第一节中，所以只有Gateways下方的网关。
       expect([...container.querySelectorAll(".plugins-section h2")].map((item) => item.textContent)).toEqual(["Gateways", "Language", "Image", "Audio"]);
       expect(cards(section("AI models · Language"))).toEqual(["Market chat", "Market coder"]);
       expect(cards(section("AI models · Image"))).toEqual(["Market canvas", "Market sprites"]);
-      // A kind's own section has the services that make their own models, then the gateways.
+      // 一种类型的自己的部分拥有制作自己的模型，然后是网关的服务。
       expect(await listedIn("Language", "AI models · Language")).toEqual(["Market chat", "Market coder", "Market studio"]);
       expect(await listedIn("Image", "AI models · Image")).toEqual(["Market canvas", "Market sprites", "Market studio"]);
       expect(await listedIn("Audio", "AI models · Audio")).toEqual(["Market voices"]);
-      // Picking another group closes it.
+      // 选另一组人就关了。
       await click("Agents");
       expect(rail()).toEqual(["All10", "Engines & platforms1", "Agents1", "AI models6", "Creation2", "Other2"]);
-      // A group with one section is shown as itself.
+      // 带一节的组本身显示。
       expect(await listedIn("Creation")).toEqual(["Market pixels", "Market sprites"]);
       expect(await listedIn("Other", "Other · Appearance")).toEqual(["Market look"]);
       expect(cards(section("Other · Uncategorized"))).toEqual(["Market bare"]);
       await click("All");
       expect([...container.querySelectorAll(".plugins-section")].map((item) => item.getAttribute("aria-label"))).toEqual(["Engines & platforms", "Agents", "AI models", "Creation", "Other"]);
-      // A gateway says so, with what it makes; a service that makes one kind needs neither.
+      // 一个网关说，它能做什么；一个服务，使一种服务也不需要。
       expect(card("Market studio").querySelector(".plugin-card-fact")?.textContent).toBe("Community · @acme · Gateway · Language · Image · Video");
       expect(card("Market canvas").querySelector(".plugin-card-fact")?.textContent).toBe("Community · @acme · Image · Video");
       expect(card("Market voices").querySelector(".plugin-card-fact")?.textContent).toBe("Community · @acme");
-      // A search greys the groups it left empty. A section's name finds what's in it, even when no plugin says that word.
+      // 搜索会使其空出的组灰化。即使没有插件说出这个词，区域的名称也会找到其中的所在。
       await search("配音");
       expect(cards()).toEqual(["Market voices"]);
       expect([...nav.querySelectorAll(".plugins-rail-item:disabled .plugins-rail-label")].map((item) => item.textContent)).toContain("Creation");
@@ -484,7 +484,7 @@ describe("plugin catalog browsing", () => {
       expect(side.textContent).toContain("Art");
       expect(side.textContent).toContain("Web Game");
       expect(side.textContent).toContain("First published");
-      // Its version, size and when it was updated are there too, as an installed one's page has them.
+      // 其版本，大小和更新时也存在，因为一个安装的页面有它们。
       expect(side.textContent).toContain("Versionv1.0.0");
       expect(side.textContent).toContain("Size1.5 MB");
       expect(side.textContent).toContain("Updated");
@@ -493,7 +493,7 @@ describe("plugin catalog browsing", () => {
       expect(document.body.textContent).toContain("Run its own code on this computer");
       expect(document.querySelector(".plugin-store-adds")?.textContent).toContain("Panel1");
       await click("Get");
-      // One dialog to add it, over the plugin's.
+      // 插件上加一个对话框。
       const dialogs = [...document.querySelectorAll('[role="dialog"]')];
       expect(dialogs).toHaveLength(2);
       expect(dialogs[1]!.querySelector(".ui-dialog-title")?.textContent).toMatch(/^Add /);
@@ -502,17 +502,17 @@ describe("plugin catalog browsing", () => {
     it("shows a few of each section in All, and all of one when it's picked", async () => {
       market = { status: "ready", blocked: [], plugins: Array.from({ length: 15 }, (_, index) => listed(`p${String(index).padStart(2, "0")}`, { categories: ["art"] })) };
       await act(async () => root.render(<Routed tab="discover" />));
-      // Up to eight, two rows of four on a wide page; a narrower grid shows the first six (plugins.css).
+      // 最多8，宽页上两行4；较窄的网格显示前6( plugins.css )。
       expect(cards(section("Creation"))).toHaveLength(8);
       expect(section("Creation").querySelector(".plugins-grid.is-preview")).not.toBeNull();
       await click("All 15");
       expect(cards(section("Creation"))).toHaveLength(15);
       expect(container.textContent).not.toContain("All 15");
-      // Opened, a plugin and closed again, the section is still picked, so the list comes back as it was.
+      // 打开，插件又关闭，部分仍被选中，所以列表如原样回。
       await act(async () => [...container.querySelectorAll<HTMLButtonElement>(".plugin-card-link")].at(-1)!.click());
       await click("Close");
       expect(cards(section("Creation"))).toHaveLength(15);
-      // A search shows all it finds.
+      // 搜索显示它找到的所有东西。
       await search("market p1");
       expect(cards()).toHaveLength(5);
       expect(container.querySelector(".plugins-grid.is-preview")).toBeNull();
@@ -542,10 +542,10 @@ describe("plugin catalog browsing", () => {
     });
 
     it("offers a newer version only for a plugin added from the market", async () => {
-      // A GitHub branch updates from GitHub instead; a release from another repository isn't the listed plugin.
+      // GitHub 的 GitHub 分支更新；其它寄存器的发布不是列出的插件。
       const branch = { ...fromMarket("branch"), origin: { type: "github", repository: "acme/branch", commit: "c".repeat(40) } } satisfies StorePlugin;
       const elsewhere = { ...fromMarket("elsewhere"), origin: { type: "github", repository: "evil/elsewhere", commit: "c".repeat(40), release: "v1.0.0" } } satisfies StorePlugin;
-      // npm no longer updates a third party's plugin.
+      // npm 不再更新第三方插件。
       const npm = { ...fromMarket("npm"), origin: { type: "npm", package: "@acme/npm", version: "1.0.0", registry: "npmjs" } } satisfies StorePlugin;
       store.push(fromMarket("owned"), personal("local", "Installed local", { id: "acme/local" }), branch, elsewhere, npm);
       market = { status: "ready", blocked: [], plugins: ["owned", "local", "branch", "elsewhere", "npm"].map((name) => listed(name, { version: "1.2.0" })) };
@@ -571,7 +571,7 @@ describe("plugin catalog browsing", () => {
       expect(card.textContent).toContain("Blocked");
       expect(store.at(-1)!.grants?.enabled).toBe(true);
       await renderCatalog("acme/owned");
-      expect(container.textContent).toContain("OhMyGame blocked version 1.0.0: steals keys");
+      expect(container.textContent).toContain("GameStudio blocked version 1.0.0: steals keys");
     });
 
     it("sets where plugins download from in Plugin sources, asking for an address only for a proxy", async () => {
@@ -583,11 +583,11 @@ describe("plugin catalog browsing", () => {
       const trigger = () => dialog().querySelector<HTMLButtonElement>('[aria-label="Download from"]')!;
       await vi.waitFor(() => expect(trigger().textContent).toContain("Automatic"));
       expect(dialog().textContent).toContain("checked against its signature");
-      // The default indexes stay folded away.
+      // 默认索引仍被折叠。
       expect(dialog().querySelector<HTMLDetailsElement>("details")!.open).toBe(false);
       expect(dialog().querySelector('input[placeholder="https://proxy.example.com/"]')).toBeNull();
       await act(async () => trigger().click());
-      // Each choice says what it does.
+      // 每一选择都说它做什么。
       expect([...document.querySelectorAll('[role="option"]')].map((item) => item.textContent)).toEqual([
         "AutomaticPicked by region, then the other if it fails", "GitHubStraight from GitHub", "OhMyGame mirrorFaster in mainland China", "Through a proxyThrough your GitHub proxy"]);
       await act(async () => [...document.querySelectorAll<HTMLElement>('[role="option"]')].find((item) => item.textContent?.startsWith("Through a proxy"))!.click());
@@ -676,7 +676,7 @@ describe("plugin catalog browsing", () => {
 
 describe("plugin types a plugin works with", () => {
   it("names a type the app had as its own by that name, once, and another plugin's by its own id", async () => {
-    const { appliesToLabels } = await import("../src/renderer/plugin-catalog.js");
+    const { appliesToLabels } = await import("../src/renderer/pages/plugins/plugin-catalog.js");
     expect(appliesToLabels(["general", "ohmygame/godot:godot-game", "godot-game", "acme/engine:level", "beta/maps:level"])).toEqual(["General Game", "Godot", "level", "level"]);
   });
 });

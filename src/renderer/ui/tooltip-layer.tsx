@@ -1,41 +1,37 @@
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
 import { createPortal } from "react-dom";
 
-/** How long the pointer rests on a control before its tip shows. */
+/** 指针在提示显示前取决于控制的时间有多长。 */
 const SHOW_DELAY_MS = 450;
-/** After a tip hides, the next one within this time shows at once, as when running along a toolbar. */
+/** 提示隐藏后，下一次在这段时间内显示一次，就像沿着工具栏运行一样。 */
 const WARM_MS = 600;
 const GAP = 6;
 const EDGE = 8;
 /**
- * Where a claimed `title` waits while its tip shows. The `title` itself is left
- * empty rather than removed, which keeps the browser's own tooltip away and
- * lets a page that removes the title meanwhile be seen doing so.
+ * 所主张的 `title` 等待其提示显示时。 `title` 本身是空的，而不是被删除，它使浏览器自己的工具提示远离，并让一个同时删除标题的页面被看到这样做。
  */
 const HELD_TITLE = "data-ui-title";
-/** Marks an `aria-label` lent from the title to a control the title alone names. */
+/** 标记一个 `aria-label` 从标题借给控制仅指名称。 */
 const LENT_LABEL = "data-ui-title-label";
 const SOURCES = `[title], [${HELD_TITLE}], [data-tooltip]`;
 
 /**
- * Shows every control's `title` (and `data-tooltip`) as the app's own tip, in
- * place of the browser's: the same look as `Tooltip`, sooner, and on keyboard
- * focus too. Mount it once. The `title` is held aside only while its tip shows,
- * then put back, so it still names the control for assistive technology; a
- * control named by its title alone keeps that name as its `aria-label`
- * meanwhile. A frame's `title` names the frame and shows no tip.
+ * 将每个控件的 `title` (和 `data-tooltip` )显示为应用自己的提示，以代替浏览器的：与 `Tooltip` 相同的外观，更快，在键盘焦点上也显示。
+ * 登顶一次。
+ * `title` 只被搁置，而它的尖端显示，然后放回，所以它仍然为辅助技术命名控制；一个仅以其标题命名的控制同时保留这个名称作为它的 `aria-label`。
+ * 一个帧的 `title` 命名了帧，并显示没有提示。
  */
 export function TooltipLayer() {
   const [tip, setTip] = useState<{ text: string; anchor: Element }>();
   useEffect(() => {
     let current: Element | undefined;
-    // A control clicked while its tip showed keeps it hidden until the pointer leaves it.
+    // 点击控件时，它的提示会隐藏它直到指针离开它。
     let quiet: Element | undefined;
     let timer: ReturnType<typeof setTimeout> | undefined;
     let warmUntil = 0;
     let shown = false;
     let watch: ReturnType<typeof setInterval> | undefined;
-    // The page changed the control's title, or opened what it controls.
+    // 该页面更改了控件的标题，或者打开了它控制的东西。
     const changes = new MutationObserver(() => {
       if (!current) return;
       if (current.getAttribute("aria-expanded") === "true" || current.getAttribute("title") === null) return hide();
@@ -48,7 +44,7 @@ export function TooltipLayer() {
       if (!title) return;
       element.setAttribute(HELD_TITLE, title);
       element.setAttribute("title", "");
-      // A control the title alone names keeps that name while it is held.
+      // 仅控制名称时，名称保留该名称。
       const named = element.hasAttribute("aria-label") || element.hasAttribute("aria-labelledby") || element.textContent?.trim();
       if (element.hasAttribute(LENT_LABEL) || !named) {
         element.setAttribute("aria-label", title);
@@ -63,16 +59,16 @@ export function TooltipLayer() {
         element.removeAttribute(LENT_LABEL);
         element.removeAttribute("aria-label");
       }
-      // Put back only into the title left empty; one the page removed stays removed.
+      // 仅放回标题中空的；被删除的页中有一个会被删除。
       if (element.getAttribute("title") === "") element.setAttribute("title", title);
     }
     function textOf(element: Element): string {
       return (element.getAttribute("title") || element.getAttribute(HELD_TITLE) || element.getAttribute("data-tooltip") || "").trim();
     }
     function sourceOf(node: EventTarget | null): Element | undefined {
-      // A frame's title names the frame; it is not a tip.
+      // 帧的标题名称；不是提示。
       if (!(node instanceof Element) || node instanceof HTMLIFrameElement) return undefined;
-      // An open menu covers what its button's tip would say.
+      // 打开菜单，上面会写出按钮提示的内容。
       const element = node.closest(SOURCES);
       return element && element.getAttribute("aria-expanded") !== "true" ? element : undefined;
     }
@@ -98,7 +94,7 @@ export function TooltipLayer() {
         if (!element.isConnected) return hide();
         shown = true;
         setTip({ text: textOf(element), anchor: element });
-        // A control that goes away, or is no longer pointed at or focused, takes its tip with it.
+        // 失控或不再瞄准或集中的控制，会随即得到它的尖端。
         watch = setInterval(() => {
           if (!element.isConnected || !(element.matches(":hover") || element === document.activeElement)) hide();
         }, 250);
@@ -157,7 +153,7 @@ export function TooltipLayer() {
   return tip ? createPortal(<Tip text={tip.text} anchor={tip.anchor} />, document.body) : null;
 }
 
-/** Below its control, centred, or above it when there is no room below. */
+/** 控制之下，中心或上方，当下面没有空位时。 */
 function Tip({ text, anchor }: { text: string; anchor: Element }) {
   const panel = useRef<HTMLDivElement>(null);
   const [style, setStyle] = useState<CSSProperties>({ opacity: 0 });

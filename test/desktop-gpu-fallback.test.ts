@@ -3,7 +3,7 @@ import { existsSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, expect, it } from "vitest";
-import { GpuCrashCounter, isGpuCrash, readGpuFallback, setGpuFallback } from "../src/desktop/gpu-fallback.js";
+import { GpuCrashCounter, isGpuCrash, readGpuFallback, setGpuFallback } from "../src/desktop/services/gpu-fallback.js";
 
 let directory: string;
 let file: string;
@@ -69,7 +69,7 @@ it("does not request another fallback after restarting with software rendering",
   const softwareLaunch = new GpuCrashCounter(file);
   for (let i = 0; i < 6; i += 1) expect(softwareLaunch.recordGpuCrash()).toBe(false);
   expect(readGpuFallback(file)).toBe(true);
-  // Turning acceleration back on only affects the next launch.
+  // 恢复加速只会影响下一次发射。
   setGpuFallback(file, false);
   for (let i = 0; i < 6; i += 1) expect(softwareLaunch.recordGpuCrash()).toBe(false);
   expect(readGpuFallback(file)).toBe(false);
@@ -89,7 +89,7 @@ it("counts only GPU processes that did not exit cleanly", () => {
 
 it("reports a saving failure instead of throwing from the event handler flow", async () => {
   const { mkdir } = await import("node:fs/promises");
-  // A directory in the flag's path makes every write fail, like a full disk.
+  // 旗下路径中的目录会让每个写作失败，就像一个完整的磁盘。
   await mkdir(file);
   const crashes = new GpuCrashCounter(file);
   expect(crashes.recordGpuCrash()).toBe(false);

@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { generateCanvasDocument, generateCanvasText, generateCanvasTable, getCanvasBoard, runCanvasMedia } from "../src/renderer/canvas-api.js";
+import { generateCanvasDocument, generateCanvasText, generateCanvasTable, getCanvasBoard, runCanvasMedia } from "../src/renderer/features/canvas/canvas-api.js";
 
 afterEach(() => vi.unstubAllGlobals());
 
@@ -15,7 +15,7 @@ describe("canvas generation API", () => {
     expect(fetchMock).toHaveBeenNthCalledWith(1, "/api/projects/project/canvas/text/generate", expect.objectContaining({ body: JSON.stringify({ instruction: "Write", model, reasoningLevel: "high" }) }));
     expect(fetchMock).toHaveBeenNthCalledWith(2, "/api/projects/project/canvas/documents/rules/generate", expect.objectContaining({ body: JSON.stringify({ instruction: "Revise", model, reasoningLevel: "max", revision: "1" }) }));
     expect(fetchMock).toHaveBeenNthCalledWith(3, "/api/projects/project/canvas/tables/items/generate", expect.objectContaining({ body: JSON.stringify({ instruction: "Balance damage", model, reasoningLevel: "high", revision: "2" }) }));
-    // A coding agent's model sends its own effort instead.
+    // 编码智能体的模型会让自己努力。
     const agent = { provider: "codex-cli", id: "gpt-6.2-sol" };
     await generateCanvasText("project", "Write", agent, { nativeReasoningLevel: "xhigh" });
     expect(fetchMock).toHaveBeenNthCalledWith(4, "/api/projects/project/canvas/text/generate", expect.objectContaining({ body: JSON.stringify({ instruction: "Write", model: agent, nativeReasoningLevel: "xhigh" }) }));

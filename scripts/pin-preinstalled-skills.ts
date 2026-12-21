@@ -1,15 +1,13 @@
-// Pins the preinstalled Skills to what the Skills market lists now:
+// 将预设的技能附加到技能市场现在列出的：
 //
 //   bun run pin:preinstalled-skills [collection ...]
 //
-// Without collections it re-pins the ones `config/preinstalled-skills.json`
-// already has. Each Skill's signed release is copied from the market's index,
-// and checked with the app's key. See docs/skills.md.
+// 不需要收藏它就可以重新打开 `config/preinstalled-skills.json` 已经保存的。每个 Skill 的签名发布会从市场索引复制，并检查应用的键。请参见 docs/skills.md.
 
 import { readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
-import { isPreinstalledSkillsLock, type PreinstalledSkillsLock } from "../src/daemon/preinstalled-skills.js";
-import { SKILL_INDEX_URL, SKILL_RELEASE_KEYS, verifySkillRelease, type SkillRelease } from "../src/daemon/skill-market.js";
+import { isPreinstalledSkillsLock, type PreinstalledSkillsLock } from "../src/daemon/modules/skills/preinstalled-skills.js";
+import { SKILL_INDEX_URL, SKILL_RELEASE_KEYS, verifySkillRelease, type SkillRelease } from "../src/daemon/modules/skills/skill-market.js";
 
 interface MarketIndex {
   collections: { id: string; skills: string[] }[];

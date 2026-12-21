@@ -8,12 +8,12 @@ import type {
   CustomProviderDetails,
   ModelAuthEvent,
   ProviderSummary,
-} from "../src/shared/contracts.js";
+} from "../src/shared/contracts/contracts.js";
 import {
   INITIAL_ONBOARDING_STATE,
   type OnboardingState,
   type OnboardingStep,
-} from "../src/shared/onboarding.js";
+} from "../src/shared/types/onboarding.js";
 
 const api = vi.hoisted(() => ({
   startModelProviderLogin: vi.fn(),
@@ -40,17 +40,17 @@ const api = vi.hoisted(() => ({
   setProviderEnabled: vi.fn(),
   updateAgentDefaults: vi.fn(),
 }));
-vi.doMock(path.resolve("src/renderer/api.ts"), async (original) => ({
-  ...(await original<typeof import("../src/renderer/api.js")>()),
+vi.doMock(path.resolve("src/renderer/api/api.ts"), async (original) => ({
+  ...(await original<typeof import("../src/renderer/api/api.js")>()),
   ...api,
 }));
 const { applyLanguagePreference } = await import("../src/renderer/i18n.js");
-const { Onboarding } = await import("../src/renderer/onboarding.js");
+const { Onboarding } = await import("../src/renderer/pages/onboarding/onboarding.js");
 const { useModelProviderAuth } =
-  await import("../src/renderer/use-model-provider-auth.js");
-const { useOnboarding } = await import("../src/renderer/use-onboarding.js");
+  await import("../src/renderer/hooks/use-model-provider-auth.js");
+const { useOnboarding } = await import("../src/renderer/hooks/use-onboarding.js");
 const { CustomProviderDialog } =
-  await import("../src/renderer/custom-provider-dialog.js");
+  await import("../src/renderer/features/model/custom-provider-dialog.js");
 
 type Stream = { onEvent: (event: ModelAuthEvent) => void; onError: () => void };
 const streams: Stream[] = [];
@@ -229,7 +229,7 @@ async function fillCustomProvider() {
       .querySelector<HTMLButtonElement>('button[aria-label="Authentication"]')!
       .click(),
   );
-  // The kit select lists its options in a popover on the document body.
+  // 工具包在文档正文的弹出式中选择其选项。
   await act(async () =>
     [...document.body.querySelectorAll<HTMLElement>('[role="option"]')]
       .find((option) => option.textContent === "No API key")!
@@ -438,7 +438,7 @@ describe("first-run screens", () => {
     ).toHaveLength(2);
     expect(stepButton("welcome").getAttribute("aria-current")).toBe("step");
     expect(container.querySelector("h1")?.textContent).toBe(
-      "Welcome to OhMyGame",
+      "Welcome to GameStudio",
     );
     await act(async () => stepButton("connect").click());
     expect(change).toHaveBeenLastCalledWith("connect");
@@ -447,7 +447,7 @@ describe("first-run screens", () => {
     await act(async () => stepButton("welcome").click());
     expect(change).toHaveBeenLastCalledWith("welcome");
     expect(container.querySelector("h1")?.textContent).toBe(
-      "Welcome to OhMyGame",
+      "Welcome to GameStudio",
     );
     expect(api.cancelModelAuth).toHaveBeenCalledWith("operation");
     await act(async () => stepButton("connect").click());
@@ -503,7 +503,7 @@ describe("first-run screens", () => {
     ].find((item) => item.textContent === "简体中文")!;
     await act(async () => zhButton.click());
     expect(container.querySelector("h1")?.textContent).toBe(
-      "欢迎使用 OhMyGame",
+      "欢迎使用 GameStudio",
     );
     expect(button("继续").disabled).toBe(false);
   });
@@ -597,7 +597,7 @@ describe("first-run screens", () => {
     await showConnection(
       <Onboarding step="connect" onStepChange={change} onFinish={finish} />,
     );
-    // With no model yet there is no way in to press, only skipping.
+    // 没有模型，没有办法按，只是跳过。
     expect(container.textContent).not.toContain("Enter studio");
     expect(finish).not.toHaveBeenCalled();
     await act(async () => button("Skip for now").click());
@@ -1279,7 +1279,7 @@ describe("two-step setup with coding agents", () => {
     autoContinue: true,
     permissionMode: ":workspace",
     diagnostics: [],
-  } satisfies import("../src/shared/agent-runtimes.js").AgentRuntimeStatus;
+  } satisfies import("../src/shared/agent/agent-runtimes.js").AgentRuntimeStatus;
 
   it("finishes with an installed CLI alone and enters the studio directly", async () => {
     const finish = vi.fn().mockResolvedValue(undefined);
@@ -1376,7 +1376,7 @@ describe("two-step setup with coding agents", () => {
     expect(rowMainButton("Codex")).toBeDefined();
     expect(container.textContent).not.toContain("Discovery unavailable");
     expect(api.updateAgentRuntime).not.toHaveBeenCalled();
-    // A later refresh that fails keeps the agents and offers the scan again.
+    // 稍后的刷新，无法保存智能体，并再次提供扫描。
     api.listAgentRuntimes.mockRejectedValueOnce(
       new Error("Discovery unavailable"),
     );
@@ -1545,7 +1545,7 @@ describe("two-step setup with coding agents", () => {
       <Onboarding step="connect" onStepChange={vi.fn()} onFinish={vi.fn()} />,
     );
     expect(rowMainButton("Codex").getAttribute("aria-pressed")).toBe("true");
-    // Screen readers hear the status along with the name.
+    // 屏幕阅读器会听到状态与名称。
     expect(
       rowMainButton("Codex")
         .getAttribute("aria-describedby")!
@@ -1772,7 +1772,7 @@ describe("onboarding navigation state", () => {
     expect(state.replaying).toBe(true);
     expect(state.state).toEqual(INITIAL_ONBOARDING_STATE);
     expect(api.updateOnboardingState).not.toHaveBeenCalled();
-    // Moving on during a replay isn't saved, so closing it leaves Home as it was.
+    // 重播时继续前进是没有救的所以关闭它就离开家了。
     await act(async () => state.changeStep("connect"));
     expect(state.state?.step).toBe("connect");
     expect(api.updateOnboardingState).not.toHaveBeenCalled();
@@ -1785,22 +1785,22 @@ describe("onboarding navigation state", () => {
 });
 
 async function loadHomeApp() {
-  vi.doMock(path.resolve("src/renderer/home.tsx"), () => ({
+  vi.doMock(path.resolve("src/renderer/pages/home/home.tsx"), () => ({
     Home: () => <main>Studio</main>,
   }));
-  vi.doMock(path.resolve("src/renderer/page-frame.tsx"), () => ({
+  vi.doMock(path.resolve("src/renderer/layouts/page-frame.tsx"), () => ({
     PageFrame: ({ children }: { children: ReactNode }) => (
       <div className="page-frame">{children}</div>
     ),
   }));
   vi.doMock(
-    path.resolve("src/renderer/app-navigation.ts"),
+    path.resolve("src/renderer/app/app-navigation.ts"),
     async (original) => ({
-      ...(await original<typeof import("../src/renderer/app-navigation.js")>()),
+      ...(await original<typeof import("../src/renderer/app/app-navigation.js")>()),
       useAppNavigation: () => ({ route: { page: "home" }, navigate: vi.fn() }),
     }),
   );
-  return (await import("../src/renderer/app.js")).App;
+  return (await import("../src/renderer/app/app.js")).App;
 }
 
 it("waits for setup state without text and retries a failed read", async () => {

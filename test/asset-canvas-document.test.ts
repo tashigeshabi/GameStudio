@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import type { AssetCanvasNode } from "../src/shared/contracts.js";
-import { createAssetCanvasDocument, isAssetCanvasDocument } from "../src/shared/asset-canvas.js";
-import { MAX_ANIMATION_ACTIONS } from "../src/shared/generation-config.js";
+import type { AssetCanvasNode } from "../src/shared/contracts/contracts.js";
+import { createAssetCanvasDocument, isAssetCanvasDocument } from "../src/shared/canvas/asset-canvas.js";
+import { MAX_ANIMATION_ACTIONS } from "../src/shared/media/generation-config.js";
 
 describe("Asset Canvas document", () => {
   it("creates an empty valid canvas", () => {

@@ -3,18 +3,18 @@ import path from "node:path";
 import { act } from "react";
 import { createRoot } from "react-dom/client";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import { localDate, type UsageStats } from "../src/shared/usage-stats.js";
+import { localDate, type UsageStats } from "../src/shared/contracts/usage-stats.js";
 
 const getUsageStats = vi.fn<() => Promise<UsageStats>>();
 let authState: unknown = { status: "signed-out" };
-vi.doMock(path.resolve("src/renderer/auth.tsx"), () => ({
+vi.doMock(path.resolve("src/renderer/features/auth/auth.tsx"), () => ({
   useAuth: () => ({ state: authState, openSignIn: vi.fn() }),
 }));
-vi.doMock(path.resolve("src/renderer/api.ts"), async (importOriginal) => ({
+vi.doMock(path.resolve("src/renderer/api/api.ts"), async (importOriginal) => ({
   ...(await importOriginal<object>()),
   getUsageStats,
 }));
-const { SettingsPage } = await import("../src/renderer/settings-page.js");
+const { SettingsPage } = await import("../src/renderer/pages/settings/settings-page.js");
 
 let container: HTMLDivElement;
 let root: ReturnType<typeof createRoot>;
@@ -118,7 +118,7 @@ it("opens a card to share that leaves project names out", async () => {
   await act(async () => share.click());
 
   const card = document.body.querySelector(".usage-share-preview svg");
-  expect(card?.textContent).toContain("OhMyGame");
+  expect(card?.textContent).toContain("GameStudio");
   expect(card?.textContent).toContain("claude-opus-5-5");
   expect(card?.textContent).not.toContain("Dungeon");
   expect(
@@ -127,7 +127,7 @@ it("opens a card to share that leaves project names out", async () => {
     ),
   ).toEqual(expect.arrayContaining(["Copy image", "Save image"]));
 
-  // Each layout is its own drawing size.
+  // 每个布局都是自己的图画尺寸。
   const portrait = [...document.body.querySelectorAll("button")].find(
     (button) => button.textContent === "Portrait",
   )!;
@@ -184,7 +184,7 @@ it("draws the account's avatar on the card, or initials if it can't be read", as
       }
     },
   );
-  // The app's content policy blocks fetching avatar hosts.
+  // 应用的内容政策块获取avatar主机。
   const fetchAvatar = vi.fn();
   vi.stubGlobal("fetch", fetchAvatar);
   const drawImage = vi.fn();
@@ -210,13 +210,13 @@ it("draws the account's avatar on the card, or initials if it can't be read", as
     avatarUrl,
     expect.anything(),
   );
-  // Until it loads, and if it never does, the card shows initials.
-  expect(card().querySelector("image")).toBeNull();
+  // 直至加载，如果它永远不加载，卡片会显示首字母缩写。
+  expect(card().querySelector('image[clip-path="url(#usage-card-avatar)"]')).toBeNull();
   expect(card().textContent).toContain("AL");
 
   await act(async () => loading.onload?.());
 
-  expect(card().querySelector("image")?.getAttribute("href")).toBe(
+  expect(card().querySelector('image[clip-path="url(#usage-card-avatar)"]')?.getAttribute("href")).toBe(
     "data:image/png;base64,AVATAR",
   );
   expect(card().textContent).not.toContain("AL");
@@ -231,7 +231,7 @@ it("puts the signed-in person's name on the card unless they hide it", async () 
   const card = () => document.body.querySelector(".usage-share-preview svg")!;
 
   expect(card().textContent).toContain("Ada Lovelace");
-  // Without an avatar the card shows initials.
+  // 没有阿凡达卡卡显示首字母。
   expect(card().textContent).toContain("AL");
 
   const toggle = [...document.body.querySelectorAll("label")].find(
@@ -240,5 +240,5 @@ it("puts the signed-in person's name on the card unless they hide it", async () 
   await act(async () => toggle.click());
 
   expect(card().textContent).not.toContain("Ada Lovelace");
-  expect(card().textContent).toContain("OhMyGame");
+  expect(card().textContent).toContain("GameStudio");
 });

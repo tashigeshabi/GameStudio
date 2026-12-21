@@ -2,7 +2,7 @@ import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { afterEach, expect, it } from "vitest";
-import { QuestionnaireSettingsStore } from "../src/daemon/questionnaire-settings.js";
+import { QuestionnaireSettingsStore } from "../src/daemon/services/questionnaire-settings.js";
 import { createApp } from "../src/daemon/app.js";
 
 const cleanup: Array<() => Promise<unknown>> = [];
@@ -84,7 +84,7 @@ it("validates policy changes and rejects late answers and holds at the HTTP boun
       })
     ).statusCode,
   ).toBe(409);
-  // Twenty native options plus one custom answer must reach the project lookup.
+  // 20个本地选项加上一个自定义的答案必须到达项目查询。
   const values = Array.from({ length: 21 }, (_, index) =>
     `${index}`.padEnd(2000, "x"),
   );

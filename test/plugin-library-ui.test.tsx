@@ -2,8 +2,8 @@
 import { act } from "react";
 import { createRoot } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { PluginsSettings } from "../src/renderer/plugins.js";
-import type { StorePlugin } from "../src/shared/plugins.js";
+import { PluginsSettings } from "../src/renderer/pages/plugins/plugins.js";
+import type { StorePlugin } from "../src/shared/plugins/plugins.js";
 
 const official: StorePlugin = {
   id: "ohmygame/studio",
@@ -96,7 +96,7 @@ afterEach(async () => {
   vi.unstubAllGlobals();
 });
 
-/** Installed's groups, by heading, with the names in each. */
+/** 安装的组，按标题，每个组中都有名字。 */
 function groups() {
   return [...container.querySelectorAll<HTMLElement>(".installed-plugin-group")].map(group => [
     group.querySelector("h2")?.textContent,
@@ -128,44 +128,44 @@ describe("Plugin library", () => {
     );
     expect(container.querySelector(".installed-plugin-inventory")!.textContent).toContain("Studio");
     expect(container.querySelector(".installed-plugin-inventory")!.textContent).toContain("Community Review");
-    // Their own are installed too; Mine lists them again with their drafts.
+    // 也安装了自己的设备；地雷再将它们连同草稿一起列出。
     expect(container.querySelector(".installed-plugin-inventory")!.textContent).toContain("My Notes");
     const toggle = () => container.querySelector<HTMLButtonElement>('[aria-label="Turn Studio on in every project"]')!;
     await act(async () => toggle().click());
     expect(saved).toEqual({ on: false });
     expect(toggle().getAttribute("aria-checked")).toBe("false");
     expect(window.location.hash).toBe("#/plugins");
-    // Making one starts from the header's Add menu, on either tab.
+    // 由页眉添加菜单开始，放在两个标签上。
     expect([...container.querySelectorAll(".plugins-toolbar button")].map(button => button.textContent)).toContain("Add");
   });
 
   it("lists what the person makes in Mine, a draft opening its page beside the list", async () => {
     const opened: Array<[string | undefined, string | undefined]> = [];
     await act(async () => root.render(<PluginsSettings tab="installed" onPluginChange={() => {}} onTryPlugin={async () => {}} />));
-    // Installed lists them all, the draft aside, as it isn't installed.
+    // 安装后，所有都列出，草稿，因为它没有安装。
     expect(groups().flatMap(([, names]) => names).sort()).toEqual(["Community Review", "Imported Pack", "Level Tools", "My Notes", "Studio"]);
     await act(async () => root.render(<PluginsSettings tab="mine" onPluginChange={(id, tab) => opened.push([id, tab])} onTryPlugin={async () => {}} />));
-    // Their own and one developed from a folder, then a draft not installed yet.
+    // 他们自己的和从目录中开发的，然后是尚未安装的草稿。
     expect(groups()).toEqual([[undefined, ["Level Tools", "My Notes", "Tile painter"]]]);
     expect(row("Tile painter").textContent).toContain("Draft, not installed");
     expect(row("My Notes").textContent).not.toContain("@personal");
-    // An installed one and the draft both open their page beside the list.
+    // 装了一个，草稿都打开了列表的旁边的页面。
     await act(async () => row("My Notes").querySelector<HTMLButtonElement>(".installed-plugin-open")!.click());
     await act(async () => row("Tile painter").querySelector<HTMLButtonElement>(".installed-plugin-open")!.click());
     expect(opened).toEqual([[made.id, "mine"], [`_draft/${DRAFT}`, "mine"]]);
     await act(async () => root.render(<PluginsSettings tab="installed" pluginId={`_draft/${DRAFT}`} onPluginChange={() => {}} onTryPlugin={async () => {}} />));
     await vi.waitFor(() => expect(container.querySelector(".installed-plugin-editor")!.textContent).toContain("Paint tiles"));
     expect(row("Tile painter").querySelector("[aria-current]")).not.toBeNull();
-    // Pages opened before stay mounted but hidden; the draft's comes last.
+    // 页面在挂载前打开，但隐藏；草稿最后才出现。
     expect([...container.querySelectorAll(".installed-plugin-editor h1")].at(-1)?.textContent).toBe("Tile painter");
-    // Away and back to Mine with nothing picked, the draft is still the open one.
+    // 离开我，回到我的没有任何选择，草稿仍然是开放的。
     await act(async () => root.render(<PluginsSettings tab="discover" onPluginChange={() => {}} onTryPlugin={async () => {}} />));
     await act(async () => root.render(<PluginsSettings tab="mine" onPluginChange={() => {}} onTryPlugin={async () => {}} />));
     expect(row("Tile painter").querySelector("[aria-current]")).not.toBeNull();
-    // Its next step is back into the Builder.
+    // 它的下一步是回到建设者。
     await act(async () => [...container.querySelectorAll<HTMLButtonElement>(".installed-plugin-editor button")].find(button => button.textContent === "Keep making")!.click());
     expect(window.location.hash).toBe(`#/plugins/builder/${DRAFT}`);
-    // Installed doesn't show the draft Mine had open, nor Mine a plugin Installed had open.
+    // 安装后，无法显示草稿已打开，也无法显示安装的插件已打开。
     const current = () => [...container.querySelectorAll<HTMLElement>(".installed-plugin-row")].find((item) => item.querySelector("[aria-current]"))?.querySelector(".installed-plugin-name")?.textContent;
     await act(async () => root.render(<PluginsSettings tab="installed" onPluginChange={() => {}} onTryPlugin={async () => {}} />));
     expect(current()).toBe(groups()[0]![1]![0]);
@@ -181,7 +181,7 @@ describe("Plugin library", () => {
       Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!.call(search, "tile");
       search.dispatchEvent(new Event("input", { bubbles: true }));
     });
-    // One group needs no heading.
+    // 一组人不需要标题。
     expect(groups()).toEqual([[undefined, ["Tile painter"]]]);
 
     await act(async () => root.unmount());

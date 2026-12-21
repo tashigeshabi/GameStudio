@@ -1,27 +1,27 @@
-// Offline preflight: source files are read only; rehearsals own disposable copies.
+// 离线前飞行：只读源文件；排练自有可支配副本。
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
-import { snapshot, same } from "../src/daemon/media-settings-snapshot.js";
-import * as minimax from "../src/daemon/minimax-settings-transaction.js";
-import * as seedance from "../src/daemon/seedance-settings-transaction.js";
-import * as elevenlabs from "../src/daemon/elevenlabs-settings-transaction.js";
-import * as doubao from "../src/daemon/doubao-settings-transaction.js";
-import { FILES as minimaxFiles } from "../src/daemon/minimax-settings-snapshot.js";
-import { FILES as seedanceFiles } from "../src/daemon/seedance-settings-snapshot.js";
-import { FILES as elevenlabsFiles } from "../src/daemon/elevenlabs-settings-snapshot.js";
-import { FILES as doubaoFiles } from "../src/daemon/doubao-settings-snapshot.js";
+import { snapshot, same } from "../src/daemon/modules/media/media-settings-snapshot.js";
+import * as minimax from "../src/daemon/providers/minimax/minimax-settings-transaction.js";
+import * as seedance from "../src/daemon/providers/volcengine/seedance-settings-transaction.js";
+import * as elevenlabs from "../src/daemon/providers/elevenlabs/elevenlabs-settings-transaction.js";
+import * as doubao from "../src/daemon/providers/doubao/doubao-settings-transaction.js";
+import { FILES as minimaxFiles } from "../src/daemon/providers/minimax/minimax-settings-snapshot.js";
+import { FILES as seedanceFiles } from "../src/daemon/providers/volcengine/seedance-settings-snapshot.js";
+import { FILES as elevenlabsFiles } from "../src/daemon/providers/elevenlabs/elevenlabs-settings-snapshot.js";
+import { FILES as doubaoFiles } from "../src/daemon/providers/doubao/doubao-settings-snapshot.js";
 import {
   model3DSettingsTransaction,
   model3DTransactionFiles,
-} from "../src/daemon/model3d-settings-transaction.js";
+} from "../src/daemon/modules/model3d/model3d-settings-transaction.js";
 import { rehearseMinimaxMigration } from "./rehearse-minimax-migration.js";
 import { rehearseSeedanceMigration } from "./rehearse-seedance-migration.js";
 import { rehearseElevenLabsMigration } from "./rehearse-elevenlabs-migration.js";
 import { rehearseDoubaoMigration } from "./rehearse-doubao-migration.js";
 import { rehearseModel3DMigration } from "./rehearse-model3d-migration.js";
 import { inspectMinimaxWorkspaces } from "./inspect-minimax-workspaces.js";
-import { MINIMAX_MIGRATION_REGIONS } from "../src/daemon/minimax-migration-settings.js";
+import { MINIMAX_MIGRATION_REGIONS } from "../src/daemon/providers/minimax/minimax-migration-settings.js";
 
 const providers = [
   "minimax",
@@ -83,7 +83,7 @@ export async function inspectMediaMigrations(
   const before = await snapshot(directory, files);
   const blockers: string[] = [];
   const committed = new Set<string>();
-  // Validate every receipt before using any shared configuration. Never recover here.
+  // 在使用任何共享配置之前验证每张收据。永远不要在这里恢复。
   for (const record of records) {
     if (before.get(record.journal) !== undefined)
       blockers.push(`${record.provider}:interrupted-settings-transaction`);
@@ -99,7 +99,7 @@ export async function inspectMediaMigrations(
     blockers: string[];
     rehearsal?: Rehearsal;
   }> = [];
-  // A pending/corrupt receipt affects shared stores, even for another provider.
+  // pending/corrupt 收据影响共享商店，甚至对另一家供应商也如此。
   const recordsBlocked = blockers.length > 0;
   for (const provider of providers) {
     if (recordsBlocked) {
@@ -109,7 +109,7 @@ export async function inspectMediaMigrations(
         blockers: ["settings-recovery-required"],
       });
     } else if (committed.has(provider)) {
-      // Current keys/defaults may legitimately differ from the sealed migration.
+      // 目前的 keys/defaults 与密封的迁移可能合法不同。
       results.push({ provider, status: "committed", blockers: [] });
     } else {
       try {
@@ -124,7 +124,7 @@ export async function inspectMediaMigrations(
           ...rehearsal.blockers.map((reason) => `${provider}:${reason}`),
         );
       } catch {
-        // Includes missing/mismatched prepared 3D packages. Never print parser errors.
+        // 包括已编写的 missing/mismatched 3D 软件包。绝不打印剖析器错误。
         const reason = "rehearsal-unavailable";
         results.push({ provider, status: "failed", blockers: [reason] });
         blockers.push(`${provider}:${reason}`);

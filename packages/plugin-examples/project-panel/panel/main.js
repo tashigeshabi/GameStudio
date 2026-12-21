@@ -1,5 +1,4 @@
-// The page's own behaviour. The components connect themselves; this asks the
-// app about the project. Pages can't load scripts from other sites.
+// 页面本身的行为。组件连接自己；这询问了应用对项目的操作。页面无法从其他网站加载脚本。
 import { connect } from "/_ohmygame/plugin-ui.js";
 
 const host = await connect();

@@ -1,5 +1,4 @@
-// happy-dom keeps these browser functions off the test global, and Vitest only
-// spies on functions that exist. Inert defaults let a test spy on what it uses.
+// 快乐度使这些浏览器的功能脱离测试全球，而Vitest只监视已有的功能。惰性默认让测试间谍监视它使用什么。
 if (typeof document !== "undefined") {
   const browser = globalThis as unknown as Record<string, unknown>;
   for (const name of ["alert", "confirm", "prompt", "open", "close"]) {

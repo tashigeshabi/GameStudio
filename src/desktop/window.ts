@@ -1,12 +1,12 @@
 import { BrowserWindow, nativeTheme, screen } from "electron";
-import { openInBrowser } from "./open-in-browser.js";
-import { installZoomShortcuts } from "./application-menu.js";
+import { openInBrowser } from "./windows/open-in-browser.js";
+import { installZoomShortcuts } from "./menus/application-menu.js";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import type { DaemonRuntime } from "./daemon-process.js";
-import { pluginFrameNavigationAllowed } from "../shared/plugin-ui-protocol.js";
-import { embedNavigationAllowed, embedOrigin } from "../shared/library-embeds.js";
-import { GAME_SIGN_IN_WINDOW_OPTIONS, guardGameSignInWindow, isGameSignInRequest } from "./game-sign-in.js";
+import type { DaemonRuntime } from "./ipc/daemon-process.js";
+import { pluginFrameNavigationAllowed } from "../shared/plugins/plugin-ui-protocol.js";
+import { embedNavigationAllowed, embedOrigin } from "../shared/utils/library-embeds.js";
+import { GAME_SIGN_IN_WINDOW_OPTIONS, guardGameSignInWindow, isGameSignInRequest } from "./windows/game-sign-in.js";
 
 const moduleDirectory = path.dirname(fileURLToPath(import.meta.url));
 const repositoryRoot = path.resolve(moduleDirectory, "../..");
@@ -18,22 +18,21 @@ interface CreateWindowOptions {
   rendererFile?: string;
   rendererHash?: string;
   sidebarVibrancy?: boolean;
-  /** Draws the window's controls in the app on Windows, in place of a native title bar. */
+  /** 在 Windows 上的应用中绘制窗口的控制，以取代本地所有权栏。 */
   integratedWindowControls?: boolean;
   contentSize?: { width: number; height: number };
   aspectRatio?: number;
-  /** Keeps window controls and dragging outside the game surface. */
+  /** 保持窗口控制，并拖动到游戏表面外。 */
   nativeTitleBar?: boolean;
   minWidth?: number;
   minHeight?: number;
-  /** Never shown or heard, and keeps rendering while hidden so it can be captured. */
+  /** 从来没有显示或听到，并保持渲染的同时隐藏，这样它可以被捕获。 */
   hidden?: boolean;
   /**
-   * The account service's HTTPS base URL. Published games framed in this window may then
-   * open its sign-in page in a popup; see game-sign-in.ts.
+   * 账户服务的 HTTPS 基础 URL。发布在此窗口设置的游戏，然后可以在弹出时打开其登录页面；参见 game-sign-in.ts。
    */
   gameSignInIssuer?: string;
-  /** Runs before the renderer loads, so the page can reach the window early. */
+  /** 在渲染器加载前运行，因此页面可以提前到达窗口。 */
   beforeLoad?: (window: BrowserWindow) => void;
 }
 
@@ -72,9 +71,7 @@ export async function createDesktopWindow(options: CreateWindowOptions): Promise
     ? {
         titleBarStyle: "hiddenInset" as const,
         ...(options.sidebarVibrancy ? {
-          // The buttons' circles start 2px inside this box, so y: 13 centres
-          // them on the 42px title bar's middle (21px), and x: 13 leaves the
-          // same 15px to their left as above them.
+          // 按钮的圆圈在这个框内开始2px，所以y：13将其中心放在42px标题栏的中间（21px），x：13将相同的15px留在左边，如上它们。
           trafficLightPosition: { x: 13, y: 13 },
           backgroundColor: "#00000000",
           transparent: true,
@@ -105,11 +102,9 @@ export async function createDesktopWindow(options: CreateWindowOptions): Promise
     },
   });
   if (options.aspectRatio) window.setAspectRatio(options.aspectRatio);
-  // The preload asks for the daemon address and token instead of reading them
-  // from its command line, which other processes of the same user can read.
-  // Only the renderer page in this window receives them, not a frame embedded
-  // in it or a page the window was redirected to. A window closing while its
-  // page still asks is destroyed, and reading its webContents would throw.
+  // 预装要求的是守护进程地址和符号，而不是从其命令行读取，同一用户的其他进程可以读取这些地址和符号。
+  // 只有此窗口中的渲染器页面收到它们，而不是嵌入其中的帧或窗口被重定向到的页面。
+  // 关闭窗口时，页面仍然询问被销毁，读取其 webContents 将会丢出。
   window.webContents.ipc.on("ohmygame:desktop-runtime", (event) => {
     const frame = event.senderFrame;
     event.returnValue = frame && !window.isDestroyed() && frame === window.webContents.mainFrame && isRendererPage(frame.url, rendererTarget)
@@ -128,16 +123,12 @@ export async function createDesktopWindow(options: CreateWindowOptions): Promise
   window.webContents.on("will-navigate", (event, url) => {
     if (!isRendererPage(url, rendererTarget)) event.preventDefault();
   });
-  // A page the Library embeds, such as a source's 3D viewer, stays on its own
-  // site: going elsewhere inside the frame, by a link or a server redirect, is
-  // refused, and its new-window links open in the browser as any page's do.
-  // This keeps a named site from becoming another one inside the app; it does
-  // not vet what that site shows, which the source's plugin chose. The frame
-  // gets no preload or daemon token either way. The renderer names each origin
-  // before loading it; only the window's own page may.
+  // 图书馆嵌入的页面，如源的3D查看器，会留在自己的网站：通过链接或服务器重定向到框架内其他地方，被拒绝，其新窗口链接会像任何页面一样在浏览器中打开。
+  // 这让一个被命名的网站在应用内部不会成为另一个网站；它不会审查该网站所显示的内容，而是由源代码的插件选择的。
+  // 框架没有预装或守护进程标志。
+  // 渲染器在加载前会给每个来源命名；只有窗口自己的页面可以。
   const embedded = new Set<string>();
-  // Where each frame's current navigation started, so a redirect is held to
-  // the site it was meant for even on a frame's first load.
+  // 每个帧的当前导航开始的地方，所以一个方向转向被扣到站点，它甚至被设计在帧的第一个负载上。
   const navigationStarts = new Map<number, string>();
   window.webContents.ipc.handle("ohmygame:library-embed", (event, url: unknown) => {
     const frame = event.senderFrame;
@@ -160,15 +151,14 @@ export async function createDesktopWindow(options: CreateWindowOptions): Promise
     if (!embedNavigationAllowed(event.frame.url, event.url, embedded) || !embedNavigationAllowed(start, event.url, embedded))
       event.preventDefault();
   });
-  // A plugin page's frame stays within its own plugin's files.
+  // 插件页面的框架会留在自己的插件文件中。
   const pluginUiUrl = options.runtime.pluginUiUrl;
   if (pluginUiUrl)
     window.webContents.on("will-frame-navigate", (event) => {
       if (event.isMainFrame || !event.frame) return;
       if (!pluginFrameNavigationAllowed(event.frame.url, event.url, pluginUiUrl)) event.preventDefault();
     });
-  // A hidden window, such as an agent's playtest, runs the game out of
-  // sight, so it must not be heard either.
+  // 隐藏窗口，如智能体玩家的游戏测试，将游戏运行在视线之外，因此也不得被听到。
   if (options.hidden) window.webContents.setAudioMuted(true);
   else window.once("ready-to-show", () => window.show());
   options.beforeLoad?.(window);
@@ -188,7 +178,7 @@ function isRendererPage(value: string, rendererTarget: string): boolean {
   }
 }
 
-/** A web page, or an email address the system's mail app opens. */
+/** 网页，或系统邮件应用的电子邮件地址打开。 */
 function isExternalUrl(value: string): boolean {
   try {
     const protocol = new URL(value).protocol;
@@ -205,7 +195,7 @@ export async function waitForRenderer(url: string, timeoutMs = 15_000): Promise<
       const response = await fetch(url, { signal: AbortSignal.timeout(500) });
       if (response.ok) return;
     } catch {
-      // Vite may still be starting.
+      // Vite 可能还在开始。
     }
     await new Promise((resolve) => setTimeout(resolve, 100));
   }

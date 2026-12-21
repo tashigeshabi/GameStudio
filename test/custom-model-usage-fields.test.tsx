@@ -2,9 +2,9 @@
 import { act } from "react";
 import { createRoot } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { CustomModelUsageFields } from "../src/renderer/custom-model-usage-fields.js";
-import { defaultImageSettings, defaultVideoSettings } from "../src/shared/custom-models.js";
-import type { CustomModelUsages } from "../src/shared/contracts.js";
+import { CustomModelUsageFields } from "../src/renderer/features/model/custom-model-usage-fields.js";
+import { defaultImageSettings, defaultVideoSettings } from "../src/shared/media/custom-models.js";
+import type { CustomModelUsages } from "../src/shared/contracts/contracts.js";
 
 let host: HTMLDivElement;
 let root: ReturnType<typeof createRoot>;

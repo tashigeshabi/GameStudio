@@ -7,8 +7,8 @@ import { pathToFileURL } from "node:url";
 import type { FastifyInstance } from "fastify";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createApp } from "../src/daemon/app.js";
-import type { ImageGenerator } from "../src/daemon/openai-image.js";
-import { PUBLISH_GAME_COVER_PATH } from "../src/shared/publish-v1.js";
+import type { ImageGenerator } from "../src/daemon/providers/openai/openai-image.js";
+import { PUBLISH_GAME_COVER_PATH } from "../src/shared/contracts/publish-v1.js";
 
 const token = "test-publisher-token";
 const apps: FastifyInstance[] = [];
@@ -233,11 +233,11 @@ describePublishContract("remote publish", () => {
     expect((await runtime.daemon.inject({ method: "GET", url: `/projects/${project.id}` })).json().publication)
       .toMatchObject({ gameId: published.game.id, name: "zombie-run", pageUrl: "https://site.test/g/zombie-run" });
 
-    // A list read before that rename doesn't take the project's page back.
+    // 重命名前的列表不会把项目的页面取回。
     expect((await runtime.daemon.inject({ method: "GET", url: "/community/me/games", headers })).statusCode).toBe(200);
     expect((await runtime.daemon.inject({ method: "GET", url: `/projects/${project.id}` })).json().publication.name).toBe("zombie-run");
 
-    // The Cloud's reason reaches the app, which words it in the person's language.
+    // 云之理达于应用，即用人语言之。
     const reserved = await runtime.daemon.inject({ method: "PUT", url: `/community/games/${published.game.id}/name`, payload: { accessToken: token, name: "admin" } });
     expect(reserved.statusCode).toBe(400);
     expect(reserved.json()).toMatchObject({ code: "name_reserved" });
@@ -451,7 +451,7 @@ describePublishContract("remote publish", () => {
 
   it("likes through the daemon only with an account and keeps no anonymous visitor", async () => {
     const dataDirectory = await temporary("ohmygame-account-likes-daemon-");
-    // A visitor saved by an earlier release is removed at start.
+    // 由较早的释放所拯救的访客在开始时被移除。
     await mkdir(dataDirectory, { recursive: true });
     await writeFile(path.join(dataDirectory, "community-visitor.json"), JSON.stringify({ apiUrl: "https://cloud.example", visitorToken: "old" }));
     const runtime = await testRuntime(dataDirectory);
@@ -604,7 +604,7 @@ describePublishContract("remote publish", () => {
     const workspaceFiles = async () => (await readdir(project.workspacePath, { recursive: true, withFileTypes: true }))
       .filter((entry) => entry.isFile()).map((entry) => path.join(entry.parentPath, entry.name)).sort();
     const expected = new Set(await workspaceFiles());
-    // The first publish saves the deployment in the project settings.
+    // 首份发布会保存项目设置中的部署。
     expected.add(path.join(project.workspacePath, ".ohmygame", "settings.json"));
     const response = await publishProject(runtime.daemon, project.id);
     const metadata = await readFile(path.join(path.dirname(project.workspacePath), "project.json"), "utf8");
@@ -620,7 +620,7 @@ describePublishContract("remote publish", () => {
   });
 });
 
-/** A web game played as its own page, as an interactive story is: a page, its runtime, a graph and a video. */
+/** 网页游戏作为自己的页面播放，作为互动故事是：一个页面，它的运行时间，一个图表和视频。 */
 async function writeStaticStory(workspacePath: string, clipPath: string, clip: Buffer): Promise<void> {
   await mkdir(path.join(workspacePath, "story", "story-web"), { recursive: true });
   await mkdir(path.join(workspacePath, path.dirname(clipPath)), { recursive: true });

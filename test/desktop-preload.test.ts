@@ -2,8 +2,7 @@ import { readFileSync } from "node:fs";
 import { transformSync } from "esbuild";
 import { describe, expect, it, vi } from "vitest";
 
-// The sandboxed preload is CommonJS that may only require Electron, so it runs
-// here against a stub of the two Electron modules it uses.
+// 沙盒预装是 CommonJS，可能只需要 Electron，因此它在这里运行，与它所使用的两个 Electron 模块的支架相对。
 const preloadSource = transformSync(
   readFileSync(new URL("../src/desktop/preload.cts", import.meta.url), "utf8"),
   { loader: "ts", format: "cjs" },

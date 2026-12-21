@@ -10,8 +10,8 @@ import {
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { ensureProjectDependencies } from "../src/daemon/project-dependencies.js";
-import { projectProcessEnvironment } from "../src/daemon/project-process.js";
+import { ensureProjectDependencies } from "../src/daemon/modules/project/project-dependencies.js";
+import { projectProcessEnvironment } from "../src/daemon/modules/project/project-process.js";
 
 const directories: string[] = [];
 afterEach(async () => {

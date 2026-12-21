@@ -721,7 +721,7 @@ be sealed list their models with `standalone: true`; a plugin agent without a
 
 Canvas text, documents and tables, random ideas, project names and plugins'
 `models.complete` answer with these models in one sealed turn each
-(`TextModels`, `src/daemon/text-models.ts`). Several messages become one
+(`TextModels`, `src/daemon/modules/model/text-models.ts`). Several messages become one
 transcript prompt; images go with the last message, to Claude Code and Codex
 only. A request's effort is the agent's own (`nativeReasoningLevel`), and
 the agent sets its own output limit and may report no token usage.

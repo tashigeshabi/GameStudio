@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { RuntimeEventBus } from "../src/shared/events.js";
+import { RuntimeEventBus } from "../src/shared/contracts/events.js";
 
 describe("RuntimeEventBus", () => {
   it("replays after a cursor and streams new events", () => {

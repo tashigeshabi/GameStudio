@@ -1,0 +1,129 @@
+.agent-start {
+  width: min(100%, 960px);
+  margin: clamp(24px, 7vh, 100px) auto var(--space-6);
+  min-width: 0;
+}
+.agent-start h1 {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-3);
+  margin: 0 0 clamp(24px, 5vh, 62px);
+  font-size: clamp(var(--text-2xl), 3.1vw, calc(var(--text-xl) * 2));
+  font-weight: var(--weight-semibold);
+  letter-spacing: -0.035em;
+  text-align: center;
+}
+.agent-composer .prompt-box-home {
+  position: relative;
+  min-height: 164px;
+  padding: var(--space-4);
+  border-radius: var(--radius-xl);
+  background: var(--color-surface-raised);
+  border: 1px solid var(--color-border);
+  box-shadow: var(--shadow-surface);
+}
+.agent-composer .prompt-box-home .prompt-editor {
+  min-height: 82px;
+}
+.agent-composer .prompt-box-home .send-button:not(:disabled) {
+  background: var(--color-success);
+  color: var(--color-surface);
+}
+.agent-environment,
+.agent-environment > div,
+.agent-environment button,
+.agent-environment span,
+.agent-secondary,
+.agent-shortcuts,
+.agent-options button {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+.agent-environment {
+  justify-content: space-between;
+  flex-wrap: wrap;
+  padding: calc(var(--space-4) + var(--space-2)) var(--space-3) var(--space-2);
+  margin-top: calc(-1 * var(--space-4));
+  background: var(--color-surface-raised);
+  border-radius: 0 0 var(--radius-xl) var(--radius-xl);
+  font-size: var(--text-md);
+}
+.agent-environment button,
+.agent-options button,
+.agent-environment span {
+  padding: var(--space-2);
+  border: 0;
+  color: var(--color-text);
+  background: none;
+  border-radius: var(--radius-md);
+  font: inherit;
+}
+.agent-environment button:not(:disabled),
+.agent-options button {
+  cursor: pointer;
+}
+.agent-environment button:hover,
+.agent-environment button[aria-expanded="true"],
+.agent-options button:hover {
+  background: var(--color-hover);
+}
+.agent-environment bdi {
+  max-width: min(22vw, 180px);
+  text-overflow: ellipsis;
+  overflow: hidden;
+  white-space: nowrap;
+}
+.agent-options {
+  min-width: 214px;
+  padding: var(--space-2);
+}
+.agent-options button {
+  width: 100%;
+  justify-content: space-between;
+}
+.agent-options small {
+  display: block;
+  color: var(--color-text-secondary);
+  padding: var(--space-2);
+}
+.agent-shortcuts,
+.agent-secondary {
+  justify-content: center;
+  flex-wrap: wrap;
+}
+.agent-shortcuts {
+  margin-top: var(--space-6);
+  gap: var(--space-3);
+}
+.agent-shortcuts .ui-button {
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
+  background: transparent;
+}
+.agent-shortcuts .ui-button:hover {
+  background: var(--color-hover);
+}
+.agent-secondary {
+  margin-top: var(--space-3);
+}
+@media (max-width: 650px) {
+  .agent-environment > div {
+    flex-wrap: wrap;
+  }
+  .agent-start h1 img {
+    width: 32px;
+    height: 32px;
+  }
+}
+
+[data-appearance="light"] .agent-composer .prompt-box-home {
+  background: var(--color-surface);
+}
+.agent-composer .prompt-editor-placeholder {
+  color: var(--color-text-secondary);
+}
+.agent-environment button:disabled {
+  cursor: default;
+}

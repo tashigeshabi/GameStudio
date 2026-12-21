@@ -20,7 +20,7 @@ const context = (signal?: AbortSignal) => ({
   progress: (message: string, url?: string) => progress.push({ message, ...(url ? { url } : {}) }),
 });
 
-// A stand-in for the Maker CLI in the plugin's data folder; it records every call.
+// 插件数据目录中用于 Maker CLI 的备用；它记录每个呼叫。
 beforeEach(async () => {
   directory = await mkdtemp(path.join(tmpdir(), "omg-maker-"));
   workspace = path.join(directory, "workspace");
@@ -151,7 +151,7 @@ const inits = async () => (await calls()).filter((args) => args[0] === "init");
 describe("TapTap Maker project setup", () => {
   it("creates and initializes a new Maker project in a project holding only the app's files", async () => {
     await writeFile(path.join(workspace, "ohmygame.json"), "{}");
-    // The app shows the message in the person's language, from the plugin's locale files.
+    // 应用以人物语言显示消息，来自插件的本地化文件。
     expect(await maker.ready(context())).toMatchObject({ ready: false, message: "%ready.connect%" });
     for (const locale of ["en", "zh-CN"]) {
       const strings = JSON.parse(await readFile(path.join(".runtime/preinstalled-plugin-sources/taptap-maker/locales", `${locale}.json`), "utf8"));
@@ -221,15 +221,14 @@ describe("TapTap Maker project setup", () => {
 
   it("finds a worktree's shared exclude file and keeps rules Git reads differently", async () => {
     await maker.bind(context(), { projectId: "selected" });
-    // A worktree's .git is a file; its Git folder names the main repository's.
+    // 一个worktree的.git是一个文件；它的 Git 目录命名了主寄存器的。
     const main = path.join(directory, "main.git");
     await mkdir(path.join(main, "worktrees/workspace"), { recursive: true });
     await writeFile(path.join(main, "worktrees/workspace/commondir"), "../..\n");
     await rm(path.join(workspace, ".git"), { recursive: true });
     await writeFile(path.join(workspace, ".git"), `gitdir: ${path.join(main, "worktrees/workspace")}\n`);
     await mkdir(path.join(main, "info"));
-    // Leading spaces are part of a Git pattern, so this rule matches nothing.
-    // A trailing tab is too, and a later negation undoes a rule.
+    // 铅空白是 Git 模式的一部分，因此此规则与任何规则都不符。跟踪标签也是一样，而后置否定则取消规则。
     await writeFile(path.join(main, "info/exclude"), " /ohmygame.json\n/canvas/   \n/.ohmygame/\t\n");
     expect(await maker.ready(context())).toEqual({ ready: true });
     const exclude = path.join(main, "info/exclude");
@@ -347,7 +346,7 @@ describe("TapTap Maker project setup", () => {
 
   it("waits out a lock file another process is deleting, which Windows reports as EPERM", () => {
     expect(lingering({ code: "EPERM" }, "win32")).toBe(true);
-    // Elsewhere EPERM means the folder can't be written, which waiting won't change.
+    // EPERM 其他地方表示目录无法写入，等待不会改变。
     expect(lingering({ code: "EPERM" }, "linux")).toBe(false);
     expect(lingering({ code: "EACCES" }, "win32")).toBe(false);
     expect(lingering({ code: "EEXIST" }, "win32")).toBe(false);
@@ -410,7 +409,7 @@ describe("TapTap Maker preview", () => {
     await preview({ state: "failed", process_alive: false, error: "Previous preview processes are no longer running. The stale session was retired safely." });
     await writeFile(path.join(directory, "start-silent"), "1");
     await expect(maker.preview(context(), "start")).rejects.toThrow();
-    // install_state "ready" is left from an earlier install.
+    // install_state "准备"是从较早安装时留下的。
     await writeFile(path.join(directory, "install-fails"), "1");
     await expect(maker.preview(context(), "install")).rejects.toThrow();
   });

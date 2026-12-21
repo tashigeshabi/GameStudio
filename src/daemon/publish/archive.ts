@@ -7,21 +7,21 @@ import path from "node:path";
 import type { Readable } from "node:stream";
 import { pipeline } from "node:stream/promises";
 import { ZipFile } from "yazl";
-import type { ProjectState } from "../../shared/contracts.js";
-import { PROJECT_FILE_NAME } from "../../shared/project-file.js";
-import { isWebRuntimeProjectType } from "../../shared/project-runtime.js";
-import { PUBLISH_ARTIFACT_MAX_BYTES, PUBLISH_GAME_COVER_PATH, type PublishContents, type PublishContentsEntry } from "../../shared/publish-v1.js";
-import { packageManagerCommand, packageManagerRunArguments, resolvePackageManager } from "../package-manager.js";
-import { ensureProjectDependencies } from "../project-dependencies.js";
-import { previewDependencyDirectory } from "../preview-launch.js";
-import { projectProcessEnvironment } from "../project-process.js";
-import { resolveStartupDirectory } from "../projects.js";
+import type { ProjectState } from "../../shared/contracts/contracts.js";
+import { PROJECT_FILE_NAME } from "../../shared/project/project-file.js";
+import { isWebRuntimeProjectType } from "../../shared/project/project-runtime.js";
+import { PUBLISH_ARTIFACT_MAX_BYTES, PUBLISH_GAME_COVER_PATH, type PublishContents, type PublishContentsEntry } from "../../shared/contracts/publish-v1.js";
+import { packageManagerCommand, packageManagerRunArguments, resolvePackageManager } from "../services/package-manager.js";
+import { ensureProjectDependencies } from "../modules/project/project-dependencies.js";
+import { previewDependencyDirectory } from "../modules/preview/preview-launch.js";
+import { projectProcessEnvironment } from "../modules/project/project-process.js";
+import { resolveStartupDirectory } from "../modules/project/project.service.js";
 import { isCloudConfig, type CloudConfig } from "@ohmygame/game-sdk/cloud-protocol";
 import { isMultiplayerManifestConfig, isRecord, sameMultiplayerConfig, type MultiplayerManifestConfig } from "@ohmygame/game-sdk/protocol";
 import { isGameAccountConfig, type GameAccountConfig } from "@ohmygame/game-sdk/account-protocol";
-import { compressArchiveFile } from "../archive-compression.js";
+import { compressArchiveFile } from "../storage/archive-compression.js";
 import { PublishMediaOptimizer } from "./media.js";
-import { isDesignCanvasFile } from "../canvas-files.js";
+import { isDesignCanvasFile } from "../modules/canvas/canvas-files.js";
 
 interface PackageJson {
   scripts?: { build?: unknown };
@@ -29,7 +29,7 @@ interface PackageJson {
   devDependencies?: Record<string, unknown>;
 }
 
-/** What a build is for: OhMyGame's publishing, the local debug publisher, or an export to host elsewhere. */
+/** OhMyGame 的出版，本地调试的出版商，或者导出到其它地点。 */
 type BuildPurpose = "publish" | "local" | "export";
 
 export class PublishError extends Error {
@@ -39,22 +39,19 @@ export class PublishError extends Error {
 }
 
 export interface ArtifactBuilderOptions {
-  /** The daemon owns this profile. Standalone builders use the system temp directory. */
+  /** 守护进程拥有此配置文件。独立构建者使用系统临时目录。 */
   dataDirectory?: string;
   /**
-   * Where published games sign players in with their OhMyGame account; publishing writes
-   * it to manifest.json as "account". Local publishing never does: local builds play as guests.
+   * 已出版的游戏在游戏中用他们的 OhMyGame 账户签名玩家；出版时将其写到 manifest.json 上作为"账户"。本地出版从来不会这样做：本地建立游戏作为宾客。
    */
   account?: GameAccountConfig;
   /**
-   * The game service that keeps published games' cloud saves and leaderboards, an HTTPS
-   * origin. Publishing writes it with the game's OhMyGame ID to manifest.json as "cloud";
-   * local publishing never does, so local builds keep saves in the browser.
+   * 保持已发布游戏的云保存和头板的游戏服务，是 HTTPS 的起源。出版用游戏的 OhMyGame ID 到 manifest.json 写成"云"；本地出版从不这样做，所以本地建筑在浏览器中保存。
    */
   gameServiceUrl?: string;
 }
 
-/** An immutable ZIP. Its consumer owns the file until its last download or upload finishes. */
+/** 一个不可变的 ZIP。其消费者拥有文件，直到其最后一次下载或上传完成。 */
 export interface GameArchive {
   file: string;
   byteLength: number;
@@ -62,11 +59,10 @@ export interface GameArchive {
   dispose(): Promise<void>;
 }
 
-/** A built game waiting to be packaged; see ArtifactBuilder.prepare. */
+/** 已建游戏等待包装；参见 ArtifactBuilder.prepare。 */
 export interface PreparedArtifact {
   /**
-   * The artifact. gameId is the game's OhMyGame ID, which a build with cloud saves names;
-   * a multiplayer game also needs the publisher's access token to register its deployment.
+   * 文物。 gameId 是游戏的 OhMyGame ID，一个带有云保存名称的建筑；多人游戏也需要出版商的登录符来注册其部署。
    */
   package(gameId?: string, publication?: { accessToken?: string }): Promise<GameArchive>;
   dispose(): Promise<void>;
@@ -92,31 +88,28 @@ export class ArtifactBuilder {
   }
 
   /**
-   * Builds and checks the game, then waits for its OhMyGame ID before packaging it, so a
-   * build with cloud saves can name the game. Publishing builds first, which rejects a
-   * game that cannot be published before the publish service hears of it, and creates the
-   * game record only then. Call dispose when done, packaged or not.
+   * 构建和检查游戏，然后等待它的 OhMyGame ID 再将其包装，因此一个带有云保存的构建可以命名游戏。
+   * 出版先建立，它拒绝在出版服务听到之前无法出版的游戏，而只在此时创建游戏记录。
+   * 完成后拨打处理，是否包装。
    */
   async prepare(project: ProjectState, cover?: Buffer, multiplayer?: MultiplayerManifestConfig): Promise<PreparedArtifact> {
     return this.#prepare(project, cover, PUBLISH_ARTIFACT_MAX_BYTES, multiplayer);
   }
 
-  /** Only the authenticated local debug publisher may use a loopback backend. */
+  /** 只有经认证的本地调试发布器可以使用回路后端。 */
   async createLocal(project: ProjectState, cover?: Buffer, multiplayer?: MultiplayerManifestConfig): Promise<GameArchive> {
     return this.#create(project, cover, PUBLISH_ARTIFACT_MAX_BYTES, multiplayer, "local");
   }
 
   /**
-   * The game as it would publish, without the size limit, for hosting elsewhere. A game
-   * set up for multiplayer keeps the deployment its build names: an export has no OhMyGame
-   * game to register rooms for, so whoever hosts it points the manifest at their own service.
+   * 游戏将发布，而不需要大小限制。为多人设置的游戏会保留其构建名称：导出者没有 OhMyGame 游戏来注册房间，所以无论谁主机都以自己的服务指向了运算表。
    */
   async build(project: ProjectState): Promise<GameArchive> {
     assertBuildable(project);
     return this.#create(project, undefined, undefined, undefined, "export");
   }
 
-  /** The same build as `build`, as files in `destination`, an empty folder. */
+  /** 与 `build` 相同的构建，如 `destination` 中的文件，一个空目录。 */
   async buildFolder(project: ProjectState, destination: string): Promise<void> {
     assertBuildable(project);
     const prepared = await this.#prepare(project, undefined, undefined, undefined, "export");
@@ -150,7 +143,7 @@ export class ArtifactBuilder {
   async #prepare(project: ProjectState, cover?: Buffer, maxBytes?: number, multiplayer?: MultiplayerManifestConfig, purpose: BuildPurpose = "publish"): Promise<PreparedArtifact & { folder(): Promise<string> }> {
     const localTesting = purpose === "local";
     const temporaries: string[] = [];
-    // What publishes is optimized; an export stays as the game made it.
+    // 出版物是优化的；游戏制作时会保留导出。
     const media = maxBytes !== undefined
       ? new PublishMediaOptimizer()
       : undefined;
@@ -165,22 +158,21 @@ export class ArtifactBuilder {
       const declared = (await readOptionalManifest(workspacePath, "multiplayer.json")).multiplayer;
       const source = await prepareSource(workspacePath, (child) => this.#running.set(project.id, child), project);
       const updates: Record<string, unknown> = {};
-      // A game set up for multiplayer in OhMyGame declares its local deployment; publishing
-      // registers the same rooms with OhMyGame's game service once the game has its ID.
+      // OhMyGame 中为多人设置的游戏宣布了本地部署；一旦游戏拥有了 ID，出版则会以 OhMyGame 的游戏服务注册同一房间。
       const register: MultiplayerManifestConfig | undefined = purpose === "publish" && !multiplayer ? await localDeployment(source, declared) : undefined;
       if (register && !this.#gameServiceUrl)
         throw new PublishError("Publishing a multiplayer game needs OhMyGame's game service. Set OHMYGAME_GAME_SERVICE_URL.");
-      // An export may name the local service; it is still checked to match what the game declares.
+      // 导出时可能给本地服务取名；仍然检查它是否与游戏声明相符。
       const configured = register ? undefined : await readMultiplayerConfig(source, multiplayer, declared, purpose !== "publish");
       if (configured && purpose !== "export") {
         await checkMultiplayerDeployment(configured, localTesting, this.#gameServiceUrl);
         if (multiplayer) updates.multiplayer = configured;
       }
-      // Games that load the SDK have a manifest; sign-in and cloud saves come with publishing, never local builds.
+      // 加载 SDK 的游戏有运算表；登录和云保存会随出版而来，从不本地建设。
       const sdk = !localTesting && await hasManifest(source);
       if (sdk && this.#account) updates.account = this.#account;
       const built = source;
-      // The folder that publishes: the build, with the manifest entries publishing writes.
+      // 出版的目录：建置，与明录条目出版的写作。
       const folder = async (gameId?: string, publication: { accessToken?: string } = {}) => {
         const manifestUpdates = { ...updates };
         if (register) {
@@ -188,8 +180,7 @@ export class ArtifactBuilder {
           manifestUpdates.multiplayer = await registerDeployment(this.#gameServiceUrl!, gameId, publication.accessToken, register);
         }
         if (sdk && this.#gameServiceUrl && gameId) manifestUpdates.cloud = { serverUrl: this.#gameServiceUrl, gameId } satisfies CloudConfig;
-        // The local service's test sign-in and in-memory saves never ship: published games
-        // get OhMyGame's services above, or none.
+        // 本地服务测试的登录和内存保存永不飞船：已发布的游戏获得 OhMyGame 的服务高于，或无。
         const manifest = sdk ? await readOptionalManifest(built) : {};
         const local = (["account", "cloud"] as const).filter((key) => !(key in manifestUpdates) && pointsAtThisComputer(manifest[key]));
         let packaged = built;
@@ -223,7 +214,7 @@ export class ArtifactBuilder {
   }
 }
 
-/** Whether a manifest's account or cloud entry names a service on this computer. */
+/** 无论是清单的账户还是云条都称它为这个计算机上的服务。 */
 function pointsAtThisComputer(value: unknown): boolean {
   if (!isRecord(value)) return false;
   const address = value.issuer ?? value.serverUrl;
@@ -266,8 +257,7 @@ async function readMultiplayerConfig(source: string, requested?: MultiplayerMani
 }
 
 /**
- * The local deployment a game set up in OhMyGame declares, when its build carries the same
- * one: what publishing turns into a deployment on OhMyGame's game service.
+ * OhMyGame 中设置的游戏本地部署宣告，当其构建时，其包含的游戏内容相同：什么发布会变成 OhMyGame 游戏服务的部署。
  */
 async function localDeployment(source: string, declared: unknown): Promise<MultiplayerManifestConfig | undefined> {
   const built = (await readOptionalManifest(source)).multiplayer;
@@ -280,9 +270,7 @@ async function localDeployment(source: string, declared: unknown): Promise<Multi
 }
 
 /**
- * Registers the game's rooms with OhMyGame's game service, as the game's publisher, and
- * returns the deployment the published manifest names. The same settings find the same
- * deployment again.
+ * 以 OhMyGame 的游戏服务注册游戏房间，作为游戏的发布者，并返回已公布的列表名称的部署。同样的设置再次找到相同的部署。
  */
 async function registerDeployment(serverUrl: string, gameId: string, accessToken: string, local: MultiplayerManifestConfig): Promise<MultiplayerManifestConfig> {
   const { mode, adapterId, maxClients, roomPolicy, reconnectSeconds, tickMs } = local;
@@ -307,7 +295,7 @@ async function registerDeployment(serverUrl: string, gameId: string, accessToken
   return value;
 }
 
-/** A published deployment must already exist on the trusted game service. */
+/** 已公布的部署必须在可信任的游戏服务上存在。 */
 async function checkMultiplayerDeployment(config: MultiplayerManifestConfig, localTesting = false, gameServiceUrl?: string): Promise<void> {
   const trustedServerUrl = gameServiceUrl?.replace(/\/$/, "");
   const local = localTesting && config.serverUrl.startsWith("http:") && isMultiplayerManifestConfig(config, { allowLocalhost: true });
@@ -324,7 +312,7 @@ async function checkMultiplayerDeployment(config: MultiplayerManifestConfig, loc
   }
 }
 
-/** Only games that play as a web page have a web build. */
+/** 只有作为网页播放的游戏才有网页构建。 */
 export function assertBuildable(project: ProjectState): void {
   if (project.pluginType?.preview === "native" || !isWebRuntimeProjectType(project.type))
     throw new PublishError("Build requires a Web Game or General Game project");
@@ -376,7 +364,7 @@ async function gameArchiveCache(dataDirectory: string, create: boolean): Promise
   return directory;
 }
 
-/** Run once after acquiring the profile lock and before accepting requests. */
+/** 在获取配置文件锁后运行一次，并在接受请求前运行一次。 */
 export async function clearStaleGameArchives(dataDirectory: string): Promise<void> {
   const cache = await gameArchiveCache(dataDirectory, false).catch((cause: NodeJS.ErrnoException) => {
     if (cause.code === "ENOENT") return undefined;
@@ -444,7 +432,7 @@ async function* zipChunks(source: string, { cover, maxBytes, media, plugin = fal
   let input: ReadStream | undefined;
   try {
     for (const { name, filename, mode, size } of entries) {
-      // Plugin entries use STORE so their checksum is independent of the runtime's zlib.
+      // 插件条目使用 STORE，所以它们的校验和独立于运行时的zlib。
       zip.addReadStreamLazy(name, { ...timestamp, mode, size, compress: !plugin && compressArchiveFile(name) }, (open) => {
         if (output.destroyed) return;
         input = fs.createReadStream(filename);
@@ -470,9 +458,7 @@ async function* zipChunks(source: string, { cover, maxBytes, media, plugin = fal
 const PUBLISH_CONTENTS_LISTED = 8;
 
 /**
- * What publishing would package, without building: the files a static game
- * publishes, or the last build of a game with a build script. Sizes are
- * before packing and before publishing's lossless media optimization.
+ * 什么样的出版会包装，而不构建：静态游戏会公布的文件，或者游戏中最后一个有构建脚本的作品。大小在包装前和出版的无损失媒体优化前。
  */
 export async function publishContents(project: ProjectState): Promise<PublishContents> {
   assertBuildable(project);
@@ -490,7 +476,7 @@ export async function publishContents(project: ProjectState): Promise<PublishCon
     } else if (!await exists(path.join(root, "index.html"))) return pending;
     files = await filesIn(root);
   } catch (cause) {
-    // Publishing says what's wrong with the game; until then its contents aren't known.
+    // 出版界说游戏有什么问题；在此之前，其内容还不得而知。
     if (cause instanceof PublishError || (cause as NodeJS.ErrnoException).code === "ENOENT") return pending;
     throw cause;
   }
@@ -525,7 +511,7 @@ async function filesIn(root: string, relative = "", plugin = false): Promise<str
     if (entry.isDirectory()) files.push(...await filesIn(root, child, plugin));
     else if (entry.isFile()) files.push(child);
   }
-  // A game served from the project's root leaves out what Design keeps in its canvas/ folder, not the game's own files there.
+  // 游戏服务于项目根部，将设计部保存的画布/目录中，而不是游戏自己的文件排除在外。
   return projectRoot ? files.filter((file) => !isDesignCanvasFile(file.split("/"))) : files;
 }
 
@@ -572,7 +558,7 @@ async function run(command: string, args: string[], cwd: string, track: (child: 
 
 function ignored(name: string, relative: string, plugin: boolean): boolean {
   if (name === "node_modules" || name === ".git" || name === ".data" || (!plugin && name === "AGENTS.md")) return true;
-  // Every project names its type in it: OhMyGame's file, not the game's.
+  // 每个项目都命名其类型： OhMyGame 的文档，而不是游戏的。
   if (!plugin && !relative && name === PROJECT_FILE_NAME) return true;
   if (!name.startsWith(".")) return false;
   return !(plugin && !relative && name === ".ohmygame-plugin");

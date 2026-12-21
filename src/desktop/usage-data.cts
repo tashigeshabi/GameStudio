@@ -1,7 +1,7 @@
 import path from "node:path";
 import { app } from "electron";
 import { getClient, init, makeElectronTransport } from "@sentry/electron/main";
-import { UsageDataPreference } from "./usage-data-preference.js";
+import { UsageDataPreference } from "./services/usage-data-preference.js";
 
 let preference: UsageDataPreference;
 let crashClient: ReturnType<typeof getClient>;
@@ -21,8 +21,7 @@ export function initializeCrashReporting(dsn: string | undefined): void {
     integrations: (defaults) => [
       {
         name: "OhMyGameUsageData",
-        // Let Sentry set up its crash handlers even when uploads are disabled.
-        // Its minidump loader drops pending dumps when the client is disabled.
+        // 即便上传功能被禁用，也让 Sentry 设置其崩溃处理器。它的小型泵加载器在客户端被禁用时会丢弃。Name。
         beforeSetup: (client) => {
           client.getOptions().enabled = preference.enabled;
         },
@@ -30,7 +29,7 @@ export function initializeCrashReporting(dsn: string | undefined): void {
       ...defaults,
     ],
     transport: (options) => {
-      // Use the live transport so a queued envelope cannot outlive an opt-out.
+      // 使用直播传输，排队的信封无法超过选择退出。
       const transport = makeElectronTransport(options);
       return {
         send: async (envelope) => {

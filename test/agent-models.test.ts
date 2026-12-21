@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { findAgentModel, preferredAgentModel, recommendedAgentModel } from "../src/shared/agent-models.js";
+import { findAgentModel, preferredAgentModel, recommendedAgentModel } from "../src/shared/agent/agent-models.js";
 
 const models = [
   { provider: "one", id: "first", name: "First" },

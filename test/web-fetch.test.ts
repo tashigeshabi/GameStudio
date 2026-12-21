@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { fetchWebPage, pageText } from "../src/daemon/web-fetch.js";
+import { fetchWebPage, pageText } from "../src/daemon/services/web-fetch.js";
 
 describe("reading web pages", () => {
   it("extracts article text, entities and links without scripts or navigation", () => {

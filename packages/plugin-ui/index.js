@@ -1,29 +1,25 @@
-// The bridge a plugin page uses to talk to OhMyGame. The app serves this file
-// next to every plugin page at /_ohmygame/plugin-ui.js:
+// 插件页面用来与 OhMyGame 交谈的桥接。应用服务于 / _ohmygame/plugin-ui.js 的每个插件页面旁边的这个文件：
 //
 //   <link rel="stylesheet" href="/_ohmygame/plugin-ui.css">
 //   <script type="module" src="./main.js"></script>
 //
-// with the page's script in its own file, since the page's policy allows no
-// inline scripts:
+// 由于页面政策不允许内置脚本，所以在自己的文件中包含页面脚本：
 //
 //   import { connect } from "/_ohmygame/plugin-ui.js";
 //   const host = await connect();
 //   const project = await host.request("project.info");
 //
-// The page runs in a sandboxed frame with an opaque origin. The app sends it
-// one end of a MessageChannel once it loads; everything goes through it.
+// 该页面运行在一个不透明的源头的沙盒框中。应用一旦加载就会发送它 MessageChannel 的一端；一切都会经过它。
 
 const HANDSHAKE = "ohmygame-plugin-ui";
-// How long a call to one of the page's tools waits for the page to handle it.
+// 多久的呼叫其中一个页面的工具等待页面处理。
 const TOOL_HANDLER_WAIT_MS = 10_000;
-// What lets the page import its project's modules, as the app put it in the
-// page's address; read as this file loads, before the page can change it.
+// 何以让页面导入其项目模块，如应用将其放入页面地址；读作此文件载数，然后再让页面更改。
 const modulesToken = /^[A-Za-z0-9_-]{16,64}$/.exec(new URL(location.href).searchParams.get("modules") ?? "")?.[0];
 
 let connecting;
 
-/** Waits for the app's port; resolves once, however often it is called. */
+/** 等待应用的端口；解决一次，无论它经常被叫。 */
 export function connect() {
   connecting ??= new Promise((resolve) => {
     const onMessage = (event) => {
@@ -39,12 +35,12 @@ export function connect() {
 function bridge(port, hello) {
   let next = 0;
   const pending = new Map();
-  // A page's own part of its project modules' addresses: new for each load, and after each change of files.
+  // 页面本身的项目模块地址：每个负载的新，以及文件的每次更改后。
   const sessionRevision = Date.now().toString(36);
   let moduleRevision = 0;
   const listeners = new Map();
   const emit = (name, value) => listeners.get(name)?.forEach((listener) => listener(value));
-  // Tools the page answers for its panel, as the manifest's `tools[].panel` names them.
+  // 工具页面对其面板的答案，因为显示的 `tools[].panel` 对它们命名。
   const handlers = new Map();
   const handlerWaits = new Map();
   const toolCalls = new Map();
@@ -52,19 +48,18 @@ function bridge(port, hello) {
     try {
       port.postMessage({ toolCall, ...message });
     } catch (error) {
-      // A result that can't be copied, such as one holding a function or an
-      // element, is the tool's error; a closed port has nowhere to send either.
+      // 无法复制的结果，例如一个持有一个函数或一个元素，就是工具的错误；一个关闭的端口也没有地方可以发送。
       try {
         port.postMessage({ toolCall, error: `The tool's answer can't be sent: ${String(error?.message ?? error).slice(0, 500)}. Return JSON.` });
       } catch {
-        // Closed.
+        // 已关闭。
       }
     }
   };
   const handlerFor = (name) => {
     const handler = handlers.get(name);
     if (handler) return Promise.resolve(handler);
-    // A page may start handling its tools only once it has loaded what they need.
+    // 页面只有在加载了它们需要的工具后，才能开始处理。
     return new Promise((resolve) => {
       const waiting = { resolve, timer: setTimeout(() => {
         handlerWaits.get(name)?.delete(waiting);
@@ -103,14 +98,13 @@ function bridge(port, hello) {
       return;
     }
     if (data && typeof data.event === "string") {
-      // The app checks the page still answers; a page stuck in a loop can't, so it is offered a reload.
+      // 应用检查页面仍然回答；一个页面卡在一个循环中不能，所以可以提供重新加载。
       if (data.event === "ping") {
         port.postMessage({ event: "pong" });
         return;
       }
       if (data.event === "theme") applyTheme(data);
-      // When a module may have changed, the project's modules are imported again from here on;
-      // only then, as each import of a new address keeps another copy of them in the page.
+      // 当一个模块可能已经改变时，项目模块会从这里再次导入；只有这样，因为每次导入新地址都会在页面中保存另一个副本。
       if (data.event === "files" && (!Array.isArray(data.paths) || data.truncated || data.paths.some((path) => /\.m?js$/i.test(path))))
         moduleRevision += 1;
       emit(data.event, data);
@@ -123,47 +117,47 @@ function bridge(port, hello) {
     else call.resolve(data.result);
   };
   port.start();
-  // Errors the page doesn't catch go to its plugin's log in the app.
+  // 错误页面不抓取到它插件在应用中的日志。
   const report = (error) => {
     try {
       port.postMessage({ event: "error", message: String(error?.stack ?? error?.message ?? error).slice(0, 4000) });
     } catch {
-      // A closed port has nowhere to send it.
+      // 关闭的港口没有地方可以寄出。
     }
   };
   window.addEventListener("error", (event) => report(event.error ?? event.message));
   window.addEventListener("unhandledrejection", (event) => report(event.reason));
   if (hello.theme) applyTheme(hello.theme);
-  // The app keeps the frame hidden until the page has its theme.
+  // 应用将框架隐藏到页面有其主题为止。
   port.postMessage({ event: "ready" });
   const api = {
-    /** Which plugin and project the page is for. */
+    /** 页面的哪个插件和投影。 */
     plugin: hello.plugin,
     locale: hello.locale,
-    /** The state the panel was opened with before the page loaded; later ones come as the `open` event. */
+    /** 说明面板在加载页面之前打开；后面的面板是 `open` 事件。 */
     opened: hello.opened ? hello.opened.state : undefined,
-    /** Shows one of the plugin's own panels; its page hears `state`. */
+    /** 显示插件的自有面板之一；其页面可听到 `state`。 */
     panels: {
       open(panel, options = {}) {
         return api.request("panel.open", { panel, ...(options.state !== undefined ? { state: options.state } : {}) });
       },
     },
-    /** The project's assets, with the `library` capability. */
+    /** 项目的素材，拥有 `library` 能力。 */
     assets: {
-      /** Adds a file the page made, named with its type (`ricochet.png`); a File keeps its own name unless given one. */
+      /** 添加一个已制作的页面，以类型（`ricochet.png`） 命名的文件；一个文件保留自己的名称，除非给定它的名称。 */
       add(file, options = {}) {
         const name = options.name ?? file?.name;
         return api.request("assets.add", { data: file, name, ...(options.prompt ? { prompt: options.prompt } : {}) });
       },
     },
-    /** @deprecated Since API 2.38.0: use `assets`. Removed in API 3.0.0. */
+    /** @deprecated 自 API 2.38.0起：使用 `assets`。删除于 API 3.0.0。 */
     library: {
       add(file, options = {}) {
         const name = options.name ?? file?.name;
         return api.request("library.add", { data: file, name, ...(options.prompt ? { prompt: options.prompt } : {}) });
       },
     },
-    /** Calls the app; rejects with the app's reason when it refuses. */
+    /** 调用应用；拒绝时以应用的理由拒绝。 */
     request(method, params) {
       const id = next++;
       return new Promise((resolve, reject) => {
@@ -172,11 +166,7 @@ function bridge(port, hello) {
       });
     },
     /**
-     * Answers the tools the manifest says this panel answers
-     * (`contributes.tools[].panel`), which the agent and commands call. The
-     * handler gets the input the tool's schema checked, and `{ signal,
-     * progress }`; what it returns, as JSON, is the tool's result. Returns a
-     * function that stops handling it.
+     * 处理清单中声明由该面板响应的工具（`contributes.tools[].panel`），供智能体和命令调用。处理函数接收通过架构校验的输入及 `{ signal, progress }`，其 JSON 返回值即为工具结果。返回一个用于注销处理函数的函数。
      */
     tools: {
       handle(name, handler) {
@@ -193,9 +183,7 @@ function bridge(port, hello) {
       },
     },
     /**
-     * What the person is looking at in this panel, for a plugin with the
-     * `composer` capability. The app shows it in the composer and the next
-     * message carries it, while the panel shows; `clear` takes it back.
+     * 个人在这个面板中查看的，是具有 `composer` 功能的插件。应用在作曲中显示，然后在下一封信中随附，而面板显示； `clear` 将其带回。
      */
     context: {
       set(value) {
@@ -206,10 +194,7 @@ function bridge(port, hello) {
       },
     },
     /**
-     * The language models the person set up, for a plugin with the `models`
-     * capability. Each request runs on their providers and counts toward
-     * their usage, so ask only for what the person asked for, while the panel
-     * shows.
+     * 个人为 `models` 功能的插件设置的语言模型。每个请求都运行在提供者身上，并算入他们的使用，所以只询问个人要求什么，而面板显示。
      */
     models: {
       list() {
@@ -223,7 +208,7 @@ function bridge(port, hello) {
         try {
           return await api.request("models.complete", { ...request, call });
         } catch (error) {
-          // Stopped by the page, it fails as an abort does, not with the app's message.
+          // 被页面所阻止，它会像中止一样失败，而不是与应用的消息一起失败。
           if (signal?.aborted) throw signal.reason;
           throw error;
         } finally {
@@ -232,9 +217,7 @@ function bridge(port, hello) {
       },
     },
     /**
-     * The panel's assistant, with the `models` capability: the person's
-     * model, run by the app with the plugin's own tools, its conversation
-     * kept for this panel in this project. The page draws it.
+     * 面板的助手，具有 `models` 能力：人物模型，由应用运行，插件自己的工具，其对话在本项目中为这个面板保留，页画它。
      */
     assistant: {
       async run(request, { signal, onEvent } = {}) {
@@ -252,7 +235,7 @@ function bridge(port, hello) {
         try {
           return await api.request("assistant.run", { ...request, call });
         } catch (error) {
-          // Stopped by the page, it fails as an abort does, not with the app's message.
+          // 被页面所阻止，它会像中止一样失败，而不是与应用的消息一起失败。
           if (signal?.aborted) throw signal.reason;
           throw error;
         } finally {
@@ -267,18 +250,14 @@ function bridge(port, hello) {
         return api.request("assistant.clear");
       },
       /**
-       * The conversation as a page draws it: its turns, the run going on,
-       * the models to choose from and the one chosen, kept in the page's
-       * storage as `assistant.model`. The page draws it on each change.
+       * 对话作为页面绘制：它的轮次，运行进行，选择的模型和选择的模型，保存在页面的存储中作为 `assistant.model`。页面根据每个变化来绘制。
        */
       session(options) {
         return assistantSession(api, options);
       },
     },
     /**
-     * The image and audio models the person set up, for a plugin with the
-     * `media` capability. Each request may cost them, so make only what the
-     * person asked for, while the panel shows; `assets.add` keeps a file.
+     * 人物设置的图像和音频模型，用于具有 `media` 功能的插件。每个请求可能要花费成本，所以只按人物要求制作，而面板显示； `assets.add` 保存一个文件。
      */
     media: {
       models(media, { kind } = {}) {
@@ -292,7 +271,7 @@ function bridge(port, hello) {
         try {
           return await api.request("media.generate", { ...request, call });
         } catch (error) {
-          // Stopped by the page, it fails as an abort does, not with the app's message.
+          // 被页面所阻止，它会像中止一样失败，而不是与应用的消息一起失败。
           if (signal?.aborted) throw signal.reason;
           throw error;
         } finally {
@@ -301,10 +280,7 @@ function bridge(port, hello) {
       },
     },
     /**
-     * Imports a module of the project from a folder the manifest's
-     * `ui.projectModules` names, such as `pixelfx/effects/ricochet.js`.
-     * After a module of the project changes, the next import loads it, and
-     * what it imports, as they are now.
+     * 从目录导入项目的一个模块，包括 `pixelfx/effects/ricochet.js` 等 `ui.projectModules` 名称。在项目模块更改后，下一个导入加载，以及它现在导入的。
      */
     modules: {
       import(path) {
@@ -315,25 +291,25 @@ function bridge(port, hello) {
         return import(new URL(base + path.split("/").map(encodeURIComponent).join("/"), location.href).href);
       },
     },
-    /** `theme`, `visibility`, `progress`, `command` and `files` events; returns a function that stops listening. */
+    /** `theme`， `visibility`， `progress`， `command` 和 `files` 事件；返回停止监听的函数。 */
     on(name, listener) {
       if (!listeners.has(name)) listeners.set(name, new Set());
       listeners.get(name).add(listener);
       return () => listeners.get(name)?.delete(listener);
     },
-    /** The project's files, for a plugin with the `project.files` capability. */
+    /** 项目文件，用于具有 `project.files` 能力的插件。 */
     files: {
       list(path, options = {}) {
         return api.request("files.list", { ...(path ? { path } : {}), ...options });
       },
-      /** A file's contents as a Blob. */
+      /** 以Blob为单位的文件内容。 */
       read(path) {
         return api.request("files.read", { path });
       },
       async text(path) {
         return (await api.request("files.read", { path })).text();
       },
-      /** An address for `<img>`, `<audio>` or `<video>`; give it to `URL.revokeObjectURL` when done. */
+      /** `<img>`， `<audio>` 或 `<video>` 的地址；完成后交给 `URL.revokeObjectURL`。 */
       async url(path) {
         return URL.createObjectURL(await api.request("files.read", { path }));
       },
@@ -355,13 +331,13 @@ function bridge(port, hello) {
 }
 
 // ---------------------------------------------------------------------------
-// The assistant's conversation, kept as turns for a page to draw.
+// 助理的谈话，作为轮次一张页面绘制。
 
 const MODEL_KEY = "assistant.model";
 const sameModel = (a, b) => !!a && !!b && a.provider === b.provider && a.id === b.id;
 const reason = (error) => (error instanceof Error ? error.message : String(error));
 
-/** The turns of `history()`: each of the person's messages, and the assistant's steps after it as one turn. */
+/** `history()` 的轮次：每个人物的留言，助手的步法作为一个轮次。 */
 function turnsOf(entries) {
   const turns = [];
   for (const entry of Array.isArray(entries) ? entries : []) {
@@ -377,7 +353,7 @@ function turnsOf(entries) {
   return turns;
 }
 
-/** The assistant's turn after one event of a run. */
+/** 一次跑步后，助理轮到他。 */
 function withEvent(turn, event) {
   const items = [...turn.items];
   if (event?.type === "text" && event.text) items.push({ kind: "text", text: String(event.text) });
@@ -391,7 +367,7 @@ function withEvent(turn, event) {
   return { ...turn, items };
 }
 
-/** The turn once its run ends: its reply if no step said it, and tool steps left waiting marked stopped. */
+/** 轮次一旦结束：如果没有步骤，它的答复就停止了，工具步骤则停止了等待。 */
 function ended(turn, { text, stopped, error }) {
   const items = turn.items.map((item) => (item.kind === "tool" && !item.done ? { ...item, done: true, error: true, stopped: true } : item));
   if (text && !items.some((item) => item.kind === "text" && item.text === text)) items.push({ kind: "text", text });
@@ -401,22 +377,22 @@ function ended(turn, { text, stopped, error }) {
 function assistantSession(api, { system, maxTokens } = {}) {
   const listeners = new Set();
   let controller;
-  // Each load or clear takes the next number; a load whose number is no longer the latest drops what it read.
+  // 每个负载或清除都取下一个数字；其数字不再是最新数字的负载会降低它读到的。
   let epoch = 0;
   let loading;
-  // The model the person chose here, which wins over what storage said when a load started.
+  // 这个人在这里选择的模型，它胜过一个负载开始时存储所说的话。
   let picked;
-  // Whether what's kept can't be read, so clearing it is the way on.
+  // 保存的东西是否无法读取，所以清理是前进的道路。
   let unreadable = false;
   let state = { status: "loading", turns: [], live: undefined, models: [], model: undefined, using: undefined, error: "", canClear: false };
   const update = (patch) => {
     const next = { ...state, ...patch };
-    // The model a run uses: the one chosen while it's still set up, else the default.
+    // 运行所用的模型：在设置时选择的，否则默认。
     const chosen = next.models.find((model) => sameModel(model, next.model));
     next.using = chosen ?? next.models.find((model) => model.default) ?? next.models[0];
     next.canClear = next.status !== "running" && next.status !== "loading" && (unreadable || next.turns.length > 0);
     state = next;
-    // A page's listener that throws mustn't leave the session half changed; its error still reaches the plugin's log.
+    // 一个扔出不能离开会话半段的页面的听器会更改；其错误仍然会到达插件的日志。
     for (const listener of listeners)
       try {
         listener(state);
@@ -443,7 +419,7 @@ function assistantSession(api, { system, maxTokens } = {}) {
       }
       let turns;
       let failure;
-      // The conversation is read even with no model, so it still shows and can be cleared.
+      // 谈话即使没有模型也能读到，所以仍然显示，并且可以被清除。
       try {
         turns = turnsOf(await api.assistant.history());
       } catch (error) {
@@ -462,7 +438,7 @@ function assistantSession(api, { system, maxTokens } = {}) {
   async function send(text, { images } = {}) {
     if (state.status !== "ready") return undefined;
     const said = String(text ?? "").trim();
-    // The model this message goes to, named in the request, so the images checked against it are the ones it gets.
+    // 这个消息的模型，在请求中命名，所以对照它检查的图像是它得到的。
     const model = state.using;
     const sent = model?.images && images?.length ? images : undefined;
     if (!said && !sent) return undefined;
@@ -502,7 +478,7 @@ function assistantSession(api, { system, maxTokens } = {}) {
     get state() {
       return state;
     },
-    /** Calls `listener(state)` on each change; returns a function that stops it. */
+    /** 每次更改时都呼叫 `listener(state)`；返回一个停止它的函数。 */
     subscribe(listener) {
       listeners.add(listener);
       return () => listeners.delete(listener);
@@ -515,13 +491,13 @@ function assistantSession(api, { system, maxTokens } = {}) {
     async clear() {
       if (state.status === "running" || state.status === "loading") return;
       const before = state.status;
-      // Nothing is sent while it clears, and a load still reading drops what it read.
+      // 清空时没有寄出任何东西，一载读还掉下读到的东西。
       const mine = ++epoch;
       update({ status: "loading" });
       try {
         await api.assistant.clear();
       } catch (error) {
-        // The conversation is still there, so the page can go on or clear again.
+        // 谈话还在，所以页面可以继续或再次清场。
         if (mine === epoch) update({ status: before, error: reason(error) });
         return;
       }
@@ -543,7 +519,7 @@ function assistantSession(api, { system, maxTokens } = {}) {
   };
 }
 
-/** The app's colour tokens, so `plugin-ui.css` and the page match the app. */
+/** 应用的颜色符号，所以 `plugin-ui.css` 和页面与应用匹配。 */
 function applyTheme({ tokens, appearance }) {
   const root = document.documentElement;
   for (const [name, value] of Object.entries(tokens ?? {}))

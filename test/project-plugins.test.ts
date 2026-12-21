@@ -12,9 +12,9 @@ import {
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { ProjectManager } from "../src/daemon/projects.js";
-import { PluginIndex } from "../src/daemon/plugin-index.js";
-import { BUNDLED_PLUGINS_OFF, PluginServices } from "../src/daemon/plugin-services.js";
+import { ProjectManager } from "../src/daemon/modules/project/project.service.js";
+import { PluginIndex } from "../src/daemon/modules/plugin/plugin-index.js";
+import { BUNDLED_PLUGINS_OFF, PluginServices } from "../src/daemon/modules/plugin/plugin-services.js";
 import {
   PluginGrants,
   capabilityGrants,
@@ -25,11 +25,11 @@ import {
   resolveProjectPlugins,
   setProjectPlugin,
   writeProjectFile,
-} from "../src/daemon/project-plugins.js";
-import { PROJECT_FILE_SCHEMA_URL, validateProjectFile } from "../src/shared/project-file.js";
+} from "../src/daemon/modules/project/project-plugins.js";
+import { PROJECT_FILE_SCHEMA_URL, validateProjectFile } from "../src/shared/project/project-file.js";
 import { PROJECT_SCHEMA_FILE, projectSchemaJson } from "../scripts/plugin-schema.js";
-import { GODOT_PLUGIN_MCP_SERVER_ID } from "../src/shared/mcp.js";
-import { PLUGIN_PROJECT_KINDS } from "../src/shared/project-runtime.js";
+import { GODOT_PLUGIN_MCP_SERVER_ID } from "../src/shared/contracts/mcp.js";
+import { PLUGIN_PROJECT_KINDS } from "../src/shared/project/project-runtime.js";
 
 const FIXTURES = path.join(import.meta.dirname, "fixtures/plugins");
 const BUNDLED = path.join(import.meta.dirname, "../.runtime/preinstalled-plugin-sources");
@@ -50,7 +50,7 @@ async function temporary() {
   return dir;
 }
 
-/** A Godot type plugin; later versions can ask for more. */
+/** Godot 型插件；后版本可以要求更多。 */
 async function godot(version: string, network?: string[]) {
   const dir = path.join(await temporary(), `godot-${version}`);
   await mkdir(path.join(dir, ".ohmygame-plugin"), { recursive: true });
@@ -98,7 +98,7 @@ async function gameStudio() {
   return dir;
 }
 
-/** A plugin with Skills (and, when `native`, code) that says where it's on. */
+/** 带有技能的插件（和，当 `native`，代码），说明它在哪里。 */
 async function enginePlugin(id: string, activation: unknown, native = false, command = false, appliesTo = ["general"]) {
   const dir = path.join(await temporary(), id.replace("/", "-"));
   await mkdir(path.join(dir, ".ohmygame-plugin"), { recursive: true });
@@ -125,7 +125,7 @@ async function setup() {
   return { data, index, grants, folder };
 }
 
-/** A project someone else made, as a clone brings it. */
+/** 克隆人带来的项目是一个别人做的。 */
 async function clonedProject(folder: string) {
   await writeFile(
     path.join(folder, "ohmygame.json"),
@@ -137,7 +137,7 @@ async function clonedProject(folder: string) {
   );
 }
 
-/** The plugins a project's file names and their statuses, as the services see them. */
+/** 插件会显示项目的文件名称及其状态，如服务所见。 */
 const stateOf = async (folder: string, services: PluginServices) => {
   const resolved = await services.resolve(folder);
   return resolved.ok ? resolved.plugins.filter((plugin) => !plugin.everyProject).map((plugin) => [plugin.id, plugin.status]) : resolved;
@@ -168,7 +168,7 @@ describe("project file", () => {
     expect(
       validateProjectFile({ type: "general", plugins: { "a/b": "^1.0.0" } }),
     ).toEqual({ ok: false, issues: ["/plugins/a/b must be an exact version, true or false"] });
-    // On at the newest version, or off where it is on in every project.
+    // 在每个项目中，在最新版本上，或者在任何项目中，在其中的某个位置上。
     expect(validateProjectFile({ type: "general", plugins: { "a/b": true, "c/d": false } }).ok).toBe(true);
     expect(validateProjectFile({ type: "ohmygame/godot:godot-game", plugins: { "ohmygame/godot": true } })).toMatchObject({ ok: true });
     expect(validateProjectFile({ type: "ohmygame/godot:godot-game", plugins: { "ohmygame/godot": false } })).toMatchObject({ ok: false });
@@ -193,7 +193,7 @@ describe("project file", () => {
       plugins: { "ohmygame/solarized": true },
     });
     expect(await readProjectFile(await temporary())).toBeUndefined();
-    // A file an older OhMyGame wrote gets the current schema URL when it is written again.
+    // 旧的 OhMyGame 所写文件在再次写入时会获得当前 schema URL。
     await writeFile(path.join(folder, "ohmygame.json"), JSON.stringify({ ...JSON.parse(text), $schema: "https://ohmygame.dev/schema/project-1.json" }));
     await writeProjectFile(folder, (file) => file);
     expect(JSON.parse(await readFile(path.join(folder, "ohmygame.json"), "utf8")).$schema).toBe(PROJECT_FILE_SCHEMA_URL);
@@ -227,7 +227,7 @@ describe("project plugins", () => {
       "ohmygame/game-studio": "disabled",
     });
     expect(safe.plugin("ohmygame/godot")).toMatchObject({ enabled: false, allowed: ["native", "process:godot", "project.files:write"] });
-    // A change made meanwhile is still saved as it is.
+    // 同时所做的改变仍然保存下来。
     await safe.consent("ohmygame/game-studio", []);
     await grants.load();
     expect(grants.plugin("ohmygame/godot")?.enabled).toBe(true);
@@ -235,7 +235,7 @@ describe("project plugins", () => {
     const services = new PluginServices({ directory: await temporary(), safeMode: true });
     try {
       await expect(services.restart("ohmygame/godot")).rejects.toThrow("Plugins stay off in safe mode");
-      // Nor does a Plugin Builder draft's MCP test start its server.
+      // 插件构建器草稿的 MCP 测试也没有启动它的服务器。
       await expect(services.draftMcpServer(await temporary(), "server", { withSaved: false })).rejects.toThrow("Plugins stay off in safe mode");
     } finally {
       await services.close();
@@ -246,8 +246,7 @@ describe("project plugins", () => {
     const { index, grants, folder } = await setup();
     await clonedProject(folder);
 
-    // Installed, but nobody allowed anything yet. One that asks for nothing
-    // has nothing to consent to, so it runs.
+    // 安装了，但还没有人允许任何东西，一个要求什么也没有什么可以同意的，所以它运行。
     let resolved = await resolveProjectPlugins({ folder, index, grants });
     expect(statuses(resolved)).toEqual({
       "ohmygame/godot": "needs-consent",
@@ -260,7 +259,7 @@ describe("project plugins", () => {
       missing: ["native", "process:godot", "project.files:write"],
     });
 
-    // Consent given once, as when installing it, covers this folder too.
+    // 同意一次，如安装时，也覆盖这个目录。
     await grants.consent("ohmygame/godot", ["native", "process:godot", "project.files:write"]);
     resolved = await resolveProjectPlugins({ folder, index, grants });
     expect(statuses(resolved)).toEqual({
@@ -302,10 +301,10 @@ describe("project plugins", () => {
       const entry = services.index.get("ohmygame/godot")!;
       const folder = await temporary();
       await writeProjectFile(folder, (file) => file, { type: "general", plugins: { "ohmygame/godot": entry.version } });
-      // The timeline knows this name to show Godot's calls as Godot's.
+      // 时间线知道这个名称可以显示 Godot 的电话是 Godot 的。
       expect(Object.keys(await services.mcpServers(folder))).toEqual([GODOT_PLUGIN_MCP_SERVER_ID]);
       const server = () => services.mcpServers(folder).then((servers) => Object.values(servers));
-      // Empty until it is set, so the server looks for Godot as the tools do.
+      // 空到设定时为止，因此服务器会像工具一样寻找 Godot。
       expect(await server()).toMatchObject([{
         command: "node",
         args: ["./native/mcp.mjs"],
@@ -327,8 +326,7 @@ describe("project plugins", () => {
       const entry = services.index.get(UNREAL_PLUGIN)!;
       const folder = await temporary();
       await writeProjectFile(folder, (file) => file, { type: "general", plugins: { [UNREAL_PLUGIN]: entry.version } });
-      // Off everywhere until a project names it; the app consents for a plugin it brings.
-      // The adapter keeps it on that origin, with OAuth, redirects and URL expansion off.
+      // 在所有处都关闭，直到项目命名它；应用同意它带来的插件。适配器保留它来自此， OAuth 、 方向调整和 URL 扩展。
       expect(Object.values(await services.mcpServers(folder))).toEqual([{
         url: "http://127.0.0.1:8000/mcp",
         allowedOrigins: ["http://127.0.0.1:8000"],
@@ -337,7 +335,7 @@ describe("project plugins", () => {
       }]);
       await services.configure(UNREAL_PLUGIN, { endpoint: "http://localhost:8100/mcp" });
       expect(Object.values(await services.mcpServers(folder))).toMatchObject([{ url: "http://localhost:8100/mcp", allowedOrigins: ["http://localhost:8100"] }]);
-      // A setting can't move it past the hosts the person allowed.
+      // 设定无法移动它过允许的宿主。
       for (const endpoint of ["http://192.168.1.5:8000/mcp", "https://example.com/mcp", "http://user:secret@127.0.0.1:8000/mcp"])
         await expect(services.configure(UNREAL_PLUGIN, { endpoint })).rejects.toThrow(endpoint);
       expect(Object.values(await services.mcpServers(folder))).toMatchObject([{ url: "http://localhost:8100/mcp" }]);
@@ -362,7 +360,7 @@ describe("project plugins", () => {
         return Object.fromEntries(resolved.plugins.map((plugin) => [plugin.id, `${plugin.status}${plugin.detected ? " (detected)" : ""}`]));
       };
       const plain = await temporary();
-      // Saying where it's on means per project until the person decides, even for Skills alone.
+      // 说它在哪里每个项目的手段直到人决定，甚至只为技能。
       expect(await on(plain)).toEqual({});
       expect(services.onInEveryProject("acme/tiles")).toBe(false);
       const unity = await temporary();
@@ -372,10 +370,10 @@ describe("project plugins", () => {
       const unreal = await temporary();
       await writeFile(path.join(unreal, "Shooter.uproject"), "{}");
       await writeFile(path.join(unreal, "engine.cfg"), "");
-      // Code it runs still waits for the person to allow it, here and in the folder.
+      // 密码还在等待当事人允许放在这和目录里。
       await writeFile(path.join(unreal, "prompts.cfg"), "");
       expect(await on(unreal)).toEqual({ "acme/unreal": "active (detected)", "acme/native-engine": "needs-consent (detected)", "acme/prompts": "active (detected)" });
-      // Matching `*.ext` takes files in any case, and not folders.
+      // 匹配 `*.ext` 将获取文件，而不是目录。
       const shouting = await temporary();
       await writeFile(path.join(shouting, "Shooter.UPROJECT"), "{}");
       expect(await on(shouting)).toEqual({ "acme/unreal": "active (detected)" });
@@ -384,16 +382,16 @@ describe("project plugins", () => {
       expect(await on(folderOnly)).toEqual({});
       expect(await services.recognizesFolder(unity)).toBe(true);
       expect(await services.recognizesFolder(plain)).toBe(false);
-      // Turned off in the project, its file says so, and it stays off; turned on again, the file names nothing.
+      // 项目中关闭，其文件如此表示，并保持关闭；再次打开，文件名称无任何。
       await services.setProjectPlugin(unity, "acme/unity", false, { initialType: "general" });
       expect(await readProjectFile(unity)).toMatchObject({ ok: true, file: { plugins: { "acme/unity": false } } });
       expect(await on(unity)).toEqual({});
       await services.setProjectPlugin(unity, "acme/unity", true, { initialType: "general" });
       expect(await on(unity)).toEqual({ "acme/unity": "active (detected)" });
-      // Code it runs, once allowed here, runs in this folder.
+      // 密码运行，一旦允许在此运行，就在此目录中运行。
       await services.setProjectPlugin(unreal, "acme/native-engine", true, { initialType: "general" });
       expect((await on(unreal))["acme/native-engine"]).toBe("active (detected)");
-      // A project that turned it off keeps it off; the person's choice for every project wins.
+      // 关闭它的项目不关闭；个人选择每个项目都获胜。
       await writeProjectFile(unity, (file) => ({ ...file, plugins: { "acme/unity": false } }));
       expect(await on(unity)).toEqual({});
       await services.setEveryProject("acme/tiles", true);
@@ -438,7 +436,7 @@ describe("project plugins", () => {
         probed.push({ name, definition });
         return { status: "connected" as const, toolCount: 1, message: `${name} (1 tools):\n- ${name}_call_tool` };
       };
-      // Nothing runs until the person allows what it asks for.
+      // 人不听从要求，就什么也不做。
       await expect(services.testMcpServer("acme/editor", "editor", "en", probe)).rejects.toThrow("allow");
       await services.grants.consent("acme/editor", ["network:127.0.0.1"]);
       expect(await services.testMcpServer("acme/editor", "editor", "en", probe)).toEqual({
@@ -446,7 +444,7 @@ describe("project plugins", () => {
       });
       expect(probed).toEqual([]);
       await services.configure("acme/editor", { endpoint: "http://127.0.0.1:9000/mcp" });
-      // It's shown by its title and URL; the guide never reaches how the server starts.
+      // 它以标题和 URL 来显示；向导从不到达服务器的起始方式。
       expect(await services.testMcpServer("acme/editor", "editor", "en", probe)).toEqual({
         status: "connected", toolCount: 1, message: '"Editor" (http://127.0.0.1:9000/mcp) (1 tools):\n- call_tool',
       });
@@ -471,30 +469,30 @@ describe("project plugins", () => {
         const resolved = await services.resolve(folder);
         return resolved.ok ? resolved.plugins.filter((plugin) => plugin.status === "active").map((plugin) => plugin.id) : resolved;
       };
-      // A plugin that only adds Skills starts on in every project it suits; one in beta starts off.
+      // 在每个项目中只添加技能的插件开始；β中有一个开始。Name。
       expect(await on(general)).toContain("acme/studio");
       expect(await on(general)).not.toContain("ohmygame/unity");
-      // Off in this project is the only thing its file records.
+      // 关闭在这个项目中是它唯一的文件记录。
       await services.setProjectPlugin(general, "acme/studio", false, { initialType: "general" });
       let file = await readProjectFile(general);
       expect(file?.ok && file.file.plugins).toEqual({ "acme/studio": false });
       expect(await on(general)).not.toContain("acme/studio");
-      // On again, it follows every project once more.
+      // 再一次，它跟随每个项目。
       await services.setProjectPlugin(general, "acme/studio", true);
       file = await readProjectFile(general);
       expect(file?.ok && file.file.plugins).toBeUndefined();
-      // One that is off everywhere is turned on here at its newest version.
+      // 到处都停播的最新版本就在这里打开了。
       await services.setProjectPlugin(general, "ohmygame/tiled", true);
       file = await readProjectFile(general);
       expect(file?.ok && file.file.plugins).toEqual({ "ohmygame/tiled": true });
       expect(await on(general)).toContain("ohmygame/tiled");
-      // Turned on in every project, it reaches a project that never named it.
+      // 在每个项目中，它都达到了一个从未命名的项目。
       const other = await temporary();
       kinds.set(await projectFolderKey(other), { type: "general" });
       expect(await on(other)).not.toContain("ohmygame/tiled");
       await services.setEveryProject("ohmygame/tiled", true);
       expect(await on(other)).toContain("ohmygame/tiled");
-      // Off in every project, it stays on only where a project turned it on.
+      // 在每个项目中，它只停留在项目启动的地方。
       await services.setEveryProject("ohmygame/tiled", false);
       expect(await on(general)).toContain("ohmygame/tiled");
       expect(await on(other)).not.toContain("ohmygame/tiled");
@@ -509,11 +507,11 @@ describe("project plugins", () => {
       await services.ready();
       const unreal = services.index.get(UNREAL_PLUGIN)!;
       const folder = await temporary();
-      // Turning it on is allowing it.
+      // 打开它就是允许它。
       await services.setEveryProject(UNREAL_PLUGIN, true);
       let resolved = await services.resolve(folder);
       expect(resolved.ok && resolved.plugins.find((plugin) => plugin.id === UNREAL_PLUGIN)).toMatchObject({ status: "active", everyProject: true });
-      // A cloned project's file naming it runs it too: the person already allowed it.
+      // 一个克隆项目的文件也命名它运行：这个人已经允许了。
       await writeProjectFile(folder, (file) => file, { type: "general", plugins: { [UNREAL_PLUGIN]: unreal.version } });
       resolved = await services.resolve(folder);
       expect(resolved.ok && resolved.plugins.find((plugin) => plugin.id === UNREAL_PLUGIN)).toMatchObject({ status: "active" });
@@ -529,7 +527,7 @@ describe("project plugins", () => {
       await services.ready();
       expect((await services.index.add(await enginePlugin("acme/studio", undefined))).ok).toBe(true);
       expect((await services.index.add(await enginePlugin("acme/web-studio", undefined, false, false, ["web-game"]))).ok).toBe(true);
-      // A Web game's file says general, like any other project's.
+      // 一个网页游戏的文档说将军，像其他项目一样。
       const web = await temporary();
       await writeProjectFile(web, (file) => file, { type: "general" });
       kinds.set(await projectFolderKey(web), { type: "web-game" });
@@ -577,18 +575,18 @@ describe("project plugins", () => {
       const unreal = services.index.get(UNREAL_PLUGIN)!;
       const godot = services.index.get(GODOT_PLUGIN)!;
       expect(unreal.manifest.appliesTo).toEqual(["general"]);
-      // Godot names its own type, so a Godot project keeps it and can't add Unreal.
+      // Godot 命名了它自己的类型，所以一个 Godot 项目保留它，不能添加 Unreal。
       const typed = await temporary();
       await createProjectPlugins({ folder: typed, type: GODOT_TYPE, plugins: { [GODOT_PLUGIN]: godot.version }, index: services.index, grants: services.grants });
       expect(await stateOf(typed, services)).toEqual([[GODOT_PLUGIN, "active"]]);
       await expect(services.setProjectPlugin(typed, UNREAL_PLUGIN, true)).rejects.toThrow("doesn't work in");
-      // One the file asks for anyway (an older app, or by hand) doesn't run there, and can still be turned off.
+      // 其中一个文件要求的，不管怎样（一个更老的应用软件，或者用手）不会在那里运行，仍然可以关闭。
       await writeProjectFile(typed, (file) => ({ ...file, plugins: { ...file.plugins, [UNREAL_PLUGIN]: unreal.version } }));
       await services.consent(UNREAL_PLUGIN, capabilityGrants(unreal.manifest));
       expect(await stateOf(typed, services)).toEqual([[GODOT_PLUGIN, "active"], [UNREAL_PLUGIN, "not-applicable"]]);
       await services.setProjectPlugin(typed, UNREAL_PLUGIN, false);
       expect(await stateOf(typed, services)).toEqual([[GODOT_PLUGIN, "active"]]);
-      // A General project can turn on both.
+      // 一个普通项目可以同时开启。
       const general = await temporary();
       await services.setProjectPlugin(general, UNREAL_PLUGIN, true, { initialType: "general" });
       await services.setProjectPlugin(general, GODOT_PLUGIN, true);
@@ -600,7 +598,7 @@ describe("project plugins", () => {
 
   it("leaves out an HTTP MCP server whose saved URL is outside what the plugin may reach", async () => {
     const directory = await temporary();
-    // As one saved by hand, or before the check, would be.
+    // 一个人通过手或支票前拯救的，将是。
     await writeFile(path.join(directory, "configuration.json"), JSON.stringify({ version: 1, plugins: { [UNREAL_PLUGIN]: { endpoint: { type: "text", value: "http://192.168.1.5:8000/mcp" } } } }));
     const services = new PluginServices({ directory, bundled: BUNDLED });
     try {
@@ -666,7 +664,7 @@ describe("project plugins", () => {
       expect(await services.mcpServers(folder)).toEqual({});
       const grants = ["process:maker", "secrets"];
       await services.grants.consent("acme/maker", grants);
-      // Neither setting is filled in yet.
+      // 尚未填入两个设置。
       expect(await services.mcpServers(folder)).toEqual({});
       const entry = services.index.get("acme/maker", "1.0.0")!;
       await services.values.update(entry, { region: "eu", token: "t0k" });
@@ -676,8 +674,7 @@ describe("project plugins", () => {
       expect(servers[name("local")]).toEqual({
         command: "maker",
         args: ["mcp", "--region", "eu"],
-        // The adapter passes env as written, never reading the app's own;
-        // the app adds the plugin's data folder.
+        // 适配器通过刻录版，从不读取该app的自有；该应用添加了插件的数据目录。
         env: { HOME_HINT: "${HOME}", OHMYGAME_PLUGIN_DATA_DIR: services.dataFolder("acme/maker") },
         cwd: added.ok ? added.entry.root : "",
         literalEnv: true,
@@ -694,26 +691,26 @@ describe("project plugins", () => {
         includeTools: ["publish"],
         disabled: false,
       });
-      // A setting can't make the adapter read the app's environment into args.
+      // 一个设定不能让适配器读取应用的环境成参数。
       await services.values.update(entry, { region: "{env:HOME}" });
       expect(Object.keys(await services.mcpServers(folder))).toEqual([name("signed-in")]);
       expect((await stat(services.dataFolder("acme/maker"))).isDirectory()).toBe(true);
-      // An id from a route that isn't a plugin's never reaches the file system.
+      // 由一个不是插件的路由中发出的ID从来就无法到达文件系统。
       const outside = path.join(services.dataFolder("acme/maker"), "..", "..", "..", "projects");
       await mkdir(outside, { recursive: true });
       await services.uninstall("../../projects");
       expect(() => services.dataFolder("../../projects")).toThrow("Not a plugin id");
       expect((await stat(outside)).isDirectory()).toBe(true);
-      // Before uninstalling, it says what goes: the last version takes its settings and data.
+      // 在解析前，它会说：最后一个版本会使用它的设置和数据。
       await writeFile(path.join(services.dataFolder("acme/maker"), "session.json"), "{}");
       expect(await services.uninstallPreview("acme/maker", "1.0.0")).toEqual({ last: true, settings: 2, dataBytes: 2, projectFiles: ["./.maker/"] });
-      // Kept, they wait for a later install; what was allowed goes either way.
+      // 等后来安装后再再去允许的就到这里了。
       await services.uninstall("acme/maker", "1.0.0", { keepData: true });
       expect(services.grants.plugin("acme/maker")).toBeUndefined();
       expect(services.values.count("acme/maker")).toBe(2);
       expect((await stat(path.join(services.dataFolder("acme/maker"), "session.json"))).isFile()).toBe(true);
       expect((await services.index.add(root)).ok).toBe(true);
-      // Uninstalling the last version deletes the data folder.
+      // 取消对上一个版本的设置，删除数据目录。
       await services.uninstall("acme/maker");
       expect(services.values.count("acme/maker")).toBe(0);
       await expect(stat(services.dataFolder("acme/maker"))).rejects.toMatchObject({ code: "ENOENT" });
@@ -746,7 +743,7 @@ describe("project plugins", () => {
       status: "needs-consent",
       missing: ["network:api.godotengine.org"],
     });
-    // Allowed for the app, it runs in the folder that already turned it on.
+    // 允许应用，它运行在已经打开的目录中。
     await grants.consent("ohmygame/godot", ["network:api.godotengine.org"]);
     expect(statuses(await resolveProjectPlugins({ folder, index, grants }))).toEqual({ "ohmygame/godot": "active" });
   });
@@ -765,7 +762,7 @@ describe("project plugins", () => {
       }),
     );
     await grants.consent("ohmygame/game-studio", []);
-    // Safe mode is what turns a plugin off for the whole app.
+    // 安全模式是关闭整个应用的插件。
     const safe = new PluginGrants(path.join(data, "plugin-grants.json"), { safeMode: true });
     await safe.load();
     let resolved = await resolveProjectPlugins({ folder, index, grants: safe });
@@ -776,7 +773,7 @@ describe("project plugins", () => {
     ]);
     expect(resolved?.ok && resolved.typeReady).toBe(true);
 
-    // An index entry from before an app update that dropped its plugin API.
+    // 应用更新前的索引条目，该条目将它所删除的插件 API。
     const indexFile = path.join(data, "plugin-index.json");
     const stored = JSON.parse(await readFile(indexFile, "utf8"));
     for (const entry of stored.entries)
@@ -805,10 +802,10 @@ describe("project plugins", () => {
     expect(grants.plugin("someone/tilemaps")).toEqual({ enabled: true, everyProject: true, allowed: ["network:a.example", "network:b.example"] });
     expect(JSON.parse(await readFile(file, "utf8"))).toMatchObject({ schema: 3 });
     expect(JSON.parse(await readFile(file, "utf8"))).not.toHaveProperty("projects");
-    // Once only: what's allowed later isn't widened again.
+    // 一次：以后允许的不再被拓宽。
     await grants.upgrade(new Map([["someone/tilemaps", ["network:c.example"]]]));
     expect(grants.plugin("someone/tilemaps")?.allowed).toEqual(["network:a.example", "network:b.example"]);
-    // A file from a newer app is left as it is, and a later change keeps what it doesn't know.
+    // 一个来自新应用的文件是原样留下的，而后来的更改会保留它所不知道的东西。
     await writeFile(file, JSON.stringify({ schema: 4, plugins: { "ohmygame/godot": { enabled: false, allowed: [] } }, projects: { "/game": {} } }));
     await grants.load();
     await grants.upgrade(new Map([["ohmygame/godot", ["native"]]]));
@@ -830,7 +827,7 @@ describe("project plugins", () => {
     await writeFile(file, JSON.stringify({ schema: 2, plugins, projects: { "/games/maze": { "ohmygame/godot": { allowed: ["native"] } } } }));
     const grants = new PluginGrants(file);
     await grants.load();
-    // What is installed now isn't consented to again: that was version 1's step.
+    // 现在安装的不是再次同意的，那是第一版的一步。
     await grants.upgrade(new Map([["ohmygame/godot", ["native", "process:godot"]], ["acme/new", ["native"]]]));
     expect(JSON.parse(await readFile(file, "utf8"))).toEqual({ schema: 3, plugins });
   });
@@ -844,8 +841,7 @@ describe("project plugins", () => {
       index,
       grants,
     });
-    // Releases up to beta.5.11 need the type's plugin at an exact version, so
-    // a write keeps one, at the installed version.
+    // 发行量高达β.5.11的版本需要该类型插件精确的版本，所以一个写法保留一个，在安装的版本。
     await writeFile(path.join(folder, "ohmygame.json"), JSON.stringify({ type: "ohmygame/godot:godot-game", plugins: { "ohmygame/godot": "0.9.0" } }));
     await setProjectPlugin({
       folder,
@@ -915,7 +911,7 @@ describe("project plugins", () => {
       await readFile(path.join(folder, "ohmygame.json"), "utf8"),
     ).not.toContain("allowed");
 
-    // The same project copied to another folder runs it too.
+    // 复制到另一个目录的同一项目也会运行它。
     const copy = await temporary();
     await cp(
       path.join(folder, "ohmygame.json"),
@@ -925,7 +921,7 @@ describe("project plugins", () => {
       statuses(await resolveProjectPlugins({ folder: copy, index, grants })),
     ).toEqual({ "ohmygame/game-studio": "active" });
 
-    // Decisions survive a restart; an unreadable file means asking again.
+    // 决定在重启后幸存下来；不可读文件意味着再次询问。
     const reloaded = new PluginGrants(path.join(data, "plugin-grants.json"));
     await reloaded.load();
     expect(reloaded.plugin("ohmygame/game-studio")).toEqual({
@@ -979,7 +975,7 @@ describe("project plugin writes", () => {
     await other.consent("ohmygame/game-studio", []);
     expect(other.plugin("ohmygame/godot")).toBeUndefined();
 
-    // A reload waits for a change already under way.
+    // 重新加载等待着已经进行的改变。
     await Promise.all([
       grants.setEveryProject("ohmygame/godot", false),
       grants.load(),
@@ -1039,7 +1035,7 @@ it("offers localized browser shortcuts only from active plugins", async () => {
   }
 });
 
-/** A plugin with a Skill and native code whose `which` tool says which copy answered. */
+/** 一个带有Skill和原生代码的插件，其 `which` 工具表示哪个副本回答了。 */
 async function carriedPlugin(dir: string, label: string, manifest: Record<string, unknown> = {}) {
   await mkdir(path.join(dir, ".ohmygame-plugin"), { recursive: true });
   await mkdir(path.join(dir, "tools"), { recursive: true });
@@ -1076,7 +1072,7 @@ describe("plugins a project carries", () => {
   it("uses the project's copy in its place, with nothing to allow, and only in that project", async () => {
     const { services, folder, copy } = await carrying();
     try {
-      // Nothing was allowed: the installed one waits, the copy runs.
+      // 不允许任何：安装的等待，复制运行。
       const other = await temporary();
       await writeProjectFile(other, (file) => file, { type: "general", plugins: { "acme/tool": "1.0.0" } });
       expect(await stateOf(other, services)).toEqual([["acme/tool", "needs-consent"]]);
@@ -1086,7 +1082,7 @@ describe("plugins a project carries", () => {
       expect((await services.skills(folder)).map((skill) => skill.path)).toEqual([path.join(await projectFolderKey(copy), "skills", "tool", "SKILL.md")]);
       expect(await services.native.callTool("acme/tool:which", { folder })).toBe("copy");
 
-      // Off in the project writes `false`; on again takes it out.
+      // 关闭项目中写 `false`；再次取出。
       await services.setProjectPlugin(folder, "acme/tool", false);
       expect((await readProjectFile(folder))?.ok && (await readProjectFile(folder) as { file: { plugins: unknown } }).file.plugins).toEqual({ "acme/tool": false });
       expect(await stateOf(folder, services)).toEqual([["acme/tool", "off"]]);
@@ -1094,7 +1090,7 @@ describe("plugins a project carries", () => {
       expect(await stateOf(folder, services)).toEqual([["acme/tool", "active"]]);
       expect(services.grants.plugin("acme/tool")).toBeUndefined();
 
-      // An update leaves the project copy in place. Removing it restores the current package.
+      // 更新后，项目副本将保留。删除它会恢复当前软件包。
       expect((await readProjectFile(folder) as { file: { plugins?: unknown } }).file.plugins ?? {}).toEqual({});
       await writeProjectFile(folder, (file) => ({ ...file, plugins: { "acme/tool": "1.0.0" } }));
       await services.installAdded(await carriedPlugin(path.join(await temporary(), "tool-1.1.0"), "newer", { version: "1.1.0" }));
@@ -1129,7 +1125,7 @@ describe("plugins a project carries", () => {
       expect(resolved.ok && resolved.plugins.find((plugin) => plugin.id === "acme/tool")).toMatchObject({
         status: "invalid", issues: [expect.stringContaining("the manifest says acme/other")],
       });
-      // Turning it on doesn't fall back to the installed one, or allow it.
+      // 打开它不会掉回安装的，或者允许它。
       await services.setProjectPlugin(folder, "acme/tool", true);
       expect((await readProjectFile(folder) as { file: { plugins?: unknown } }).file.plugins ?? {}).toEqual({});
       expect(services.grants.plugin("acme/tool")).toBeUndefined();

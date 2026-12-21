@@ -1,6 +1,6 @@
 import { Document, NodeIO } from "@gltf-transform/core";
 
-/** A real triangle GLB, optionally textured/skinned/animated, for geometry and recovery tests. */
+/** 一种真三角 GLB，可选 textured/skinned/animated，用于几何和恢复测试。 */
 export async function model3DFixture(options: { textured?: boolean; rigged?: boolean; clips?: string[] } = {}): Promise<Buffer> {
   const document = new Document(), buffer = document.createBuffer();
   const position = document.createAccessor().setType("VEC3").setArray(new Float32Array([0, 0, 0, 1, 0, 0, 0, 1, 0])).setBuffer(buffer);

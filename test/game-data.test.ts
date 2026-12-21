@@ -9,7 +9,7 @@ import { ConflictError, createMultiplayerServer, MemoryGameDataStore, publishedG
 import { PostgresGameDataStore } from "@ohmygame/server/postgres";
 import { GUEST_RENEWAL_MS, GUEST_TOKEN_MS, MultiplayerAuth } from "../packages/server/src/auth.js";
 
-/** Set to a disposable database, such as postgres://localhost:5432/ohmygame_test, to run the Postgres store too. */
+/** 设定为一次性数据库，如postgres：//localhost： 5432/ohmygame_test，以运行 Postgres 商店。 */
 const POSTGRES_URL = process.env.OHMYGAME_TEST_POSTGRES_URL;
 
 const stores: [string, () => Promise<ServerStore>][] = [["memory", async () => new MemoryGameDataStore()]];
@@ -19,7 +19,7 @@ if (POSTGRES_URL)
     async () => {
       const store = new PostgresGameDataStore({ connection: POSTGRES_URL });
       await store.migrate();
-      // Each test starts from empty tables.
+      // 每一个测试都从空表格开始。
       const pool = (store as unknown as { pool: { query(text: string): Promise<unknown> } }).pool;
       await pool.query("TRUNCATE ohmygame_saves, ohmygame_scores, ohmygame_boards, ohmygame_players");
       return store;
@@ -43,7 +43,7 @@ describe.each(stores)("%s game data store", (_name, open) => {
     await expect(store.putSave("g1", "account:a", "progress", "{}", { maxKeys: 2, ifVersion: 1, now: 3000 })).rejects.toBeInstanceOf(ConflictError);
     await expect(store.putSave("g1", "account:a", "fresh", "1", { maxKeys: 2, ifVersion: 0, now: 3000 })).resolves.toMatchObject({ version: 1 });
     await expect(store.putSave("g1", "account:a", "third", "1", { maxKeys: 2, now: 3000 })).rejects.toBeInstanceOf(QuotaError);
-    // Rewriting a kept key never counts against the quota.
+    // 重写保存的键绝不违反配额。
     await expect(store.putSave("g1", "account:a", "fresh", "2", { maxKeys: 2, now: 3000 })).resolves.toMatchObject({ version: 2 });
     expect(await store.getSave("g1", "account:a", "progress")).toMatchObject({ value: { level: 3 }, version: 2 });
     expect(await store.getSave("g2", "account:a", "progress")).toBeUndefined();
@@ -65,9 +65,9 @@ describe.each(stores)("%s game data store", (_name, open) => {
     expect(await submit("account:a", 40, 4)).toEqual({ improved: false });
     expect(await submit("guest:g", 70, 5)).toEqual({ improved: true });
     await expect(submit("account:a", 1, 6, "asc")).rejects.toThrow("This leaderboard ranks higher scores first.");
-    // A score that names no order takes the board's.
+    // 记分牌上没有命令取下棋盘的分数。
     expect(await store.submitScore("g1", "points", { playerId: "account:a", name: "A", value: 45, public: true, now: 6 })).toEqual({ improved: false });
-    // Ties go to the earlier score; the guest is not on the board.
+    // 铁丝网进入更早的比分；嘉宾不在板上。
     expect(await store.topScores("g1", "points", 10, 0)).toEqual([
       { rank: 1, playerId: "b", name: "B", score: 80, at: 2 },
       { rank: 2, playerId: "a", name: "A", score: 50, at: 1 },
@@ -114,24 +114,24 @@ describe.each(stores)("%s game data store", (_name, open) => {
     await store.touch("g7", "guest:g", 8);
 
     expect(await store.mergeGuest("g7", "guest:g", { playerId: "account:a", name: "Ada" }, { maxKeys: 3, now: 100 })).toEqual({ saves: 1, scores: 4, kept: ["progress", "zzz"] });
-    // The account's own save wins, and the quota leaves the last guest save behind.
+    // 账户的自救胜出，配额留给最后的客人，但被后人所救。
     expect(await store.getSave("g7", "account:a", "progress")).toMatchObject({ value: "account's" });
     expect(await store.getSave("g7", "account:a", "settings")).toEqual({ key: "settings", value: { sound: false }, version: 1, updatedAt: 11 });
     expect(await store.getSave("g7", "account:a", "zzz")).toBeUndefined();
-    // Neither is lost: the guest still has both, and only the save that moved left them.
+    // 两者都不失：客人仍然兼有，只有移动的保存才留下了两者。
     expect(await store.getSave("g7", "guest:g", "progress")).toMatchObject({ value: "guest's", updatedAt: 10 });
     expect(await store.getSave("g7", "guest:g", "zzz")).toMatchObject({ value: 1 });
     expect((await store.listSaves("g7", "guest:g")).map((save) => save.key)).toEqual(["progress", "zzz"]);
-    // The better score on each board, the sum of match results, all public under the account's name.
+    // 每块棋盘得分越好，匹配结果的总和，都是以账号名下的公众。
     expect(await store.playerScore("g7", "points", "account:a")).toMatchObject({ score: 70, at: 2, public: true });
     expect(await store.playerScore("g7", "time", "account:a")).toMatchObject({ score: 30, at: 3 });
     expect(await store.playerScore("g7", "match.wins", "account:a")).toMatchObject({ score: 5 });
     expect(await store.topScores("g7", "only-guest", 10, 0)).toEqual([{ rank: 1, playerId: "a", name: "Ada", score: 5, at: 5 }]);
-    // The guest's scores went to the account; their data in other games stays theirs.
+    // 嘉宾的得分进入了账户；他们在其他游戏中的数据仍然保留着自己的。
     expect(await store.playerScore("g7", "points", "guest:g")).toBeUndefined();
     expect(await store.getSave("g8", "guest:g", "other-game")).toBeDefined();
     expect(await store.mergeGuest("g7", "guest:g", { playerId: "account:a", name: "Ada" }, { maxKeys: 3, now: 101 })).toEqual({ saves: 0, scores: 0, kept: ["progress", "zzz"] });
-    // Once the account has room, a later merge brings what fits, and nothing is left behind.
+    // 一旦账户有空间，以后合并带来什么合合宜，和什么都没有留下。
     await store.deleteSave("g7", "account:a", "extra");
     expect(await store.mergeGuest("g7", "guest:g", { playerId: "account:a", name: "Ada" }, { maxKeys: 3, now: 102 })).toEqual({ saves: 1, scores: 0, kept: ["progress"] });
   });
@@ -155,7 +155,7 @@ describe.each(stores)("%s game data store", (_name, open) => {
       await store.submitScore("g5", "b", { playerId, name: "P", value: seen, public: playerId.startsWith("account:"), order: "desc", now: seen });
       await store.touch("g5", playerId, seen);
     }
-    // Guests go after a shorter absence than accounts.
+    // 客人在离开时间比帐号短。
     await store.prune({ guest: 500, account: 50 });
     expect(await store.getSave("g5", "guest:old", "s")).toBeUndefined();
     expect(await store.playerScore("g5", "b", "guest:old")).toBeUndefined();
@@ -225,10 +225,10 @@ describe("game data service", () => {
     expect((await call("PUT", "/v1/games/board/saves/progress", ada, { value: 5, ifVersion: 0 })).body).toMatchObject({ code: "conflict" });
     expect((await call("GET", "/v1/games/board/saves", ada)).body).toEqual([expect.objectContaining({ key: "progress", version: 1 })]);
 
-    // An account token names one game.
+    // 一个账户代号游戏名称。
     expect((await call("GET", "/v1/games/other/saves", ada)).body).toMatchObject({ code: "not_authorized" });
     expect((await call("GET", "/v1/games/board/saves")).status).toBe(401);
-    // A game the service does not keep data for.
+    // 服务不保存数据的游戏。
     expect((await call("GET", "/v1/games/unpublished/saves", await guest())).body).toMatchObject({ code: "not_found" });
 
     const big = "x".repeat(SAVE_MAX_BYTES);
@@ -258,7 +258,7 @@ describe("game data service", () => {
     expect((await call("POST", "/v1/games/board/leaderboards/points/scores", bo, { score: "lots" })).body).toMatchObject({ code: "invalid_request" });
     expect((await call("GET", "/v1/games/board/leaderboards/points?limit=500", bo)).body).toMatchObject({ code: "invalid_request" });
 
-    // Match boards are the service's to write.
+    // 火柴板是服务写。
     expect(await call("POST", "/v1/games/board/leaderboards/match.wins/scores", ada, { score: 100 })).toMatchObject({ status: 403, body: { code: "not_authorized" } });
     expect((await call("GET", "/v1/games/board/leaderboards/match.wins", ada)).status).toBe(200);
 
@@ -274,7 +274,7 @@ describe("game data service", () => {
     await call("POST", "/v1/games/board/leaderboards/merged/scores", visitor, { score: 42 });
     const cy = await sign("cy", "Cy");
     expect(await call("POST", "/v1/games/board/merge-guest", visitor, { guestToken: visitor })).toMatchObject({ status: 403, body: { code: "not_authorized" } });
-    // A refused guest token has its own code; a refused account token keeps the usual one.
+    // 被拒绝的客票代币有自己的代码；被拒绝的账户代币保留了通常的代币。
     expect(await call("POST", "/v1/games/board/merge-guest", cy, { guestToken: "guest.forged.token" })).toMatchObject({ status: 401, body: { code: "guest_token_refused" } });
     expect(await call("POST", "/v1/games/board/merge-guest", "not-a-token", { guestToken: visitor })).toMatchObject({ status: 401, body: { code: "not_authorized" } });
     expect((await call("POST", "/v1/games/board/merge-guest", cy, { guestToken: visitor, extra: 1 })).status).toBe(400);
@@ -287,7 +287,7 @@ describe("game data service", () => {
   it("keeps a returning guest's identity, and deletes an account's data for the operator", async () => {
     const first = await guest();
     await call("PUT", "/v1/games/board/saves/progress", first, { value: "guest progress" });
-    // Renewing with the old token keeps the same guest, and their saves.
+    // 以旧物续展，使同宾及储之。
     const renewed = await guest(first);
     expect((await call("GET", "/v1/games/board/saves/progress", renewed)).body).toMatchObject({ value: "guest progress" });
     expect((await call("GET", "/v1/games/board/saves/progress", await guest())).status).toBe(404);
@@ -319,7 +319,7 @@ describe("guest renewal", () => {
     expect((await auth.authenticate(auth.issueGuest(token).token, config)).userId).toBe(id);
     Date.now = () => start + GUEST_TOKEN_MS + GUEST_RENEWAL_MS + 1000;
     expect((await auth.authenticate(auth.issueGuest(token).token, config)).userId).not.toBe(id);
-    // A token another service signed starts a new guest.
+    // 另一家服务公司签了名开始接待新客人。
     const other = new MultiplayerAuth({ guestSecret: "b".repeat(32) }).issueGuest().token;
     expect((await auth.authenticate(auth.issueGuest(other).token, config)).userId).not.toBe(id);
   });

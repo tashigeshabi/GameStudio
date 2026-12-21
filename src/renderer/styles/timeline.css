@@ -265,7 +265,7 @@
   margin-bottom: var(--space-3);
 }
 
-/* The last paragraph ends the message, so tool rows after it sit as far below as the next text sits below them. */
+/* 最后一段结束消息，所以工具行在它坐到下面，直到下一个文本坐到下面。 */
 .assistant-message .markdown-content > p:last-child {
   margin-bottom: 0;
 }
@@ -275,7 +275,7 @@
   height: auto;
 }
 
-/* Settings → Appearance can set the chat in a serif (tokens.css). */
+/* 设置 → 外观可以在serif( tokens.css )中设置聊天。 */
 :root[data-chat-font="serif"] :is(.assistant-message, .user-message) {
   font-family: var(--font-chat);
 }
@@ -294,7 +294,7 @@
   align-items: center;
   gap: 8px;
   margin-top: 3px;
-  /* The first icon, not its button, sits on the text line. */
+  /* 第一个图标，而不是它的按钮，坐在文本行上。 */
   margin-left: -6px;
 }
 
@@ -336,7 +336,7 @@
   line-height: 1;
 }
 
-/* Shared, quiet line statistics for file summaries and individual tools. */
+/* 共享、静默的行统计数据，用于文件摘要和单个工具。 */
 .change-counts {
   display: inline-flex;
   flex: 0 0 auto;
@@ -355,7 +355,7 @@
 .turn-change-line-added .turn-change-line-sign { color: var(--diff-added); }
 .turn-change-line-removed .turn-change-line-sign { color: var(--diff-removed); }
 
-/* What a turn changed, under its answer */
+/* 转身的改变，在它的答案下 */
 .turn-changes {
   margin: 12px 0 6px;
   padding: var(--space-1);
@@ -453,7 +453,7 @@
   color: var(--color-text-secondary);
 }
 
-/* Mixed toward the text colour, so small error text stays readable on the raised card in every palette. */
+/* 混合到文本颜色，所以小错误文本在每个调色板的提高卡上可以读取。 */
 .turn-changes-error {
   color: color-mix(in srgb, var(--color-danger) 85%, var(--color-text));
   overflow-wrap: anywhere;
@@ -510,7 +510,7 @@
   opacity: 0.88;
 }
 
-/* The ring sits outside the ink fill, which shares its colour. */
+/* 环坐于墨填之外，墨填的颜色相同。 */
 .turn-changes .turn-changes-actions button.primary:focus-visible {
   outline-offset: 2px;
 }
@@ -986,7 +986,7 @@ summary.work-summary:hover {
   margin-top: 10px;
 }
 
-/* A turn that ended on an error. */
+/* 轮次时会出错。 */
 .agent-error-card {
   display: flex;
   flex-direction: column;
@@ -1173,7 +1173,7 @@ summary.work-summary:hover {
   margin: 6px 0 10px;
 }
 
-/* One result, small. Every kind takes the same square, so a row of them reads as one set. */
+/* 一个结果，小。每一种都取同一个方块，所以一行读成一个集合。 */
 .tool-artifact-tile {
   position: relative;
   display: grid;
@@ -1195,7 +1195,7 @@ summary.work-summary:hover {
   object-fit: cover;
 }
 
-/* A picture is the result itself, so all of it shows. */
+/* 图片是结果本身，所以所有图片都显示。 */
 .tool-artifact-tile img {
   object-fit: contain;
 }
@@ -1384,7 +1384,7 @@ summary.work-summary:hover {
   object-fit: contain;
 }
 
-/* A thumbnail opens the image larger. */
+/* 缩略图打开图像更大。 */
 .image-gallery-item {
   display: block;
   padding: 0;
@@ -1400,7 +1400,7 @@ summary.work-summary:hover {
 
 .image-preview-backdrop {
   position: fixed;
-  /* Above the window controls, so the preview, not the close button, gets the click. */
+  /* 在窗口控制器上方，所以预览而不是关闭按钮会得到点击。 */
   z-index: var(--z-viewer);
   inset: 0;
   display: grid;
@@ -1410,7 +1410,7 @@ summary.work-summary:hover {
   app-region: no-drag;
 }
 
-/* The menu over the preview, which itself sits above the window controls. */
+/* 预览的菜单，它本身就位于窗口控制器之上。 */
 .ui-popover.image-preview-menu {
   z-index: calc(var(--z-viewer) + 10);
 }
@@ -1480,7 +1480,7 @@ summary.work-summary:hover {
   display: block;
 }
 
-/* A plugin's tool shows the plugin's own icon in the icon's place. */
+/* 一个插件的工具在图标的位置上显示插件自己的图标。 */
 .tool-plugin-glyph {
   width: 13px;
   height: 13px;
@@ -1749,7 +1749,7 @@ summary.work-summary:hover {
   vertical-align: -2px;
 }
 
-/* A link the app cannot follow reads as text with a quiet underline. */
+/* 应用无法跟随文字和静态下划线的链接。 */
 .markdown-unresolved-link {
   text-decoration: underline dashed color-mix(in srgb, currentColor 45%, transparent);
   text-underline-offset: 3px;
@@ -1951,7 +1951,7 @@ summary.work-summary:hover {
   width: 62%;
 }
 
-/* Cards that need an answer: an approval or a question */
+/* 需要回答的牌：批准或问题 */
 .questionnaire-card {
   display: grid;
   flex: 0 0 auto;
@@ -1966,7 +1966,7 @@ summary.work-summary:hover {
   margin: 0 18px 10px;
 }
 
-/* A plan a planning turn proposed, in the conversation like a reply */
+/* 计划一个计划转身，在谈话中像一个答复 */
 .proposed-plan {
   display: grid;
   gap: var(--space-2);
@@ -1992,7 +1992,7 @@ summary.work-summary:hover {
   font-size: var(--text-xs);
 }
 
-/* A coding agent's approval request, above the composer like a questionnaire */
+/* 编码智能体的审批请求，像问题单一样在作曲家之上 */
 .approval-card > header {
   justify-content: flex-start;
   gap: var(--space-2);
@@ -2233,7 +2233,7 @@ summary.work-summary:hover {
   opacity: 0.45;
 }
 
-/* Keep the question compact within the chat column; approval cards retain their layout. */
+/* 将提问紧凑保留在聊天栏内；批准卡保留其布局。 */
 .questionnaire-card:not(.approval-card) {
   gap: var(--space-2);
   max-height: min(70vh, 620px);

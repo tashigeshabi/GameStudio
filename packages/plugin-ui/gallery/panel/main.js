@@ -1,5 +1,4 @@
-// The gallery's own behaviour: moving the steps, showing command results,
-// the chosen option, log lines and the picked tile. The components connect themselves.
+// 画廊本身的行为：移动步骤，显示命令结果，所选选项，日志行和所选的瓦片，组件连接自己。
 import { connect } from "/_ohmygame/plugin-ui.js";
 
 const steps = [...document.querySelectorAll("#steps > omg-step")];
@@ -40,7 +39,7 @@ document.addEventListener("omg-command-error", (event) => {
   show(commandResult, "bad", `“${event.detail.command}” failed.`);
 });
 
-// The app's own toasts and dialogs, and the command run from its toolbar.
+// 应用自己的祝酒词和对话框，命令从工具栏中运行。
 const answer = document.getElementById("answer");
 const show = (status, tone, value) => {
   if (tone) status.setAttribute("tone", tone);

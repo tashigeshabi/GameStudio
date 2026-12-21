@@ -3,9 +3,9 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import { createApp } from "../src/daemon/app.js";
-import { readProjectAssets } from "../src/daemon/project-assets.js";
-import type { ProjectState } from "../src/shared/contracts.js";
-import type { CanvasAssetCatalogEntry } from "../src/shared/canvas-assets.js";
+import { readProjectAssets } from "../src/daemon/modules/project/project-assets.js";
+import type { ProjectState } from "../src/shared/contracts/contracts.js";
+import type { CanvasAssetCatalogEntry } from "../src/shared/canvas/canvas-assets.js";
 
 type App = Awaited<ReturnType<typeof createApp>>;
 const fixtures: { app: App; directory: string }[] = [];
@@ -33,7 +33,7 @@ describe("the Library left on disk", () => {
     const { app: first, directory } = await setup();
     const project = await createProject(first, { name: "Story" });
     await first.close();
-    // As the Library stored an upload before it was removed.
+    // 由于图书馆在被移除前存储了上传信息。
     const library = path.join(directory, "library");
     await mkdir(path.join(library, "files"), { recursive: true });
     await writeFile(path.join(library, "assets.json"), JSON.stringify({ version: 2, assets: [{ id: "portrait-id", name: "Portrait.PNG", size: PNG.length, mediaType: "image", contentType: "image/png", createdAt: "2026-01-01T00:00:00.000Z", saved: true }] }));
@@ -59,7 +59,7 @@ describe("the Library left on disk", () => {
     expect(assets.portrait).toMatchObject({ future: 7, source: { kind: "workspace" } });
     expect(assets.second.source).toEqual(assets.portrait.source);
     expect(await readFile(path.join(project.workspacePath, assets.portrait.source.path))).toEqual(PNG);
-    // Read, never changed: what is left there stays for the person to keep or remove.
+    // 读，不改：留下的物物物留在那里，供个人保存或清除。
     expect((await readdir(library)).sort()).toEqual(["assets.json", "files"]);
   });
 });
@@ -93,7 +93,7 @@ describe("project media", () => {
     expect(saved).toMatch(/^\.ohmygame\/media\/imported\/tree.*\.png$/);
     expect(await readFile(path.join(city.workspacePath, saved))).toEqual(PNG);
     expect((await app.inject({ method: "POST", url: `/projects/${city.id}/media/copy`, payload: { projectId: forest.id, path: "missing.png" } })).statusCode).toBe(404);
-    // A generated sound brings what its generation recorded.
+    // 产生的声音能带来它一代人所记录的。
     await writeFile(path.join(forest.workspacePath, "rain.mp3"), Buffer.from([0x49, 0x44, 0x33, 3, 0, 0, 0, 0, 0, 0]));
     await writeFile(path.join(forest.workspacePath, "rain.mp3.audio.json"), '{"kind":"sound-effect"}\n');
     const sound = (await app.inject({ method: "POST", url: `/projects/${city.id}/media/copy`, payload: { projectId: forest.id, path: "rain.mp3" } })).json<{ path: string }>().path;
@@ -117,7 +117,7 @@ describe("canvas media", () => {
     expect(asset.path).toMatch(/^\.ohmygame\/media\/imported\/portrait.*\.png$/);
     expect((await readProjectAssets(project.workspacePath)).assets[asset.id]).toEqual({ name: path.basename(asset.path), path: asset.path, origin: "uploaded", purpose: "asset" });
 
-    // A name too long for the manifest once a second copy is numbered keeps its extension, and the canvas still opens.
+    // 一旦第二本副本被编号，一个名字对清单太长，就保留其扩展，画布仍然打开。
     const long = `${"a".repeat(196)}.png`;
     for (let copy = 0; copy < 2; copy++) {
       const added = await app.inject({ method: "POST", url: `/projects/${project.id}/canvas/assets?name=${long}&mediaType=image%2Fpng`, headers: { "content-type": "application/octet-stream" }, payload: PNG });
@@ -135,7 +135,7 @@ describe("canvas media", () => {
     await writeFile(path.join(other.workspacePath, "villain.png"), PNG);
     const add = (projectId: string, file: string) => app.inject({ method: "POST", url: `/projects/${project.id}/canvas/assets/media`, payload: { projectId, path: file } });
 
-    // Before the canvas was ever opened: it is made, then the file named on it.
+    // 在画布被打开之前：它被制作，然后是上面命名的文件。
     const own = await add(project.id, "hero.png");
     expect(own.statusCode, own.body).toBe(201);
     expect((await app.inject({ method: "GET", url: `/projects/${project.id}/canvas/workspace` })).json<{ assets: CanvasAssetCatalogEntry[] }>().assets).toEqual([own.json()]);

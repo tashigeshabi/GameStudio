@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { isOpenRouterModel, openRouterAttributionExtension, withOpenRouterAttribution } from "../src/daemon/openrouter-attribution.js";
+import { isOpenRouterModel, openRouterAttributionExtension, withOpenRouterAttribution } from "../src/daemon/providers/openrouter-attribution.js";
 
 const OHMYGAME = {
   "HTTP-Referer": "https://ohmygame.ai/",

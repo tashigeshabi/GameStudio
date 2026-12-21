@@ -5,23 +5,20 @@ import {
   type AgentRuntimeId,
   type BuiltInAgentRuntimeId,
   type PluginAgentRuntimeId,
-} from "../../shared/agent-runtimes.js";
+} from "../../shared/agent/agent-runtimes.js";
 
 /**
- * What OhMyGame knows about a coding agent CLI before running it: how to find
- * it, read its version and sign it in. Everything about how a session talks
- * to it lives in its protocol adapter. A new CLI starts as one entry here
- * and an adapter; nothing in the Provider, media, canvas or plugin code
- * changes for it.
+ * OhMyGame 在运行前知道什么是编码智能体 CLI：如何找到它，读其版本并签名。
+ * 任何关于一个会话如何生活在其协议适配器。
+ * 一个新的 CLI 开始于此处的一个条目和一个适配器；在提供方，媒体，画布或插件代码中没有任何更改。
  */
 export interface AgentRuntimeDefinition {
   id: AgentRuntimeId;
   name: string;
-  /** Executable names to look for, in order. */
+  /** 要查找的可执行名称，顺序。 */
   binaries: readonly string[];
   /**
-   * Copies other apps install outside PATH, such as the Codex that ships in the
-   * ChatGPT app. `~` is the home folder.
+   * 复制其他在 PATH 之外安装的应用，如 ChatGPT 应用中飞船的 Codex。 `~` 是主目录。
    */
   bundledPaths?: Partial<
     Record<
@@ -33,22 +30,20 @@ export interface AgentRuntimeDefinition {
     >
   >;
   versionArgs: readonly string[];
-  /** A real acceptance run, not a minimum version or a guarantee about later releases. */
+  /** 真正的接受运行，而不是最小版本，或以后发行的保证。 */
   testedVersion?: string;
-  /** What to run in a terminal to sign in, when OhMyGame cannot start it itself. */
+  /** 在 OhMyGame 无法自己启动时，何以在终端中运行以签名。 */
   loginCommand?: string;
   installUrl?: string;
   /**
-   * An agent a plugin adds: the plugin, and the arguments that start the Agent
-   * Client Protocol on stdio. `sealed` starts it with none of its own tools,
-   * when the plugin says how; without it the agent answers only in conversations.
+   * 一个智能体插件添加：插件，以及启动 Stdio 上的 Agent 客户端协议的参数。 `sealed` 以它没有自己的工具开始，当插件说出如何；没有它，智能体只在对话中回答。
    */
   acp?: {
     plugin: string;
     args: readonly string[];
     sealed?: { args: readonly string[]; env: Readonly<Record<string, string>> };
   };
-  /** A plugin's agent with its own logo: changes with the package (`/plugin-agents/:id/icon`). */
+  /** 一个插件的智能体，带有自己的标志：随包（`/plugin-agents/:id/icon`） 变化。 */
   iconRevision?: string;
 }
 
@@ -98,7 +93,7 @@ export const AGENT_RUNTIME_DEFINITIONS: Record<
 
 const pluginAgents = new Map<PluginAgentRuntimeId, AgentRuntimeDefinition>();
 
-/** Replaces the agents that installed plugins add; returns those added, changed or removed. */
+/** 替换安装插件的智能体；返回添加、更改或删除的智能体。 */
 export function setPluginAgentDefinitions(
   definitions: readonly (AgentRuntimeDefinition & { id: PluginAgentRuntimeId })[],
 ): PluginAgentRuntimeId[] {
@@ -111,12 +106,12 @@ export function setPluginAgentDefinitions(
   return changed;
 }
 
-/** The built-in agents, then those installed plugins add. */
+/** 内置智能体，然后是安装的插件。 */
 export function agentRuntimeIds(): AgentRuntimeId[] {
   return [...AGENT_RUNTIME_IDS, ...pluginAgents.keys()];
 }
 
-/** An agent's definition, or undefined for a plugin agent whose plugin is gone. */
+/** 智能体定义，或插件已消失的插件智能体的 undefined。 */
 export function findAgentRuntimeDefinition(
   id: AgentRuntimeId,
 ): AgentRuntimeDefinition | undefined {
@@ -136,14 +131,14 @@ export function agentRuntimeDefinition(
   return definition;
 }
 
-/** The first dotted version number a CLI prints, such as `2.1.301` from `2.1.301 (Claude Code)`. */
+/** 第一个点版号是 CLI 打印，如 `2.1.301` 从 `2.1.301 (Claude Code)`。 */
 export function parseVersion(output: string): string | undefined {
   return output.match(
     /\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?(?:\+[0-9A-Za-z.-]+)?/,
   )?.[0];
 }
 
-/** SemVer precedence: a release outranks its prereleases; build metadata is ignored. */
+/** SemVer 优先级：发布排在其预发版的后方；构建元数据被忽略。 */
 export function compareVersions(a: string, b: string): number {
   const parts = (value: string) => {
     const [core, ...prereleaseParts] = value.split("+", 1)[0]!.split("-");

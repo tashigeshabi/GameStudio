@@ -15,7 +15,7 @@ function trackedFiles() {
   const files = new Set(
     git("ls-files", "--cached", "-z").split("\0").filter(Boolean),
   );
-  // Diff against the index: a tracked child is gone if its parent became a symlink.
+  // diff对照索引：如果父母成为共鸣链接，跟踪的孩子就会消失。
   for (const removed of git(
     "diff-files",
     "--no-renames",
@@ -63,7 +63,7 @@ function replacement(file, ref, renamed, suffix) {
   return encoded + suffix;
 }
 
-// An assume-unchanged entry can hide a directory replaced by a symlink in Git.
+// 一个假设-未更改的条目可以隐藏一个目录，在 Git 中被一个共链接所取代。
 function isWorkingDirectory(dir) {
   return (
     dir === "." ||

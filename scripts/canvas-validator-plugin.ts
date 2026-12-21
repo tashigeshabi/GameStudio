@@ -1,6 +1,6 @@
 import { Code } from "typebox/compile";
 import type { Plugin } from "vite";
-import * as validators from "../src/shared/canvas-validators.js";
+import * as validators from "../src/shared/canvas/canvas-validators.js";
 
 export function canvasValidatorPlugin(): Plugin {
   const prefix = "virtual:canvas-validator/";
@@ -11,7 +11,7 @@ export function canvasValidatorPlugin(): Plugin {
       if (id.startsWith(prefix)) return "\0" + id;
     },
     load(id) {
-      if (id.endsWith("/src/shared/canvas-validators.ts")) {
+      if (id.endsWith("/src/shared/canvas/canvas-validators.ts")) {
         return Object.keys(validators)
           .map((name) => `export * as ${name} from "${prefix}${name}";`)
           .join("\n");

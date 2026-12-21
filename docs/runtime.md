@@ -119,7 +119,7 @@ Setup has two focused screens before opening Home directly:
    `English`), theme previews (**System**, **Light**, **Dark**) and palette
    (**Neutral**, **Warm**, **High contrast**), with a quiet pixel pup on the
    card rim. The previews are the ones Settings → Appearance shows
-   (`src/renderer/theme-preview.tsx`). **Continue** saves `connect` and opens
+   (`src/renderer/pages/settings/theme-preview.tsx`). **Continue** saves `connect` and opens
    AI setup.
 2. **Connect AI (`connect`)**: Organizes AI connections as grouped lists.
    Coding agent CLIs detected on the machine sit in **Detected on this device**
@@ -201,10 +201,10 @@ to use project files, asset sources or placeholders made in code. The person's
 own canvas nodes still generate. A project's own model or Off wins over the
 global setting; choosing a model or automatic turns a kind back on. It is stored
 as `mediaGenerationOff`, a list of uses, in the provider preferences and in a
-project's settings (`isMediaGenerationOff` in `src/shared/contracts.ts`).
+project's settings (`isMediaGenerationOff` in `src/shared/contracts/contracts.ts`).
 
 Vendors that now come as official plugins (Meshy, Tripo, MiniMax, Seedream and
-Seedance, Doubao Speech, ElevenLabs; `src/shared/vendor-plugins.ts`) are
+Seedance, Doubao Speech, ElevenLabs; `src/shared/plugins/vendor-plugins.ts`) are
 offered in the catalogue as that plugin: one row per plugin, with its market
 name and kinds. The app ships these plugins off; **Connect** turns the plugin
 on and opens its page in Plugins, where its settings take the key (or, if it
@@ -300,13 +300,13 @@ arguments. The optional bearer token is used for both discovery and search.
 ## Agent instructions
 
 OhMyGame adds its own instructions to the agent's in every conversation, by
-kind of project (`src/daemon/agent-prompts.ts`). **Settings → Agents → Agent
+kind of project (`src/daemon/modules/agent/agent-prompts.ts`). **Settings → Agents → Agent
 instructions** shows them as a new project of each kind gets them, and keeps
 the person's own instructions, which come after OhMyGame's in every project,
 for OhMyGame's agent and the coding agents alike. They are told to give way
 to the current request. A project's `AGENTS.md` still adds its own.
 
-The plugin authoring contract lives in `src/daemon/project-guides.ts`. The
+The plugin authoring contract lives in `src/daemon/modules/project/project-guides.ts`. The
 base prompt routes relevant requests to the read-only `project_guide` tool
 (`plugins`), available in normal
 and planning mode, coding-agent tool bridges and external MCP. Browser service
@@ -560,7 +560,7 @@ must not be presented as gameplay verification.
 
 A plugin's `native` project type that declares
 [`gameUse`](plugins.md#routes) gets `game_use` through its plugin
-(`src/daemon/plugin-game-runtime.ts`). The daemon makes one runtime per
+(`src/daemon/modules/plugin/plugin-game-runtime.ts`). The daemon makes one runtime per
 project, shared by its conversations, from the type the version pinned in
 `ohmygame.json` declares, while the plugin is on and allowed there. It makes
 the runtime again, closing its sessions, when the project moves to another
@@ -697,7 +697,7 @@ The old project's `AGENTS.md` and `README.md` described the Story editor and its
 story (`graph.json`, `index.html` and `story/`), each one OhMyGame wrote and
 no one changed is replaced with the Interactive Story template's, and an
 `AGENTS.md` changed since gains a note that the editor is gone
-(`src/daemon/story-guides.ts`).
+(`src/daemon/modules/project/story-guides.ts`).
 
 Everything but `local/` and `build/` goes with the project into snapshots,
 exports and its repository, except that snapshots leave out the settings,
@@ -807,7 +807,7 @@ reload; a plugin panel's buttons from the last. A segmented
 control folds as choices to pick from, and a panel without a more menu of its
 own gets one. Each tool comes back once the area has the room it lacked.
 
-**Project settings** (`src/renderer/project-settings.tsx`) has a **General** tab
+**Project settings** (`src/renderer/pages/settings/project-settings.tsx`) has a **General** tab
 for every project's name and appearance. Web games and General projects add
 **Preview**. The tabs stay mounted, so an unsaved Preview form survives moving
 between them, and the dialog stays open while a tab saves. The Plugin Builder
@@ -832,7 +832,7 @@ page, which was removed, opens Home.
 A project's **Assets** panel lists its media: what it generated, what was
 uploaded or recorded, and what was added from elsewhere. Each
 [asset source](plugins.md#asset-sources) of a plugin on in the project gets a tab
-beside **This project** (`src/renderer/asset-source-browser.tsx`), searched
+beside **This project** (`src/renderer/features/asset/asset-source-browser.tsx`), searched
 with the panel's search box. Nothing from a source is downloaded until the
 person adds it; then it is copied into the project's
 `.ohmygame/media/imported/`, with a line for its author, license and link in
@@ -853,7 +853,7 @@ project it was recorded in. The canvas's **From assets** and the other media
 pickers list the project's media; their project filter reaches other
 projects', and picking one copies it in.
 
-Agents read sources with `asset_search` (`src/daemon/asset-search.ts`),
+Agents read sources with `asset_search` (`src/daemon/modules/media/asset-search.ts`),
 in OhMyGame's conversations, planning included, and through
 [external MCP](external-agents.md), offered only while a turned-on plugin has
 a source. Without `source` it lists the sources with their collections; with
@@ -884,7 +884,7 @@ Media live in their projects. Earlier versions also kept every file in a
 shared Library, `<data>/library/`; nothing reads it now except opening an old
 Story, above, and it is left on disk as it was.
 
-Quick access and the rail show the same list (`src/renderer/sidebar-projects.ts`,
+Quick access and the rail show the same list (`src/renderer/layouts/sidebar-projects.ts`,
 saved in browser storage). Its order is the person's: editing a project doesn't
 move it, a new project starts at the top, and dragging a project, or Alt with
 the up and down arrows, reorders it. The list's options set how many show (5,
@@ -899,7 +899,7 @@ The account's menu opens Settings (also **⌘,** or **Ctrl+,**), Account and Abo
 signed out, it leads with **Sign in**.
 
 Search, in the sidebar and the project rail, opens the command menu (also
-**⌘K** or **Ctrl+K** anywhere; `src/renderer/command-menu.tsx`). Typing filters
+**⌘K** or **Ctrl+K** anywhere; `src/renderer/app/command-menu.tsx`). Typing filters
 it; the arrows move and Enter runs. It lists, under headings: what the page in
 view adds (a project's panels and layout presets), the app's pages and **New
 project** (also **⌘N** or **Ctrl+N**, which opens the new game dialog), every
@@ -921,7 +921,7 @@ and the sections beside the content in four groups: General, Appearance, and des
 Search); Connections (MCP Server, Network); and Account and About. Billing is
 hidden until it ships; `#/settings/billing` still opens it.
 `#/settings` opens General. General's choices stay on this computer
-(`src/renderer/general-preferences.ts`): where the app opens (Home, or the
+(`src/renderer/pages/settings/general-preferences.ts`): where the app opens (Home, or the
 project open when it last closed), whether Enter or ⌘/Ctrl+Enter sends, a
 browser notification and an optional sound when an agent finishes while the
 window is in the background, and, in the desktop app, keeping the computer awake while an agent
@@ -945,7 +945,7 @@ project type, plugin types included: the type's icon, name and line on the
 left, and its picture filling the right, cut off by the card's edges and
 dissolving in from its left edge in fine grain, so the words stay on the
 card's own surface in light and dark. The app's types have their
-own pictures (`src/renderer/project-type-images.ts`); a plugin's type shows
+own pictures (`src/renderer/features/project/project-type-images.ts`); a plugin's type shows
 its `cover` ([plugins](plugins.md)), or the picture for plugin types. The
 icon is the plugin's own, or the plug when it has none. Beside its heading, a
 help mark says plugins can add more types, without leaving Home, and
@@ -970,7 +970,7 @@ keeps Home selected.
 
 ![New project dialog showing Web Game and the available project types](assets/new-project-dialog.webp)
 
-Every project starts from the new game dialog (`src/renderer/new-game.tsx`),
+Every project starts from the new game dialog (`src/renderer/features/project/new-game.tsx`),
 which a type card, the rail's **New project**, the command menu and **⌘N** all
 open. It grows out of the card it was opened from (it only fades with reduced
 motion), shows the type's picture, name and description, and switches type in
@@ -1048,7 +1048,7 @@ reopen; other tabs and visits continue to save.
 
 ![New tab with shortcuts and this project's visited pages](assets/browser-new-tab.png)
 
-`src/desktop/browser-views.ts` owns sandboxed `WebContentsView` instances.
+`src/desktop/windows/browser-views.ts` owns sandboxed `WebContentsView` instances.
 They share `persist:ohmygame-browser`, separate from the app and game preview,
 so website sign-ins persist across projects and restarts. Hidden tabs stay
 muted. Pages have no Node access or app preload; camera, microphone, location
@@ -1056,10 +1056,10 @@ and other permissions outside clipboard writes, fullscreen and pointer lock
 are refused. HTTP(S) links open in tabs, with sized sign-in popups retaining
 their opener. The panel is unavailable in the web app.
 
-`src/daemon/browser-store.ts` keeps version-1 `browser-settings.json` in app
+`src/daemon/modules/preview/browser-store.ts` keeps version-1 `browser-settings.json` in app
 data and version-1 `browser.json` beside each project's records, never inside
 the game workspace. Unreadable or newer files are left untouched and writes
-are refused. The renderer is `src/renderer/browser-panel.tsx`; plugin
+are refused. The renderer is `src/renderer/features/preview/browser-panel.tsx`; plugin
 [shortcuts and opening requests](plugins.md#browser) use the same panel.
 
 Use **Clear browsing data** on a new tab to remove cookies, website data and
@@ -1121,7 +1121,7 @@ the middle one, the areas stack in one scrolling column. Every tab is named for
 screen readers, also when a narrow area shows only its icon.
 
 Each project keeps its own layout. Its type determines which panels it offers
-(`src/renderer/workspace-layout.ts`):
+(`src/renderer/layouts/workspace-layout.ts`):
 
 | Project types | Panels |
 |---|---|
@@ -1185,14 +1185,14 @@ Chat's controls beside its tab name the open conversation; it opens the
 conversation list, to search, switch and rename, and **+** starts a new one.
 
 With Chat closed, its composer floats over the middle area instead
-(`src/renderer/floating-chat.tsx`), with the approval and question cards
+(`src/renderer/features/chat/floating-chat.tsx`), with the approval and question cards
 when they wait on an answer. Turns sent while it is open stack above it, the
 latest three at most; the chat panel keeps the whole conversation. The bar
 drags by its top edge (double-click puts it back), folds to a pill at the
 bottom, which unfolds when something waits on an answer, and opens into the
 chat panel. The composer's draft carries between the bar and the panel.
 
-The composer's and Home's prompt field (`src/renderer/prompt-editor.tsx`, a
+The composer's and Home's prompt field (`src/renderer/features/chat/prompt-editor.tsx`, a
 plain-text Lexical editor) shows each plugin (`@Name`) and Skill (`$name`) the
 prompt names as a chip, which the caret steps over and Backspace removes
 whole. Picking one from `@`, `$`, `/` or the **+** menu puts it where it is
@@ -1202,7 +1202,7 @@ Drafts saved when a Skill or plugin sat in a slot before the text come back
 with it in the text.
 
 Design is the game design document, the Markdown the agent reads as the game's
-design (`src/renderer/design-document-panel.tsx`). Its toolbar picks one of the
+design (`src/renderer/features/workspace/design-document-panel.tsx`). Its toolbar picks one of the
 canvas documents, the main one first, and switches between reading it beside its
 outline, editing its Markdown, or both side by side. **Document options → Reference in chat**
 references the document in the next message, as the composer's design reference
@@ -1253,7 +1253,7 @@ The main process owns `background-running.json` in the app's data directory
 serialized and atomic, preserve unknown fields, and refuse malformed or newer
 files. A failed setting change keeps the previous effective value and shows an
 error in Settings. Native handlers accept only the main window's main frame.
-See `src/desktop/background-running.ts` and `test/desktop-close.test.ts`.
+See `src/desktop/services/background-running.ts` and `test/desktop-close.test.ts`.
 Bot-plugin enablement prompts belong to the later sessions/plugin stage.
 
 ## Agent notifications
@@ -1271,7 +1271,7 @@ independently of desktop notification preferences. Unread results are kept
 across navigation for the current app session and reset on app reload or
 service restart.
 
-- The daemon's `AgentNoticeLog` (`src/daemon/agent-notices.ts`) reads runtime
+- The daemon's `AgentNoticeLog` (`src/daemon/modules/agent/agent-notices.ts`) reads runtime
   events from every project. It records an approval request, a question,
   a finished turn, or a failed turn; a stopped turn records nothing. A turn
   that proposed a plan finishes with a `plan` notice instead, shown like a
@@ -1281,7 +1281,7 @@ service restart.
   waiting list. Notices hold IDs, the kind and the project name, never prompt
   or reply text. The log is in memory with a per-process `epoch`, so a daemon
   restart never replays old notices.
-- The main process (`src/desktop/agent-notifications.ts`) polls the log every
+- The main process (`src/desktop/services/agent-notifications.ts`) polls the log every
   two seconds. Requests and questions are shown unless the window is in
   front showing that conversation; finished and failed turns only while the
   window is not in front. Each conversation keeps one notification, replaced
@@ -1314,7 +1314,7 @@ service restart.
 macOS asks the user once whether an app may show notifications. Electron asks
 by itself on the first notification it shows, when the user is often away and
 that notification is lost, and it cannot read the answer. So
-`src/desktop/notification-permission.ts` calls `UNUserNotificationCenter`
+`src/desktop/services/notification-permission.ts` calls `UNUserNotificationCenter`
 through [objc-js](https://github.com/iamEvanYT/objc-js), an optional macOS-only
 dependency pinned to an exact version. No other module uses it.
 
@@ -1389,7 +1389,7 @@ close, and changes how it looks. Appearance changes apply at once and are kept i
 `appearance` in `.ohmygame/settings.json`:
 
 - `icon` and `tone` replace the icon and background the ID picks. The icons are
-  the 24 in `PROJECT_ICONS` (`src/shared/project-appearance.ts`), whose order
+  the 24 in `PROJECT_ICONS` (`src/shared/project/project-appearance.ts`), whose order
   must stay stable, and the tones are `--project-cover-bg-0` to `-3`.
 - `cover: "template"` shows the icon on its background instead of the cover.
   The captured and uploaded covers are kept, so choosing **Captured** or
@@ -1500,7 +1500,7 @@ own metadata (see `docs/accounts.md` in ohmygame-cloud). The daemon forwards
 Cloud's `/api/profile` with the token in `x-publish-access-token`; the local
 debug account keeps its name in the daemon while it runs. Settings › Account
 shows the profile and has **Change name**, which checks the name with
-`src/shared/account-names.ts`, a copy of the Cloud's rules (1–24 characters,
+`src/shared/utils/account-names.ts`, a copy of the Cloud's rules (1–24 characters,
 nothing invisible, nothing that reads as OhMyGame, 5 changes a day). Until the
 profile loads, or with a Cloud that predates profiles, the app shows the
 GitHub or Google name, else "OhMyGame Creator"; it never shows the email
@@ -1533,7 +1533,7 @@ colors following the app's light or dark theme. See the
 [light](assets/community-gallery-light.webp) examples (sample games).
 
 While a page's first read is in flight, the grid and profile show placeholder
-card shapes instead of a message. `src/renderer/community-cache.ts` keeps what
+card shapes instead of a message. `src/renderer/pages/community/community-cache.ts` keeps what
 the Community pages have read in the window: going back to the list or a
 profile shows it at once, with its filters and scroll position, and reloads it
 in the background, keeping it if that fails. A game opened from a card shows

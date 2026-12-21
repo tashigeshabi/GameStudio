@@ -2,7 +2,7 @@ import { mkdtemp, readFile, rename, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { replaceFile } from "../src/daemon/replace-file.js";
+import { replaceFile } from "../src/daemon/storage/replace-file.js";
 
 const busy = (code: string) => Object.assign(new Error(`${code}: operation not permitted, rename`), { code });
 
@@ -18,7 +18,7 @@ describe("replaceFile", () => {
     const temporary = path.join(directory, "job-1.json.tmp"), destination = path.join(directory, "job-1.json");
     await writeFile(destination, "unconfirmed");
     await writeFile(temporary, "task-recorded");
-    // A reader of the last save holds it open for the first two tries.
+    // 最后一个保存的读者为前两个尝试保持开放。
     const move = vi.fn<typeof rename>()
       .mockRejectedValueOnce(busy(code))
       .mockRejectedValueOnce(busy(code))

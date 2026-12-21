@@ -16,74 +16,64 @@ import { GuestIdentity, serviceRequest, type IdentityProvider } from "./identity
 import { isRecord } from "./multiplayer-protocol.js";
 
 /**
- * Saves that follow the player. Every write lands in the browser first and then on the
- * game service when the game has one ("cloud" in manifest.json): a save made offline is
- * sent when the service can be reached again. Without a service, or in a local build,
- * saves stay in this browser.
+ * 保存跟随玩家的功能。当游戏有一个（manifest.json 中的“ 云”） 时，每个游戏先在浏览器中写登陆，再在游戏服务上写：当服务可以再次到达时，发送了离线保存。没有服务，或者在本地的构建中，则保存在浏览器中。
  */
 export interface GameStorage {
-  /** Whether saves reach the game service; false when they stay in this browser. */
+  /** 是否保存到游戏服务； false 当它们停留在这个浏览器中时。 */
   readonly cloud: boolean;
   /**
-   * The save under key, or undefined. Reads the service's copy when it can be reached,
-   * else this browser's. A save this browser has not sent yet wins over the service's.
+   * 键下保存，或 undefined。当服务可以到达时读取其副本，否则就读取此浏览器的副本。保存此浏览器尚未发送到服务之上。
    */
   get<T = unknown>(key: string): Promise<T | undefined>;
   /**
-   * Keeps value, plain JSON of at most SAVE_MAX_BYTES, under key. Resolves once it is
-   * kept in this browser and, when it can be reached, on the service; offline it is sent
-   * later. Rejects with quota_exceeded when the player keeps too many saves or it is too large.
+   * 将值，最多为 SAVE_MAX_BYTES 的 plain JSON 保存在键下。一旦它保存在本浏览器中，并且当它能够到达时，就会在服务上解析；离线后发送。当玩家保存过多的保存或太大时，拒绝使用 quota_exceeded。
    */
   set(key: string, value: unknown): Promise<void>;
   remove(key: string): Promise<void>;
-  /** The keys the player keeps. */
+  /** 玩家所持的钥匙。 */
   keys(): Promise<string[]>;
-  /** Sends saves made while the service could not be reached. The SDK also does this when the browser comes back online. */
+  /** 在服务无法到达时发送保存。 SDK 也可以在浏览器返回在线时这样做。 */
   sync(): Promise<void>;
 }
 
 /**
- * Leaderboards on the game service. Only signed-in players appear publicly; a guest's
- * score is kept for them, and me() tells them where it would place.
+ * 游戏服务中的领队板。只有报名的玩家公开出现；客人的分数会为他们保留，我告诉他们会放在哪里。
  */
 export interface GameLeaderboard {
-  /** Whether the game has a game service; without one every call rejects with not_configured. */
+  /** 游戏是否拥有游戏服务；没有使用 not_configured 的每个呼叫拒绝一个。 */
   readonly available: boolean;
   /**
-   * Submits a score and resolves with the player's best on the board. A board keeps the
-   * order of its first score: "desc" (the default) ranks higher scores first, "asc" lower
-   * ones, as for a time. Later scores may leave order out; naming the other order rejects
-   * with conflict. Rejects with rate_limited after 10 scores in a minute.
+   * 提交分数，并用玩家在棋盘上的最好成绩解决。
+   * 董事会保持其第一分的顺序："desc"(默认)排名较高，"asc"排名较低，如是一段时间。
+   * 后期的分数可能留下顺序；命名另一个顺序与冲突相悖。
+   * 以 rate_limited 拒绝，在一分钟内得分10分后。
    */
   submit(board: string, score: number, options?: { order?: LeaderboardOrder }): Promise<ScoreResult>;
-  /** Public entries, best first: 10 by default, at most LEADERBOARD_PAGE_MAX. */
+  /** 公开条目，最好先：默认为10个，最多为 LEADERBOARD_PAGE_MAX。 */
   top(board: string, options?: { limit?: number; offset?: number }): Promise<LeaderboardEntry[]>;
-  /** The player's best and rank, or undefined before their first score. */
+  /** 玩家的最好成绩和级别，或在其首发分数前的 undefined。 */
   me(board: string): Promise<PlayerScore | undefined>;
 }
 
-/** One save as this browser keeps it. dirty: not yet on the service. A removed save is kept as deleted until the service hears. */
+/** 一个保存，因为它是浏览器保存的。脏：尚未在服务上。已删除的保存会保留为删除，直到服务听到。 */
 interface LocalSave {
   value?: unknown;
   deleted?: true;
   dirty?: true;
 }
 
-/** @internal How the cloud modules learn who the player is. */
+/** @internal 云模块如何学习玩家是谁。 */
 export interface CloudPlayer {
-  /** Whose saves this browser keeps for the current player; known without the network. */
+  /** 保存此浏览器的是谁为当前玩家保存的；没有网络就已知。 */
   owner(): string;
-  /** A token for the service. */
+  /** 供奉的标志。 */
   token(): Promise<string>;
-  /** The owner of saves made as a guest in this browser. */
+  /** 以嘉宾身份在此浏览器中制作的保存的拥有者。 */
   readonly guestOwner: string;
 }
 
 /**
- * @internal The player for cloud requests: the signed-in account, or else a guest of the
- * service. The first request after an OhMyGame sign-in in a browser that played as a guest
- * gives that guest's saves and scores to the account; the guest is forgotten once they
- * kept nothing.
+ * @internal 云请求的玩家：签名的账户，否则就是服务中的客人。 OhMyGame 登录后的第一个请求是作为客人玩的浏览器中给客人的储蓄和分数；客人一无所有就被遗忘了。
  */
 export function cloudPlayer(
   config: CloudConfig,
@@ -94,8 +84,7 @@ export function cloudPlayer(
   const guest = new GuestIdentity({ serverUrl: config.serverUrl, storage });
   const custom = identity !== undefined && identity !== account;
   let merging: Promise<void> | undefined;
-  // Asked once a page: a service that cannot merge, such as an older one, is not asked
-  // again, nor is one that left the guest saves the account already had or had no room for.
+  // 一次问一页：一个无法合并的服务，如旧的，不再问，离开客人的，也不再保存已经有或没有空间的账户。
   let unmergeable = false;
   const merge = async (token: string, guestToken: string) => {
     let response: Response;
@@ -106,14 +95,13 @@ export function cloudPlayer(
         body: JSON.stringify({ guestToken }),
       }, [401]);
     } catch (cause) {
-      // Out of reach, the next request tries again; refused, the account goes on without the guest's data.
+      // 无法到达，下一个请求再次尝试；被拒绝，账户在没有客人数据的情况下继续运行。
       if (!unreachable(cause)) unmergeable = true;
       return;
     }
     const body: unknown = await response.json().catch(() => undefined);
     if (!response.ok) {
-      // A guest too old to bring anything is done with. A refused account token is not the
-      // guest's fault: they stay, with whatever the service keeps for them.
+      // 客人年事已高，不能带任何物品。一个被拒绝的记帐符，不是客人的错，他们将逗留在不远的处所。
       if (isRecord(body) && body.code === GUEST_TOKEN_REFUSED) guest.forget();
       else unmergeable = true;
       return;
@@ -124,8 +112,7 @@ export function cloudPlayer(
       return;
     }
     forgetCopies(storage, savePrefix(config.gameId, "guest"), new Set(kept));
-    // Saves the account already had, or had no room for, stay with the guest; signing out
-    // reaches them again, so the guest is forgotten only once nothing is left behind.
+    // 省得帐上已经或没有地方，留与客人；签出再到他们，所以客人只待一无所有，就被遗忘了。
     if (kept.length) unmergeable = true;
     else guest.forget();
   };
@@ -147,13 +134,12 @@ export function cloudPlayer(
   };
 }
 
-/** Where this browser keeps one owner's saves of a game. */
+/** 浏览器保存一个所有者保存的游戏的保存位置。 */
 function savePrefix(gameKey: string, owner: string): string {
   return `ohmygame:save:${gameKey}:${owner}:`;
 }
 /**
- * Drops this browser's copies of saves that moved from a guest to an account. Saves the
- * guest kept, and saves not sent yet, stay: reading one the account lacks still brings it over.
+ * 将浏览器中从客人移动到账户的保存副本丢弃。保存保存的客人，保存尚未发送的，请留下：读取账户中缺少的保存副本仍会带过来。
  */
 function forgetCopies(storage: Storage | undefined, prefix: string, kept: ReadonlySet<string>): void {
   try {
@@ -167,7 +153,7 @@ function forgetCopies(storage: Storage | undefined, prefix: string, kept: Readon
       if (!isRecord(save) || !save.dirty) storage!.removeItem(name);
     }
   } catch {
-    /* Copies left behind are only read when the account lacks the save. */
+    /* 留守的复印件只有在账户缺少保存时才被读取。 */
   }
 }
 
@@ -176,7 +162,7 @@ function checkName(value: string, what: string): string {
     throw new OhMyGameError("invalid_option", `A ${what} is 1 to 64 letters, digits, dots, dashes or underscores.`);
   return value;
 }
-/** The service is out of reach: keep working from this browser. */
+/** 服务无法达到：继续使用这个浏览器工作。 */
 function unreachable(cause: unknown): boolean {
   return isOhMyGameError(cause, "offline") || isOhMyGameError(cause, "timeout");
 }
@@ -219,7 +205,7 @@ export class CloudStorage implements GameStorage {
       this.keep(owner, key, { value: remote.value });
       return remote.value as T;
     }
-    // A player who signs in brings what they saved as a guest, when the account has none.
+    // 签到的玩家会带回他们作为客人的存款当账户里没有客户。
     if (owner !== this.player!.guestOwner) {
       const guest = this.local(this.player!.guestOwner, key);
       if (guest && !guest.deleted) {
@@ -281,7 +267,7 @@ export class CloudStorage implements GameStorage {
     return this.syncing;
   }
 
-  /** Keeps the change here first, then tells the service; out of reach, it waits for sync. */
+  /** 将更改保留在这里，然后告诉服务；无法到达，它等待同步。 */
   private async write(key: string, save: LocalSave): Promise<void> {
     const owner = this.player!.owner();
     this.keep(owner, key, save);
@@ -289,7 +275,7 @@ export class CloudStorage implements GameStorage {
       await this.send(owner, key, save);
     } catch (cause) {
       if (!unreachable(cause)) {
-        // The service refused it and keeps its own copy, which the next read brings back; the game hears why.
+        // 服务拒绝了，保留了自己的副本，接下来的阅读带回了；游戏听到了原因。
         this.forget(owner, key);
         throw cause;
       }
@@ -305,7 +291,7 @@ export class CloudStorage implements GameStorage {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ value: save.value }),
       });
-      // A newer write that arrived meanwhile stays dirty.
+      // 一份新来的书写却不放过脏话。
       if (JSON.stringify(this.local(owner, key)) === JSON.stringify(save)) this.keep(owner, key, { value: save.value });
     }
   }
@@ -334,14 +320,14 @@ export class CloudStorage implements GameStorage {
     try {
       this.storage?.setItem(this.prefix(owner) + key, JSON.stringify(save));
     } catch {
-      /* A full or disabled storage leaves only the service's copy. */
+      /* 完整或残废的存储器只留下服务副本。 */
     }
   }
   private forget(owner: string, key: string): void {
     try {
       this.storage?.removeItem(this.prefix(owner) + key);
     } catch {
-      /* Nothing to remove. */
+      /* 没有什么可以删除的。 */
     }
   }
   private entries(owner: string): [string, LocalSave][] {

@@ -12,7 +12,7 @@ function headingText(node) {
   return node.children?.map(headingText).join("") ?? "";
 }
 
-// In srcset a URL may itself contain commas (including data: URLs).
+// 在srcset中， URL 本身可能包含逗号（包括数据： URLs）。
 function* srcsetUrls(value) {
   let i = 0;
   while (i < value.length) {
@@ -35,8 +35,7 @@ function* srcsetUrls(value) {
 function readHtml(source, htmlNodes, anchors, references) {
   const ignored = [];
   if (!htmlNodes.length) return ignored;
-  // Keep HTML tags in the same fragment so <code> and <pre> can span several
-  // Markdown nodes. Blank the Markdown between them, preserving source offsets.
+  // 将 HTML 标记保存在同一片段中，因此 < code > 和 < pre> 可以跨过多个 Markdown 节点。将 Markdown 标记在它们之间划开，保留源位偏移。
   const parts = [];
   let end = 0;
   for (const { position } of htmlNodes) {
@@ -93,8 +92,7 @@ function readHtml(source, htmlNodes, anchors, references) {
 
 export function parseDocument(file, source, rootEntries) {
   const destinations = new WeakMap();
-  // Capture the parser's destination token to distinguish URL text from an
-  // identical label, title, or nested image URL when applying a rename.
+  // 抓取解析器的目的地符，以便在应用重命名时区分 URL 文本与相同的标签，标题，或嵌入的图像 URL。
   function captureDestination(token) {
     const angled = source[token.start.offset] === "<";
     destinations.set(this.stack.at(-1), {
@@ -159,7 +157,7 @@ export function parseDocument(file, source, rootEntries) {
       anchors.add(slugger.slug(headingText(node).trim()));
     } else if (node.type === "inlineCode") {
       if (file !== "docs/README.md") continue;
-      // Known source roots still need checking if their last file was removed.
+      // 已知的源根仍然需要检查是否删除了他们的最后一个文件。
       const root = node.value.split("/", 1)[0];
       if (!indexPath.test(node.value) && !rootEntries.has(root)) continue;
       const ref = { url: node.value, line: start.line, indexPath: true };

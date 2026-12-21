@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { VolcengineTtsProvider } from "../src/daemon/volcengine-tts-provider.js";
+import { VolcengineTtsProvider } from "../src/daemon/providers/volcengine/volcengine-tts-provider.js";
 
 import { mp3Fixture } from "./audio-fixtures.js";
 const MP3 = mp3Fixture();
@@ -92,7 +92,7 @@ describe("Volcengine TTS provider", () => {
       }),
     ).rejects.toMatchObject({ statusCode: 400 });
 
-    // Official codes: 4xxxxxxx are request errors, 5xxxxxxx service errors; some causes are only in the message.
+    // 官方错误码中，4xxxxxxx 表示请求错误，5xxxxxxx 表示服务错误。部分原因仅在消息中说明。
     for (const [code, message, statusCode] of [
       [45000000, "quota exceeded for types: concurrency", 429],
       [40402003, "TTSExceededTextLimit:exceed max limit", 400],

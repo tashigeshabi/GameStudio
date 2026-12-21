@@ -1,18 +1,18 @@
-import { NativePlugins } from "../src/daemon/native-plugins.js";
-import type { PluginSessionRequest, PluginSessionResults } from "../src/shared/plugin-sessions.js";
+import { NativePlugins } from "../src/daemon/modules/plugin/native-plugins.js";
+import type { PluginSessionRequest, PluginSessionResults } from "../src/shared/plugins/plugin-sessions.js";
 import { chmod, mkdir, mkdtemp, readFile, realpath, rm, stat, writeFile } from "node:fs/promises";
 import os, { tmpdir } from "node:os";
 import path from "node:path";
-import { ConversationManager } from "../src/daemon/conversations.js";
+import { ConversationManager } from "../src/daemon/modules/chat/conversations.js";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { AgentRuntimeService } from "../src/daemon/agent-runtimes/service.js";
 import { AgentRuntimeSettingsStore } from "../src/daemon/agent-runtimes/settings.js";
 import { ensureOhMyGamePiEnvironment } from "../src/daemon/pi-agent.js";
 import { createApp } from "../src/daemon/app.js";
-import { ProviderImages } from "../src/daemon/provider-images.js";
-import { ProviderVideos } from "../src/daemon/provider-videos.js";
-import { ProviderAudio } from "../src/daemon/audio-generation.js";
-import type { ConversationInstructions } from "../src/shared/agent-instructions.js";
+import { ProviderImages } from "../src/daemon/modules/model/provider-images.js";
+import { ProviderVideos } from "../src/daemon/modules/model/provider-videos.js";
+import { ProviderAudio } from "../src/daemon/modules/media/audio-generation.js";
+import type { ConversationInstructions } from "../src/shared/agent/agent-instructions.js";
 import * as codexPool from "../src/daemon/agent-runtimes/codex-server-pool.js";
 import * as environment from "../src/daemon/agent-runtimes/environment.js";
 import * as discovery from "../src/daemon/agent-runtimes/discovery.js";
@@ -21,14 +21,13 @@ import {
   type AgentRuntimeStatus,
   type AgentAccountProfile,
   type AgentAccountProfileStatus,
-} from "../src/shared/agent-runtimes.js";
-import type { AgentModelCatalog, ConversationDetail, ConversationSummary, ProjectState } from "../src/shared/contracts.js";
-import type { StorePlugin } from "../src/shared/plugins.js";
+} from "../src/shared/agent/agent-runtimes.js";
+import type { AgentModelCatalog, ConversationDetail, ConversationSummary, ProjectState } from "../src/shared/contracts/contracts.js";
+import type { StorePlugin } from "../src/shared/plugins/plugins.js";
 
 const cleanup: Array<() => Promise<unknown>> = [];
 beforeEach(() => {
-  // Routes use explicit fixture executables. Real shell startup belongs in the
-  // binary discovery tests and must not consume the slow-model timeout here.
+  // 路由使用明确的固定可执行文件。真正的 shell 启动属于二进制发现测试，并且在此不能消耗慢模式的超时。
   vi.spyOn(environment, "loginShellPath").mockResolvedValue(undefined);
 });
 afterEach(async () => {
@@ -39,9 +38,8 @@ afterEach(async () => {
   }
 });
 
-// Windows starts only .exe programs, so it cannot run these script stand-ins, and
-// discovery ignores them there (see docs/agent-runtimes.md).
-/** A stand-in for the `claude` executable: its version, its sign-in and its model list. */
+// Windows 只启动.exe程序，因此无法运行这些脚本站点，发现时忽略了那里的程序（参见 docs/agent-runtimes.md）。
+/** `claude` 可执行器的站点：其版本，登录和模型列表。 */
 const FAKE_CLAUDE = `#!/usr/bin/env node
 const args = process.argv.slice(2);
 if (args[0] === "--version") { console.log("2.1.300 (Claude Code)"); process.exit(0); }
@@ -57,7 +55,7 @@ readline.createInterface({ input: process.stdin }).on("line", (line) => {
 });
 `;
 
-/** Codex's protocol stand-in reports the home used by every process, without exposing credentials. */
+/** Codex 的协议站点报告每个过程使用的家，而不披露证书。 */
 const FAKE_CODEX = `#!/usr/bin/env node
 const fs = require("node:fs"), path = require("node:path");
 const home = process.env.CODEX_HOME || "system", account = path.basename(home);
@@ -101,13 +99,13 @@ async function start(source = FAKE_CLAUDE) {
   const claude = path.join(dataDirectory, "fake-claude");
   await writeFile(claude, source);
   await chmod(claude, 0o755);
-  // Match server.ts startup: built-in Skills exist before the first native session is keyed.
+  // Match server.ts 启动：在第一个本地会话被键入之前，内置技能就已存在。
   await ensureOhMyGamePiEnvironment(path.join(dataDirectory, "pi-agent"));
   const app = createApp({
     dataDirectory,
     piAgentDirectory: path.join(dataDirectory, "pi-agent"),
     accessToken: "app-token",
-    // Naming a project would run more of the fake CLIs' turns than these tests count.
+    // 命名一个项目将比这些测试更能运行假 CLIs 的轮次。
     generateProjectName: async () => undefined,
   });
   cleanup.push(() => app.close());
@@ -129,7 +127,7 @@ async function start(source = FAKE_CLAUDE) {
       body: (response.body ? JSON.parse(response.body) : undefined) as T,
     };
   };
-  // Only the fake runs: the other agents point at nothing, whatever is installed on this computer.
+  // 只有假跑：其他智能体指点点什么，无论安装在这个电脑上什么。
   await call("PATCH", "/agent-runtimes/codex-cli", {
     binaryPath: path.join(dataDirectory, "missing-codex"),
   });
@@ -139,7 +137,7 @@ async function start(source = FAKE_CLAUDE) {
   return { app, call, claude, dataDirectory };
 }
 
-/** An agent that speaks the Agent Client Protocol with `--acp`, as a plugin declares it. */
+/** 一个用 `--acp` 来表达 Agent 客户协议的智能体，作为插件声明它。 */
 const FAKE_ACP = `#!/usr/bin/env node
 const args = process.argv.slice(2);
 if (args[0] === "--version") { console.log("fake-acp 1.2.3"); process.exit(0); }
@@ -192,7 +190,7 @@ describe("coding agent routes", () => {
 
   it.skipIf(process.platform === "win32")("adds a plugin's ACP agent to Agents, runs a conversation with it and follows the plugin", async () => {
     const { app, call, dataDirectory } = await start();
-    // The agent reaches OhMyGame's tools over loopback, so the daemon listens.
+    // 智能体器通过回回转到达 OhMyGame 的工具，所以守护进程会听。
     await app.listen({ port: 0, host: "127.0.0.1" });
     const source = path.join(dataDirectory, "acp-plugin");
     await mkdir(path.join(source, ".ohmygame-plugin"), { recursive: true });
@@ -209,7 +207,7 @@ describe("coding agent routes", () => {
     const inspected = await call<{ digest: string }>("POST", "/plugin-sources/inspect", payload);
     expect(inspected.status).toBe(200);
     expect((await call("POST", "/plugin-sources/install", { ...payload, digest: inspected.body.digest })).status).toBe(201);
-    // It adds only an agent, which projects' switches don't reach.
+    // 只能添加一个智能体，项目的开关无法到达。
     expect((await call<StorePlugin[]>("GET", "/plugin-store/plugins")).body.find((plugin) => plugin.id === "acme/fake-acp")).toMatchObject({ appOnly: true });
     const id = "agent.acme.fake-acp.fake";
     await vi.waitFor(async () =>
@@ -217,7 +215,7 @@ describe("coding agent routes", () => {
         name: "Fake ACP", plugin: "acme/fake-acp", launch: 'fake-acp --acp "--note=a b"', enabled: false, permissionMode: "allow", iconRevision: inspected.body.digest,
       }),
     );
-    // Its own logo, read from the package; an agent without one has none.
+    // 其自己的标志，从包读；没有它的智能体没有。
     const icon = await app.inject({ method: "GET", url: `/plugin-agents/${id}/icon`, headers: { authorization: "Bearer app-token" } });
     expect([icon.statusCode, icon.headers["content-type"]]).toEqual([200, "image/svg+xml"]);
     expect((await call<AgentRuntimeStatus[]>("GET", "/agent-runtimes")).body.find((agent) => agent.id === "agent.acme.fake-acp.plain")?.iconRevision).toBeUndefined();
@@ -228,7 +226,7 @@ describe("coding agent routes", () => {
     const status = await call<AgentRuntimeStatus>("PATCH", `/agent-runtimes/${id}`, { binaryPath: executable, enabled: true, permissionMode: "default" });
     expect(status.body).toMatchObject({ installed: true, version: "1.2.3", enabled: true, permissionMode: "default", diagnostics: [], launch: `${executable} --acp "--note=a b"` });
     const catalog = (await call<AgentModelCatalog>("GET", "/models?runtimes=1")).body;
-    // Its declared no-tools launch lets it answer outside conversations too.
+    // 它宣称没有工具，让它也回答外面的谈话。
     expect(catalog.models.find((model) => model.provider === id)).toMatchObject({ id: "fake-model", name: "Fake model", providerName: "Fake ACP", standalone: true });
     expect((await call("POST", `/agent-runtimes/${id}/login`)).body).toEqual({ command: "fake-acp login" });
 
@@ -263,13 +261,13 @@ describe("coding agent routes", () => {
     const listed = (await call<AgentModelCatalog>("GET", "/models?runtimes=1")).body;
     expect(listed.models[0]).toMatchObject({ provider: "claude-code-cli", id: "sonnet" });
     const sonnet = { provider: "claude-code-cli", id: "sonnet" };
-    // It also answers canvas text, with no Pi model to prefer.
+    // 它也对画布文本进行回答，没有 Pi 模型可供选择。
     expect(listed.textDefaultModel).toEqual(sonnet);
 
     const created = (await call<ConversationSummary>("POST", `/projects/${project.id}/conversations`, {})).body;
     expect((await call<ConversationDetail>("GET", `/projects/${project.id}/conversations/${created.id}`)).body.settings.model).toEqual(sonnet);
 
-    // One made before any model was set up runs on the default from its next message, with its effort.
+    // 一种在任何模型建立之前就已经制造出来，它努力从下一个消息中运行到默认值。
     expect((await call("PUT", "/models/default", { model: sonnet, nativeReasoningLevel: "high" })).status).toBe(204);
     expect((await call("POST", `${earlierBase}/turns`, { prompt: "Make a game" })).status).toBe(202);
     await vi.waitFor(async () => expect((await call<ConversationDetail>("GET", earlierBase)).body.agent.status).toBe("running"), { timeout: 10_000 });
@@ -281,7 +279,7 @@ describe("coding agent routes", () => {
     expect(
       (await call("PATCH", "/agent-runtimes/codex-cli", { permissionMode: ":workspace" })).body,
     ).toMatchObject({ permissionMode: ":workspace" });
-    // Claude Code's mode is not one of Codex's, and OhMyGame's former names are gone.
+    // Claude 代码的模式不是 Codex '，而 OhMyGame 的前名已经消失。
     for (const permissionMode of ["acceptEdits", "standard"])
       expect(
         (await call("PATCH", "/agent-runtimes/codex-cli", { permissionMode })).status,
@@ -347,7 +345,7 @@ describe("coding agent routes", () => {
     await call("PUT", `${first}/account-profile`, {runtime:"codex-cli",profileId:work.id});
     await turn(first, "Continue on work");
     await turn(second, "Still personal");
-    // Choosing the account a chat already uses keeps its native thread.
+    // 选择一个聊天已经使用的账户保留其本地线索。
     expect((await call("PUT", `${second}/account-profile`, {runtime:"codex-cli",profileId:personal.id})).status).toBe(200);
     await turn(second, "Same account");
     const sameAccount = (await log()).filter((entry) => entry.method === "turn/start");
@@ -357,12 +355,12 @@ describe("coding agent routes", () => {
     expect(turns[3].pid).toBe(turns[2].pid);
     expect(turns[4].pid).toBe(turns[0].pid);
     expect(JSON.stringify(turns[3].params.input)).toContain("conversation-handoff");
-    // Selecting an account for one chat leaves the original and the new-chat default alone.
+    // 选择一个聊天的账户会让原话和新聊天的默认留守。
     expect((await call<ConversationDetail>("GET", second)).body.settings.accountProfiles?.["codex-cli"]).toBe(personal.id);
     expect((await call("PUT", `${first}/account-profile`, {runtime:"opencode-cli",profileId:work.id})).status).toBe(400);
     expect((await call("GET", "/agent-runtimes/opencode-cli/profiles")).status).toBe(404);
     expect((await call("GET", "/models?runtimes=1&profiles=invalid")).status).toBe(400);
-    // A warm account switch, model lookup and usage read must not re-probe or create a session.
+    // 温和的账户开关、模型查看和用法读取时，不得重新检测或创建会话。
     const beforeSwitch = await log();
     expect(beforeSwitch.some((entry) => entry.method === "account/logout")).toBe(false);
     const beforeIdentity = identity.mock.calls.length;
@@ -377,7 +375,7 @@ describe("coding agent routes", () => {
       expect(await log()).toEqual(beforeSwitch);
       expect(identity).toHaveBeenCalledTimes(beforeIdentity);
     } finally { clock.mockRestore(); }
-    // Switching away and back with no turn on the other account resumes the same native thread.
+    // 切换到另一帐户上不打开的状态后返回，恢复了同一本地线程。
     await turn(first, "Back on work");
     const back = (await log()).filter((entry) => entry.method === "turn/start").at(-1);
     expect(back.params.threadId).toBe(turns[3].params.threadId);
@@ -389,7 +387,7 @@ describe("coding agent routes", () => {
     expect((await call<ConversationDetail>("GET", second)).body.settings.accountProfiles?.["codex-cli"]).toBe(personal.id);
     const independent = new AgentRuntimeService(dataDirectory, () => undefined);
     await independent.settings.load();
-    // System default is the CLI's default home, whatever CODEX_HOME OhMyGame was launched with.
+    // 系统默认是 CLI 的默认家，无论 CODEX_HOME OhMyGame 是用什么推出的。
     vi.stubEnv("CODEX_HOME", path.join(dataDirectory, "inherited-codex"));
     try {
       expect((await independent.cli("codex-cli"))?.env.CODEX_HOME).toBeUndefined();
@@ -454,7 +452,7 @@ describe("coding agent routes", () => {
     vi.stubEnv(runtime === "claude-code-cli" ? "CLAUDE_CONFIG_DIR" : "CODEX_HOME", inheritedDirectory);
     try {
       expect((await call("POST", `/agent-runtimes/${runtime}/profiles`, { name: "System", configDirectory: systemDirectory })).status).toBe(400);
-      // The folder OhMyGame was launched with is an ordinary account, not System default.
+      // 启动的目录 OhMyGame 是一个普通账户，而不是系统默认。
       const inherited = (await call<AgentAccountProfile>("POST", `/agent-runtimes/${runtime}/profiles`, { name: "Inherited", configDirectory: inheritedDirectory })).body;
       expect(inherited.managed).toBe(false);
       expect((await call("DELETE", `/agent-runtimes/${runtime}/profiles/${inherited.id}`)).status).toBe(204);
@@ -515,7 +513,7 @@ describe("coding agent routes", () => {
     expect((await call("POST", `${url("system")}/move`, { direction: 1 })).status).toBe(400);
     expect((await call("POST", `${url(imported.id)}/move`, { direction: 2 })).status).toBe(400);
     expect((await call("POST", `${url(imported.id)}/move`, { direction: 1 })).status).toBe(204);
-    // The end of the list holds it there.
+    // 名单的结尾就在那里。
     expect((await call("POST", `${url(imported.id)}/move`, { direction: 1 })).status).toBe(204);
     const listed = (await call<AgentAccountProfileStatus[]>("GET", `/agent-runtimes/${runtime}/profiles`)).body;
     expect(listed.map((profile) => profile.id)).toEqual(["system", managed.id, imported.id]);
@@ -538,11 +536,11 @@ describe("coding agent routes", () => {
       return `/projects/${project.id}/conversations/${chat.id}`;
     };
     const base = await create(), untouched = await create();
-    // A coding agent's own instructions are its own: only what OhMyGame adds is shown.
+    // 编码智能体本身的指示是自己的：只显示 OhMyGame 添加的。
     const instructions = (await call<ConversationInstructions>("GET", `${base}/instructions`)).body;
     expect(instructions).toMatchObject({ kind: "coding-agent", runtime: "codex-cli" });
     expect(instructions.kind === "coding-agent" && instructions.text).toContain("Do not create or change files for casual conversation");
-    // With what every coding agent hears about OhMyGame's tools.
+    // 每个编码智能体都听到 OhMyGame 的工具。
     expect(instructions.kind === "coding-agent" && instructions.text).toContain("come from its ohmygame tool server");
     const images = vi.spyOn(ProviderImages.prototype, "catalog");
     const videos = vi.spyOn(ProviderVideos.prototype, "catalog");
@@ -552,13 +550,13 @@ describe("coding agent routes", () => {
     expect((await turn("Hello")).status).toBe(202);
     await wait();
     const running = await turn("hold busy");
-    // Status is set before the CLI receives its turn; wait at the protocol boundary too.
+    // 状态在 CLI 得到轮次前确定；在协议边界上也等待。
     await vi.waitFor(async () => expect(await readFile(`${codex}.log`, "utf8")).toContain("hold busy"));
     const removal = `/agent-runtimes/codex-cli/profiles/${profile.id}`;
     expect((await call("DELETE", removal)).status).toBe(409);
     expect((await stat(profile.configDirectory!)).isDirectory()).toBe(true);
     expect((await call<ConversationDetail>("GET", base)).body.settings.accountProfiles?.["codex-cli"]).toBe(profile.id);
-    // Work on this account must not block removal of a different account.
+    // 有关这一账户的工作不得阻碍删除另一个账户。
     const idle = (await call<AgentAccountProfile>("POST", "/agent-runtimes/codex-cli/profiles", { name: "Unused" })).body;
     expect((await call("DELETE", `/agent-runtimes/codex-cli/profiles/${idle.id}`)).status).toBe(204);
     await call("POST", `${base}/turns/${running.body.turnId}/cancel`);
@@ -656,12 +654,11 @@ describe("coding agent routes", () => {
     await writeFile(claude, source);
     vi.stubEnv("CLAUDE_CODE_OAUTH_TOKEN", "fixture-ambient-token");
     vi.stubEnv("CLAUDE_CONFIG_DIR", path.join(dataDirectory, "inherited-claude"));
-    // OhMyGame started from inside another Claude Code session.
+    // OhMyGame 从另一个 Claude 代码会话内开始。
     vi.stubEnv("CLAUDE_CODE_ENTRYPOINT", "sdk-cli");
     try {
       await call("PATCH", "/agent-runtimes/claude-code-cli", { binaryPath: claude, enabled: true });
-      // System default signs in to the default folder, not the one OhMyGame was launched with.
-      // The command shown for a terminal clears the variable, which that terminal may set even when OhMyGame has none.
+      // 默认目录中的系统默认符号，不是 OhMyGame 启用的。显示的终端命令清除变量，即使 OhMyGame 没有，该终端也可能设置。
       for (const inherited of [path.join(dataDirectory, "inherited-claude"), undefined]) {
         vi.stubEnv("CLAUDE_CONFIG_DIR", inherited);
         expect((await call<{command: string}>("POST", "/agent-runtimes/claude-code-cli/login")).body.command).toBe(`env -u CLAUDE_CONFIG_DIR '${claude}' auth login`);
@@ -683,15 +680,15 @@ describe("coding agent routes", () => {
       expect(selected.some((record) => record.args[0] === "auth" && record.args[1] === "login")).toBe(true);
       expect(selected.some((record) => record.args[0] === "-p")).toBe(true);
       expect(selected.every((record) => !record.tokenPresent)).toBe(true);
-      // Conversations report OhMyGame by default; sign-in and model checks keep the CLI's own label.
+      // 对话默认报告 OhMyGame；登录和模型检查保留 CLI 自己的标签。
       const conversation = (record: { args: string[] }) => record.args.includes("--append-system-prompt");
       expect(records.filter(conversation).map((record) => record.entrypoint)).toEqual(["ohmygame"]);
-      // Claude Code offers its claude.ai Artifact tools to any other name; the session keeps the tools it had.
+      // Claude 代码向任何其他名称提供它的 claude.ai 人工工具；会话保留它拥有的工具。
       expect(records.filter(conversation).map((record) => record.artifactOff)).toEqual(["1"]);
       expect(records.filter((record) => !conversation(record)).every((record) => record.entrypoint === undefined)).toBe(true);
       const unlabeled = await call<AgentRuntimeStatus>("PATCH", "/agent-runtimes/claude-code-cli", { identifyAsOhMyGame: false });
       expect(unlabeled.body.identifyAsOhMyGame).toBe(false);
-      // The open conversation follows the change with its next message.
+      // 公开对话随其下一条消息而改变。
       expect((await call("POST", `${base}/turns`, { prompt: "Again" })).status).toBe(202);
       await vi.waitFor(async () => expect((await call<ConversationDetail>("GET", base)).body.agent.status).toBe("idle"));
       const after = (await readFile(log, "utf8")).trim().split("\n").map((line) => JSON.parse(line)).filter(conversation);
@@ -873,7 +870,7 @@ describe("coding agent routes", () => {
     const usage = async (base: string) => (await call<{ contextUsage?: { limitResume?: { state: string } } }>("GET", `${base}/context-usage?passive=1`)).body.contextUsage?.limitResume;
     const sent = async () => (await readFile(`${claude}.log`, "utf8")).split("Continue where you left off").length - 1;
 
-    // Only the wait for the margin after the reset is cut short.
+    // 只有重置后等待边距的间隔被缩短。
     const realTimeout = globalThis.setTimeout;
     vi.spyOn(globalThis, "setTimeout").mockImplementation(((run: () => void, delay?: number) => realTimeout(run, delay !== undefined && delay > 30_000 && delay <= 32_000 ? 1_000 : delay)) as typeof setTimeout);
 
@@ -895,7 +892,7 @@ describe("coding agent routes", () => {
     await new Promise((resolve) => realTimeout(resolve, 1_500));
     expect(await sent()).toBe(0);
 
-    // Nothing reads this conversation between its failure and the continue.
+    // 没有任何东西能读到它失败和持续之间的谈话。
     const armed = await create();
     await stopped(armed);
     await vi.waitFor(async () => expect(await sent()).toBe(1), { timeout: 5_000 });
@@ -920,7 +917,7 @@ describe("coding agent routes", () => {
   }
   if (message.type !== "control_request") return;`,
     ));
-    // Only the wait between its looks is cut short: other timers of this length, like the agent's handshake, stay.
+    // 只有它的外观之间的等待被缩短：其他这种长度的计时器，如智能体握手，停留。
     const realTimeout = globalThis.setTimeout;
     vi.spyOn(globalThis, "setTimeout").mockImplementation(((run: () => void, delay?: number) => realTimeout(run, delay === 30_000 && new Error().stack?.includes("scheduled-messages") ? 50 : delay)) as typeof setTimeout);
     const pause = (ms: number) => new Promise((resolve) => realTimeout(resolve, ms));
@@ -942,7 +939,7 @@ describe("coding agent routes", () => {
     expect((await call("DELETE", `${base}/scheduled-messages/${removed.id}`)).status).toBe(204);
     expect((await call("DELETE", `${base}/scheduled-messages/${removed.id}`)).status).toBe(404);
 
-    // It waits for a running turn to end, and doesn't join it as a follow-up.
+    // 其候奔转而终，不与附会而为继。
     expect(await call("POST", `${base}/turns`, { prompt: "Take a while" })).toMatchObject({ status: 202 });
     await vi.waitFor(async () => expect(await log()).toContain("Take a while"), { timeout: 5_000 });
     await schedule("Sent at its time");
@@ -954,7 +951,7 @@ describe("coding agent routes", () => {
     await idle();
     expect(await log()).not.toContain("Removed before its time");
 
-    // With the agent turned off it waits, and goes once the agent is back.
+    // 智能体关机后，就等着，一旦智能体回来就走。
     await call("PATCH", "/agent-runtimes/claude-code-cli", { enabled: false });
     await schedule("Held while off");
     await pause(300);
@@ -964,7 +961,7 @@ describe("coding agent routes", () => {
     await vi.waitFor(async () => expect(await log()).toContain("Held while off"), { timeout: 5_000 });
     await idle();
 
-    // Archived past its time, it is dropped and doesn't come back with the conversation.
+    // 存档时间过去，它被丢弃，不再与谈话回来。
     await schedule("Dropped when archived", Date.now() + 300);
     expect((await call("POST", `${base}/archive`)).status).toBe(204);
     await pause(600);
@@ -973,7 +970,7 @@ describe("coding agent routes", () => {
     expect(await log()).not.toContain("Dropped when archived");
     await idle();
 
-    // Due while OhMyGame was closed, it comes back as missed and isn't sent on startup.
+    // OhMyGame 关闭时到期，它会以错过的状态返回，并且启动时没有发送。
     await schedule("Due while closed", Date.now() + 200);
     await app.close();
     await pause(300);
@@ -1003,8 +1000,7 @@ describe("coding agent routes", () => {
   });
 
   it.skipIf(process.platform === "win32")("lists Claude models signed in only through user settings", async () => {
-    // The sign-in lives in ~/.claude/settings.json's env: without the user
-    // settings, Claude Code falls back to an expired claude.ai session and exits.
+    // 登录内置的地址为~/。 claude/settings.json 's env：没有用户设置， Claude 代码会回到过期的 claude.ai 会话和退出。
     const { call, claude } = await start(
       FAKE_CLAUDE.replace(
         'const readline = require("node:readline");',
@@ -1175,7 +1171,7 @@ const readline = require("node:readline");`,
         })
       ).status,
     ).toBe(400);
-    // Node cannot start Windows command scripts, such as npm shims, without a shell.
+    // 节点无法启动 Windows 命令脚本，例如 npm shims，没有 shell。
     expect(
       (
         await call("PATCH", "/agent-runtimes/claude-code-cli", {
@@ -1267,7 +1263,7 @@ const readline = require("node:readline");`,
       model: { provider: "claude-code-cli", id: "sonnet" },
       nativeReasoningLevel: "high",
     });
-    // Fast mode stays with the conversation's model and keeps the effort.
+    // 快模式与对话模式保持同步，并保持努力。
     const fast = await call(
       "PUT",
       `/projects/${project.body.id}/conversations/${conversation.body.id}/fast-mode`,
@@ -1312,7 +1308,7 @@ const readline = require("node:readline");`,
       ).status,
     ).toBe(400);
 
-    // Turned off, the agent's models leave the picker and its conversations wait for it.
+    // 关机后，智能体的模特儿离开拾货人，其对话等待。
     await call("PATCH", "/agent-runtimes/claude-code-cli", { enabled: false });
     expect(
       (
@@ -1352,7 +1348,7 @@ const readline = require("node:readline");`,
         })
       ).status,
     ).toBe(400);
-    // Pi's reasoning enum is not a native effort; it is not coerced into one.
+    // Pi 的推理语句不是本民族的努力，也不是被强迫的。
     expect(
       (
         await call("PUT", "/models/default", {
@@ -1374,7 +1370,7 @@ const readline = require("node:readline");`,
       defaultModel: { provider: "claude-code-cli", id: "sonnet" },
       defaultNativeReasoningLevel: "high",
     });
-    // Canvas text and other one-off generation keep Pi's default.
+    // Canvas文本和其他一次性生成保存 Pi 的默认值。
     expect(
       (await call<AgentModelCatalog>("GET", "/models")).body.defaultModel,
     ).toBeUndefined();
@@ -1397,7 +1393,7 @@ const readline = require("node:readline");`,
       nativeReasoningLevel: "high",
     });
 
-    // Turned off, the agent no longer starts new conversations.
+    // 关机了，智能体不再开始新的对话。
     await call("PATCH", "/agent-runtimes/claude-code-cli", { enabled: false });
     const later = await call<{ id: string }>(
       "POST",
@@ -1432,7 +1428,7 @@ const readline = require("node:readline");`,
       (await app.inject({ method: "GET", url: "/agent-runtime-bridge/mcp" }))
         .statusCode,
     ).toBe(405);
-    // Everything else still needs the app's token.
+    // 其他的都还需要应用的标志。
     expect(
       (await app.inject({ method: "GET", url: "/agent-runtimes" })).statusCode,
     ).toBe(401);

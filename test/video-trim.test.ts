@@ -4,8 +4,8 @@ import {
   isWholeVideo,
   MIN_TRIM_SECONDS,
   trimmedVideoType,
-} from "../src/renderer/video-trim.js";
-import { formatTime } from "../src/renderer/video-trimmer.js";
+} from "../src/renderer/features/asset/video-trim.js";
+import { formatTime } from "../src/renderer/features/asset/video-trimmer.js";
 
 describe("video trimming", () => {
   it("keeps WebM as WebM and saves everything else as MP4", () => {

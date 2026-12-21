@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { effectLibraryPrompt } from "../src/shared/asset-canvas.js";
-import { CANVAS_IMAGE_PRESETS, canvasImagePresetPrompt } from "../src/shared/canvas-image-presets.js";
-import { GLOBAL_PIXEL_ART_STYLE_REQUIREMENTS, withGlobalPixelStyle, withPixelArtStyle } from "../src/shared/canvas-pixel-style.js";
-import { consistentScenesPrompt } from "../src/shared/canvas-pixel-prompts.js";
+import { effectLibraryPrompt } from "../src/shared/canvas/asset-canvas.js";
+import { CANVAS_IMAGE_PRESETS, canvasImagePresetPrompt } from "../src/shared/canvas/canvas-image-presets.js";
+import { GLOBAL_PIXEL_ART_STYLE_REQUIREMENTS, withGlobalPixelStyle, withPixelArtStyle } from "../src/shared/canvas/canvas-pixel-style.js";
+import { consistentScenesPrompt } from "../src/shared/canvas/canvas-pixel-prompts.js";
 
-// The prompts earlier Asset presets made, which saved boards open with written into their nodes.
+// 先前的提示是素材预设的，它保存了打开的板块，并写在它们的节点上。
 describe("pixel preset prompts", () => {
   it("applies the one pixel style to effect generation prompts", () => {
     const base = "Create one complete 4-column by 3-row Sprite Sheet (12 frames) for a fire impact.";

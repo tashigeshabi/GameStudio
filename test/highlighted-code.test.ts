@@ -4,11 +4,11 @@ import { act, createElement } from "react";
 import { createRoot } from "react-dom/client";
 import { renderToStaticMarkup } from "react-dom/server";
 import Prism from "prismjs";
-import "../src/renderer/code-highlight.worker.js";
-import { HighlightedCode, workspaceLanguage } from "../src/renderer/highlighted-code.js";
+import "../src/renderer/features/workspace/code-highlight.worker.js";
+import { HighlightedCode, workspaceLanguage } from "../src/renderer/features/workspace/highlighted-code.js";
 
 const workers = vi.hoisted(() => ({ attempts: 0, terminated: 0 }));
-vi.mock("../src/renderer/code-highlight.worker.ts?worker&inline", () => ({
+vi.mock("../src/renderer/features/workspace/code-highlight.worker.ts?worker&inline", () => ({
   default: class {
     constructor() {
       if (++workers.attempts === 1) throw new Error("Temporary worker failure");
@@ -64,7 +64,7 @@ describe("workspace code highlighting", () => {
   it("numbers plain text from one gutter, without the file's final newline", () => {
     const html = renderToStaticMarkup(createElement(HighlightedCode, { path: "notes.unknown", content: "one\ntwo\n" }));
     expect(html).toContain('<span class="workspace-code-gutter" aria-hidden="true">1\n2</span><code>one\ntwo</code>');
-    // A long file stays two text nodes rather than an element per line.
+    // 一个长的文件会保留两个文本节点，而不是每行一个元素。
     const long = renderToStaticMarkup(createElement(HighlightedCode, { path: "notes.unknown", content: "\n".repeat(50_000) }));
     expect(long.match(/<span/g)).toHaveLength(1);
     expect(long).toContain("\n49999\n50000</span>");

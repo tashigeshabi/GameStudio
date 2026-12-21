@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { LimitContinuations, type LimitContinuationSnapshot } from "../src/daemon/limit-continuation.js";
-import { LIMIT_RESUME_MARGIN_MS, limitResumeAt } from "../src/shared/limit-resume.js";
+import { LimitContinuations, type LimitContinuationSnapshot } from "../src/daemon/modules/agent/limit-continuation.js";
+import { LIMIT_RESUME_MARGIN_MS, limitResumeAt } from "../src/shared/agent/limit-resume.js";
 
 const now = Date.UTC(2026, 9, 26, 12, 0, 0);
 const window = { id: "claude/five_hour", usedPercent: 100, windowMinutes: 300, resetsAt: now / 1000 + 60 };
@@ -120,7 +120,7 @@ describe("LimitContinuations", () => {
     };
     let sentBeforeChange = 0;
 
-    // While it works out when it is due: nothing may be left ticking.
+    // 等到到期后，它就会起作用：任何事物都可能都无法停留。
     slow.mockImplementationOnce(() => new Promise((resolve) => { finish = resolve; }));
     continuations.changed("p", "c", true);
     finish({ ...snapshot!, send });
@@ -128,7 +128,7 @@ describe("LimitContinuations", () => {
     await vi.advanceTimersByTimeAsync(0);
     expect(vi.getTimerCount()).toBe(0);
 
-    // When it is due: a send may only come before the change.
+    // 当它到期时：发送可能只到变化之前。
     await fail();
     await vi.advanceTimersByTimeAsync(due - 1);
     slow.mockImplementationOnce(() => new Promise((resolve) => { finish = resolve; }));

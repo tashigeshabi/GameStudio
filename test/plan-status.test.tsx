@@ -1,6 +1,6 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
-import { PlanStatus } from "../src/renderer/plan-status.js";
+import { PlanStatus } from "../src/renderer/features/agent/plan-status.js";
 
 describe("PlanStatus", () => {
   it("shows the current step and hover details", () => {

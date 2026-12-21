@@ -1,26 +1,26 @@
-import { model3DSettingsTransaction, model3DTransactionFiles } from "../src/daemon/model3d-settings-transaction.js";
-import { snapshot as mediaSettingsSnapshot } from "../src/daemon/media-settings-snapshot.js";
-import { migrateSeedanceSettings } from "../src/daemon/seedance-settings-migration.js";
-import { migrateMediaSettingsAtStartup } from "../src/daemon/media-settings-startup.js";
-import { MINIMAX_MIGRATION_PACKAGES } from "../src/daemon/minimax-migration-package.js";
-import { PluginIndex } from "../src/daemon/plugin-index.js";
-import { capabilityGrants } from "../src/daemon/project-plugins.js";
-import { SEEDANCE_MIGRATION_PACKAGES, seedanceMigrationPackageIssue } from "../src/daemon/seedance-migration-package.js";
-import { SEEDANCE_MIGRATION_REGIONS } from "../src/daemon/seedance-migration-settings.js";
+import { model3DSettingsTransaction, model3DTransactionFiles } from "../src/daemon/modules/model3d/model3d-settings-transaction.js";
+import { snapshot as mediaSettingsSnapshot } from "../src/daemon/modules/media/media-settings-snapshot.js";
+import { migrateSeedanceSettings } from "../src/daemon/providers/volcengine/seedance-settings-migration.js";
+import { migrateMediaSettingsAtStartup } from "../src/daemon/modules/media/media-settings-startup.js";
+import { MINIMAX_MIGRATION_PACKAGES } from "../src/daemon/providers/minimax/minimax-migration-package.js";
+import { PluginIndex } from "../src/daemon/modules/plugin/plugin-index.js";
+import { capabilityGrants } from "../src/daemon/modules/project/project-plugins.js";
+import { SEEDANCE_MIGRATION_PACKAGES, seedanceMigrationPackageIssue } from "../src/daemon/providers/volcengine/seedance-migration-package.js";
+import { SEEDANCE_MIGRATION_REGIONS } from "../src/daemon/providers/volcengine/seedance-migration-settings.js";
 import { execFile } from "node:child_process";
 import { promisify } from "node:util";
 import { createHash } from "node:crypto";
 import { killAt } from "./fixtures/settings-transaction-process.js";
 import { rehearseSeedanceMigration } from "../scripts/rehearse-seedance-migration.js";
-import { proposeSeedanceSettings } from "../src/daemon/seedance-migration-settings.js";
-import { snapshot as settingsSnapshot, same } from "../src/daemon/seedance-settings-snapshot.js";
-import { prepareSettingsTransaction, resumeSettingsTransaction, rollbackSettingsTransaction, forgetSettingsTransaction, recoverInterruptedSeedanceSettings, commitSettingsTransaction, hasCommittedSettingsTransaction, SETTINGS_TRANSACTION_FILE, SETTINGS_TRANSACTION_BACKUP } from "../src/daemon/seedance-settings-transaction.js";
+import { proposeSeedanceSettings } from "../src/daemon/providers/volcengine/seedance-migration-settings.js";
+import { snapshot as settingsSnapshot, same } from "../src/daemon/providers/volcengine/seedance-settings-snapshot.js";
+import { prepareSettingsTransaction, resumeSettingsTransaction, rollbackSettingsTransaction, forgetSettingsTransaction, recoverInterruptedSeedanceSettings, commitSettingsTransaction, hasCommittedSettingsTransaction, SETTINGS_TRANSACTION_FILE, SETTINGS_TRANSACTION_BACKUP } from "../src/daemon/providers/volcengine/seedance-settings-transaction.js";
 import { access, cp, mkdir, mkdtemp, readFile, readdir, rm, symlink, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { inspectSeedanceMigration } from "../scripts/inspect-seedance-migration.js";
-import { SeedanceSettingsStore } from "../src/daemon/seedance-settings.js";
+import { SeedanceSettingsStore } from "../src/daemon/providers/volcengine/seedance-settings.js";
 
 describe("Seedance settings", () => {
   it("persists the domestic and international API keys independently", async () => {

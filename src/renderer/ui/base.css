@@ -1,9 +1,7 @@
 /*
- * styles.css removes focus outlines so a click draws none. Keyboard focus
- * (:focus-visible) draws one ring on any control, everywhere in the app; a
- * control that shows focus its own way, such as a menu row's fill, sets
- * `outline: 0` in its own :focus-visible rule. Text fields show focus on their
- * own frame instead.
+ * styles.css 删除焦点大纲，因此点击时不画。
+ * 键盘焦点（：焦点-可见）在任何控件上画一个环，在应用中随处可见；一个显示自己焦点方式的控制，如菜单行的填充，在自己的：焦点-可见规则中设置 `outline: 0`。
+ * 文本字段显示焦点在他们自己的框上。
  */
 :where(
   button,
@@ -32,11 +30,11 @@
   color: inherit;
 }
 
-/* With reduced motion asked for, every part of the app arrives in its end
-   state: animations run once, at once, and transitions jump. Spinners and the
-   browser's loading bar keep moving, as they show the app is still working. A
-   component that should still move a little sets its own rule in the same
-   query. */
+/*
+ * 以要求的减速运动，应用的每个部分都到达了它的终点状态：动画一次跑一次，过渡跳跃。
+ * 斯宾纳和浏览器的加载栏继续移动，因为他们显示应用仍在工作。
+ * 仍应移动一个小的组件，在同一查询中设置自己的规则。
+ */
 @media (prefers-reduced-motion: reduce) {
   *:not(.spin, .markdown-file-preview-loading),
   *::before,

@@ -11,15 +11,10 @@ const MAX_ENDING = 300;
 const FILE_CHANGING_TOOLS = new Set(["write", "edit"]);
 
 /**
- * What an agent is told about a conversation it joins: the recent messages,
- * how a cut-off last turn ended, the tool failures it ended on and the files
- * the earlier agent touched, taken from the stored messages as they are. Only
- * what the workspace cannot show and the next step depends on belongs here: a
- * failure the earlier agent went on from, or a game state the next agent can
- * look at again, would only pull it away from the message it was sent.
- * Nothing is asked of a model, so switching agents costs nothing and says the
- * same thing every time. Older turns that do not fit are left out; the
- * workspace itself is the record of what was built.
+ * 智能体被告诉的关于它加入的谈话的内容：最近的消息，一个截断的最后一个转折是如何结束的，它结束的工具失败以及先前的智能体被触及的文件，从存储的信息中取出，如实取出。
+ * 只有工作区不能显示的，下一步取决于这里的归属：先前智能体从中发生的故障，或者下一个智能体可以再次查看的游戏状态，只会从它发送的消息中拉开它。
+ * 不需要模型，所以交换智能体费用不高，每次都说同样的话。
+ * 不适合的老轮次被忽略；工作区本身是所建的纪录。
  */
 export function handoffSummary(
   entries: readonly SessionEntry[],
@@ -31,7 +26,7 @@ export function handoffSummary(
     string,
     { name: string; args: unknown; message: number }
   >();
-  // Failures the agent has not moved on from, by the assistant message they followed.
+  // 智能体的失败没有继续，由他们跟踪的助理消息。
   let unanswered: Array<{ text: string; after: number }> = [];
   let assistantMessages = 0;
   let lastAssistant: { stopReason?: unknown; errorMessage?: unknown } | undefined;
@@ -82,22 +77,20 @@ export function handoffSummary(
         const file = filePath(call?.args);
         if (file) changed.add(file);
       }
-      // A call made after a failure that then worked means the agent went on.
-      // A call beside the failure in the same message says nothing about it.
+      // 失败之后打来的电话意味着智能体继续工作。同一消息中的失败之外，还有一通电话没有提及此事。
       if (call)
         unanswered = unanswered.filter(({ after }) => after >= call.message);
       continue;
     }
     if (message.role === "user") {
-      // How an earlier turn ended says nothing about a turn after it.
+      // 之前的转折如何结束之后的转折什么也没有说。
       lastAssistant = undefined;
       const text = userText(message.content);
       if (text) turns.push([`User: ${clip(text)}`]);
     } else if (message.role === "assistant" && Array.isArray(message.content)) {
       lastAssistant = message;
       assistantMessages++;
-      // Tool calls alone are no response: a stopped turn stores the calls it
-      // had buffered after the failure of the one that had started.
+      // 仅用工具拨打就无济于事：停止轮次会存储它启动的电话失败后缓冲的电话。
       if (message.stopReason === "stop" || hasWords(message.content))
         unanswered = [];
       const current = turns.at(-1) ?? (turns.push([]), turns.at(-1)!);
@@ -175,11 +168,11 @@ export function handoffSummary(
         ]
       : []),
   ];
-  // Stored text such as a game's log must not be able to end the block early.
+  // 存储的文本，如游戏日志，一定不能提早结束块。
   return `${lines.join("\n\n").replaceAll("</conversation-handoff>", "<\\/conversation-handoff>")}\n\n</conversation-handoff>`;
 }
 
-/** How the last turn ended, when it was not a normal finish. */
+/** 上一次轮次是怎样结束的，当时不是正常的结束。 */
 function lastTurnEnding(
   message: { stopReason?: unknown; errorMessage?: unknown } | undefined,
 ): string | undefined {
@@ -191,7 +184,7 @@ function lastTurnEnding(
   return `The last turn ended early and its work may be unfinished${error ? `: ${clip(error, MAX_ENDING)}` : "."}`;
 }
 
-/** Whether an assistant message says or thinks anything; an interrupted stream can leave empty blocks. */
+/** 助理消息是说还是想什么；中断的流可以留下空块。 */
 function hasWords(content: unknown[]): boolean {
   return (content as Array<Record<string, unknown>>).some((block) => {
     const words = block.type === "text" ? block.text : block.thinking;
@@ -199,7 +192,7 @@ function hasWords(content: unknown[]): boolean {
   });
 }
 
-/** The command or file a failed tool call was about. */
+/** 命令或文件失败的工具呼叫是有关。 */
 function callSubject(args: unknown): string {
   if (!args || typeof args !== "object") return "";
   const values = args as Record<string, unknown>;
@@ -223,7 +216,7 @@ function userText(content: unknown): string {
             )
             .join("\n")
         : "";
-  // Private context OhMyGame attaches to a message is for the turn it was sent with.
+  // 私人上下文 OhMyGame 附加到一个消息是用于它被发送的轮次。
   return text
     .replace(
       /<(workspace-file-references|local-attachments|editor-context)>[\s\S]*?<\/\1>/g,
@@ -243,7 +236,7 @@ function clip(text: string, limit = MAX_MESSAGE): string {
   return text.length <= limit ? text : `${text.slice(0, limit)}…`;
 }
 
-/** Choices affect later work even when the agent never repeats them in prose. */
+/** 选择会影响后期工作，即使智能体在传言中从未重复过。 */
 function questionAnswers(value: Record<string, unknown>, questions: unknown): string | undefined {
   if (!Array.isArray(value.answers) || !Array.isArray(questions)) return undefined;
   const labels = new Map(questions.flatMap((raw) => {

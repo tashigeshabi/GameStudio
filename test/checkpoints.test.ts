@@ -33,21 +33,20 @@ import {
   readObject,
   writeFileBlob,
   writeObject,
-} from "../src/daemon/checkpoint-objects.js";
+} from "../src/daemon/modules/history/checkpoint-objects.js";
 import {
   CheckpointChangedError,
   CheckpointConflictError,
   CheckpointIncompleteError,
   CheckpointStore,
   checkpointDirectory,
-} from "../src/daemon/checkpoints.js";
-import { PluginChangeError, PluginWrites } from "../src/daemon/plugin-writes.js";
-import { ProjectWrites } from "../src/daemon/project-writes.js";
-import { readWorkspaceNotice } from "../src/daemon/workspace-notice.js";
-import type { ProjectState } from "../src/shared/contracts.js";
+} from "../src/daemon/modules/history/checkpoints.js";
+import { PluginChangeError, PluginWrites } from "../src/daemon/modules/plugin/plugin-writes.js";
+import { ProjectWrites } from "../src/daemon/modules/project/project-writes.js";
+import { readWorkspaceNotice } from "../src/daemon/modules/project/workspace-notice.js";
+import type { ProjectState } from "../src/shared/contracts/contracts.js";
 
-// Lets a test step in just before the store touches the file system, to stand in for another writer or a failing disk.
-// `frozen` makes a file look the same as when it was frozen, as on a file system that keeps coarse times.
+// 让一个测试步骤在商店触及文件系统之前，站到另一个写入器或一个失效的磁盘上。 `frozen` 让文件看起来和被冻结时一样，就像在保持粗糙时间的文件系统上一样。
 const interception = vi.hoisted(() => ({
   before: undefined as
     | ((
@@ -119,7 +118,7 @@ afterEach(async () => {
   );
 });
 
-/** A project whose workspace holds these files, by path and content. */
+/** 工作区按路径和内容来保存这些文件的项目。 */
 async function project(files: Record<string, string>) {
   const storagePath = await mkdtemp(
     path.join(tmpdir(), "ohmygame-checkpoints-"),
@@ -172,7 +171,7 @@ async function write(
   }
 }
 
-/** Every file under a folder, by path and content. */
+/** 每个文件都放在目录下，按路径和内容排列。 */
 async function contents(
   directory: string,
   prefix = "",
@@ -190,11 +189,11 @@ async function contents(
         await readFile(path.join(directory, entryPath), "utf8"),
       ]);
   }
-  // Built from entries so that a file named `__proto__` is kept as well.
+  // 从条目中创建，以便保存一个名为 `__proto__` 的文件。
   return Object.fromEntries(result);
 }
 
-/** Takes every permission away from these files and folders while `run` goes on, so that they cannot be read. */
+/** `run` 继续时，取消这些文件和目录的每一项权限，使其无法读取。 */
 async function locked<T>(targets: string[], run: () => Promise<T>): Promise<T> {
   const modes = await Promise.all(
     targets.map(async (target) => (await lstat(target)).mode & 0o777),
@@ -208,12 +207,12 @@ async function locked<T>(targets: string[], run: () => Promise<T>): Promise<T> {
   }
 }
 
-/** The paths of a list of changes. */
+/** 变化列表的路径。 */
 function paths(changes: Array<{ path: string }>): string[] {
   return changes.map((change) => change.path);
 }
 
-/** The paths a snapshot says it could not read. */
+/** 即时快照的路径显示它无法读取。 */
 async function unreadable(
   game: { workspacePath: string; storagePath: string },
   commit: string,
@@ -283,7 +282,7 @@ describe("workspace checkpoints", () => {
       "src/game.ts",
       "src/levels/one.json",
     ]);
-    // The folder that held only the added file is gone with it.
+    // 只持有添加文件的目录已随它消失。
     expect(
       (await readdir(path.join(game.workspacePath, "src"))).sort(),
     ).toEqual(["game.ts", "levels"]);
@@ -494,7 +493,7 @@ describe("workspace checkpoints", () => {
     });
     const store = new CheckpointStore();
     const before = await store.snapshot(game);
-    // The turn starts to ignore one file and stops ignoring another.
+    // 转动开始忽略一个文件，停止忽略另一个文件。
     await write(game.workspacePath, {
       ".gitignore": "cache/\n",
       "cache/data.bin": "two",
@@ -672,7 +671,7 @@ describe("workspace checkpoints", () => {
         "locked/two.ts": "changed two",
       };
       await write(game.workspacePath, after);
-      // The restore can rewrite a/one.ts but cannot replace locked/two.ts.
+      // 恢复可以重写 a/one.ts，但不能替换 locked/two.ts.
       await chmod(path.join(game.workspacePath, "locked"), 0o555);
       try {
         await expect(store.restore(game, before)).rejects.toThrow();
@@ -704,7 +703,7 @@ describe("workspace checkpoints", () => {
       store.snapshot(game),
     ]);
     expect(restored.changed).toEqual(["src/file-0.ts"]);
-    // The snapshot queued behind the restore sees the restored workspace.
+    // 恢复后的快照队列显示恢复的工作区。
     expect(await store.restore(game, snapshot)).toMatchObject({ changed: [] });
   });
 
@@ -729,12 +728,12 @@ describe("workspace checkpoints", () => {
       store.restore(game, "0".repeat(40)).catch(() => done.push("refused")),
     ];
     const settled = store.settled(game);
-    // One that is asked for while the others are waited for counts as well.
+    // 其他人也在等待数数时，有人要求的。
     operations.push(store.snapshot(game).then(() => done.push("late")));
     await settled;
     expect(done).toEqual(["snapshot", "restore", "refused", "late"]);
 
-    // The project can be removed now: nothing is left that would write its store anew.
+    // 项目现在可以删除：没有什么留下可以重新写出它的商店。
     await rm(game.storagePath, { recursive: true });
     await Promise.all(operations);
     expect(existsSync(game.storagePath)).toBe(false);
@@ -761,7 +760,7 @@ describe("workspace checkpoints", () => {
     };
     const store = new CheckpointStore();
     await store.snapshot(game);
-    // Removing such a project leaves the user's own folder alone, so a turn that ends late still finds its workspace.
+    // 删除这样的项目会让用户自己的目录独自一人，所以结束较晚的轮次仍然会找到工作区。
     await rm(game.storagePath, { recursive: true });
     await expect(store.snapshot(game)).rejects.toThrow();
     expect(existsSync(game.storagePath)).toBe(false);
@@ -800,7 +799,7 @@ describe("workspace checkpoints", () => {
       )),
     );
 
-    // A second after they were written the files may still change again without their size or times showing it.
+    // 编写文件之后的第二秒，文件仍可能再次更改，而不会显示其大小或时间。
     vi.useFakeTimers({ toFake: ["Date"], now: written + 1_000 });
     const first = await store.snapshot(game);
     expect(Object.keys(await cache())).toEqual([]);
@@ -809,13 +808,13 @@ describe("workspace checkpoints", () => {
     expect(await store.snapshot(game)).toBe(first);
     const cached = await cache();
     expect(Object.keys(cached).sort()).toEqual(["index.html", "src/game.ts"]);
-    // A cache that would not change is not written again, once it notes the objects that were found whole.
+    // 一旦发现全部对象，不会更改的缓存就不再被写入。
     expect(await store.snapshot(game)).toBe(first);
     const kept = await lstat(cacheFile);
     expect(await store.snapshot(game)).toBe(first);
     expect((await lstat(cacheFile)).ino).toBe(kept.ino);
 
-    // A cached file is not read again: the snapshot takes what the cache says is in it.
+    // 缓存文件不再读取：快照取缓存中所说的内容。
     await writeFile(
       cacheFile,
       JSON.stringify({
@@ -829,7 +828,7 @@ describe("workspace checkpoints", () => {
     const trusted = await store.snapshot(game);
     expect(await text(trusted, "index.html")).toBe("one");
 
-    // A cached file that changes is read again, also when its size stays the same.
+    // 缓存文件，如果修改，也会被再次读取，当其大小保持不变时也是如此。
     await writeFile(cacheFile, JSON.stringify(cached));
     await write(game.workspacePath, { "src/game.ts": "two" });
     const second = await store.snapshot(game);
@@ -882,7 +881,7 @@ describe("workspace checkpoints", () => {
     expect(await text(after, "src/game.ts")).toBe("two");
     expect(await text(before, "src/enemies/boss.ts")).toBeUndefined();
     expect(await text(after, "src/levels/one.json")).toBeUndefined();
-    // A folder is not a file, and a file has nothing below it.
+    // 目录不是文件，文件下面没有任何东西。
     expect(await text(after, "src")).toBeUndefined();
     expect(await text(before, "notes/today.md")).toBeUndefined();
     await expect(store.diff(game, before, "0".repeat(40))).rejects.toThrow();
@@ -903,7 +902,7 @@ describe("workspace checkpoints", () => {
     });
     await rm(path.join(game.workspacePath, "src/old.ts"));
     const after = await store.snapshot(game);
-    // Later work in files the turn did not touch.
+    // 后来在文件里工作，轮次时没有触及。
     await write(game.workspacePath, {
       "README.md": "edited later",
       "src/later.ts": "later",
@@ -924,7 +923,7 @@ describe("workspace checkpoints", () => {
       "src/later.ts": "later",
     });
 
-    // The undo can be taken back, and a second undo of the same turn then does the same again.
+    // 反转可以收回，和同一轮次的第二转，然后做同样的。
     await store.restore(game, undone.previous);
     expect(await contents(game.workspacePath)).toMatchObject({
       "src/game.ts": "two",
@@ -978,8 +977,7 @@ describe("workspace checkpoints", () => {
     });
     await rm(path.join(game.workspacePath, "removed.ts"));
     const after = await store.snapshot(game);
-    // Afterwards: two of the turn's files are edited again, one it removed is written anew,
-    // one is put back by hand, and one it added is removed.
+    // 之后：再次编辑两个轮次的文件，一个被删除的文件是重新写成的，一个被手放回，一个被添加的。
     const later = {
       "edited.ts": "three",
       "added.ts": "three",
@@ -1038,7 +1036,7 @@ describe("workspace checkpoints", () => {
       "clean.ts": "one",
       "by-hand.ts": "one",
     });
-    // What was overwritten is still in the snapshot taken just before.
+    // 之前的画面里还有被覆盖的文字。
     await store.restore(game, overwritten.previous);
     expect(await contents(game.workspacePath)).toEqual(current);
   });
@@ -1051,7 +1049,7 @@ describe("workspace checkpoints", () => {
     const game = await project(files);
     const store = new CheckpointStore();
     const before = await store.snapshot(game);
-    // The turn turns a file into a folder and removes a folder.
+    // 转动时将文件转换为目录并删除目录。
     await rm(path.join(game.workspacePath, "levels"));
     await rm(path.join(game.workspacePath, "enemies"), { recursive: true });
     await write(game.workspacePath, { "levels/one.json": "{}" });
@@ -1062,7 +1060,7 @@ describe("workspace checkpoints", () => {
     expect(await contents(game.workspacePath)).toEqual(files);
     await store.restore(game, clean.previous);
 
-    // Afterwards a file is added to the new folder, and a file takes the name of the removed folder.
+    // 之后，一个文件被添加到新目录中，一个文件会取出已删除目录的名称。
     const later = {
       "levels/two.json": "{}",
       enemies: "all enemies in one file",
@@ -1073,7 +1071,7 @@ describe("workspace checkpoints", () => {
     const refused = await store
       .undo(game, { before, after })
       .catch((error: unknown) => error);
-    // The files that cannot come back are named, and so are the later files that are in their way.
+    // 不能回来的文件被命名，后来的文档也因此被命名，而那些阻碍它们的文件也随之被命名。
     expect((refused as CheckpointConflictError).conflicts).toEqual([
       "enemies",
       "enemies/boss.ts",
@@ -1082,7 +1080,7 @@ describe("workspace checkpoints", () => {
     ]);
     expect(await contents(game.workspacePath)).toEqual(current);
 
-    // Keeping the conflicts still removes what the turn added and nobody changed since.
+    // 继续冲突仍然消除了轮次增加的，此后没有人会改变。
     const kept = await store.undo(
       game,
       { before, after },
@@ -1126,7 +1124,7 @@ describe("workspace checkpoints", () => {
     await rm(path.join(game.workspacePath, "old.txt"));
     await write(game.workspacePath, { "src/game.ts": "two" });
     const after = await store.snapshot(game);
-    // Afterwards a folder takes the name of the removed file, with a file of the user's in it.
+    // 之后一个目录会取出被删除文件的名称，里面有用户的文件。
     await write(game.workspacePath, { "old.txt/mine.txt": "mine" });
     const current = { "old.txt/mine.txt": "mine", "src/game.ts": "two" };
     const refusedWith = async (overwrite?: string[]) => {
@@ -1138,20 +1136,20 @@ describe("workspace checkpoints", () => {
         )
         .catch((error: unknown) => error);
       expect(refused).toBeInstanceOf(CheckpointConflictError);
-      // Nothing here is in the way for good: the caller may overwrite all of it.
+      // 这里没有什么是妨碍好的：呼叫者可能会覆盖所有的东西。
       expect((refused as CheckpointConflictError).blocked).toEqual([]);
       return (refused as CheckpointConflictError).conflicts;
     };
 
     expect(await refusedWith()).toEqual(["old.txt", "old.txt/mine.txt"]);
-    // A list without the file in the way does not let the undo remove that file.
+    // 列表中没有文件在路由中不会让撤销删除该文件。
     expect(await refusedWith(["old.txt"])).toEqual([
       "old.txt",
       "old.txt/mine.txt",
     ]);
     expect(await contents(game.workspacePath)).toEqual(current);
 
-    // Nor does a list that was made before another file of the turn was changed again.
+    // 在另一轮的文档再次更改之前就已经列出的清单也没有被更改。
     await write(game.workspacePath, { "src/game.ts": "three" });
     expect(await refusedWith(["old.txt", "old.txt/mine.txt"])).toEqual([
       "old.txt",
@@ -1163,7 +1161,7 @@ describe("workspace checkpoints", () => {
       "src/game.ts": "three",
     });
 
-    // A path in the list that is no conflict does not matter.
+    // 列表中一条没有冲突的路径并不重要。
     const overwritten = await store.undo(
       game,
       { before, after },
@@ -1202,7 +1200,7 @@ describe("workspace checkpoints", () => {
     await rm(path.join(game.workspacePath, "tools"));
     await write(game.workspacePath, { "src/game.ts": "two" });
     const after = await store.snapshot(game);
-    // Afterwards folders take the names of the removed files. Both hold a file of the user's, and one holds dependencies as well.
+    // 之后的目录会取出已删除文件的名称。两者都持有用户的文件，并且一个还持有依赖性。
     const later = {
       "old.txt/mine.txt": "mine",
       "tools/mine.txt": "mine",
@@ -1216,7 +1214,7 @@ describe("workspace checkpoints", () => {
       "tools/mine.txt",
     ];
 
-    // A caller that has not chosen yet learns at once that `tools` cannot come back, and need not offer to overwrite it.
+    // 一个尚未选择的呼叫者一时得知 `tools` 不能回来，就不需要提供覆盖它。
     for (const refused of [
       store.undo(game, { before, after }),
       store.undo(
@@ -1245,7 +1243,7 @@ describe("workspace checkpoints", () => {
     const current = { a: "three", b: "three" };
     await write(game.workspacePath, current);
 
-    // From code without types anything can come in the place of the list. A text is not the list of its letters.
+    // 从代码中不包含类型，列表位置上可以出现任何东西。文本不是其字母列表。
     for (const conflicts of [
       { overwrite: "ab" },
       { overwrite: { a: true, b: true } },
@@ -1379,7 +1377,7 @@ describe("workspace checkpoints", () => {
     await rm(path.join(game.workspacePath, "levels"));
     await write(game.workspacePath, { "src/game.ts": "two" });
     const after = await store.snapshot(game);
-    // Afterwards a folder with nothing but dependencies takes one name, and empty folders take the other.
+    // 之后，一个仅包含依赖关系的目录会有一个名称，而空目录则会有一个名称。
     const dependencies = {
       "tools/node_modules/dep/index.js": "module.exports = 1;\n",
     };
@@ -1404,7 +1402,7 @@ describe("workspace checkpoints", () => {
       expect(await contents(game.workspacePath)).toEqual(current);
     }
 
-    // Empty folders are not worth keeping: the file comes back in their place.
+    // 空目录不值得保存：文件会回到他们的位置。
     expect(
       await store.undo(game, { before, after }, { conflicts: "keep" }),
     ).toMatchObject({
@@ -1427,7 +1425,7 @@ describe("workspace checkpoints", () => {
       });
       const store = new CheckpointStore();
       const before = await store.snapshot(game);
-      // The turn removes one file and gives the other a name in lower case.
+      // 转动会删除一个文件，并在小写中给另一个名字。
       await rm(path.join(game.workspacePath, "README.md"));
       await rm(path.join(game.workspacePath, "Game.ts"));
       await write(game.workspacePath, { "game.ts": "game" });
@@ -1441,7 +1439,7 @@ describe("workspace checkpoints", () => {
       ]);
       await store.restore(game, renamed.previous);
 
-      // Afterwards a new file takes the removed file's name in another case, and the renamed file is edited.
+      // 之后，一个新的文件在另一个案件中会取出被删除的文件的名称，而重命名的文件会经过编辑。
       const later = { "Readme.md": "new readme", "game.ts": "edited later" };
       await write(game.workspacePath, later);
       const refused = await store
@@ -1452,7 +1450,7 @@ describe("workspace checkpoints", () => {
         "README.md",
         "game.ts",
       ]);
-      // `Game.ts` comes back once `game.ts` is overwritten. Nothing removes `Readme.md`, which no snapshot holds under the name that is wanted.
+      // `Game.ts` 一旦 `game.ts` 被覆盖，就会回来。没有任何东西可以删除 `Readme.md`，任何快照都无法在通缉名下保存。
       expect((refused as CheckpointConflictError).blocked).toEqual([
         "README.md",
       ]);
@@ -1497,8 +1495,7 @@ describe("workspace checkpoints", () => {
     await write(game.workspacePath, { "a.ts": "two", "b.ts": "two" });
     const untouched = (await lstat(file("b.ts"))).ino;
 
-    // Another writer saves a.ts right after the restore has recorded the workspace. The file keeps its size.
-    // A snapshot reads its branch once it has gone through the workspace.
+    // 另一作者在恢复记录了工作区之后立即保存 a.ts。文件会保持其大小。在一个快照读取它的分支，因为它已经通过工作区。
     interception.afterRead = async (target) => {
       if (!target.endsWith(path.join("refs", "heads", "checkpoints"))) return;
       interception.afterRead = undefined;
@@ -1513,7 +1510,7 @@ describe("workspace checkpoints", () => {
       "a.ts": "TWO",
       "b.ts": "two",
     });
-    // The restore saw that before it changed anything.
+    // 修复工作在改变事情之前就已经看到了。
     expect((await lstat(file("b.ts"))).ino).toBe(untouched);
     expect(await store.unfinished(game)).toBeUndefined();
   });
@@ -1527,14 +1524,14 @@ describe("workspace checkpoints", () => {
     const file = (name: string) => path.join(game.workspacePath, name);
     const store = new CheckpointStore();
     const before = await store.snapshot(game);
-    // To get back, the restore removes two files, replaces a.ts, and creates new.ts and levels, where an empty folder is now.
+    // 要返回，恢复会删除两个文件，替换 a.ts，并创建 new.ts 和关卡，此时一个空目录所在。
     const current = { "a.ts": "two", "extra.ts": "extra", "more.ts": "more1" };
     const prepare = async () => {
       await rm(game.workspacePath, { recursive: true });
       await mkdir(file("levels/world"), { recursive: true });
       await write(game.workspacePath, current);
     };
-    // Another writer steps in when the restore removes its first file.
+    // 另一个写手在恢复删除其第一个文件时会步骤进去。
     const duringFirstRemoval = (act: (removed: string) => Promise<void>) => {
       interception.before = async (operation, target) => {
         if (
@@ -1551,7 +1548,7 @@ describe("workspace checkpoints", () => {
         .restore(game, before)
         .catch((error: unknown) => error);
       expect(refused).toBeInstanceOf(CheckpointChangedError);
-      // What the restore had removed by then is back, and nothing says a restore is unfinished.
+      // 那时恢复的原状是回了过来没有任何东西说恢复是未完成的。
       expect(await store.unfinished(game)).toBeUndefined();
       return (refused as CheckpointChangedError).path;
     };
@@ -1612,8 +1609,7 @@ describe("workspace checkpoints", () => {
     const before = await store.snapshot(game);
     await write(game.workspacePath, { "a.ts": "two" });
 
-    // The file is saved again right after the restore has recorded it, and looks no different for it.
-    // A snapshot reads its branch once it has gone through the workspace.
+    // 文件在恢复记录后再次保存，并且看起来没有不同。一张快照读取了它的分支，其分支已经通过工作区。
     interception.afterRead = async (target) => {
       if (!target.endsWith(path.join("refs", "heads", "checkpoints"))) return;
       interception.afterRead = undefined;
@@ -1637,12 +1633,11 @@ describe("workspace checkpoints", () => {
         ["a.ts", "b.ts"].map(async (name) => (await lstat(file(name))).ctimeMs),
       )),
     );
-    // Three seconds on the files have settled: they are known by their size and times alone, not by their content.
+    // 档案上的三秒已经解决：它们仅凭大小和时间而知名，而不是内容。
     vi.useFakeTimers({ toFake: ["Date"], now: written + 3_000 });
     await new Promise((resolve) => setTimeout(resolve, 30));
 
-    // Another writer saves a.ts right after the restore has recorded the workspace. The file keeps its size.
-    // A snapshot reads its branch once it has gone through the workspace.
+    // 另一作者在恢复记录了工作区之后立即保存 a.ts。文件会保持其大小。在一个快照读取它的分支，因为它已经通过工作区。
     interception.afterRead = async (target) => {
       if (!target.endsWith(path.join("refs", "heads", "checkpoints"))) return;
       interception.afterRead = undefined;
@@ -1663,7 +1658,7 @@ describe("workspace checkpoints", () => {
     const before = await store.snapshot(game);
     await write(game.workspacePath, { "a.ts": "two" });
 
-    // The old content is ready beside the file; another writer saves the file just before it would be replaced.
+    // 旧内容已准备好在文件旁边；另一位作者在文件被替换之前就保存了它。
     interception.before = async (operation, target) => {
       if (
         operation !== "rename" ||
@@ -1701,7 +1696,7 @@ describe("workspace checkpoints", () => {
     const current = { "kept.ts": "two", "added.ts": "added" };
     await write(game.workspacePath, current);
 
-    // No file can be put in place any more, neither by the restore nor when it takes its changes back.
+    // 任何文件都无法再设置，无论是恢复还是收回其更改时都不能设置。
     interception.before = async (operation, target) => {
       if (operation === "rename" && target.startsWith(game.workspacePath))
         throw new Error("disk failure");
@@ -1716,7 +1711,7 @@ describe("workspace checkpoints", () => {
     });
     expect(await contents(game.workspacePath)).toEqual({ "kept.ts": "two" });
 
-    // The snapshot it names is the workspace from before the restore, and the store remembers it, also after a restart.
+    // 其名称的快照是恢复前的工作区，商店记得它，同样是在重启之后。
     const previous = (failed as CheckpointIncompleteError).previous;
     expect(await new CheckpointStore().unfinished(game)).toBe(previous);
     await store.restore(game, previous);
@@ -1747,7 +1742,7 @@ describe("workspace checkpoints", () => {
     expect(during).toBe(restored.previous);
     expect(await store.unfinished(game)).toBeUndefined();
 
-    // A process that stops in the middle leaves its temporary files; the next snapshot removes them and records none.
+    // 中间停止的进程会留下其临时文件；下一次快照会删除它们，并记录无。
     const left = {
       "src/.ohmygame-checkpoint-0f8b7c9e.tmp": "half of a file",
       ".ohmygame-checkpoint-1a2b3c4d.tmp": "half of a file",
@@ -1768,7 +1763,7 @@ describe("workspace checkpoints", () => {
     const whole = { "kept.ts": "two", "added.ts": "added" };
     await write(game.workspacePath, whole);
 
-    // No file can be put in place any more, neither by an operation nor when it takes its changes back.
+    // 任何文件都无法再设置，无论是操作还是收回更改时都无法设置。
     interception.before = async (operation, target) => {
       if (operation === "rename" && target.startsWith(game.workspacePath))
         throw new Error("disk failure");
@@ -1780,15 +1775,14 @@ describe("workspace checkpoints", () => {
     expect((first as CheckpointIncompleteError).found).toBe(previous);
     expect(await contents(game.workspacePath)).toEqual({ "kept.ts": "two" });
 
-    // The restore that is to repair this fails too. It had changed nothing yet, so it has nothing to take back,
-    // and the note still names the state to return to.
+    // 修复这个也失败了，它还没有改变，所以没有什么可以收回的，而纸条仍然命名了要返回的州。
     await expect(store.restore(game, previous)).rejects.toMatchObject({
       previous,
       cause: expect.objectContaining({ message: "disk failure" }),
     });
     expect(await store.unfinished(game)).toBe(previous);
 
-    // An operation that cannot take back what it changed names that state as well, not the one it started from.
+    // 无法收回它改变名称的操作而不是它开始的操作。
     await write(game.workspacePath, { "extra.ts": "extra" });
     const second = await store
       .restore(game, previous)
@@ -1796,7 +1790,7 @@ describe("workspace checkpoints", () => {
     expect(second).toBeInstanceOf(CheckpointIncompleteError);
     expect((second as CheckpointIncompleteError).previous).toBe(previous);
     expect(await contents(game.workspacePath)).toEqual({ "kept.ts": "two" });
-    // What was done in between is not in that state. It is in the workspace as the operation found it, which it names too.
+    // 两者之间所做的不是那种状态。它位于工作区，因为行动发现了它，它也命名它。
     const found = (second as CheckpointIncompleteError).found;
     expect(
       Buffer.from((await store.read(game, found, "extra.ts"))!).toString(
@@ -1844,7 +1838,7 @@ describe("workspace checkpoints", () => {
     const third = await store.snapshot(game);
     expect(await store.unfinished(game)).toBeUndefined();
 
-    // An undo that finds no note writes its own, and removes it when it is done.
+    // 无法找到音符的撤销会写出自己的音符，完成后会删除它。
     await write(game.workspacePath, { "src/later.ts": "later" });
     let during: string | undefined;
     interception.before = async (operation, target) => {
@@ -1872,7 +1866,7 @@ describe("workspace checkpoints", () => {
     );
     const store = new CheckpointStore();
     const before = await store.snapshot(game);
-    // The id of a file's content is not the id of a snapshot, and neither is an id the store does not hold.
+    // 文件内容的ID不是快照的ID，商店也不持有ID。
     const blob = createHash("sha1").update("blob 3\0one").digest("hex");
     for (const content of [
       "not json",
@@ -1888,7 +1882,7 @@ describe("workspace checkpoints", () => {
     await writeFile(note, JSON.stringify({ previous: before }));
     expect(await store.unfinished(game)).toBe(before);
 
-    // A missing note allows the next operation to record its own recovery state.
+    // 缺失的注释允许下一个操作记录自己的恢复状态。
     await rm(note);
     await write(game.workspacePath, { "src/added.ts": "added" });
     const after = await store.snapshot(game);
@@ -1931,13 +1925,13 @@ describe("workspace checkpoints", () => {
       interception.before = undefined;
       const previous = (failed as CheckpointIncompleteError).previous;
 
-      // The note may well name the last whole state. An operation that wrote its own over it would lose the way back.
+      // 纸条上可能写了最后一个州的名字。写自己的州会失去回路。
       await locked([note], async () => {
         await expect(store.restore(game, before)).rejects.toThrow("EACCES");
         await expect(
           store.undo(game, { before: previous, after: before }),
         ).rejects.toThrow("EACCES");
-        // Inspection also reports the failure, so the UI cannot hide pending recovery.
+        // 检查部门也报告故障，因此 UI 号无法隐藏等待回收。
         await expect(store.unfinished(game)).rejects.toThrow("EACCES");
       });
       expect(await contents(game.workspacePath)).toEqual({ "kept.ts": "two" });
@@ -1953,7 +1947,7 @@ describe("workspace checkpoints", () => {
     const current = { "a.ts": "two", "b.ts": "two", "extra.ts": "extra" };
     await write(game.workspacePath, current);
 
-    // The old content takes the place of a.ts, and the look at the file that follows fails.
+    // 旧内容取代 a.ts，之后的文件的查看失败。
     let placed = false;
     interception.before = async (operation, target) => {
       if (target !== file) return;
@@ -1965,7 +1959,7 @@ describe("workspace checkpoints", () => {
     const failed = await store
       .restore(game, before)
       .catch((error: unknown) => error);
-    // Nothing tells any more that the file is the one that was written, so it is not taken back, and the restore says so.
+    // 没有任何东西能告诉别人档案是写下来的所以它不会被收回恢复就这么说了。
     expect(failed).toBeInstanceOf(CheckpointIncompleteError);
     expect((failed as CheckpointIncompleteError).cause).toMatchObject({
       message: "input/output error",
@@ -1995,7 +1989,7 @@ describe("workspace checkpoints", () => {
       oid.slice(0, 2),
       oid.slice(2),
     );
-    // Once cut short, and once whole but with other content than its name stands for.
+    // 一次剪短，一次完整，但与它的名字以外的内容代表。
     for (const damaged of [
       (await readFile(object)).subarray(0, 6),
       deflateSync("blob 3\0two"),
@@ -2025,7 +2019,7 @@ describe("workspace checkpoints", () => {
         "Not a checkpoint id",
       );
     }
-    // The id of a file's content is not the id of a snapshot.
+    // 文件内容的ID不是快照的ID。
     const blob = createHash("sha1").update("blob 3\0one").digest("hex");
     await expect(store.restore(game, blob)).rejects.toThrow("is not a commit");
     await expect(store.diff(game, commit, blob)).rejects.toThrow(
@@ -2058,7 +2052,7 @@ describe("workspace checkpoints", () => {
     const undone = await store.undo(game, { before, after });
     expect((await readFile(asset)).equals(original)).toBe(true);
 
-    // A damaged large object is not written into the workspace either.
+    // 损坏的大物体也不写入工作区。
     const replaced = await readFile(asset);
     const object = (content: Buffer) => {
       const oid = createHash("sha1")
@@ -2220,7 +2214,7 @@ describe("workspace checkpoints", () => {
     await write(game.workspacePath, { "src/game.ts": "two" });
     await store.snapshot(game);
 
-    // The object for the current content is damaged, as a power cut can leave it; only the file itself still has that content.
+    // 当前内容的对象损坏，因为一个电源切换可以离开它；只有文件本身仍然有该内容。
     const oid = createHash("sha1").update("blob 3\0two").digest("hex");
     const object = path.join(
       checkpointDirectory(game),
@@ -2248,7 +2242,7 @@ describe("workspace checkpoints", () => {
     interception.before = async (operation, target) => {
       if (operation !== "lstat" || target !== file) return;
       looks += 1;
-      // The second look is the one after the content was read.
+      // 第二观是内容被读后。
       if (looks === 2) await writeFile(file, "two");
     };
     const store = new CheckpointStore();
@@ -2287,11 +2281,11 @@ describe("workspace checkpoints", () => {
       await chmod(secret, 0o000);
       try {
         const after = await store.snapshot(game);
-        // The snapshot does not tell what became of the file, so it does not show as removed.
+        // 抓图没有显示文件的结局，因此它没有显示为已删除。
         expect(await store.diff(game, before, after)).toEqual([
           { path: "src/game.ts", kind: "modified" },
         ]);
-        // What the earlier snapshot holds cannot come back in the place of a file that cannot be read.
+        // 先前的快照所持有的东西不能回到无法读取的文件的位置。
         const refused = await store
           .restore(game, before)
           .catch((error: unknown) => error);
@@ -2301,7 +2295,7 @@ describe("workspace checkpoints", () => {
         expect((refused as CheckpointConflictError).blocked).toEqual([
           "secret.key",
         ]);
-        // Nor is the file part of the turn.
+        // 档案也不在轮次部分。
         expect(
           await store.undo(game, { before, after }, { conflicts: "keep" }),
         ).toMatchObject({ changed: ["src/game.ts"], conflicts: [] });
@@ -2327,7 +2321,7 @@ describe("workspace checkpoints", () => {
       expect(await unreadable(game, before)).toEqual(["secret.key"]);
       expect(await store.read(game, before, "secret.key")).toBeUndefined();
 
-      // The file can be read again, so the next snapshot holds it. It was there all the time, and nobody touched it.
+      // 文件可以再次被读取，所以下一个快照就握着它。它一直存在，没有人碰过它。
       await write(game.workspacePath, { "src/game.ts": "two" });
       const after = await store.snapshot(game);
       expect(await store.read(game, after, "secret.key")).toBeDefined();
@@ -2346,7 +2340,7 @@ describe("workspace checkpoints", () => {
         "src/game.ts": "one",
         "secret.key": "key",
       });
-      // A restore does not take the file for one that was added either, whatever it holds by now.
+      // 恢复文件也不再被添加了无论它现在持有什么。
       await write(game.workspacePath, {
         "src/game.ts": "three",
         "secret.key": "another key",
@@ -2374,7 +2368,7 @@ describe("workspace checkpoints", () => {
     );
     const store = new CheckpointStore();
     interception.before = async (operation, target) => {
-      // What Windows answers for a file that another program has opened for itself alone.
+      // Windows 如何回答另一个程序单独打开的文件。
       if (operation === "lstat" && target === held)
         throw Object.assign(new Error("resource busy or locked"), {
           code: "EBUSY",
@@ -2384,7 +2378,7 @@ describe("workspace checkpoints", () => {
     };
     const before = await store.snapshot(game);
     interception.before = undefined;
-    // A file that is gone is not one that could not be read: the snapshot says nothing about it.
+    // 失踪的文件不是无法读取的文件：快照对此没有说明。
     expect(await unreadable(game, before)).toEqual(["save.db"]);
     expect(await store.read(game, before, "save.db")).toBeUndefined();
 
@@ -2422,8 +2416,7 @@ describe("workspace checkpoints", () => {
       "cafe\u0301.key",
     ]);
 
-    // Many file systems take names that differ in case, or in how an accented letter is put together, for one name.
-    // Each of the three gets its name in such another spelling, and nobody touches what is in them.
+    // 许多文件系统都取出不同的名字，或者用一个名字来拼写重音字母。三个名字中每个名字都用另一个拼写，没有人碰它们里面的东西。
     await rename(file("Secret.key"), file("secret.key"));
     await rename(file("Saves"), file("saves"));
     await rm(file("cafe\u0301.key"));
@@ -2464,7 +2457,7 @@ describe("workspace checkpoints", () => {
     const gitdir = checkpointDirectory(game);
     const store = new CheckpointStore();
     const commit = await store.snapshot(game);
-    // A file system that tells such names apart can hold `makefile` beside `Makefile`. This snapshot could not read it.
+    // 文件系统可以将此类名称分开，可以在 `Makefile` 旁边保存 `makefile`。此快照无法读取。
     const text = (await readObject(gitdir, commit, "commit")).toString("utf8");
     const target = await writeObject(
       gitdir,
@@ -2475,7 +2468,7 @@ describe("workspace checkpoints", () => {
     );
     await write(game.workspacePath, { "src/game.ts": "two", Makefile: "two" });
 
-    // Either spelling is left alone. The place can be read now, so nothing is in the way of the rest.
+    // 任何一种拼写都只能留着，现在可以读到，所以其他的都无碍。
     expect(await store.restore(game, target)).toMatchObject({
       changed: ["src/game.ts"],
     });
@@ -2498,7 +2491,7 @@ describe("workspace checkpoints", () => {
       });
       const file = (name: string) => path.join(game.workspacePath, name);
       const store = new CheckpointStore();
-      // One folder can be listed while nothing in it can be looked at. The other cannot be listed.
+      // 一个目录可以列出，而其中没有可以查看的目录。另一个则不能列出。
       await chmod(file("listed"), 0o444);
       const commit = await locked([file("secret.key"), file("private")], () =>
         store.snapshot(game),
@@ -2511,13 +2504,13 @@ describe("workspace checkpoints", () => {
       ]);
       expect(await store.read(game, commit, "src/game.ts")).toBeDefined();
       expect(await store.read(game, commit, "private/a.txt")).toBeUndefined();
-      // Nothing below such a folder shows as added once it can be read, and going back removes none of it.
+      // 这样的目录下面没有东西显示它一旦读取后会添加，返回时不会删除任何内容。
       expect(
         await store.diff(game, commit, await store.snapshot(game)),
       ).toEqual([]);
       expect(await store.restore(game, commit)).toMatchObject({ changed: [] });
       expect(Object.keys(await contents(game.workspacePath))).toHaveLength(6);
-      // A workspace that cannot be listed is not an empty one: there is no snapshot of it.
+      // 不能列出的工作区不是空的：没有它的快照。
       await expect(
         locked([game.workspacePath], () => store.snapshot(game)),
       ).rejects.toThrow("EACCES");
@@ -2541,7 +2534,7 @@ describe("workspace checkpoints", () => {
     },
   );
 
-  // Only macOS gives a symbolic link permissions of its own.
+  // 只有 macOS 给出了自己的象征性链接权限。
   it.skipIf(process.platform !== "darwin" || process.getuid?.() === 0)(
     "names a symbolic link it may not read",
     async () => {
@@ -2576,7 +2569,7 @@ describe("workspace checkpoints", () => {
     const first = await store.snapshot(game);
     expect(await message(first)).toBe("checkpoint\n");
 
-    // Two files appear that cannot be read. The snapshot holds the same files as the one before and is another one all the same.
+    // 有两个文件无法读取。抓图和以前的一样，也是另一个文件。
     const held = ["save.db", "cache.db"].map((name) =>
       path.join(game.workspacePath, name),
     );
@@ -2594,7 +2587,7 @@ describe("workspace checkpoints", () => {
     );
     expect(await store.snapshot(game)).toBe(second);
 
-    // The files go away again: the same files once more, and nothing that could not be read.
+    // 文件又消失了：同样的文件又走了，并且没有无法读取的文件。
     interception.before = undefined;
     await Promise.all(held.map((file) => rm(file)));
     const third = await store.snapshot(game);
@@ -2641,7 +2634,7 @@ describe("workspace checkpoints", () => {
         );
       expect(git("fsck", "--strict", "--no-dangling")).toBe("");
       expect(git("rev-list", "--count", commit).trim()).toBe("2");
-      // A line break in a name does not break the line.
+      // 名称中的换行符不会断线。
       expect(
         git("cat-file", "commit", commit).endsWith(
           '\n\ncheckpoint\n\nunreadable: ["line\u2028separator.key","new\\nline.key","private","secret.key"]\n',
@@ -2669,7 +2662,7 @@ describe("workspace checkpoints", () => {
       ),
     ).toEqual(["save.db"]);
 
-    // Taken for a snapshot that could read everything, any of these would let a restore remove a file.
+    // 任何这些都能让恢复者删除一个文件。
     const unclear = [
       "unreadable: save.db",
       'unreadable: {"save.db":true}',
@@ -2677,7 +2670,7 @@ describe("workspace checkpoints", () => {
       'unreadable: ["save.db"]\nand more',
       'Unreadable: ["save.db"]',
     ];
-    // Neither does the store write lists like these. A path that is spelled a little off would stand for no file at all.
+    // 商店也不像这样写列表。拼写稍稍关闭的路径将完全没有文件。
     const off = [
       "[]",
       ' ["save.db"]',
@@ -2724,7 +2717,7 @@ describe("workspace checkpoints", () => {
       const file = (name: string) => path.join(game.workspacePath, name);
       const store = new CheckpointStore();
       const before = await store.snapshot(game);
-      // The turn edits one file and turns another into a folder. Two files cannot be read when it ends.
+      // 转动会编辑一个文件，将另一个文件变成目录。结束时无法读取两个文件。
       await write(game.workspacePath, { "src/game.ts": "two" });
       await rm(file("levels"));
       await write(game.workspacePath, { "levels/one.json": "{}" });
@@ -2740,7 +2733,7 @@ describe("workspace checkpoints", () => {
         { path: "levels", kind: "removed" },
         { path: "src/game.ts", kind: "modified" },
       ]);
-      // Afterwards both can be read again, and one of them was saved meanwhile.
+      // 之后，两者都可以再次阅读，其中之一同时被保存。
       await write(game.workspacePath, { "secret.key": "another key" });
       const current = {
         "src/game.ts": "two",
@@ -2748,7 +2741,7 @@ describe("workspace checkpoints", () => {
         "levels/one.json": "{}",
       };
 
-      // `levels` cannot come back. Nothing tells that the file in its place is the turn's, so that file stays, whatever the caller lists.
+      // `levels` 无法返回。没有任何信息显示文件处于它的位址是轮次，所以文件会保留，不管呼叫者列表是什么。
       for (const refused of [
         store.undo(game, { before, after }),
         store.undo(
@@ -2805,7 +2798,7 @@ describe("workspace checkpoints", () => {
           "private/deep/b.txt",
         ]);
       });
-      // Nothing was touched, and nothing says a restore is unfinished.
+      // 没有任何东西被触动过，也没有说恢复是未完成的。
       expect(await contents(game.workspacePath)).toEqual({
         ...files,
         "src/game.ts": "two",
@@ -2884,7 +2877,7 @@ describe("workspace checkpoints", () => {
       await rm(path.join(game.workspacePath, "tools"));
       await write(game.workspacePath, { "src/game.ts": "two" });
       const after = await store.snapshot(game);
-      // Afterwards folders take the names of the removed files. One holds a file that may not be read, the other a folder that may not be listed.
+      // 目录会随即删除文件的名称。一个文件不能读取，另一个目录不能列表。
       const later = {
         "levels/secret.json": "{}",
         "tools/private/key.txt": "key",
@@ -2949,7 +2942,7 @@ describe("workspace checkpoints", () => {
       await rm(path.join(game.workspacePath, "Tools"));
       await write(game.workspacePath, { "src/game.ts": "two" });
       const after = await store.snapshot(game);
-      // Afterwards folders take the names of the removed files in lower case. One holds a folder that may not be listed, the other may not be listed itself.
+      // 目录会从小写中取出已删除文件的名称。一个目录持有一个可能无法列出的目录，另一个目录本身可能无法列出。
       const later = { "levels/private/key.txt": "key", "tools/key.txt": "key" };
       await write(game.workspacePath, later);
 
@@ -3010,7 +3003,7 @@ describe("workspace checkpoints", () => {
         "listed/edited.txt": "two",
       });
       const after = await store.snapshot(game);
-      // Afterwards the other file of the turn is removed as well, and the folder can still be listed but no longer entered.
+      // 之后轮次的另一文件也被移除，目录仍然可以列出，但不再输入。
       await rm(file("listed/edited.txt"));
       const gone = ["listed/edited.txt", "listed/removed.txt"];
 
@@ -3064,7 +3057,7 @@ describe("workspace checkpoints", () => {
     const after = await store.snapshot(game);
     interception.before = undefined;
     expect(await unreadable(game, after)).toEqual(["tools/private"]);
-    // Empty folders are not worth keeping otherwise. But nothing tells that this one is the turn's.
+    // 空目录不值得保留，但没人知道轮到这个了。
     await rm(file("tools/private/key.txt"));
 
     const refused = await store
@@ -3085,7 +3078,7 @@ describe("workspace checkpoints", () => {
     interception.before = async (operation, target) => {
       if (operation !== "lstat" || target !== file) return;
       looks += 1;
-      // The second look is the one that tells whether the file held still while it was read.
+      // 第二种表情是，说明文件是否在读完后仍被保留。
       if (looks === 2)
         throw Object.assign(new Error("resource busy or locked"), {
           code: "EBUSY",
@@ -3101,7 +3094,7 @@ describe("workspace checkpoints", () => {
     const game = await project({ "src/game.ts": "one" });
     const file = path.join(game.workspacePath, "pack.bin");
     await writeFile(file, randomBytes(5 * 1024 * 1024));
-    // The file looks a byte longer than it is, as one that is being written can, so every read of it comes up short.
+    // 该文件看起来比它长一个字节，像正在写的一个字节，所以每个读数都短。
     const stats = await lstat(file);
     interception.frozen.set(
       file,
@@ -3182,7 +3175,7 @@ describe("workspace checkpoints", () => {
         "levels",
       ]);
       expect(await contents(game.workspacePath)).toEqual(current);
-      // The two names are still one file.
+      // 两个名字仍然是一个文件。
       expect((await lstat(file("levels/one.json"))).ino).toBe(
         (await lstat(file("levels/held.db"))).ino,
       );
@@ -3221,7 +3214,7 @@ describe("workspace checkpoints", () => {
     const file = path.join(game.workspacePath, "pack.bin");
     const content = randomBytes(5 * 1024 * 1024 + 1);
     await writeFile(file, content);
-    // A file that grew since its size was taken is stored up to that size, which makes a whole object.
+    // 其大小被取走后增加的文件被存储到这个大小，这让整个物体成为了一个整体。
     const size = 5 * 1024 * 1024;
     const oid = await writeFileBlob(gitdir, file, size);
     expect(oid).toBe(
@@ -3230,7 +3223,7 @@ describe("workspace checkpoints", () => {
         .update(content.subarray(0, size))
         .digest("hex"),
     );
-    // A file that shrank cannot give the object its header promises.
+    // 无法向对象发出标题承诺的文件。
     await expect(
       writeFileBlob(gitdir, file, content.length + 1),
     ).rejects.toBeInstanceOf(FileChangedError);
@@ -3345,7 +3338,7 @@ describe("Reapply plans", () => {
 describe("pruning", () => {
   const DAY = 24 * 60 * 60 * 1000;
 
-  /** The ids of every object the store holds. */
+  /** 商店里每个物品的标识。 */
   async function objects(game: {
     workspacePath: string;
     storagePath: string;
@@ -3358,7 +3351,7 @@ describe("pruning", () => {
     return ids.sort();
   }
 
-  /** Lets the store see everything it holds as written more than a day ago. */
+  /** 让店里看到它所有的东西都写在一天多前。 */
   function later(): void {
     vi.useFakeTimers({ toFake: ["Date"], now: Date.now() + 2 * DAY });
   }
@@ -3428,13 +3421,13 @@ describe("pruning", () => {
 
     later();
     const result = await store.prune(game, async () => [first]);
-    // The second snapshot's commit, its tree and the file only it held.
+    // 第二张快照的承诺，它的树和它只持有的文件。
     expect(result?.removed).toBe(3);
     expect(result?.bytes).toBeGreaterThan(0);
     expect((await objects(game)).length).toBe(held.length - 3);
     expect(await text(store, game, first, "level.bin")).toBe("one");
     expect(await text(store, game, first, "game.ts")).toBe("same");
-    // The newest snapshot is kept although nothing names it.
+    // 最新快照被保留着虽然没有名字。
     expect(await text(store, game, newest, "level.bin")).toBe("three");
     await expect(store.read(game, second, "level.bin")).rejects.toThrow();
 
@@ -3453,11 +3446,11 @@ describe("pruning", () => {
     await store.snapshot(game);
     const old = new Set(await objects(game));
     await write(game.workspacePath, { "level.bin": "one" });
-    // This snapshot is written last, and its file is the one of the old snapshot that nothing names.
+    // 这个快照是最后写的，它的文件是旧的快照之一，没有名字。
     const recent = await store.snapshot(game);
     await write(game.workspacePath, { "level.bin": "three" });
     await store.snapshot(game);
-    // File times cannot be set back, so what is written last is set ahead: the store sees it as written just now.
+    // 文件时间不能被设定回落，所以最后写的东西会被设定在前面：商店看它刚刚是写成的。
     const now = new Date(Date.now() + 2 * DAY);
     for (const oid of await objects(game))
       if (!old.has(oid))
@@ -3473,8 +3466,7 @@ describe("pruning", () => {
         );
 
     later();
-    // The two old commits go, and the tree and the file only the second one held. The old tree and file that the
-    // recent snapshot shares with the first stay, although nothing names the first.
+    // 两种旧的交接方式，树和文件只保留了第二种。最近的快照和第一个留宿共享的旧树和文件，虽然没有名字。
     expect((await store.prune(game, async () => []))?.removed).toBe(4);
     await expect(store.read(game, first, "level.bin")).rejects.toThrow();
     expect(await text(store, game, recent, "level.bin")).toBe("one");
@@ -3487,7 +3479,7 @@ describe("pruning", () => {
     later();
     let handed: string | undefined;
     const result = await store.prune(game, async () => {
-      // Nothing changed, so this hands out the old snapshot again, and the next one moves on from it.
+      // 没有什么变化，所以这个手伸出旧的快照，下一个从它继续。
       handed = await store.snapshot(game);
       await write(game.workspacePath, { "level.bin": "two" });
       await store.snapshot(game);
@@ -3599,7 +3591,7 @@ describe("pruning", () => {
     try {
       await write(game.workspacePath, { "level.bin": "three" });
       const newest = await store.snapshot(game);
-      // File times cannot be set back, so what is written last is set ahead: the store sees it as written just now.
+      // 文件时间不能被设定回落，所以最后写的东西会被设定在前面：商店看它刚刚是写成的。
       const now = new Date(Date.now() + 1_000);
       for (const oid of await objects(game))
         if (!old.has(oid))
@@ -3613,10 +3605,10 @@ describe("pruning", () => {
             now,
             now,
           );
-      // What the caller keeps whole: the snapshot of the time of the clear or later.
+      // 打电话者保存的完整：清时或晚时的快照。
       const kept = async () => [newest];
 
-      // What a clear would remove is known first, beside the size of the whole store.
+      // 除了整个店铺的大小之外，。
       const usage = await store.usage(game, kept);
       expect(usage.removed).toBeGreaterThan(0);
       expect(usage.bytes).toBeGreaterThan(0);
@@ -3626,7 +3618,7 @@ describe("pruning", () => {
 
       const result = await store.clear(game, kept, { before });
       expect(result).toEqual({ removed: usage.removed, bytes: usage.bytes });
-      // The older snapshots go, however they were named: their turns can no longer be undone.
+      // 旧的快照，但名字却被命名：轮次已经无法逆转。
       await expect(store.read(game, first, "level.bin")).rejects.toThrow();
       await expect(store.read(game, second, "level.bin")).rejects.toThrow();
       expect(await text(store, game, newest, "level.bin")).toBe("three");
@@ -3635,7 +3627,7 @@ describe("pruning", () => {
       expect(after).toMatchObject({ removed: 0, bytes: 0 });
       expect(after.held).toBe(usage.held - usage.bytes);
 
-      // A clear for an earlier time finds nothing, and does not take the recorded time back.
+      // 早期的清晰没有发现任何事物，也不占用记录的时间。
       expect(await store.clear(game, kept, { before: before - DAY / 24 })).toEqual({ removed: 0, bytes: 0 });
       expect(await store.cleared(game)).toBe(before);
     } finally {
@@ -3660,7 +3652,7 @@ describe("pruning", () => {
     expect(await objects(game)).toEqual(beforeObjects);
   });
 
-  // A folder without write permission stands in for a file another program holds open, as a virus scanner does on Windows.
+  // 一个没有写权限的目录代表着另一个程序打开的文件，就像病毒扫描仪在 Windows 上所做的那样。
   it.skipIf(process.platform === "win32" || process.getuid?.() === 0)(
     "records a clear before removing, and leaves a file it cannot remove for a later pass",
     async () => {
@@ -3672,7 +3664,7 @@ describe("pruning", () => {
       const all = await objects(game);
       later();
       const before = Date.now() - DAY;
-      // The folder of the first snapshot's commit cannot be written to, so its file cannot be removed.
+      // 无法写入第一个快照承诺的目录，因此其文件无法删除。
       const held = path.join(checkpointDirectory(game), "objects", first.slice(0, 2));
       await chmod(held, 0o555);
       try {
@@ -3682,11 +3674,11 @@ describe("pruning", () => {
         expect(await objects(game)).toContain(first);
         expect(all.length).toBeGreaterThan(result!.removed);
         await chmod(held, 0o755);
-        // Once it can be removed, the next clear takes it.
+        // 一旦可以移除，下一个清晰的取下它。
         expect((await store.clear(game, async () => [newest], { before }))!.removed).toBeGreaterThan(0);
         expect(await objects(game)).not.toContain(first);
       } finally {
-        // The second clear may have removed the folder with its last file.
+        // 第二个清晰可能已经删除了目录及其最后一个文件。
         await chmod(held, 0o755).catch(() => {});
         vi.useRealTimers();
       }
@@ -3747,12 +3739,12 @@ describe("plugin writes", () => {
     expect(announced).toEqual([["level.txt"]]);
     expect(await readWorkspaceNotice(game)).toContain('"Tidy up" changed');
 
-    // Nothing changed: no entry.
+    // 没有什么变化：没有条目。
     expect((await plugins.run(game, { plugin: "acme/tiles", action: "command:look", title: "Look" }, async () => 1)).change).toBeUndefined();
     expect((await plugins.history(game)).map((entry) => entry.id)).toEqual([change!.id]);
     expect([...(await plugins.snapshots(game))]).toEqual([change!.before, change!.after]);
 
-    // Other files changed since are kept.
+    // 其他文件后来更改，保存下来。
     await writeFile(path.join(game.workspacePath, "notes.txt"), "mine");
     expect(await plugins.undo(game, change!.id)).toMatchObject({ undone: true });
     expect(await readFile(path.join(game.workspacePath, "level.txt"), "utf8")).toBe("one");
@@ -3763,7 +3755,7 @@ describe("plugin writes", () => {
   it("keeps a change made after a cleared time whole, though it began with an older snapshot", async () => {
     const { game, store, plugins } = await setup();
     const DAY = 24 * 60 * 60 * 1000;
-    // The workspace was last snapshotted long before the change, which begins with that snapshot.
+    // 工作区是在变化前很久才被拍到的，首先是那个快照。
     const old = await store.snapshot(game);
     vi.useFakeTimers({ toFake: ["Date"], now: Date.now() + 3 * DAY });
     try {
@@ -3779,7 +3771,7 @@ describe("plugin writes", () => {
       expect(Buffer.from((await store.read(game, old, "level.txt"))!).toString()).toBe("one");
       expect((await plugins.history(game))[0]?.cleared).toBeUndefined();
 
-      // Cleared from a time after the change, it says so and can no longer be undone.
+      // 变化后一段时间就已经清空了，它说到这一点，而且不能再被撤销。
       vi.setSystemTime(Date.now() + 60 * 60 * 1000);
       const later = Date.now();
       expect([...(await plugins.snapshots(game, later))]).toEqual([]);
@@ -3805,7 +3797,7 @@ describe("plugin writes", () => {
     );
     expect(await readFile(path.join(game.workspacePath, "level.txt"), "utf8")).toBe("three");
 
-    // A command that writes and then fails still leaves an undoable change.
+    // 写到失败的命令仍然会留下无法改变的改变。
     await expect(
       plugins.run(game, { plugin: "acme/tiles", action: "command:break", title: "Break" }, async () => {
         await writeFile(path.join(game.workspacePath, "broken.txt"), "half");
@@ -3841,7 +3833,7 @@ describe("plugin writes", () => {
     const level = path.join(game.workspacePath, "level.txt");
     const tidy = { plugin: "acme/tiles", action: "command:tidy", title: "Tidy up" };
 
-    // The second snapshot fails: the change stays, and the error says so without naming a path.
+    // 第二快照失败：更改会保留，错误是这样说的，而没有指定路径。
     failSnapshots = 2;
     const failure = await plugins.run(game, tidy, () => writeFile(level, "two")).catch((error: unknown) => error as PluginChangeError);
     expect(failure).toBeInstanceOf(PluginChangeError);
@@ -3849,19 +3841,19 @@ describe("plugin writes", () => {
     expect((failure as PluginChangeError).message).not.toContain(game.workspacePath);
     expect(await readFile(level, "utf8")).toBe("two");
 
-    // Its first snapshot is kept, and while it still can't be recorded the list says so.
+    // 其第一快照保存下来，虽然仍然无法记录，但列表中说到。
     const note = JSON.parse(await readFile(path.join(game.storagePath ?? path.join(game.workspacePath, ".data"), "plugin-changes.json"), "utf8")) as { pending: { before: string } };
     expect([...(await plugins.snapshots(game))]).toEqual([note.pending.before]);
     failSnapshots = 1;
     expect(await plugins.history(game)).toMatchObject([{ title: "Tidy up", unrecorded: true, changed: [] }]);
 
-    // Nor does another plugin write start, before anything changes.
+    // 其它插件也不会在任何变化之前开始写入。
     failSnapshots = 1;
     const ran = vi.fn();
     await expect(plugins.run(game, tidy, ran)).rejects.toThrow("earlier plugin change");
     expect(ran).not.toHaveBeenCalled();
 
-    // Once it can, opening the list records it, marked late, and it can be undone.
+    // 一旦它能够，打开列表记录它，标记迟，就可以被撤销。
     const [late, ...others] = await plugins.history(game);
     expect(others).toEqual([]);
     expect(late).toMatchObject({ title: "Tidy up", changed: ["level.txt"], late: true });
@@ -3870,7 +3862,7 @@ describe("plugin writes", () => {
     await plugins.undo(game, late!.id);
     expect(await readFile(level, "utf8")).toBe("one");
 
-    // A command that fails keeps its own error, and the reason stays with the note.
+    // 失败的命令会保留自己的错误，原因会留在注释中。
     failSnapshots = 2;
     await expect(plugins.run(game, tidy, async () => {
       await writeFile(level, "half");
@@ -3879,13 +3871,13 @@ describe("plugin writes", () => {
     await plugins.settle(game);
     expect((await plugins.history(game))[0]).toMatchObject({ failed: "crashed", changed: ["level.txt"], late: true });
 
-    // A write that changed nothing leaves no entry and no note.
+    // 写作改变什么，没有留下任何条目和注释。
     const count = (await plugins.history(game)).length;
     failSnapshots = 2;
     await plugins.run(game, tidy, async () => {}).catch(() => {});
     expect((await plugins.history(game)).length).toBe(count);
 
-    // The app stopping partway leaves the note too; another run of the app records it. While one runs, it isn't listed.
+    // 停止部分的应用也留下了注释；另一笔应用记录它。当一个应用运行时，它没有被列出。
     let during: unknown[] = [];
     let stop!: () => void;
     const stopped = new Promise<void>((resolve) => { stop = resolve; });
@@ -3905,7 +3897,7 @@ describe("plugin writes", () => {
 
   it("doesn't record a change twice when only the notice fails", async () => {
     const { game, plugins, announced } = await setup();
-    // A folder with something in it, where the notice goes, can't be written over.
+    // 里面有东西的目录，通知会写到哪里，不能写到上面。
     const notice = path.join(game.storagePath!, "workspace-restore-notice.txt");
     await mkdir(path.join(notice, "blocked"), { recursive: true });
     const level = path.join(game.workspacePath, "level.txt");
@@ -3920,7 +3912,7 @@ describe("plugin writes", () => {
     expect(entries[0]!.late).toBeUndefined();
     expect(announced).toEqual([["level.txt"]]);
     await rm(notice, { recursive: true });
-    // Without the command's error, the change is reported as made, not as left unrecorded.
+    // 没有命令错误，更改报告为已作，而不是未记录。
     await mkdir(path.join(notice, "blocked"), { recursive: true });
     await expect(plugins.run(game, { plugin: "acme/tiles", action: "command:tidy", title: "Tidy" }, () => writeFile(level, "three"))).rejects.not.toBeInstanceOf(PluginChangeError);
     expect(await plugins.history(game)).toHaveLength(2);
@@ -3971,7 +3963,7 @@ describe("plugin writes", () => {
     await expect(plugins.undo(game, change!.id)).rejects.toThrow("earlier plugin change");
     expect(await readFile(level, "utf8")).toBe("three");
 
-    // A history that can't be read has no note to act on, and doesn't stop a turn or a restore.
+    // 不可读的历史，没有文字可言，也不停止转折或恢复。
     await writeFile(path.join(game.storagePath ?? path.join(game.workspacePath, ".data"), "plugin-changes.json"), "{");
     await expect(plugins.settle(game)).resolves.toBeUndefined();
   });

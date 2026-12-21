@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { VOLCENGINE_TTS_MODELS } from "../src/daemon/volcengine-tts-provider.js";
-import { VOLCENGINE_TTS_VOICES } from "../src/shared/audio.js";
+import { VOLCENGINE_TTS_MODELS } from "../src/daemon/providers/volcengine/volcengine-tts-provider.js";
+import { VOLCENGINE_TTS_VOICES } from "../src/shared/media/audio.js";
 import {
   mergeVoiceCatalog,
   renderVoiceCatalog,

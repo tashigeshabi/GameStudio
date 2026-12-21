@@ -3,25 +3,25 @@ import path from "node:path";
 import { act } from "react";
 import { createRoot } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { ProjectState } from "../src/shared/contracts.js";
+import type { ProjectState } from "../src/shared/contracts/contracts.js";
 
 const listProjects = vi.fn<() => Promise<ProjectState[]>>();
 const deleteProject = vi.fn<(projectId: string) => Promise<void>>();
 const getProjectCover = vi.fn<(projectId: string) => Promise<Blob | undefined>>();
-vi.doMock(path.resolve("src/renderer/api.ts"), async (original) => ({
-  ...(await original<typeof import("../src/renderer/api.js")>()),
+vi.doMock(path.resolve("src/renderer/api/api.ts"), async (original) => ({
+  ...(await original<typeof import("../src/renderer/api/api.js")>()),
   listProjects,
   deleteProject,
   streamProjectActivity: async () => undefined,
   waitForRuntime: async () => undefined,
   getProjectCover,
 }));
-vi.doMock(path.resolve("src/renderer/page-frame.tsx"), () => ({
+vi.doMock(path.resolve("src/renderer/layouts/page-frame.tsx"), () => ({
   PageFrame: ({ children }: { children: React.ReactNode }) => <>{children}</>,
 }));
-const { filterAndSortProjects, ProjectsPage } = await import("../src/renderer/projects.js");
-const { ProjectCover } = await import("../src/renderer/project-card.js");
-const { runtimeConnection, updateRuntimeConnection } = await import("../src/renderer/runtime-connection.js");
+const { filterAndSortProjects, ProjectsPage } = await import("../src/renderer/pages/projects/projects.js");
+const { ProjectCover } = await import("../src/renderer/features/project/project-card.js");
+const { runtimeConnection, updateRuntimeConnection } = await import("../src/renderer/features/desktop/runtime-connection.js");
 
 const PROJECTS: ProjectState[] = [
   project("forest", "Forest Adventure", "2026-08-23T10:00:00Z"),
@@ -144,9 +144,9 @@ describe("Projects page", () => {
   it("asks before removing a project, says it deletes its files outside the desktop app, and reloads the list", async () => {
     await render();
     await act(async () => container.querySelector<HTMLButtonElement>('[aria-label="Project actions for Garden Keepers"]')!.click());
-    await act(async () => button("Remove from OhMyGame").click());
+    await act(async () => button("Remove from GameStudio").click());
     const dialog = document.querySelector('[role="dialog"]')!;
-    expect(dialog.textContent).toContain("Remove “Garden Keepers” from OhMyGame?");
+    expect(dialog.textContent).toContain("Remove “Garden Keepers” from GameStudio?");
     expect(dialog.textContent).toContain("Its files will be deleted permanently.");
     listProjects.mockResolvedValue(PROJECTS.filter(({ id }) => id !== "garden"));
     await act(async () => [...document.querySelectorAll<HTMLButtonElement>('[role="dialog"] button')].find((item) => item.textContent === "Delete")!.click());
@@ -161,15 +161,15 @@ describe("Projects page", () => {
     const card = (name: string) => container.querySelector<HTMLButtonElement>(`[aria-label="Open ${name}"]`)!;
     const count = () => document.querySelector(".projects-selection-count")?.textContent;
 
-    // A cover's checkbox starts selecting; Shift-click selects the range up to it.
+    // 封面的复选框开始选择；单击 Shift 键选择到它为止的距离。
     const cover = card("Forest Adventure");
     await act(async () => mark("Arcade Runner").click());
     expect(count()).toBe("1 selected");
-    // Cards stay mounted, so their covers don't reload and flash.
+    // 牌子上挂，所以封面不会重新装填和闪烁。
     expect(card("Forest Adventure")).toBe(cover);
     await act(async () => card("Forest Adventure").dispatchEvent(new MouseEvent("click", { bubbles: true, shiftKey: true })));
     expect(count()).toBe("3 selected");
-    // While selecting, a click toggles instead of opening, and the project's own menu is gone.
+    // 在选择时，点击切换而不是打开，项目自己的菜单就不见了。
     await act(async () => card("Garden Keepers").click());
     expect(count()).toBe("2 selected");
     expect(onOpenProject).not.toHaveBeenCalled();
@@ -179,7 +179,7 @@ describe("Projects page", () => {
     listProjects.mockResolvedValue(PROJECTS.filter(({ id }) => id !== "arcade"));
     await act(async () => button("Remove").click());
     const dialog = document.querySelector('[role="dialog"]')!;
-    expect(dialog.textContent).toContain("Remove 2 projects from OhMyGame?");
+    expect(dialog.textContent).toContain("Remove 2 projects from GameStudio?");
     expect(dialog.textContent).toContain("2 projects' files will be deleted permanently.");
     await act(async () => [...document.querySelectorAll<HTMLButtonElement>('[role="dialog"] button')].find((item) => item.textContent === "Delete")!.click());
     expect(deleteProject.mock.calls.map(([id]) => id)).toEqual(["arcade", "forest"]);
@@ -187,7 +187,7 @@ describe("Projects page", () => {
     expect(count()).toBe("1 selected");
     expect(mark("Forest Adventure").getAttribute("aria-checked")).toBe("true");
 
-    // Unticking the last one ends selecting; there is no separate mode to leave.
+    // 解开最后一个结束选择；没有单独的模式可离开。
     await act(async () => mark("Forest Adventure").click());
     expect(document.querySelector(".projects-selection-bar")).toBeNull();
     expect(container.querySelector('[aria-label="Project actions for Arcade Runner"]')).toBeNull();
@@ -205,7 +205,7 @@ describe("Projects page", () => {
     try {
       await render();
       await act(async () => container.querySelector<HTMLButtonElement>('[aria-label="Project actions for Garden Keepers"]')!.click());
-      await act(async () => button("Remove from OhMyGame").click());
+      await act(async () => button("Remove from GameStudio").click());
       expect(document.querySelector('[role="dialog"]')!.textContent).toContain("Its files go to the Trash");
       expect([...document.querySelectorAll<HTMLButtonElement>('[role="dialog"] button')].map((item) => item.textContent)).toContain("Remove");
     } finally {
@@ -216,7 +216,7 @@ describe("Projects page", () => {
   it("clears a search that matches nothing", async () => {
     await render("castle");
     expect(container.textContent).toContain("No projects match your search");
-    // Only an empty list, not an empty search, gets the game icon.
+    // 只有空列表，而不是空搜索，才能获得游戏图标。
     expect(container.querySelector(".projects-empty .game-icon")).toBeNull();
     await act(async () => button("Clear filters").click());
     expect(onFiltersChange).toHaveBeenCalledWith({ sort: "updated" });

@@ -4,24 +4,24 @@ import path from "node:path";
 import { NodeIO } from "@gltf-transform/core";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { ModelRuntime } from "@earendil-works/pi-coding-agent";
-import { MeshyProvider } from "../src/daemon/meshy-provider.js";
-import { TripoProvider } from "../src/daemon/tripo-provider.js";
-import { Hyper3DProvider } from "../src/daemon/hyper3d-provider.js";
-import { ProviderModels3D } from "../src/daemon/provider-models3d.js";
-import { model3DJournal } from "../src/daemon/model3d-journal.js";
-import { NativeModel3DRecovery } from "../src/daemon/model3d-native-recovery.js";
-import type { CommittedModel3DMigration } from "../src/daemon/model3d-settings-transaction.js";
-import { Model3DGenerationError } from "../src/daemon/model3d.js";
-import { inspectModel3D, modelFacingPositiveZ } from "../src/daemon/model3d-inspect.js";
-import { mergeAnimationClips } from "../src/daemon/merge-animations.js";
-import { ToolRunner } from "../src/daemon/tools.js";
+import { MeshyProvider } from "../src/daemon/providers/meshy-provider.js";
+import { TripoProvider } from "../src/daemon/providers/tripo-provider.js";
+import { Hyper3DProvider } from "../src/daemon/providers/hyper3d-provider.js";
+import { ProviderModels3D } from "../src/daemon/modules/model/provider-models3d.js";
+import { model3DJournal } from "../src/daemon/modules/model3d/model3d-journal.js";
+import { NativeModel3DRecovery } from "../src/daemon/modules/model3d/model3d-native-recovery.js";
+import type { CommittedModel3DMigration } from "../src/daemon/modules/model3d/model3d-settings-transaction.js";
+import { Model3DGenerationError } from "../src/daemon/modules/model3d/model3d.js";
+import { inspectModel3D, modelFacingPositiveZ } from "../src/daemon/modules/model3d/model3d-inspect.js";
+import { mergeAnimationClips } from "../src/daemon/modules/model3d/merge-animations.js";
+import { ToolRunner } from "../src/daemon/services/tools.js";
 import { projectMedia } from "./project-media.js";
-import { MODEL_3D_PRESETS } from "../src/shared/model3d-presets.js";
-import { model3DModel, normalizeModelUsages } from "../src/shared/custom-models.js";
-import { normalizeCustomProviderModel } from "../src/daemon/provider-model-settings.js";
-import type { CustomProviderDetails } from "../src/shared/contracts.js";
-import { MODEL3D_CONNECTION_ID } from "../src/shared/model3d-operations.js";
-import { resolveModel3DConnection } from "../src/shared/generation-config.js";
+import { MODEL_3D_PRESETS } from "../src/shared/media/model3d-presets.js";
+import { model3DModel, normalizeModelUsages } from "../src/shared/media/custom-models.js";
+import { normalizeCustomProviderModel } from "../src/daemon/modules/model/provider-model-settings.js";
+import type { CustomProviderDetails } from "../src/shared/contracts/contracts.js";
+import { MODEL3D_CONNECTION_ID } from "../src/shared/media/model3d-operations.js";
+import { resolveModel3DConnection } from "../src/shared/media/generation-config.js";
 import { TEST_GLB, model3DFixture } from "./model3d-fixture.js";
 
 describe("animation skeleton compatibility", () => {
@@ -321,7 +321,7 @@ describe("durable 3D tasks and asset preflight", () => {
     const provider = protocol === "meshy" ? new MeshyProvider(() => "key", request, 0) : protocol === "tripo" ? new TripoProvider(() => "key", request, 0) : new Hyper3DProvider(() => "key", request, 0);
     const model = { provider: protocol, id: MODEL_3D_PRESETS[protocol][0]!.id }, input = { model, images: [image] };
     await expect(provider.generate({ ...input, execution: await model3DJournal(location, "recovery") })).rejects.toThrow("download failed");
-    // Resume the same paid stages from the pre-versioning format after an upgrade.
+    // 升级后从版本前格式恢复相同的付费阶段。
     const journalFile = path.join(location, "recovery.json");
     const { version: _version, ...entries } = JSON.parse(await readFile(journalFile, "utf8"));
     await writeFile(journalFile, JSON.stringify(entries));
@@ -386,7 +386,7 @@ describe("durable 3D tasks and asset preflight", () => {
     const location = await directory(), media = await projectMedia(location, { "model.glb": await model3DFixture({ textured: false }) });
     const animate = vi.fn(), runner = new ToolRunner(location, { generate: vi.fn() }, { generate: vi.fn(), animate }, undefined, media); await runner.load();
     await expect(runner.run("animate-3d", { path: "model.glb", actionIds: [0] }, undefined, "project")).rejects.toThrow("textured model");
-    // Rig settings are Tripo's; the error names them, so the agent knows what to leave out.
+    // Rig设置是Tripo的；错误命名了它们，所以智能体知道要漏掉什么。
     await expect(runner.run("animate-3d", { path: "model.glb", actionIds: [0], options: { rigType: "biped", animateInPlace: true } }, undefined, "project"))
       .rejects.toThrow("This model's animate doesn't take rigType, animateInPlace; leave its options out");
     expect(animate).not.toHaveBeenCalled();

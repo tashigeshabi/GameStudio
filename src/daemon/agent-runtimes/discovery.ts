@@ -11,13 +11,13 @@ import {
 } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import type { AgentModel, AgentUsageLimit } from "../../shared/contracts.js";
+import type { AgentModel, AgentUsageLimit } from "../../shared/contracts/contracts.js";
 import type {
   AgentRuntimeAuthStatus,
   AgentRuntimeBilling,
   AgentRuntimeBinarySource,
   AgentRuntimeId,
-} from "../../shared/agent-runtimes.js";
+} from "../../shared/agent/agent-runtimes.js";
 import {
   agentRuntimeDefinition,
   parseVersion,
@@ -46,19 +46,19 @@ import { OpenCodeDriver } from "./opencode.js";
 import { launchCommand, npmShimTarget } from "./npm-shim.js";
 
 const PROBE_TIMEOUT_MS = 15_000;
-/** Starting an ACP session can start the agent's own MCP servers first. */
+/** 启动一个 ACP 会话可以先启动智能体自己的 MCP 服务器。 */
 const ACP_PROBE_TIMEOUT_MS = 45_000;
 
 export interface ResolvedBinary {
   path: string;
-  /** Current filesystem target, resolved while checking the candidate. */
+  /** 当前文件系统目标，在检查候选人时解决。 */
   realPath: string;
   source: AgentRuntimeBinarySource;
-  /** Changes when the CLI is updated in place, so a cached probe is not trusted past it. */
+  /** CLI 更新到位后会有所改变，因此缓存的探针不会被信任通过它。 */
   signature: string;
 }
 
-/** Only these Windows npm shims can be resolved without executing a script. */
+/** 只有这些 Windows npm shims可以不执行脚本而解决。 */
 export function isCodexNpmShim(binaryPath: string): boolean {
   return (
     process.platform === "win32" &&
@@ -66,7 +66,7 @@ export function isCodexNpmShim(binaryPath: string): boolean {
   );
 }
 
-/** A script that can be chosen as a CLI: an npm shim of Codex, Claude Code, OpenCode or an ACP agent, which is read instead of run. */
+/** 一个可以选择为 CLI 的脚本： Codex， Claude 代码， OpenCode 的 npm shim 或 ACP 智能体，它被读取而不是运行。 */
 export function isReadableShim(id: AgentRuntimeId, binaryPath: string): boolean {
   if (id === "codex-cli") return isCodexNpmShim(binaryPath);
   return (
@@ -77,12 +77,9 @@ export function isReadableShim(id: AgentRuntimeId, binaryPath: string): boolean 
 }
 
 /**
- * Finds a CLI's executable: the one the person chose, or else the newest of
- * those on PATH, the login shell's PATH, the usual install folders and the
- * copies other apps bundle. A computer often has several, such as an old
- * global npm install next to the Codex in the ChatGPT app, and the oldest one
- * found first may not know the account's current models. The result includes
- * both the selected absolute path and its current filesystem target.
+ * 查找 CLI 的可执行文件：被人们选择的，或者在 PATH 上找到的最新文件，登录 shell 的 PATH，通常安装目录和复制的其他应用捆绑。
+ * 一台计算机往往有几种，例如 ChatGPT 应用中 Codex 旁边安装的旧Global npm，最古老的一台先发现的可能不知道该账户的当前模型。
+ * 结果既包括选定的绝对路径，也包括其当前文件系统目标。
  */
 export async function resolveBinary(
   id: AgentRuntimeId,
@@ -112,8 +109,7 @@ export async function resolveBinary(
           }),
         ),
       ];
-  // npm exposes a shell shim on Windows, but ships the native CLI inside the
-  // package. Resolve that known layout without running the shim through cmd.
+  // Windows 上 npm 提供 shell 启动脚本，实际的原生 CLI 位于包内。按已知目录结构定位，无需通过 cmd 运行脚本。
   if (id === "codex-cli" && process.platform === "win32") {
     if (override && isCodexNpmShim(override)) {
       if (!(await stat(override).catch(() => undefined))?.isFile())
@@ -145,7 +141,7 @@ export async function resolveBinary(
               source: "codex-app",
             });
       }
-      // The copy inside the Store package is the one the Codex app runs.
+      // 存储包内复制的是 Codex 应用运行的版本。
       for (const directory of await windowsStorePackageRoots(
         "OpenAI.Codex_",
         recheck,
@@ -156,13 +152,12 @@ export async function resolveBinary(
         });
     }
   }
-  // OpenCode's npm package likewise keeps its native CLI inside the package,
-  // under the current @opencode/cli name and the former opencode-ai one.
+  // OpenCode 的 npm 套件同样将其原生的 CLI 保存在套件内，以当前 @opencode/cli 名称和前开码-ai 1为主。
   if (id === "opencode-cli" && process.platform === "win32") {
     if (override) {
       if (/\.cmd$/i.test(override) && isReadableShim(id, override)) {
         const target = npmShimTarget(override);
-        // Node entries keep the shim so launchCommand preserves their interpreter.
+        // 节点条目保留shim，所以 launchCommand 保留了他们的解释器。
         if (target && target.args.length === 0)
           candidates.splice(0, candidates.length, {
             path: target.file,
@@ -193,13 +188,13 @@ export async function resolveBinary(
         candidate.path,
         process.platform === "win32" ? constants.F_OK : constants.X_OK,
       );
-      // A shim stays the same across updates, so the file it runs says when the CLI changed.
+      // 一条shim在更新中保持不变，所以它运行的文件说，当 CLI 改变时。
       const script = /\.cmd$/i.test(candidate.path);
       const shim = script ? npmShimTarget(candidate.path) : undefined;
       if (script && !shim) continue;
       const info = await stat(shim ? (shim.args[0] ?? shim.file) : candidate.path);
       if (!info.isFile()) continue;
-      // One installation is often reachable through several links.
+      // 一个安装往往可以通过几个链接到达。
       const target = await realpath(candidate.path);
       if (seen.has(target)) continue;
       seen.add(target);
@@ -216,7 +211,7 @@ export async function resolveBinary(
   const versions = await Promise.all(
     found.map((binary) => cachedVersion(binary, id)),
   );
-  // The newest wins; among equal or unreadable versions, the one found first, as PATH orders them.
+  // 最新得分者获胜；在平等或不可读版本中，按照 PATH 命令，先找到的版本。
   let best = 0;
   for (let index = 1; index < found.length; index++) {
     const version = versions[index];
@@ -235,9 +230,7 @@ function windowsNpmCodexCandidates(
   const target = `${arch === "arm64" ? "aarch64" : "x86_64"}-pc-windows-msvc`;
   const root = path.join(directory, "node_modules", "@openai", "codex");
   const platformPackage = `codex-win32-${arch}`;
-  // compat: the vendor/ and codex/ paths go when the oldest supported Codex CLI ships bin/ in its platform package.
-  // npm may nest or hoist the optional platform package. Older releases kept
-  // vendor/ in the main package and used codex/ instead of bin/.
+  // compat：当最老支持的 Codex CLI 船在平台包中时，供应商/ 和代码x/ 路径会走。 npm 可能会巢或挂起可选平台包。旧版本将供应商/ 保存在主包中，并且使用代码x/ 而不是 bin/.。
   return [
     path.join(root, "node_modules", "@openai", platformPackage),
     path.join(directory, "node_modules", "@openai", platformPackage),
@@ -256,7 +249,7 @@ const versionCache = new Map<
 >();
 const VERSION_TTL_MS = 5 * 60_000;
 
-/** Coalesces concurrent probes; failures are retried on the next check. */
+/** 并联探测器；在下一次检查时重复测试故障。 */
 function cachedVersion(
   binary: ResolvedBinary,
   id: AgentRuntimeId,
@@ -294,9 +287,7 @@ async function searchCandidates(
   ] as const)
     for (const folder of folders)
       if (folder && !directories.has(folder)) directories.set(folder, source);
-  // Node cannot start a .cmd or .bat script, such as an npm shim, without a
-  // shell, and the CLIs' long JSON arguments are not safe to pass through one.
-  // For supported npm installs, find the shim and read its launch target.
+  // 节点无法启动一个 .cmd 或.bat 脚本，如 npm shim，没有壳， CLIs ' 长的 JSON 参数不能安全通过一个。对于支持的 npm 安装，请找到 shim 并读取其发射目标。
   const extensions = process.platform === "win32" ? (npmShims ? [".exe", ".cmd"] : [".exe"]) : [""];
   return [...directories].flatMap(([directory, source]) =>
     names.flatMap((name) =>
@@ -360,7 +351,7 @@ export interface AuthProbe {
   billing: AgentRuntimeBilling;
 }
 
-/** Asks the CLI who it is signed in as. OhMyGame never reads a CLI's credential files. */
+/** 询问 CLI 签名为。 OhMyGame 从未读取 CLI 的证书文件。 */
 export async function probeAuth(
   binaryPath: string,
   id: AgentRuntimeId,
@@ -408,14 +399,14 @@ export async function probeAuth(
       return { status: "signed-in", billing: "api-key" };
     return { status: "unknown", billing: "unknown" };
   }
-  // A plugin agent says it needs signing in only when a session starts.
+  // 插件智能体表示，它需要只在会话开始时签名。
   if (agentRuntimeDefinition(id).acp)
     return { status: "unknown", billing: "unknown" };
-  // OpenCode signs in per model provider; the model a conversation picks says who bills it.
+  // OpenCode 在每一个模型提供者中标注；一个对话选择的模型说是谁开的帐。
   return { status: "unknown", billing: "provider" };
 }
 
-/** The models a CLI offers, as OhMyGame's model picker lists them. */
+/** CLI 的模型提供了这些模型，因为 OhMyGame 的模型采摘者列出了这些模型。 */
 export async function probeModels(
   binaryPath: string,
   id: AgentRuntimeId,
@@ -425,7 +416,7 @@ export async function probeModels(
   models: AgentModel[];
   account?: string;
   limits?: AgentUsageLimit[];
-  /** The agent refused to start a session until it is signed in. */
+  /** 智能体拒绝启动一个会话，直到它被签名。 */
   signedOut?: true;
 }> {
   const definition = agentRuntimeDefinition(id);
@@ -508,7 +499,7 @@ export async function probeModels(
                   ),
                 )
               : [],
-            // Codex offers fast mode as the "priority" service tier.
+            // Codex 作为"优先级"服务等级提供快速模式。
             Array.isArray(entry.serviceTiers) &&
               entry.serviceTiers.some(
                 (tier) => (tier as { id?: unknown } | null)?.id === CODEX_FAST_TIER,
@@ -580,7 +571,7 @@ interface ClaudeModel {
   supportsFastMode?: boolean;
 }
 
-/** Claude Code lists its models over its control protocol, without a model request. */
+/** Claude 代码列出其模型，凌驾于其控制协议之上，没有模型请求。 */
 async function claudeModels(
   binaryPath: string,
   env: Record<string, string>,
@@ -599,10 +590,7 @@ async function claudeModels(
         "--output-format",
         "stream-json",
         "--verbose",
-        // A conversation reads the person's settings, and so must the list
-        // of its models: an API key or gateway set in the env of
-        // ~/.claude/settings.json is the only sign-in some people have.
-        // Project settings don't apply; the probe runs in a private folder.
+        // 对话读取人物的设置，其模型列表也必须： API 键或网关设置在 ~/。 claude/settings.json 的内嵌中是某些人唯一的签名。项目设置不适用；探测器运行在一个私人目录中。
         "--setting-sources",
         "user",
         "--strict-mcp-config",
@@ -639,8 +627,7 @@ async function claudeModels(
                 typeof model.value === "string" &&
                 typeof model.displayName === "string",
             );
-            // Older CLIs return the catalog during initialize; newer CLIs
-            // expose list_models. Neither operation sends a model request.
+            // 旧的 CLIs 在初始化时返回目录；更新的 CLIs 曝光 list_models。操作都未发送模型请求。
             if (models.length || !isInitialize) resolve(models);
             else
               cli.write({
@@ -650,7 +637,7 @@ async function claudeModels(
               });
           }
         } catch {
-          /* Not a message. */
+          /* 没有任何信息。 */
         }
       },
       onExit: (_code, _signal, stderr) =>
@@ -679,14 +666,14 @@ async function claudeModels(
   });
   return catalog.finally(() => {
     clearTimeout(timer);
-    // Windows can hold the probe directory open while the CLI is shutting down.
+    // Windows 可以在 CLI 关闭时保持探测器目录的开放。
     return child?.stop().catch((cause: unknown) => {
       console.warn("Could not stop the Claude Code model probe", cause);
     });
   });
 }
 
-/** OpenCode v2's structured /api/model catalog. */
+/** OpenCode v2的结构 / api/model 目录。 */
 export function parseOpenCodeModels(output: unknown): Array<{
   id: string;
   name: string;
@@ -727,7 +714,7 @@ export function parseOpenCodeModels(output: unknown): Array<{
   });
 }
 
-/** A private folder for one probe or session, removed with it. */
+/** 一个探测器或会话的私人目录，随它一起删除。 */
 export async function privateFolder(
   root: string,
   name: string,

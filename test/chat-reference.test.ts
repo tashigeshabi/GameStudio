@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatChatPrompt } from "../src/renderer/chat-reference.js";
+import { formatChatPrompt } from "../src/renderer/features/chat/chat-reference.js";
 
 describe("chat reference", () => {
   it("adds selected text before the user's prompt", () => {

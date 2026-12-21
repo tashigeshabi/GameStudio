@@ -6,11 +6,11 @@ import {
   NetworkSettingsService,
   NetworkSettingsStore,
   normalizeNetworkSettings,
-} from "../src/daemon/network-settings.js";
+} from "../src/daemon/services/network-settings.js";
 import {
   DEFAULT_NETWORK_SETTINGS,
   NETWORK_TEST_URL,
-} from "../src/shared/network-settings.js";
+} from "../src/shared/types/network-settings.js";
 import { getGlobalDispatcher } from "undici/index.js";
 
 const directories: string[] = [];
@@ -208,7 +208,7 @@ describe("network settings", () => {
     await store.load();
     expect(store.get().mode).toBe("auto");
 
-    // The choice is saved, so data created later does not change it.
+    // 选择被保存，所以后期创建的数据不会改变它。
     const freshDirectory = path.dirname(fresh.filePath);
     await mkdir(path.join(freshDirectory, "projects"));
     const reloaded = new NetworkSettingsStore(freshDirectory);

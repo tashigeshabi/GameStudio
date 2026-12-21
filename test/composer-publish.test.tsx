@@ -2,8 +2,8 @@
 import { act, type ComponentProps } from "react";
 import { createRoot } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { Composer } from "../src/renderer/composer.js";
-import { composerDrafts } from "../src/renderer/composer-drafts.js";
+import { Composer } from "../src/renderer/features/chat/composer.js";
+import { composerDrafts } from "../src/renderer/features/chat/composer-drafts.js";
 import { pressKey, promptChips, promptText } from "./prompt-field.js";
 
 let root: ReturnType<typeof createRoot>;

@@ -3,8 +3,8 @@ import { act, useState } from "react";
 import { UNDO_COMMAND, type LexicalEditor } from "lexical";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { PromptBox } from "../src/renderer/prompt-box.js";
-import type { PluginMention } from "../src/shared/contracts.js";
+import { PromptBox } from "../src/renderer/features/chat/prompt-box.js";
+import type { PluginMention } from "../src/shared/contracts/contracts.js";
 import { placeCaret, pressKey, promptChips, promptField, promptText, typePrompt } from "./prompt-field.js";
 
 const blender: PluginMention = { name: "blender", displayName: "Blender", marketplaceId: "bundled" };
@@ -42,7 +42,7 @@ describe("PromptBox", () => {
     await act(async () => root.render(<Box initial="$review now" onValue={onValue} />));
     await placeCaret("$review".length, host);
     await pressKey("Backspace", {}, host);
-    // happy-dom has no beforeinput, so Lexical deletes on the key itself.
+    // 幸福的境界没有前置输入，所以Lexical在键本身上删除。
     expect(promptChips(host)).toEqual([]);
     expect(onValue).toHaveBeenLastCalledWith(" now");
   });
@@ -53,12 +53,12 @@ describe("PromptBox", () => {
     await act(async () => root.render(<Box onSubmit={onSubmit} onValue={onValue} />));
     await typePrompt("Use $review", host);
     expect(onValue).toHaveBeenLastCalledWith("Use $review");
-    // A name being typed stays text, so it never turns into a chip under the caret.
+    // 被打的名字会保留文字，所以它永远不会变成护身符下的芯片。
     expect(promptChips(host)).toEqual([]);
     const enter = await pressKey("Enter", {}, host);
     expect(enter.defaultPrevented).toBe(true);
     expect(onSubmit).toHaveBeenCalledTimes(1);
-    // Composition keys are the input method's own.
+    // 组成键是输入方法的自有键。
     await pressKey("Enter", { isComposing: true }, host);
     expect(onSubmit).toHaveBeenCalledTimes(1);
   });

@@ -1,12 +1,12 @@
-import { notifyToolResult, toolHookResult, type HostedToolHooks } from "../tool-hooks.js";
+import { notifyToolResult, toolHookResult, type HostedToolHooks } from "../modules/agent/tool-hooks.js";
 import type { ToolDefinition } from "@earendil-works/pi-coding-agent";
 import { Check, Errors } from "typebox/value";
 import type { NativeToolResult } from "./native-session.js";
 
-/** The MCP server name the agents know OhMyGame's tools under. */
+/** MCP 服务器将智能体称为知道 OhMyGame 下方的工具。 */
 export const BRIDGE_SERVER_NAME = "ohmygame";
 
-/** Pi's own file and shell tools: every coding agent brings its own, so these are never offered. */
+/** Pi 自己的文件和 shell 工具：每个编码智能体都带自己的，所以这些都从未提供。 */
 const AGENT_OWN_TOOLS = new Set([
   "read",
   "write",
@@ -22,7 +22,7 @@ export interface BridgeTool {
   name: string;
   description: string;
   inputSchema: Record<string, unknown>;
-  /** For tools whose results carry `structuredContent`, such as plugin tools. */
+  /** 对于结果带有 `structuredContent` 的工具，如插件工具。 */
   outputSchema?: Record<string, unknown>;
   _meta?: Record<string, unknown>;
 }
@@ -30,10 +30,7 @@ export interface BridgeTool {
 const MCP_PROTOCOL_VERSION = "2025-06-18";
 
 /**
- * OhMyGame's tools for a coding agent: canvas, media generation, game
- * checks, playtesting, questions and the plugin MCP servers (through the
- * same `mcp` tool Pi uses, so plugin credentials stay in the daemon). The
- * handlers are the ones Pi runs; this only answers MCP and runs them.
+ * OhMyGame 的编码智能体工具：画布，媒体生成，游戏检查，播放测试，提问和插件 MCP 服务器（通过相同的 `mcp` 工具 Pi 使用，所以插件证书留在守护进程）。处理者是 Pi 运行的操作者；这只回答 MCP 并运行它们。
  */
 export class ToolBridge {
   #tools: Map<string, ToolDefinition>;
@@ -42,8 +39,7 @@ export class ToolBridge {
   readonly #onCall?: (name: string) => void;
 
   /**
-   * `sealed`: the tools are all a sealed turn has, its caller's own, so none
-   * is left out for its name; `onCall` hears each call, refused ones too.
+   * `sealed`：工具都是密封的轮次，它的呼叫者自己，所以没有留下任何一个用于它的名字； `onCall` 听到每个呼叫，拒绝的呼声也一样。
    */
   constructor(tools: readonly ToolDefinition[], private readonly hooks?: HostedToolHooks, private readonly source: "agent" | "external" = "agent", sealed?: { onCall?: (name: string) => void }) {
     this.#tools = new Map(
@@ -58,15 +54,13 @@ export class ToolBridge {
     return [...this.#tools.keys()];
   }
 
-  /** Limits the tools to those OhMyGame's mode allows, such as planning's read-only set. */
+  /** 将工具限制在这些 OhMyGame 模式允许的情况下，例如规划的只读集。 */
   setActive(names: readonly string[]): void {
     this.#active = new Set(names);
   }
 
   /**
-   * The tools the current mode allows. `all` lists every tool for agents that
-   * register their tools once per native session; `call` still refuses the
-   * ones the current mode does not allow.
+   * 当前模式允许的工具。 `all` 列出每个本地会话注册一次的智能体工具； `call` 仍然拒绝当前模式不允许的工具。
    */
   list(scope: "active" | "all" = "active"): BridgeTool[] {
     return [...this.#tools.values()]
@@ -81,8 +75,7 @@ export class ToolBridge {
         ...(tool.outputSchema
           ? { outputSchema: jsonSchema(tool.outputSchema) }
           : {}),
-        // Claude Code otherwise defers MCP tools behind its tool search, where
-        // the model may never find update_plan or the media tools.
+        // Claude 代码否则会推迟 MCP 工具在工具搜索后，其中模型可能永远找不到 update_plan 或媒体工具。
         _meta: { "anthropic/alwaysLoad": true },
       }));
   }
@@ -108,7 +101,7 @@ export class ToolBridge {
       return failure(`Invalid arguments for ${name}: ${problems}`);
     }
     const call = { callId, tool: name, args: structuredClone(input) as Record<string, unknown>, source: this.source };
-    // MCP's own boundary gates each actual call, including calls inside scripts.
+    // MCP 的自有边界门每个实际的呼叫，包括脚本内部的呼叫。
     const hooks = name === "mcp" ? undefined : this.hooks;
     let started = false;
     try {
@@ -141,10 +134,7 @@ export class ToolBridge {
   }
 
   /**
-   * Answers one MCP JSON-RPC message. A notification gets no answer. Each
-   * tool call reports through `observe`, which records it in the conversation
-   * with the result the tool returned rather than the text MCP carries back;
-   * `onStart` hears of it as it begins.
+   * 回答一个 MCP JSON - RPC 消息。一个通知没有得到答案。每个工具调用报告通过 `observe`，它记录在对话中，其结果是返回的工具，而不是文本 MCP 带回； `onStart` 听到它开始的时候。
    */
   async handle(
     message: unknown,
@@ -232,7 +222,7 @@ function failure(text: string): { result: NativeToolResult; isError: boolean } {
   return { result: { content: [{ type: "text", text }] }, isError: true };
 }
 
-/** TypeBox schemas are JSON Schema already; this drops the symbols TypeBox keeps on them. */
+/** TypeBox 计划已经是 JSON Schema；这可以让 TypeBox 保持符号。 */
 function jsonSchema(schema: unknown): Record<string, unknown> {
   const value = JSON.parse(JSON.stringify(schema ?? {})) as Record<
     string,

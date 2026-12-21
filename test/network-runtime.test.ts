@@ -13,7 +13,7 @@ describe("Node proxy transport", () => {
     const directory = await mkdtemp(
       path.join(tmpdir(), "ohmygame-proxy-runtime-"),
     );
-    // Both ends use real Node: Bun's HTTP compatibility layer does not implement CONNECT.
+    // 两端都使用真节点： Bun 的 HTTP 兼容层不执行 CONNECT。
     const proxy = spawn("node", ["test/fixtures/network/proxy.mjs"], {
       cwd: process.cwd(),
       stdio: ["ignore", "ignore", "pipe", "ipc"],
@@ -31,13 +31,13 @@ describe("Node proxy transport", () => {
         import OpenAI from 'openai';
         import Anthropic from '@anthropic-ai/sdk';
         import { GoogleGenAI } from '@google/genai';
-        import { loadEnvironmentFiles } from './src/daemon/environment.ts';
-        import { activateNetworkProxy, resolveNetworkProxy } from './src/daemon/proxy.ts';
-        import { NetworkSettingsService } from './src/daemon/network-settings.ts';
+        import { loadEnvironmentFiles } from './src/daemon/config/environment.ts';
+        import { activateNetworkProxy, resolveNetworkProxy } from './src/daemon/services/proxy.ts';
+        import { NetworkSettingsService } from './src/daemon/services/network-settings.ts';
         import { SessionManager } from '@earendil-works/pi-coding-agent';
-        import { SessionImages } from './src/daemon/session-images.ts';
-        import { OpenAISessionFiles } from './src/daemon/openai-session-files.ts';
-        import { OpenAISessionTransport } from './src/daemon/openai-session-transport.ts';
+        import { SessionImages } from './src/daemon/modules/agent/session-images.ts';
+        import { OpenAISessionFiles } from './src/daemon/providers/openai/openai-session-files.ts';
+        import { OpenAISessionTransport } from './src/daemon/providers/openai/openai-session-transport.ts';
         loadEnvironmentFiles(${JSON.stringify(directory)}, 'development');
         const service = new NetworkSettingsService(${JSON.stringify(directory)}, { environment: process.env });
         await service.store.update({ mode: 'auto', proxyUrl: '', noProxy: '' });

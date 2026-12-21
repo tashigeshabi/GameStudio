@@ -5,11 +5,11 @@ import path from "node:path";
 import { ModelRuntime } from "@earendil-works/pi-coding-agent";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createApp, type AppOptions } from "../src/daemon/app.js";
-import type { Model3DDefinition, Model3DModel } from "../src/shared/contracts.js";
-import { MODEL_3D_PRESETS } from "../src/shared/model3d-presets.js";
-import { normalizeModel3DConfig, resolveModel3D } from "../src/shared/generation-config.js";
-import { defaultModel3DSettings } from "../src/shared/custom-models.js";
-import { normalizeCustomProviderModel } from "../src/daemon/provider-model-settings.js";
+import type { Model3DDefinition, Model3DModel } from "../src/shared/contracts/contracts.js";
+import { MODEL_3D_PRESETS } from "../src/shared/media/model3d-presets.js";
+import { normalizeModel3DConfig, resolveModel3D } from "../src/shared/media/generation-config.js";
+import { defaultModel3DSettings } from "../src/shared/media/custom-models.js";
+import { normalizeCustomProviderModel } from "../src/daemon/modules/model/provider-model-settings.js";
 import { canvasReference, generateOnCanvas } from "./canvas-generation.js";
 
 const directories: string[] = [], apps: ReturnType<typeof createApp>[] = [];
@@ -77,7 +77,7 @@ describe("native 3D model management", () => {
       settings: { operation: "multi-image-to-3d", maxReferenceImages: 4, polycount: { default: 1_200 }, defaults: { texture: false, pbr: false } },
     } });
     expect((await app.inject("/model3d-models/catalog")).json().defaultModel).toEqual({ provider: "meshy", id: previous.id });
-    // The rebased definition is editable and can be saved again under official validation.
+    // 重定定义可以编辑，在官方验证下可以再次保存。
     expect((await app.inject({ method: "PUT", url: `${root}/${previous.id}`, payload: model.model3d })).statusCode).toBe(200);
   });
   it("accepts media model definitions without language-only token and reasoning fields", () => {
@@ -96,7 +96,7 @@ describe("native 3D model management", () => {
     expect(added.json().models).toContainEqual(expect.objectContaining({ id: definition.id, visible: true, custom: true, source: "custom" }));
     expect((await app.inject({ method: "POST", url: `${root}/custom`, payload: definition })).statusCode).toBe(409);
     await app.inject({ method: "PUT", url: "/model3d-models/default", payload: { provider, id: definition.id } });
-    // The canvas fills a new node from the selected model's defaults.
+    // 画布填补了选定模型默认值中的新节点。
     expect(await generate(app, provider, definition.id, { targetPolycount: 1_200, texture: false, pbr: false })).toMatchObject({ status: "succeeded" });
     const submitted = request.mock.calls.find(([url, init]) => init?.method === "POST" && !String(url).endsWith("/files"));
     if (provider === "hyper3d") {

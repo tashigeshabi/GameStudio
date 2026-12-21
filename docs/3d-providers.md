@@ -27,11 +27,11 @@ outside the viewport or while the page is hidden, and resumes when visible again
 Asset-browser thumbnails stay still; open the asset to play it.
 Models load when they enter the viewport, two at a time, because parsing one and
 moving it to the GPU runs on the window's main thread
-(`src/renderer/model-preview.tsx`). Asset Canvas nodes also download their file
+(`src/renderer/features/model/model-preview.tsx`). Asset Canvas nodes also download their file
 only once the node comes near the screen. A 3D file over 32 MB on the canvas
 waits for **Load 3D preview**, since its textures alone can fill gigabytes of
 GPU memory; so does one whose size isn't known yet, such as a model
-just added (`src/renderer/asset-canvas-nodes.tsx`).
+just added (`src/renderer/features/canvas/asset-canvas-nodes.tsx`).
 
 The canvas add-node menu groups both 3D nodes under **3D**. The **Model 3D** node has Image to 3D, Text to 3D, Retexture, and Remesh modes. Text
 and retexture prompts can connect to Text or Document nodes. Processing modes take

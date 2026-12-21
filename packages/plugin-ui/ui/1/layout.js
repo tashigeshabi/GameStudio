@@ -1,4 +1,4 @@
-// Layout: a page, its sections, and how their contents are arranged.
+// 布局：一个页面、其部分及其内容的安排。
 import { OmgElement, css, define, filled, text } from "./base.js";
 
 const HEADING = css(`
@@ -9,7 +9,7 @@ const HEADING = css(`
   .actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
 `);
 
-/** Hides a header that has no titles and nothing in its slots. */
+/** 隐藏一个标题，并且没有标题和空档。 */
 function updateHeader(element) {
   const heading = element.getAttribute("heading");
   const description = element.getAttribute("description");
@@ -20,20 +20,17 @@ function updateHeader(element) {
 }
 
 /**
- * `<omg-page heading description wide>`: the page's column, centred and at
- * most 720px wide, or the panel's whole width when `wide`. Slots: `brand` (a
- * logo before the heading), `actions`, and the page's sections.
- *
- * @attr {string} heading - The page's title.
- * @attr {string} description - A line under the title.
- * @attr {boolean} wide - Fills the panel's width, for a page with a sidebar or a grid.
- * @slot brand - A logo before the heading.
- * @slot actions - Buttons beside the heading.
- * @slot - The page's sections.
- * @part header - The row of the brand, titles and actions; hidden when empty.
- * @part heading - The title.
- * @part description - The line under the title.
- * @part body - The column of sections.
+ * `<omg-page heading description wide>`：页面的栏，以圆形和最多720px宽，或面板在 `wide` 时的全宽。槽： `brand` (标题前的标志)， `actions`，以及页面的章节。
+ * @attr {string} heading - 页面标题。
+ * @attr {string} description - 标题下的一行。
+ * @attr {boolean} wide - 填充面板的宽度，用于页的边栏或网格。
+ * @slot brand - 标题前的标志。
+ * @slot actions - 头边的按钮。
+ * @slot - 页面的章节。
+ * @part header - 品牌的行，标题和动作；空时隐藏。
+ * @part heading - 题曰。
+ * @part description - 标题下的线条。
+ * @part body - 各节之列。
  */
 class OmgPage extends OmgElement {
   static observedAttributes = ["heading", "description"];
@@ -66,18 +63,16 @@ class OmgPage extends OmgElement {
 }
 
 /**
- * `<omg-section heading description>`: a titled group of content. Slots:
- * `actions` beside the heading, and the section's content.
- *
- * @attr {string} heading - The section's title, which names it.
- * @attr {string} description - A line under the title.
- * @slot actions - Buttons beside the heading.
- * @slot - The section's content.
- * @part section - The section.
- * @part header - The titles and actions; hidden when empty.
- * @part heading - The title.
- * @part description - The line under the title.
- * @part body - The column of content.
+ * `<omg-section heading description>`：标题组内容。槽： `actions` 旁边的标题，以及该部分的内容。
+ * @attr {string} heading - 节之名，何以命名。
+ * @attr {string} description - 标题下的一行。
+ * @slot actions - 头边的按钮。
+ * @slot - 部分内容。
+ * @part section - 一节。
+ * @part header - 标题和动作；空时隐藏。
+ * @part heading - 题曰。
+ * @part description - 标题下的线条。
+ * @part body - 内容专栏。
  */
 class OmgSection extends OmgElement {
   static observedAttributes = ["heading", "description"];
@@ -119,15 +114,13 @@ class OmgSection extends OmgElement {
 const SPACES = ["1", "2", "3", "4", "6"];
 
 /**
- * `<omg-stack direction="row|column" gap="1|2|3|4|6" align justify wrap>`:
- * lays its children out in a row or a column, spaced by the app's steps.
- *
- * @attr {"column" | "row"} direction - Column by default.
- * @attr {"0" | "1" | "2" | "3" | "4" | "6"} gap - A space token; 4 for columns, 2 for rows by default.
- * @attr {"start" | "center" | "end" | "stretch" | "baseline"} align - How children line up across it.
- * @attr {"start" | "center" | "end" | "between"} justify - How children are spread along it.
- * @attr {boolean} wrap - Lets a row wrap.
- * @slot - The children.
+ * `<omg-stack direction="row|column" gap="1|2|3|4|6" align justify wrap>`：将其子孙排成一行或一列，按应用的步法进行间隔。
+ * @attr {"column" | "row"} direction - 默认列。
+ * @attr {"0" | "1" | "2" | "3" | "4" | "6"} gap - 空格符；4 列，2 行默认。
+ * @attr {"start" | "center" | "end" | "stretch" | "baseline"} align - 孩子们如何排队过它。
+ * @attr {"start" | "center" | "end" | "between"} justify - 孩子们是如何沿着它传播的。
+ * @attr {boolean} wrap - 让我们来一排包装。
+ * @slot - 孩子们。
  */
 class OmgStack extends OmgElement {
   static styles = [
@@ -146,17 +139,15 @@ class OmgStack extends OmgElement {
 }
 
 /**
- * `<omg-empty heading description>`: what a page shows when it has nothing
- * yet. Slots: `icon`, and actions as its content.
- *
- * @attr {string} heading - What is missing.
- * @attr {string} description - What to do about it.
- * @slot icon - An icon above the heading.
- * @slot - Actions.
- * @part icon - The icon's place; hidden when empty.
- * @part heading - The heading.
- * @part description - The description.
- * @part actions - The actions' row; hidden when empty.
+ * `<omg-empty heading description>`：一个页面在还没有信息时显示什么。槽： `icon`，动作作为内容。
+ * @attr {string} heading - 少了点什么。
+ * @attr {string} description - 如何是道。师曰。
+ * @slot icon - 标题上方的图标。
+ * @slot - 行动。
+ * @part icon - 图标位置；空时隐藏。
+ * @part heading - 标题。
+ * @part description - 说明。
+ * @part actions - 动作行；空时隐藏。
  */
 class OmgEmpty extends OmgElement {
   static observedAttributes = ["heading", "description"];
@@ -189,21 +180,19 @@ class OmgEmpty extends OmgElement {
   }
 }
 
-/** The number in an attribute, when it is a positive one. */
+/** 属性中的数，当它是正数时。 */
 function positive(element, name) {
   const value = Number(element.getAttribute(name));
   return Number.isFinite(value) && value > 0 ? value : undefined;
 }
 
 /**
- * `<omg-grid min columns gap>`: lays its children out in equal columns, as many
- * as fit at `min` pixels wide each, or exactly `columns`.
- *
- * @attr {number} min - The narrowest a column gets, in pixels; 240 by default.
- * @attr {number} columns - A fixed number of columns, in place of as many as fit.
- * @attr {"0" | "1" | "2" | "3" | "4" | "6"} gap - A space token; 3 by default.
- * @slot - The children.
- * @part grid - The grid.
+ * `<omg-grid min columns gap>`：将孩子放在相等的柱子上，每根宽 `min` 像素时，只要足够多，或者准确的 `columns`。
+ * @attr {number} min - 列最窄处，以像素计；默认为240。
+ * @attr {number} columns - 固定的栏数，以适当数目代替。
+ * @attr {"0" | "1" | "2" | "3" | "4" | "6"} gap - 空间符；默认3。
+ * @slot - 孩子们。
+ * @part grid - 电网。
  */
 class OmgGrid extends OmgElement {
   static observedAttributes = ["min", "columns"];
@@ -227,16 +216,14 @@ class OmgGrid extends OmgElement {
 }
 
 /**
- * `<omg-split side side-width>`: a sidebar beside the main content, which go
- * one above the other when there isn't room for both.
- *
- * @attr {"start" | "end"} side - Which side the sidebar is on; the start by default.
- * @attr {number} side-width - The sidebar's width in pixels; 240 by default.
- * @slot sidebar - The sidebar.
- * @slot - The main content.
- * @part split - The two places together.
- * @part sidebar - The sidebar's place.
- * @part main - The main content's place.
+ * `<omg-split side side-width>`：主内容旁的侧边栏，当两者没有空间时，则一个上方的栏。
+ * @attr {"start" | "end"} side - 边栏的哪一边；默认起始。
+ * @attr {number} side-width - 侧边栏的宽度以像素表示；默认为240。
+ * @slot sidebar - 侧栏。
+ * @slot - 主要内容。
+ * @part split - 两地合一。
+ * @part sidebar - 侧栏之所。
+ * @part main - 主要内容位置。
  */
 class OmgSplit extends OmgElement {
   static observedAttributes = ["side-width"];
@@ -261,7 +248,7 @@ class OmgSplit extends OmgElement {
   }
 }
 
-// A slot hears when nodes come and go, but not when a text node's words change.
+// 一个插槽在节点来去时会听到，但当一个文本节点的词变时则不会听到。
 class OmgTextWatcher extends OmgElement {
   #observer = new MutationObserver(() => this.update());
 
@@ -276,16 +263,15 @@ class OmgTextWatcher extends OmgElement {
 }
 
 /**
- * `<omg-card heading description>`: a raised surface that groups its content.
- *
- * @attr {string} heading - The card's title.
- * @attr {string} description - A line under the title.
- * @slot actions - Buttons beside the heading.
- * @slot - The content.
- * @part header - The row of the titles and actions; hidden when empty.
- * @part heading - The title.
- * @part description - The line under the title.
- * @part body - The content.
+ * `<omg-card heading description>`：一个高架表面，将它的内容组合在一起。
+ * @attr {string} heading - 牌头题。
+ * @attr {string} description - 标题下的一行。
+ * @slot actions - 头边的按钮。
+ * @slot - 内容。
+ * @part header - 标题和动作的行；空时隐藏。
+ * @part heading - 题曰。
+ * @part description - 标题下的线条。
+ * @part body - 内容。
  */
 class OmgCard extends OmgTextWatcher {
   static observedAttributes = ["heading", "description"];
@@ -316,9 +302,8 @@ class OmgCard extends OmgTextWatcher {
 }
 
 /**
- * `<omg-list>`: rows of `omg-list-item`, with a hairline between them.
- *
- * @slot - The `omg-list-item` children.
+ * `<omg-list>`：排 `omg-list-item`，两侧之间设有发线。
+ * @slot - `omg-list-item` 儿童。
  */
 class OmgList extends OmgElement {
   static styles = [css(`:host { display: flex; flex-direction: column; min-width: 0; }`)];
@@ -330,19 +315,17 @@ class OmgList extends OmgElement {
 }
 
 /**
- * `<omg-list-item heading description>`: a row: an icon, a title and a line
- * under it, then a value and buttons at its end.
- *
- * @attr {string} heading - The row's title.
- * @attr {string} description - A line under the title.
- * @slot leading - An icon or picture before the title; an `omg-image` is drawn as a 40px thumbnail.
- * @slot - The row's value, at its end.
- * @slot actions - Buttons at its end, after the value.
- * @part leading - The leading place; hidden when empty.
- * @part heading - The title.
- * @part description - The line under the title.
- * @part value - The value's place; hidden when empty.
- * @part actions - The buttons' place; hidden when empty.
+ * `<omg-list-item heading description>`：一行：图标，标题和下面的行，然后在它的结尾处显示值和按钮。
+ * @attr {string} heading - 列冠名号。
+ * @attr {string} description - 标题下的一行。
+ * @slot leading - 标题前的图标或图片； `omg-image` 绘制为 40px 缩略图。
+ * @slot - 行之值，在其终。
+ * @slot actions - 扣子在它的末尾，在数值之后。
+ * @part leading - 领先位置；空时隐藏。
+ * @part heading - 题曰。
+ * @part description - 标题下的线条。
+ * @part value - 值所在；空时隐藏。
+ * @part actions - 按钮的位置；空时隐藏。
  */
 class OmgListItem extends OmgTextWatcher {
   static observedAttributes = ["heading", "description"];
@@ -384,10 +367,9 @@ class OmgListItem extends OmgTextWatcher {
 }
 
 /**
- * `<omg-divider label>`: a hairline between groups, with an optional label on it.
- *
- * @attr {string} label - Text on the line.
- * @part label - The label; hidden when empty.
+ * `<omg-divider label>`：各组间一条发线，上面有可选的标签。
+ * @attr {string} label - 文字上线。
+ * @part label - 标签；空时隐藏。
  */
 class OmgDivider extends OmgElement {
   static observedAttributes = ["label"];
@@ -408,14 +390,11 @@ class OmgDivider extends OmgElement {
 }
 
 /**
- * `<omg-path path>`: a read-only path with a subdued directory and a prominent
- * filename. Narrow rows truncate the start, keeping the filename in view.
- * The full path remains selectable and available through the native title.
- *
- * @attr {string} path - File or directory path, displayed as text; never opened or resolved.
- * @part path - The full path, clipped at the start when needed.
- * @part directory - The directory prefix.
- * @part name - The filename or last directory name.
+ * `<omg-path path>`：仅读路径，带有一个已下划线目录和显著文件名。缩略线将起始点切换，使文件名保持可见。完整路径仍然可以选择，并且可以通过本地标题可用。
+ * @attr {string} path - 文件或目录路径，显示为文本；从未打开或解析。
+ * @part path - 整个路径，在需要的时候在开始时被剪辑。
+ * @part directory - 目录前缀。
+ * @part name - 文件名或最后目录名称。
  */
 class OmgPath extends OmgElement {
   static observedAttributes = ["path"];

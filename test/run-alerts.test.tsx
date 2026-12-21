@@ -3,14 +3,14 @@ import path from "node:path";
 import { act } from "react";
 import { createRoot } from "react-dom/client";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import type { ProjectActivitySnapshot } from "../src/shared/contracts.js";
+import type { ProjectActivitySnapshot } from "../src/shared/contracts/contracts.js";
 
 let emit: (snapshot: ProjectActivitySnapshot) => void = () => {};
-vi.doMock(path.resolve("src/renderer/api.ts"), async (original) => ({
-  ...(await original<typeof import("../src/renderer/api.js")>()),
+vi.doMock(path.resolve("src/renderer/api/api.ts"), async (original) => ({
+  ...(await original<typeof import("../src/renderer/api/api.js")>()),
   streamProjectActivity: async (_signal: AbortSignal, onSnapshot: typeof emit) => { emit = onSnapshot; },
 }));
-const { useRunAlerts } = await import("../src/renderer/run-alerts.js");
+const { useRunAlerts } = await import("../src/renderer/features/agent/run-alerts.js");
 
 const shown: string[] = [];
 let root: ReturnType<typeof createRoot>;
@@ -41,7 +41,7 @@ it("notifies when the project that finished is not on screen, even with the wind
   await finish();
   expect(shown).toEqual(["Rocket"]);
 
-  // Its chat already shows that it finished.
+  // 聊天已经显示它已经完成了。
   window.location.hash = "#/projects/rocket";
   await finish();
   expect(shown).toEqual(["Rocket"]);

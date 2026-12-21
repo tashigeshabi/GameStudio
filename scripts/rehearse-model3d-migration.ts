@@ -1,15 +1,15 @@
-// Only a disposable settings copy is changed; there is intentionally no apply flag.
+// 只更改一次性设置副本；有意没有应用的旗帜。
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
-import { MODEL3D_MIGRATION_PACKAGES } from "../src/daemon/model3d-migration-package.js";
+import { MODEL3D_MIGRATION_PACKAGES } from "../src/daemon/modules/model3d/model3d-migration-package.js";
 import {
   model3DTransactionFiles,
   model3DSettingsTransaction,
   proposeModel3DTransaction,
-} from "../src/daemon/model3d-settings-transaction.js";
-import { snapshot, same } from "../src/daemon/media-settings-snapshot.js";
-import { indexPluginPackage } from "../src/daemon/plugin-index.js";
+} from "../src/daemon/modules/model3d/model3d-settings-transaction.js";
+import { snapshot, same } from "../src/daemon/modules/media/media-settings-snapshot.js";
+import { indexPluginPackage } from "../src/daemon/modules/plugin/plugin-index.js";
 import { rehearseSettingsMigration } from "./rehearse-media-settings.js";
 
 type Provider = (typeof MODEL3D_MIGRATION_PACKAGES)[number]["provider"];

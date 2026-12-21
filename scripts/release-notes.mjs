@@ -3,7 +3,7 @@ import path from "node:path";
 import { parseArgs } from "node:util";
 import { isReleaseVersion, parseChangelog } from "../src/shared/changelog.ts";
 
-// Keep this script dependency-free so release validation can run before installation.
+// 保持此脚本不依赖，这样在安装前可以运行释放验证。
 try {
   const { values, positionals } = parseArgs({
     options: {
@@ -23,7 +23,7 @@ try {
   if (!isReleaseVersion(packageVersion)) {
     throw new Error("package.json must contain a valid SemVer version.");
   }
-  // A package released on its own is tagged with its name first, such as game-sdk-v0.0.1.
+  // 自行发布的软件包首先被标记为名称，例如：game-sdk-v0.0.1。
   const version = (positionals[0] ?? packageVersion).replace(/^(?:[a-z][a-z-]*-)?v/, "");
   if (version !== packageVersion) {
     throw new Error(

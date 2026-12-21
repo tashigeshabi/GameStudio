@@ -1,4 +1,4 @@
-import { pluginToolApprovalRequest, type HostedToolHooks } from "../src/daemon/tool-hooks.js";
+import { pluginToolApprovalRequest, type HostedToolHooks } from "../src/daemon/modules/agent/tool-hooks.js";
 import { mkdtemp, mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
@@ -19,16 +19,16 @@ import {
   AgentManager,
   conversationItems,
   createPiSession,
-} from "../src/daemon/agent.js";
-import { CheckpointStore } from "../src/daemon/checkpoints.js";
-import { CheckpointFileTooLargeError } from "../src/daemon/checkpoint-objects.js";
+} from "../src/daemon/modules/agent/agent.js";
+import { CheckpointStore } from "../src/daemon/modules/history/checkpoints.js";
+import { CheckpointFileTooLargeError } from "../src/daemon/modules/history/checkpoint-objects.js";
 import {
   turnRange,
   parseStoredCheckpoint,
-} from "../src/daemon/checkpoint-extension.js";
-import { ProjectWrites } from "../src/daemon/project-writes.js";
-import { RuntimeEventBus } from "../src/shared/events.js";
-import type { ProjectState } from "../src/shared/contracts.js";
+} from "../src/daemon/modules/history/checkpoint-extension.js";
+import { ProjectWrites } from "../src/daemon/modules/project/project-writes.js";
+import { RuntimeEventBus } from "../src/shared/contracts/events.js";
+import type { ProjectState } from "../src/shared/contracts/contracts.js";
 
 const cleanups: Array<() => unknown | Promise<unknown>> = [];
 afterEach(async () => {
@@ -276,7 +276,7 @@ it("projects real edit/write diffs before the turn ends and restores them from d
         : [],
     );
   expect(live).toHaveLength(2);
-  // File tools can complete in either order; each result belongs to its call.
+  // 文件工具可以按任一顺序完成；每个结果都属于它的调用。
   const edit = live.find((item) => item.toolCallId === "edit");
   const write = live.find((item) => item.toolCallId === "write");
   expect(edit).toMatchObject({
@@ -664,7 +664,7 @@ it("marks a missing after snapshot unavailable instead of presenting a complete 
 it("adds the durable workspace notice to later model requests", async () => {
   const { project, manager, conversation, runtime } = await fixture();
   const { writeWorkspaceNotice } =
-    await import("../src/daemon/workspace-notice.js");
+    await import("../src/daemon/modules/project/workspace-notice.js");
   await writeWorkspaceNotice(
     project,
     "User undid the title change. Inspect current files.",
@@ -709,7 +709,7 @@ it("lets reads through a snapshot and holds writes until it ends", async () => {
   const writes = new ProjectWrites(),
     reading = deferred();
   const snapshot = writes.snapshot("one", () => reading.promise);
-  // A snapshot only reads the workspace, so a read need not wait for it.
+  // shapt只读工作区，所以阅读不需要等待。
   const read = await writes.enter("one", true);
   read();
   let wrote = false;
@@ -969,7 +969,7 @@ it("gates real Pi writes through approval and recovers after cancellation", asyn
 
 it("sends plan mode's instructions beside the person's message, for their turn only, and shows only their words", async () => {
   const { project, manager, conversation, runtime, sessionManager } = await fixture();
-  // Every request's user-side text, in order: what the model reads, earlier turns included.
+  // 每个请求的用户端文本，顺序是：模型读的，包括早先的轮次。
   const requests: string[][] = [];
   runtime.streamSimple = (_model, context) => {
     requests.push(context.messages.filter((message) => message.role === "user").map((message) =>
@@ -983,14 +983,14 @@ it("sends plan mode's instructions beside the person's message, for their turn o
   await expect(manager.prompt(project, conversation, "Plan the ending", [], [], "planning").result).resolves.toBe("completed");
 
   const planning = expect.stringMatching(/^\[PLAN MODE\]\nExplore the project/);
-  // The context follows the message it came with, and the model doesn't reread an earlier turn's.
+  // 上下文沿用了它带来的信息，模型不会重读一个更早的转折。
   expect(requests).toEqual([
     ["Plan the boss fight", planning],
     ["Plan the boss fight", "Build it"],
     ["Plan the boss fight", "Build it", "Plan the ending", planning],
   ]);
   const branch = SessionManager.open(sessionManager.getSessionFile()!).getBranch();
-  // The session keeps each turn's context, which the conversation doesn't show.
+  // 会话保留每个轮次的背景，对话没有显示。
   expect(branch.filter((entry) => entry.type === "custom_message")).toHaveLength(2);
   expect(conversationItems(branch).flatMap((item) => item.type === "userMessage" ? [item.text] : []))
     .toEqual(["Plan the boss fight", "Build it", "Plan the ending"]);

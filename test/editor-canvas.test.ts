@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { pinchedViewport, undoShortcut } from "../src/renderer/editor-canvas.js";
+import { pinchedViewport, undoShortcut } from "../src/renderer/features/canvas/editor-canvas.js";
 
 const key = (value: string, modifiers: Partial<{ metaKey: boolean; ctrlKey: boolean; shiftKey: boolean; altKey: boolean }> = {}) => ({
   key: value,

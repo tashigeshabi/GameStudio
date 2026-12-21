@@ -1,7 +1,7 @@
 import { readFile } from "node:fs/promises";
 import { describe, expect, it } from "vitest";
 
-// The QQ group is a community entry for Chinese readers only.
+// QQ 组是仅供中国读者使用的社区条目。
 const QQ_GROUP = /<a href="https:\/\/qun\.qq\.com\/[^"]*">[\s\S]*?<\/a>/g;
 const LANGUAGE_LINKS = new Set([
   "README.md",
@@ -38,8 +38,7 @@ function links(markdown: string): string[] {
 }
 
 /**
- * The Chinese README links the website's Chinese pages and shows Chinese
- * screenshots (`-zh` before the extension); each stands for its English one.
+ * 中国 README 链接网站中文网页并显示中文截图（扩展前为 `-zh`）；每个截图代表其英文一。
  */
 function sameInEnglish(target: string): string {
   return target

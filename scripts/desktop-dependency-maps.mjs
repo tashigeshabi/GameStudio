@@ -1,6 +1,4 @@
-// The release package and a frozen install may hoist a dependency to different
-// directories. Only keep a map when its neighboring generated code matches the
-// bytes in the actual ASAR. Preserve the ASAR path for stack-frame lookup.
+// 释放软件包和被冻结的安装可能将依赖性提升到不同的目录。只有当邻里生成的代码匹配实际 ASAR 中的字节时，才会保存地图。保存用于堆栈帧搜索的 ASAR 路径。
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import {
@@ -50,11 +48,11 @@ export function inventory(archive) {
 }
 
 const hash = (data) => createHash("sha256").update(data).digest("hex");
-// The manifest uses portable keys. ASAR's reader splits directory names on the host separator.
+// 运单使用便携式键。 ASAR 的阅读器在主机分隔符上分割目录名称。
 const readEntry = (archive, name) => extractFile(archive, path.normalize(name));
 
 function saveMaps(archive, scripts, destination) {
-  // The directory must be new: a retry cannot retain stale symbols.
+  // 目录必须是新目录：重试不能保留陈旧的符号。
   mkdirSync(destination);
   const bySuffix = new Map();
   const modules = path.resolve("node_modules");
@@ -105,7 +103,7 @@ function saveMaps(archive, scripts, destination) {
       );
     });
     if (!matches.length) {
-      // The TypeBox beforePack hook replaces its upstream modules with new bundles.
+      // TypeBox beforePack 钩子用新的捆绑取代其上游模块。
       assert(
         !shipped
           .toString("utf8", Math.max(0, shipped.length - 512))

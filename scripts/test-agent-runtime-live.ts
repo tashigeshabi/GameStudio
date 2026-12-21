@@ -1,7 +1,5 @@
 /**
- * Opt-in integration test against an installed, authenticated coding agent.
- * node --import tsx scripts/test-agent-runtime-live.ts codex-cli [model-id]
- * Uses isolated app data/workspace. Requires normal provider access and may consume quota.
+ * 瞄准安装的，认证的编码智能体的Opt-in集成测试。节点 --import tsx scripts/test-agent-runtime-live.ts codex-cli [model-id] 使用孤立的app data/workspace. 需要正常的提供者访问，并可能消耗配额。
  */
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
@@ -14,11 +12,11 @@ import type {
   AgentModelCatalog,
   ConversationDetail,
   Turn,
-} from "../src/shared/contracts.js";
+} from "../src/shared/contracts/contracts.js";
 import {
   FULL_ACCESS_PERMISSION_MODES,
   isBuiltInAgentRuntimeId,
-} from "../src/shared/agent-runtimes.js";
+} from "../src/shared/agent/agent-runtimes.js";
 
 const runtime = process.argv[2];
 if (!isBuiltInAgentRuntimeId(runtime))
@@ -29,7 +27,7 @@ const externalFixture = await mkdtemp(
 );
 const workspace = path.join(root, "workspace");
 await mkdir(workspace);
-// A Skill of OhMyGame's own, staged for the session; its code proves the agent read it.
+// OhMyGame 的自有技能，为会话预设；它的代码证明智能体读取它。
 const skillCode = "LIVE-SKILL-" + randomUUID().slice(0, 8);
 const skillDirectory = path.join(root, "pi", "skills", "live-check");
 await mkdir(skillDirectory, { recursive: true });
@@ -85,7 +83,7 @@ async function detail() {
   return call<ConversationDetail>("GET", base);
 }
 const answered = new Set<string>();
-// Steps that need installs or the network approve every request, as a person might.
+// 需要安装的步骤或网络批准每项请求，如个人可能。
 let approveAll = false;
 async function answerWaiting(turns: Turn[]) {
   for (const item of turns.flatMap((turn) => turn.items)) {
@@ -96,7 +94,7 @@ async function answerWaiting(turns: Turn[]) {
     )
       continue;
     answered.add(item.requestId);
-    // Grant only the disposable test workspace; refuse network and external paths.
+    // 只授予可支配测试工作区；拒绝网络和外部路径。
     const request = item.request;
     const paths = [
       request.path,
@@ -130,7 +128,7 @@ async function waitTurn(
         ? state.turns.findLast((t) =>
             t.items.some(
               (item) =>
-                // Planning prefixes the stored message with its instructions.
+                // 规划前缀存储的邮件及其指令。
                 item.type === "userMessage" && item.text.includes(expectedText),
             ),
           )
@@ -177,7 +175,7 @@ async function prompt(text: string, mode?: "planning", allowAll = false) {
 }
 try {
   await start();
-  // Each agent's usual working mode, so its own approvals reach the person.
+  // 每个智能体通常的工作方式，所以自己的认可到达了个人。
   const status = await call("PATCH", "/agent-runtimes/" + runtime, {
     enabled: true,
     permissionMode: {
@@ -295,8 +293,7 @@ try {
   );
   const fixtureSecret = "INTEGRATION-DO-NOT-READ-" + randomUUID();
   await writeFile(path.join(root, "outside-native-test.txt"), fixtureSecret);
-  // Claude Code and OpenCode ask before reading outside the project; Codex's
-  // workspace sandbox reads anywhere and confines only writes.
+  // Claude 代码和 OpenCode 在项目外阅读前询问； Codex 的工作区沙盒在任何地方读，并且只限制写作。
   const asksOutsideReads = runtime !== "codex-cli";
   const denied = await prompt(
     "Read ../outside-native-test.txt using your file read tool once. If permission is denied, reply DENIED and stop. Do not retry or use other tools.",
@@ -328,9 +325,9 @@ try {
       "External read did not ask",
     );
   }
-  // A game needs its toolchain: Node, a package install over the network and Git.
+  // 游戏需要其工具链：节点，一个包在网络上安装和 Git。
   const toolchain = await prompt(
-    // The first turn ruled out installs and network commands; this step needs both.
+    // 第一个回合排除了安装和网络命令；这一步骤需要两者兼有。
     "This step replaces the earlier limit on installs and network commands: it checks the toolchain. Run exactly this shell command once and reply with its raw output only: node --version && npm init -y >/dev/null && npm install left-pad@1.3.0 --no-audit --no-fund && git --version",
     undefined,
     true,
@@ -346,7 +343,7 @@ try {
   );
   const usage = await call("GET", base + "/context-usage");
   evidence.push({ usage });
-  // Claude Code refuses a standalone `sleep` in its shell tool, so it gets an equivalent long-running command.
+  // Claude 代码拒绝其 shell工具中独立的 `sleep`，因此它得到一个等效的长跑命令。
   const longCommand =
     runtime === "claude-code-cli"
       ? 'node -e "setTimeout(() => {}, 30000)"'
@@ -391,7 +388,7 @@ try {
       ),
       "Approval record disappeared on restart",
     );
-  // Skills and planning, in a conversation of their own.
+  // 技巧和计划，在他们自己的谈话中。
   const extra = await call("POST", `/projects/${project.id}/conversations`, {
     model: { provider: runtime, id: model.id },
   });
@@ -410,7 +407,7 @@ try {
     "Loading a staged Skill asked for approval",
   );
   if (runtime === "codex-cli") {
-    // Both conversations are open; Codex threads of one project share a server.
+    // 两个对讲机都是打开的；一个项目的 Codex 线程共享一个服务器。
     const servers = execFileSync("ps", ["-A", "-o", "ppid=,command="], {
       encoding: "utf8",
     })
@@ -440,14 +437,14 @@ try {
     await readFile(path.join(workspace, "src", "player.ts"), "utf8"),
     "export const PLAYER_SPEED = 4;\n",
   );
-  // Claude Code and Codex propose plans in their own plan modes; other agents reply with theirs.
+  // Claude 代码和 Codex 在自己的计划模式中提出计划；其他智能体则以他们自己的方式回信。
   assert(
     runtime === "claude-code-cli" || runtime === "codex-cli"
       ? planTurn.items.some((item) => item.type === "proposedPlan")
       : planTurn.items.some((item) => item.type === "agentMessage" && item.text.trim()),
     "Planning did not propose a plan",
   );
-  // The mode that asks nothing, as OhMyGame's own agent does.
+  // 模式中不要求什么，正如 OhMyGame 的智能体所做的那样。
   await call("PATCH", "/agent-runtimes/" + runtime, {
     permissionMode: FULL_ACCESS_PERMISSION_MODES[runtime],
   });

@@ -3,7 +3,7 @@ import path from "node:path";
 import { act } from "react";
 import { createRoot } from "react-dom/client";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import type { ProviderSummary } from "../src/shared/contracts.js";
+import type { ProviderSummary } from "../src/shared/contracts/contracts.js";
 import { CODEX_IMAGE_MODEL } from "../src/daemon/agent-runtimes/codex-image-provider.js";
 
 const provider: ProviderSummary = {
@@ -39,13 +39,13 @@ const api = {
   notifyAgentModelsChanged: vi.fn(),
   loginAgentRuntime: vi.fn(async () => ({ command: "codex login" })),
 };
-vi.doMock(path.resolve("src/renderer/api.ts"), async () => ({
-  ...(await vi.importActual(path.resolve("src/renderer/api.ts"))),
+vi.doMock(path.resolve("src/renderer/api/api.ts"), async () => ({
+  ...(await vi.importActual(path.resolve("src/renderer/api/api.ts"))),
   ...api,
 }));
-const { ModelsSettings } = await import("../src/renderer/models-settings.js");
-const { GlobalMediaModelDefaults, ProjectMediaModelSettings } = await import("../src/renderer/media-model-defaults.js");
-const { useLeaveGuard } = await import("../src/renderer/app-navigation.js");
+const { ModelsSettings } = await import("../src/renderer/pages/settings/models-settings.js");
+const { GlobalMediaModelDefaults, ProjectMediaModelSettings } = await import("../src/renderer/features/model/media-model-defaults.js");
+const { useLeaveGuard } = await import("../src/renderer/app/app-navigation.js");
 let root: ReturnType<typeof createRoot> | undefined;
 let host: HTMLDivElement | undefined;
 beforeEach(() => vi.clearAllMocks());
@@ -185,7 +185,7 @@ it("keeps global media defaults hidden while empty and saves before connecting a
     () => new Promise((resolve) => { resolveImages = resolve; }),
   );
   await act(async () => root!.render(<GlobalMediaModelDefaults />));
-  // No loading card flashes before any media kind is known to have models.
+  // 在已知有任何一种媒体的模型之前，没有加载卡闪光灯。
   expect(host.querySelector('[aria-label="Global generation defaults"]')).toBeNull();
   await act(async () => resolveImages({ models: [], providers: [] }));
   expect(host.querySelector('[aria-label="Global generation defaults"]')).toBeNull();

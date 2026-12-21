@@ -1,21 +1,15 @@
 /*
- * Design tokens. Three tiers: primitives (grey ramp, category hues) →
- * semantic roles → component values; components read semantic roles only.
- * Dark is the default appearance; data-appearance="light" switches the
- * primitives and the roles that differ, and data-palette (neutral by default,
- * warm, contrast) swaps the grey ramp.
- *
- * Every element with data-appearance declares the roles again, so a theme
- * preview inside the app (a light card in a dark window) resolves them from
- * its own primitives instead of inheriting the window's. Such a preview sets
- * data-appearance as well as data-palette.
+ * 设计标志。
+ * 三层：原始（grey spor，category hues） → 语义角色 → 组件值；组件只读语义角色。
+ * 暗是默认的外观；数据-出现="光"交换原始人和不同角色，数据-palette(默认中性，温暖，对比)交换灰色斜坡。
+ * 每个带有数据存在的元素都会再次声明角色，所以应用内部的主题预览（暗窗中的轻卡）会从自己的原始人中解决它们，而不是继承窗口的原始人。这样的预览既会设置数据出现，也会设置数据盘。
  */
 
 :root,
 [data-appearance] {
-  /* primitives · dark, neutral: plain greys with no blue cast, as in the
-     current app and Codex. Steps are close together; surfaces are told apart
-     by fill, not by outlines. */
+  /*
+   * 原始 ^ 暗，中性：平面灰色没有蓝色的铸件，如当前应用和 Codex。步骤相近；表面通过填充而不是轮廓来分辨。
+   */
   --gray-0: #141414;
   --gray-1: #181818;
   --gray-2: #1c1c1c;
@@ -27,7 +21,7 @@
   --gray-9: #aeaeae;
   --gray-12: #ececec;
 
-  /* Category hues, desaturated so they mark a type without competing with the work. */
+  /* 类胡同，脱饱和，所以它们标记一种类型而不与作品竞争。 */
   --hue-doc: #8fa3d6;
   --hue-image: #d6a07a;
   --hue-video: #cf8aa5;
@@ -39,8 +33,8 @@
   --hue-danger: #e57b72;
   --hue-warning: #d6ad66;
 
-  /* semantic */
-  /* the window behind the project's cards, a step below the app */
+  /* 语义 */
+  /* 项目卡后面的窗口，低于应用的一步 */
   --color-canvas: color-mix(in srgb, var(--gray-0) 60%, black);
   --color-app: var(--gray-0);
   --color-stage: var(--gray-1);
@@ -52,7 +46,7 @@
   --color-border: var(--gray-5);
   --color-border-strong: var(--gray-6);
   --color-hairline: rgb(255 255 255 / 7%);
-  /* a chosen segment, lifted off its track */
+  /* 被选中的一段，从轨道上升起 */
   --color-segment: var(--gray-6);
   --shadow-segment: 0 1px 2px rgb(0 0 0 / 30%);
   --color-text: var(--gray-12);
@@ -60,13 +54,13 @@
   --color-text-tertiary: var(--gray-8);
   --color-ink: var(--gray-12);
   --color-on-ink: var(--gray-0);
-  /* ink under the pointer: the solid button's hover */
+  /* 指针下的墨水：坚固的按钮在徘徊 */
   --color-ink-hover: #ffffff;
   --color-grid-dot: #333333;
-  /* the keyboard focus ring: neutral, so it reads as "here", not as a state */
+  /* 键盘焦点环：中性，所以读作"这里"，而不是状态 */
   --color-focus: color-mix(in srgb, var(--gray-12) 70%, transparent);
   --color-control-thumb: var(--gray-12);
-  /* OhMyGame blue: controls that are on (switch, checkbox, radio, slider) and what is selected on the canvas */
+  /* OhMyGame 蓝色：显示在（切换、 复选框、 收音机、 滑动器） 和画布上选择的控件 */
   --color-accent: #2563eb;
   --color-accent-soft: color-mix(in srgb, var(--color-accent) 14%, transparent);
   --color-on-accent: #ffffff;
@@ -89,14 +83,15 @@
   --syntax-number: var(--hue-data);
   --syntax-keyword: var(--hue-model);
 
-  /* Outlines are for things you type into or press (inputs, search, secondary
-     buttons). Elevation, after opencode-rune: a 0.5px ring and two soft drops,
-     growing with height. Raised is what sits on the page (the project's cards,
-     the composer); float is a menu or popover; overlay is a dialog. Dark
-     adds a lit top edge. Plugin pages get --shadow-float as it is, so it
-     names its colours itself. */
+  /*
+   * 大纲是用于输入或按下的东西（输入，搜索，二级按钮）。
+   * 升降，在开码后-运行：一个0.5px环和两个软滴，随高度而增长。
+   * 升起是页面上所坐的（项目卡，作曲）；浮点是菜单或弹出；覆面是对话框。
+   * 暗色加点上缘。
+   * 插件页面获得 --shadow-float 的原样，因此它会命名其颜色本身。
+   */
   --shadow-hairline: 0 0 0 1px var(--color-border);
-  /* a card's own edge, inside it: settings' groups */
+  /* 一张牌的边缘，内在：设置组 */
   --shadow-edge: inset 0 0 0 0.5px var(--color-border);
   --shadow-card: none;
   --shadow-surface: 0 0 0 0.5px rgb(255 255 255 / 7%), 0 1px 2px rgb(0 0 0 / 28%), 0 8px 24px -6px rgb(0 0 0 / 36%);
@@ -106,10 +101,10 @@
   --shadow-raised: 0 -0.5px 0 var(--shadow-lit), 0 0 0 0.5px var(--shadow-ring), 0 1px 2px -1px var(--shadow-drop), 0 2px 4px var(--shadow-drop);
   --shadow-float: 0 -0.5px 0 rgb(255 255 255 / 6%), 0 0 0 0.5px rgb(255 255 255 / 12%), 0 2px 4px -2px rgb(0 0 0 / 30%), 0 8px 24px rgb(0 0 0 / 30%);
   --shadow-overlay: 0 -0.5px 0 var(--shadow-lit), 0 0 0 0.5px var(--shadow-ring), 0 4px 8px -4px var(--shadow-drop), 0 16px 48px var(--shadow-drop);
-  /* Behind a modal: dims the page so the dialog is the one thing to answer. */
+  /* 模式背后：淡化页面，所以对话框是唯一的答案。 */
   --color-scrim: rgb(0 0 0 / 55%);
 
-  /* type */
+  /* 类型 */
   --font-sans:
     -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC",
     "Microsoft YaHei", "Segoe UI", sans-serif;
@@ -122,9 +117,9 @@
   --text-sm: 12px;
   --text-md: 13px;
   --text-lg: 15px;
-  /* the chat's reading size; its tool and thinking rows sit one step below */
+  /* 聊天的读数大小；它的工具和思维排排坐到下面的一步 */
   --text-chat: 13px;
-  /* a page's title, such as a settings section's */
+  /* 页面标题，例如设置部分 */
   --text-title: 17px;
   --text-xl: 20px;
   --text-2xl: 24px;
@@ -132,7 +127,7 @@
   --weight-medium: 500;
   --weight-semibold: 600;
 
-  /* shape and space (4px grid) */
+  /* 形状和空间（4px 网格） */
   --radius-sm: 6px;
   --radius-md: 8px;
   --radius-lg: 12px;
@@ -144,49 +139,51 @@
   --space-4: 16px;
   --space-6: 24px;
 
-  /* icons: ICON_SIZES in icons.ts, drawn with a 1.25px stroke */
+  /* 图标： icons.ts 中的 ICON_SIZES，用1.25px中风绘制 */
   --icon-size-xs: 12px;
   --icon-size-sm: 14px;
   --icon-size-md: 16px;
   --icon-size-lg: 20px;
 
-  /* the widest a page's content runs (Settings, a plugin's or a game's page), centred */
+  /* 页面内容运行最宽（设置、 插件或游戏页面），以中心 */
   --page-width: 1056px;
-  /* pages of cards (Home, Projects, Community, Plugins) widen to this on big
-     screens; their rows keep at most four cards, which grow with the page */
+  /*
+   * 纸牌（家、项目、社区、插件）的页面在大屏幕上拓宽到此；它们的行最多保留四张纸牌，这些纸牌随页面增长而增加
+   */
   --page-width-wide: 1400px;
 
-  /* layers */
+  /* 层 */
   --z-above: 1;
   --z-floating: 2;
   --z-canvas-notice: 13;
-  /* Layers over the app, lowest first. Inside a component, small numbers
-     (1–40) order its own parts. */
-  /* dialogs and sheets, with their backdrop */
+  /*
+   * 应用上层，最低层。在组件内部，数量少（1- 40） 的部件。
+   */
+  /* 对话和工作表，及其背景 */
   --z-dialog: 90;
-  /* menus and popovers: above dialogs, so a dialog's own menu shows */
+  /* 菜单和弹出式：对话框上方，因此对话框本身的菜单显示 */
   --z-popover: 100;
-  /* pickers that open from a popover or a canvas chip, such as the model picker */
+  /* 开口的拾货机，例如模特拾货机 */
   --z-picker: 200;
-  /* a full-window state over the app, such as first run's arrival */
+  /* 整个窗口状态，比如第一跑的到来 */
   --z-app-overlay: 1000;
-  /* the canvas's context menus, above React Flow's raised nodes */
+  /* 画布上下文菜单，高于 React 流的上升节点 */
   --z-canvas-menu: 1200;
-  /* full-window tools and the command menu, above any popover left open */
+  /* 全窗口工具和命令菜单，高于任何左侧的弹出器 */
   --z-workspace-tool: 1400;
-  /* the notice while the desktop app closes */
+  /* 当桌面应用关闭时通知 */
   --z-app-notice: 1500;
   --z-window-controls: 2000;
-  /* the image viewer, over the window controls */
+  /* 图像查看器，位于窗口控制器上 */
   --z-viewer: 2010;
-  /* toasts, above the image viewer so its copy and save results show */
+  /* 敬酒，在图像查看器上方，所以它复制和保存结果显示 */
   --z-toast: 2030;
-  /* tips: any control may have one, wherever it sits */
+  /* 提示：任何控件都可能有，无论它坐在哪里 */
   --z-tooltip: 2040;
-  /* the lost-connection notice, above everything */
+  /* 失去连接通知，最重要的是 */
   --z-runtime-notice: 10000;
 
-  /* motion */
+  /* 动效 */
   --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
   --ease-pk: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-spring: linear(
@@ -210,15 +207,15 @@
   );
   --duration-fast: 120ms;
   --duration-base: 200ms;
-  /* actions that show on hover, such as a message's copy */
+  /* 显示在悬浮上的行动，例如消息副本 */
   --duration-reveal: 150ms;
 
   color-scheme: dark;
 }
 
-/* Light, after opencode-rune: white cards on a near-white canvas, set apart by
-   a ring and faint drops rather than a grey frame; fills a step down (#f2f2f2),
-   and hover and lines as washes of black, so they read on any surface. */
+/*
+ * 亮，在开码后行：在近白画布上放白牌，由环状的布置而成，微弱的投放而非灰框；填上一个阶下（#f2f2f2），悬浮和线条作为洗黑，所以在任何表面都读。
+ */
 [data-appearance="light"] {
   --gray-0: #f2f2f2;
   --gray-1: #fafafa;
@@ -266,12 +263,12 @@
   color-scheme: light;
 }
 
-/* The chat's reading font, set in Settings › Appearance. */
+/* 聊天的读取字体，设置在Sets QQ外观中。 */
 :root[data-chat-font="serif"] {
   --font-chat: var(--font-serif);
 }
 
-/* Warm: a paper-and-ink grey with a slight brown cast, like Claude's apps. */
+/* 暖：一个纸墨灰，带有微小的棕色铸件，像 Claude 的应用。 */
 [data-palette="warm"] {
   --gray-0: #1a1918;
   --gray-1: #1f1e1c;
@@ -300,7 +297,7 @@
   --color-grid-dot: #dcd8cd;
 }
 
-/* Contrast: the neutral greys pushed further apart, for low-contrast screens. */
+/* 对比：中性灰体推向更远，为低相间屏。 */
 [data-palette="contrast"] {
   --gray-0: #0c0c0c;
   --gray-1: #111111;

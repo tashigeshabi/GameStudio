@@ -5,10 +5,10 @@ import { SessionManager } from "@earendil-works/pi-coding-agent";
 import { describe, expect, it } from "vitest";
 import { latestNativeSession } from "../src/daemon/agent-runtimes/native-session.js";
 import { foldUsageReport, turnFiguresAt, type TurnFigures } from "../src/daemon/agent-runtimes/codex.js";
-import { ConversationImageStore } from "../src/daemon/conversation-images.js";
-import { carrySettings } from "../src/daemon/agent.js";
-import { ConversationManager, defaultConversationTitle } from "../src/daemon/conversations.js";
-import type { ProjectState } from "../src/shared/contracts.js";
+import { ConversationImageStore } from "../src/daemon/modules/chat/conversation-images.js";
+import { carrySettings } from "../src/daemon/modules/agent/agent.js";
+import { ConversationManager, defaultConversationTitle } from "../src/daemon/modules/chat/conversations.js";
+import type { ProjectState } from "../src/shared/contracts/contracts.js";
 
 describe("ConversationManager", () => {
   it("creates and reopens a pending Pi session", async () => {
@@ -114,13 +114,13 @@ describe("ConversationManager", () => {
     const created = await conversations.create(project, { provider: "claude-code-cli", id: "sonnet" });
     const session = conversations.open(project, created);
     session.appendCustomEntry("fixture-settings", { choice: "work" });
-    // Plan state OhMyGame no longer keeps; a branch copies it like any other entry.
+    // 计划状态 OhMyGame 不再保留；一个分支像其他条目一样复制它。
     session.appendCustomEntry("ohmygame-plan", { mode: "planning", plan: { steps: [{ step: "Explore movement", status: "in_progress" }] } });
     session.appendCustomEntry("ohmygame-native-session", { version: 2, runtime: "claude-code-cli", state: "ready", sessionId: "old-thread", profileId: "work" });
     appendCompletedTurn(session, "First question", "First answer", "aW1hZ2U=");
     const target = session.getBranch().at(-1)!.id;
     appendCompletedTurn(session, "Later question", "Later answer");
-    await conversations.view(project, created); // UI projection strips inline image payloads.
+    await conversations.view(project, created); // UI 投影带内置图像有效载荷。
     await conversations.rename(project, created.summary.id, "x".repeat(80));
     const source = (await conversations.get(project, created.summary.id))!;
     const before = await readFile(created.sessionPath, "utf8");
@@ -171,7 +171,7 @@ describe("ConversationManager", () => {
     const empty = await conversations.create(project);
 
     expect(await conversations.archive(project, id)).toBe(true);
-    // An empty conversation has no file to keep; archiving drops it.
+    // 空对讲没有文件可以保存；归档会丢弃它。
     expect(await conversations.archive(project, empty.summary.id)).toBe(true);
     expect(await conversations.list(project)).toEqual([]);
     expect((await conversations.archived(project)).map((item) => item.id)).toEqual([id]);
@@ -179,7 +179,7 @@ describe("ConversationManager", () => {
 
     expect((await conversations.unarchive(project, id))?.title).toBe("Make a platformer");
     expect((await conversations.list(project)).map((item) => item.id)).toEqual([id]);
-    // Only an archived conversation can be deleted.
+    // 只有存档的对话才能删除。
     expect(await conversations.deleteArchived(project, id)).toBe(false);
     await conversations.archive(project, id);
     expect(await conversations.deleteArchived(project, id)).toBe(true);
@@ -196,7 +196,7 @@ describe("ConversationManager", () => {
     const [archived, renamed] = await Promise.all([conversations.archive(project, id), conversations.rename(project, id, "Renamed")]);
     expect(archived).toBe(true);
     expect(renamed).toBeUndefined();
-    // Nothing was written back where the file used to be.
+    // 档案以前的位置没有写回。
     expect((await readdir(sessionDirectory(project))).filter((name) => name.endsWith(".jsonl"))).toEqual([]);
     expect((await conversations.archived(project))[0]?.title).toBe("Make a platformer");
   });
@@ -250,7 +250,7 @@ describe("ConversationManager", () => {
       { version: 1, ...{ provider: model.provider, model: model.id }, enabled: true },
     ]);
     expect(await conversations.nativeFastMode(project, chat, model)).toBe(true);
-    // It belongs to the model it was turned on for.
+    // 它属于它打开的模型。
     expect(await conversations.nativeFastMode(project, chat, { ...model, id: "other" })).toBe(false);
   });
 
@@ -300,7 +300,7 @@ describe("ConversationManager", () => {
     const restored = reopened.open(project, stored);
     const entries = restored.getBranch().length;
     expect(await reopened.accountProfileId(project, stored, "codex-cli")).toBe("system");
-    // Reading the fallback writes nothing; the deleted account's marker no longer matches.
+    // 读取倒计时写作无；删除的账户的标记已不匹配。
     expect(restored.getBranch()).toHaveLength(entries);
     expect(latestNativeSession(restored.getBranch(), "codex-cli", "system")).toBeUndefined();
     restored.branch(oldLeaf);
@@ -347,8 +347,7 @@ describe("ConversationManager", () => {
       usage: { input: 100, output: 50, cacheRead: 0, cacheWrite: 0, totalTokens: 150, cost: { input: 0, output: 0, cacheRead: 0, cacheWrite: 0, total: 0 } },
       timestamp: Date.now() - 5000,
     } as never);
-    // The final request may have no output, and its message's span is not
-    // the turn's duration. A missing measurement must not use that span.
+    // 最后请求可能没有输出，它的消息的跨度不是轮次的长度。缺少的测量不能使用该跨度。
     session.appendMessage({
       role: "assistant", content: [{ type: "text", text: "Done" }], stopReason: "stop",
       api: "ohmygame-native", provider: "codex-cli", model: "gpt-test",
@@ -380,8 +379,7 @@ describe("ConversationManager", () => {
     const session = SessionManager.create(project.workspacePath, sessionDirectory(project));
     session.appendMessage({ role: "user", content: "Ship it", timestamp: Date.now() } as never);
     const stored = { summary: { id: session.getSessionId() } as never, sessionPath: session.getSessionFile()! };
-    // The fast flush that once divided a whole request's output by a 2 s tail:
-    // without measured figures no speed shows, however long or short the span.
+    // 快速冲浪曾经将整个请求的输出除以2s尾巴：没有测量的数字，速度没有显示，无论长度长短。
     session.appendMessage({
       role: "assistant", content: [{ type: "text", text: "Done" }], stopReason: "stop",
       api: "ohmygame-native", provider: "codex-cli", model: "gpt-test",
@@ -412,17 +410,14 @@ describe("ConversationManager", () => {
   });
 
   it("measures a Codex turn's figures from its usage reports", () => {
-    // A turn whose first request misses the cache and whose follow-ups hit
-    // it. Codex's inputTokens already includes the cached tokens.
+    // 第一次请求错过缓存且后续的轮次。 Codex 的 inputTokens 已经包含缓存的符号。
     const figures: TurnFigures = { startedAt: 1_000, prompt: 0, cached: 0 };
     foldUsageReport(figures, { inputTokens: 14_000, cachedInputTokens: 0, outputTokens: 500 }, { outputTokens: 20_000 });
     foldUsageReport(figures, { inputTokens: 15_050, cachedInputTokens: 13_950, outputTokens: 400 }, { outputTokens: 20_400 });
-    // A repeated report adds nothing.
+    // 一再提出的报告毫无补充。
     foldUsageReport(figures, { inputTokens: 15_050, cachedInputTokens: 13_950, outputTokens: 400 }, { outputTokens: 20_400 });
     foldUsageReport(figures, { inputTokens: 14_450, cachedInputTokens: 14_200, outputTokens: 100 }, { outputTokens: 20_500 });
-    // Baseline 19 500 (the first report's total less its own request), so the
-    // turn wrote 1 000 tokens in 100 s; 28 150 of 43 500 prompt tokens served
-    // from the cache, though every request after the first hit it almost fully.
+    // 19500基准（第一次报告的总和减去了它自己的要求），因此轮次在100秒内写了1000个信使；43500个速记信使中的28个150个从缓存处送达，尽管第一次命中后的每一个请求几乎全部送达。
     expect(turnFiguresAt(figures, 101_000)).toEqual({ tokensPerSecond: 10, cacheHitPercent: 65 });
   });
 
@@ -460,7 +455,7 @@ describe("ConversationManager", () => {
   });
 
   it("reports only the cache hit when the turn's output cannot be measured", () => {
-    // Reports without thread totals leave the baseline unknown, so no speed.
+    // 没有线程总计的报告使得基线未知，所以没有速度。
     const figures: TurnFigures = { startedAt: 1_000, prompt: 0, cached: 0 };
     foldUsageReport(figures, { inputTokens: 100, cachedInputTokens: 0, outputTokens: 50 }, undefined);
     foldUsageReport(figures, { inputTokens: 100, cachedInputTokens: 100, outputTokens: 50 }, undefined);

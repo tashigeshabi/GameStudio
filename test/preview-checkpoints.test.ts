@@ -8,14 +8,14 @@ import {
 } from "@earendil-works/pi-ai";
 import { afterEach, expect, it, vi } from "vitest";
 import { createApp } from "../src/daemon/app.js";
-import { CheckpointStore } from "../src/daemon/checkpoints.js";
+import { CheckpointStore } from "../src/daemon/modules/history/checkpoints.js";
 import type {
   ConversationDetail,
   ProjectState,
-} from "../src/shared/contracts.js";
+} from "../src/shared/contracts/contracts.js";
 
 const cleanups: Array<() => unknown | Promise<unknown>> = [];
-// Windows runs custom commands through cmd.exe, which only understands double quotes.
+// Windows 通过 cmd.exe 运行自定义命令，它只理解双引号。
 const node =
   process.platform === "win32"
     ? `"${process.execPath}"`
@@ -247,10 +247,10 @@ it("lets a preview finish starting while a text-only turn takes snapshots", asyn
     expect(turn.changes).toMatchObject({ files: 0 });
     expect((await readProject()).preview).toEqual(before);
   } finally {
-    // A hidden gate releases this launch without changing the watched source files.
+    // 一个隐藏的门在不更改被监视的源文件的情况下释放了这个发射。
     await writeFile(path.join(project.workspacePath, ".listen"), "");
   }
-  // Releasing the gate still requires process startup and a successful HTTP probe.
+  // 重新放出船闸仍然需要启动过程和成功的 HTTP 探测器。
   await vi.waitFor(
     async () =>
       expect((await readProject()).preview).toMatchObject({

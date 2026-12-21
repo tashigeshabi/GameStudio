@@ -4,10 +4,10 @@ import path from "node:path";
 import { ModelRuntime } from "@earendil-works/pi-coding-agent";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createApp } from "../src/daemon/app.js";
-import { ProviderImages } from "../src/daemon/provider-images.js";
-import { OpenAIImageSettingsStore } from "../src/daemon/openai-image-settings.js";
-import { openAIImageConnection } from "../src/daemon/openai-image-routes.js";
-import type { SaveOpenAIImageConnectionRequest } from "../src/shared/contracts.js";
+import { ProviderImages } from "../src/daemon/modules/model/provider-images.js";
+import { OpenAIImageSettingsStore } from "../src/daemon/providers/openai/openai-image-settings.js";
+import { openAIImageConnection } from "../src/daemon/providers/openai/openai-image-routes.js";
+import type { SaveOpenAIImageConnectionRequest } from "../src/shared/contracts/contracts.js";
 import { generateOnCanvas } from "./canvas-generation.js";
 
 const endpoint = "/settings/models/providers/openai/images";
@@ -47,7 +47,7 @@ async function fixture(
     path.join(tmpdir(), "ohmygame-openai-images-"),
   );
   directories.push(directory);
-  // OpenAI connection tests must not discover a real Codex image provider.
+  // OpenAI 连接测试不能发现真正的 Codex 图像提供者。
   await writeFile(path.join(directory, "agent-runtimes.json"), JSON.stringify({ runtimes: { "codex-cli": { binaryPath: path.join(directory, "missing-codex") } } }));
   if (credential)
     await writeFile(
@@ -182,7 +182,7 @@ describe("OpenAI image connections", () => {
       (generation.mock.calls[1]?.[1]?.body as FormData).get("output_format"),
     ).toBe("webp");
 
-    // A relay that rejects output_format gets requests without it.
+    // 拒绝 output_format 的中继器会收到请求，而无需它。
     expect(
       await save({ ...config, outputFormat: "endpoint" }),
     ).toMatchObject({ outputFormat: "endpoint" });

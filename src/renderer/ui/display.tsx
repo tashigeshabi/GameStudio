@@ -19,7 +19,7 @@ import { IconButton } from "./button.js";
 import { t } from "../i18n.js";
 import "./display.css";
 
-/** The category hues in tokens.css; a category color always means the same kind of thing. */
+/** tokens.css 中的类别色调；一个类别色调总是指同一类事物。 */
 export type Category =
   "document" | "text" | "image" | "video" | "audio" | "model" | "code" | "data";
 
@@ -52,7 +52,7 @@ export function Kbd({ children }: { children: ReactNode }) {
   return <kbd className="ui-kbd">{children}</kbd>;
 }
 
-/** Initials over a color derived from the name, or an image. */
+/** 缩写在名称或图像产生的颜色上。 */
 export function Avatar({
   name,
   src,
@@ -120,7 +120,7 @@ export function Card({
   );
 }
 
-/** One row: a leading visual, a title with a description, and trailing content. */
+/** 一行：主视线，标题有描述，以及线索内容。 */
 export function Item({
   leading,
   title,
@@ -218,10 +218,7 @@ export function Skeleton({
 }
 
 /**
- * What a panel or page shows when it has nothing, is loading, or failed: a
- * tile, a title, a line, and its actions in a row. `art` is a tile of its
- * own, a game icon where nothing has been made yet; `icon` is a plain icon
- * the empty state puts in a neutral tile, for status such as loading.
+ * 面板或页面在无任何内容时显示什么，正在加载，或失败：一个瓦片，标题，线条，以及其一行中的动作。 `art` 是自己的瓦片，游戏图标，但还没有制成； `icon` 是空状态在中性瓦片中设置的普通图标，用于加载等状态。
  */
 export function Empty({
   icon,
@@ -238,9 +235,9 @@ export function Empty({
   title: ReactNode;
   description?: ReactNode;
   action?: ReactNode;
-  /** An error's full text, folded under the actions. */
+  /** 错误的全文，在动作下折叠。 */
   details?: string;
-  /** Takes the room its container gives and sits in the middle of it. */
+  /** 取其容器所给之室，坐于其间。 */
   fill?: boolean;
   tone?: "error";
 }) {
@@ -256,9 +253,7 @@ export function Empty({
 }
 
 /**
- * A panel loading: the same state as an empty or failed one, a spinner in its
- * tile and what is loading. It fades in only if loading takes a moment, so a
- * quick load doesn't flash.
+ * 面板加载：与空或失败的状态相同，其瓦片中的旋转器和加载的是什么。它只在加载需要时间时才会淡出，所以快速加载不会闪出。
  */
 export function Loading({ label }: { label?: string }) {
   return (
@@ -269,8 +264,7 @@ export function Loading({ label }: { label?: string }) {
 }
 
 /**
- * An error's full text, folded, last under a state's actions: opened, the text
- * hangs below, so nothing above it moves.
+ * 错误的全文，折叠，最后一个在状态动作下：打开，文字挂在下面，所以上面没有移动。
  */
 export function ErrorDetails({ text }: { text: string }) {
   return (
@@ -322,7 +316,7 @@ export function Separator({ label }: { label?: ReactNode }) {
   );
 }
 
-/** Tabs, underlined or as pills (for category filters); the panels are the caller's. */
+/** 标签，下划线或作为药丸（用于分类过滤器）；面板是呼叫者的。 */
 export function Tabs<T extends string>({
   label,
   value,
@@ -337,7 +331,7 @@ export function Tabs<T extends string>({
     label: ReactNode;
     icon?: ReactNode;
     count?: number;
-    /** Something waits there, such as an update: a dot, with this for screen readers. */
+    /** 某事等待在那里，比如更新：一个点，这个是给屏幕阅读器的。 */
     attention?: string;
   }[];
   onChange: (value: T) => void;
@@ -420,7 +414,7 @@ export function Breadcrumb({
   );
 }
 
-/** A section that folds open; several can be open at once. */
+/** 一个折叠开的区段；数个可以同时打开。 */
 export function Collapsible({
   title,
   meta,
@@ -457,10 +451,7 @@ export function Collapsible({
 }
 
 /**
- * Something shown on request, on a native details element so it opens from the
- * keyboard and for find in page: a small text toggle (`inline`), such as an
- * error's details or advanced options, or a titled part of a form (`section`).
- * `lazy` renders the content only while it is open.
+ * 请求时显示的东西，属于本地细节元素，因此它从键盘打开并可以在页面中查找：一个小文本切换（`inline`），如错误的细节或高级选项，或者一个形式（`section`） 的一部分标题。 `lazy` 只在打开时才使内容。
  */
 export function Disclosure({
   summary,
@@ -474,7 +465,7 @@ export function Disclosure({
   children,
 }: {
   summary: ReactNode;
-  /** Shown before a section's title. */
+  /** 显示于一节标题之前。 */
   icon?: ReactNode;
   variant?: "inline" | "section";
   open?: boolean;
@@ -563,7 +554,7 @@ export function Table<Row>({
   );
 }
 
-/** A labelled value with an optional change, for summary rows. */
+/** 带有可选更改的标签值，用于摘要行。 */
 export function Stat({
   label,
   value,
@@ -582,7 +573,7 @@ export function Stat({
   );
 }
 
-/** Code to read and copy. Without a title (when a heading above already names it) only the copy button shows, in the corner. */
+/** 要读取和复制的代码。没有标题（当上面的标题已经命名时） 只有复制按钮显示，在角落中。 */
 export function CodeBlock({ code, title }: { code: string; title?: string }) {
   const [copied, setCopied] = useState(false);
   const copy = <IconButton size="sm" className={title ? undefined : "ui-code-block-copy"} label={copied ? t("common.copied") : t("common.copy")} onClick={() => {

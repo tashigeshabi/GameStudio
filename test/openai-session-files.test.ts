@@ -3,9 +3,9 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { SessionManager } from "@earendil-works/pi-coding-agent";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { OpenAISessionFiles } from "../src/daemon/openai-session-files.js";
-import { OpenAISessionTransport, type ResponseSocket } from "../src/daemon/openai-session-transport.js";
-import { SessionImages } from "../src/daemon/session-images.js";
+import { OpenAISessionFiles } from "../src/daemon/providers/openai/openai-session-files.js";
+import { OpenAISessionTransport, type ResponseSocket } from "../src/daemon/providers/openai/openai-session-transport.js";
+import { SessionImages } from "../src/daemon/modules/agent/session-images.js";
 
 const dirs: string[] = [];
 afterEach(async () => { vi.useRealTimers(); await Promise.all(dirs.splice(0).map((dir) => rm(dir, { recursive: true, force: true }))); });

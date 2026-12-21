@@ -4,7 +4,7 @@ import { vi } from "vitest";
 vi.mock("electron", () => ({ app: { isPackaged: true } }));
 vi.mock("electron-updater", () => ({ default: { autoUpdater: {} } }));
 
-import { DesktopUpdatePreparationError, updateFailure } from "../src/desktop/updater.js";
+import { DesktopUpdatePreparationError, updateFailure } from "../src/desktop/updater/updater.js";
 
 describe("desktop update errors", () => {
   it("turns transport failures into actionable check errors", () => {
@@ -44,7 +44,7 @@ describe("desktop update errors", () => {
 
   it("recognizes an app macOS runs from a read-only copy", () => {
     const error = new Error("Cannot update while running on a read-only volume. The application is on a read-only volume. Please move the application and try again.");
-    expect(updateFailure(error, "install", "install", "1.2.0")).toMatchObject({ code: "location", retry: "install", title: "Move OhMyGame to Applications to update" });
+    expect(updateFailure(error, "install", "install", "1.2.0")).toMatchObject({ code: "location", retry: "install", title: "Move GameStudio to Applications to update" });
   });
 
   it("distinguishes verification, storage, and safe-shutdown failures", () => {

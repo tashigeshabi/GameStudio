@@ -1,14 +1,14 @@
 import { describe, expect, it } from "vitest";
-import { migrateNodeParams } from "../src/shared/canvas-node-params.js";
-import { migrateSavedNodes } from "../src/shared/canvas-preset-fields.js";
-import { canvasImagePresetPrompt } from "../src/shared/canvas-image-presets.js";
-import { nodeRecipe, type MediaNode } from "../src/daemon/media-generation.js";
+import { migrateNodeParams } from "../src/shared/canvas/canvas-node-params.js";
+import { migrateSavedNodes } from "../src/shared/canvas/canvas-preset-fields.js";
+import { canvasImagePresetPrompt } from "../src/shared/canvas/canvas-image-presets.js";
+import { nodeRecipe, type MediaNode } from "../src/daemon/modules/media/media-generation.js";
 
 const model = { provider: "fal", id: "m" };
 const recipe = async (node: unknown) => JSON.stringify((await nodeRecipe(node as MediaNode, () => "art/source.png", async () => undefined)).request);
 
 describe("node settings in params", () => {
-  // Output reuse compares a hash of the request, so a moved node must ask for exactly what it asked before.
+  // 输出再利用比较了请求的散列，所以移动的节点必须要求它之前要求的准确。
   it("moves settings saved at the top of data into params without changing the request", async () => {
     const { value, migrated } = migrateNodeParams({ nodes: [
       { id: "image", type: "image", data: { prompt: "Hero", promptExpanded: true, images: [], model, aspectRatio: "16:9", modelParams: { view: "side", directions: 8 }, resolution: "2K", params: { directions: 4 } } },
@@ -56,7 +56,7 @@ describe("node settings in params", () => {
       { id: "linked", type: "image", data: { prompt: "guardian", presetId: "monster", materialStyle: "general", promptSource: { type: "node", nodeId: "notes" }, params, images: [] } },
       { id: "elsewhere", type: "image", data: { prompt: "guardian", presetId: "monster", promptSource: { type: "node", nodeId: "doc" }, params, images: [] } },
       { id: "ready", type: "image", data: { prompt: " As written ", presetId: "monster", promptExpanded: true, params, images: [] } },
-      // Settings this version doesn't know stay, so the board is still refused rather than changed.
+      // 设置此版本不知道是否停留，因此仍然拒绝使用董事会而不是更改。
       { id: "typo", type: "image", data: { prompt: "Tower", presetId: "buildng", params, images: [] } },
     ] };
     const value = migrateSavedNodes(saved);

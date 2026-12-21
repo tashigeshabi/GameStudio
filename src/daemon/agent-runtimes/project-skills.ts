@@ -1,25 +1,24 @@
 import { readdir, readFile, stat } from "node:fs/promises";
 import path from "node:path";
 import { parseFrontmatter } from "@earendil-works/pi-coding-agent";
-import { isBuiltInAgentRuntimeId, type AgentRuntimeId, type BuiltInAgentRuntimeId } from "../../shared/agent-runtimes.js";
+import { isBuiltInAgentRuntimeId, type AgentRuntimeId, type BuiltInAgentRuntimeId } from "../../shared/agent/agent-runtimes.js";
 
-/** A Skill, or a command, from the project's own folders that a coding agent loads by itself. */
+/** 由项目本身的目录中一个编码智能体自己加载的Skill，或一个命令。 */
 export interface ProjectSkill {
-  /** The token used to invoke the Skill. OpenCode uses its path-derived ID. */
+  /** 用于引用 Skill 的符号。 OpenCode 使用了它的路径衍生的 ID。 */
   name: string;
   displayName?: string;
   description: string;
-  /** Its `SKILL.md`, or the command's own file. */
+  /** 其 `SKILL.md`，或命令自己的文件。 */
   file: string;
-  /** Only the person may start it (`disable-model-invocation`), so the agent's own tool refuses it. */
+  /** 只有个人可以启动（`disable-model-invocation`），所以智能体自己的工具拒绝。 */
   userOnly: boolean;
 }
 
 /**
- * The project folders each agent reads Skills from by itself, first one first.
- * Claude Code also starts `.claude/commands/<name>.md` as `/name`. Codex was
- * checked with its app server's `skills/list`; OpenCode reads Claude Code's and
- * the shared `.agents` folders unless told not to, and OhMyGame does not.
+ * 项目目录中每个智能体从自己读取技能，首先读取一个。
+ * Claude 代码也以 `/name` 开始 `.claude/commands/<name>.md`。
+ * Codex 被检查时使用了其应用服务器的 `skills/list`； OpenCode 读取了 Claude 代码和共享的 `.agents` 目录，除非被告知不， OhMyGame 则不。
  */
 const PROJECT_SKILLS: Record<BuiltInAgentRuntimeId, { skills: string[]; commands: string[] }> = {
   "claude-code-cli": { skills: [".claude/skills"], commands: [".claude/commands"] },
@@ -27,12 +26,11 @@ const PROJECT_SKILLS: Record<BuiltInAgentRuntimeId, { skills: string[]; commands
   "opencode-cli": { skills: [".opencode/skills", ".opencode/skill", ".claude/skills", ".agents/skills"], commands: [] },
 };
 
-/** Names a message can carry as `$name`, as `skillMentionRanges` reads them. */
+/** 名称可以以 `$name` 的方式传递，如 `skillMentionRanges` 读取。 */
 const MENTIONABLE = /^[a-zA-Z0-9](?:[a-zA-Z0-9._-]*[a-zA-Z0-9_-])?$/;
 
 /**
- * The project's own Skills the runtime's agent loads, one per name. An agent
- * OhMyGame does not ship has none here: its folders are not known.
+ * 项目本身的技巧运行时的智能体载荷，每个名 1。智能体 OhMyGame 不在此发运。其目录未知。
  */
 export async function loadProjectSkills(runtime: AgentRuntimeId, workspacePath: string): Promise<ProjectSkill[]> {
   if (!isBuiltInAgentRuntimeId(runtime)) return [];
@@ -71,8 +69,7 @@ async function entries(directory: string) {
 
 const OPEN_CODE_IGNORED_SKILL_ENTRIES = new Set(["node_modules", "venv", "__pycache__"]);
 
-// OpenCode 2.x accepts flat Markdown at the root and searches up to six
-// levels for SKILL.md. A directory with its own Skill ends that search branch.
+// OpenCode 2.x 接受根部的平面Markdown，并搜索到最多6个关卡的 SKILL.md。拥有自身技能的目录会结束搜索分支。
 async function openCodeSkillFiles(directory: string, depth = 0): Promise<string[]> {
   const children = await Promise.all((await entries(directory))
     .filter((entry) => !entry.name.startsWith(".") && !OPEN_CODE_IGNORED_SKILL_ENTRIES.has(entry.name))
@@ -102,7 +99,7 @@ async function read(file: string, fallbackName: string, kind: "skill" | "command
   try {
     ({ frontmatter, body } = parseFrontmatter(content));
   } catch {
-    // An agent skips a Skill whose frontmatter it cannot read, so the list does too.
+    // 智能体跳过一个它无法读取的前题Skill，所以名单也一样。
     if (kind !== "command") return [];
   }
   const label = typeof frontmatter.name === "string" ? frontmatter.name.trim() : undefined;

@@ -2,12 +2,12 @@ import { describe, expect, it } from "vitest";
 import {
   createAssetCanvasDocument,
   isAssetCanvasDocument,
-} from "../src/shared/asset-canvas.js";
+} from "../src/shared/canvas/asset-canvas.js";
 import type {
   AssetCanvasDocument,
   AssetCanvasNode,
-} from "../src/shared/contracts.js";
-import { mergeCanvasDocument } from "../src/shared/canvas-workspace.js";
+} from "../src/shared/contracts/contracts.js";
+import { mergeCanvasDocument } from "../src/shared/canvas/canvas-workspace.js";
 
 function canvas(): AssetCanvasDocument {
   const board = createAssetCanvasDocument();
@@ -63,7 +63,7 @@ function concurrentImageReference(side: "local" | "remote") {
   return { base, local, remote, converted, referenced };
 }
 
-// React Flow serialization and agent JSON writes can use different object key orders.
+// React Flow 串行化和智能体 JSON 写作可以使用不同的对象键令。
 function reorder(node: AssetCanvasNode): AssetCanvasNode {
   return {
     data: Object.fromEntries(Object.entries(node.data).reverse()),
@@ -199,7 +199,7 @@ it("merges a group change with content edits but conflicts with a competing move
   base.editorLayout.nodes.group = { x: 0, y: 0, width: 500, height: 400 };
   const local = structuredClone(base),
     remote = structuredClone(base);
-  // A parent at the origin changes the coordinate space without changing the numeric position.
+  // 来源的父修改坐标空间而不改变数字位置。
   local.nodes[0]!.parentId = "group";
   remote.nodes[0]!.title = "Garage scene";
   expect(mergeCanvasDocument(base, local, remote)?.nodes[0]).toMatchObject({

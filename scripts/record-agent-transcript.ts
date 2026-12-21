@@ -1,13 +1,7 @@
 /**
- * Records one turn between an installed, signed-in coding agent CLI and its
- * adapter, for the replay tests in test/agent-transcript-replay.test.ts.
- *
- *   node --import tsx scripts/record-agent-transcript.ts claude-code-cli edit [model]
- *
- * Runs in /tmp/ohmygame-transcript, which it empties first, and may use the
- * account's quota. Fields of the person's own setup that the adapters don't
- * read are left out, and the home folder, user name, host name and email
- * addresses are replaced; read the transcript before committing it all the same.
+ * 记录一个安装的，签名编码智能体 CLI 及其适配器之间的一个轮次，用于 test/agent-transcript-replay.test.ts. 的重播测试
+ * 节点 --import tsx scripts/record-agent-transcript.ts claude-code-cli 编辑 [型号]
+ * 在 / tmp/ohmygame-transcript 中运行，它首先会空出，并且可能使用账户的配额。适配器不读的人物自己设置的字段被忽略，并替换主目录、 用户名、 主机名和电子邮件地址；在全部执行之前读取记录稿。
  */
 import { execFileSync, spawn } from "node:child_process";
 import { mkdir, rm, writeFile } from "node:fs/promises";
@@ -19,10 +13,10 @@ import type { DriverContext } from "../src/daemon/agent-runtimes/driver-context.
 import type { NativeDriver, NativeTurnSink } from "../src/daemon/agent-runtimes/native-session.js";
 import { setAgentProcessSpawner, stopAgentProcesses } from "../src/daemon/agent-runtimes/process.js";
 import { ToolBridge } from "../src/daemon/agent-runtimes/tool-bridge.js";
-import { FULL_ACCESS_PERMISSION_MODES } from "../src/shared/agent-runtimes.js";
+import { FULL_ACCESS_PERMISSION_MODES } from "../src/shared/agent/agent-runtimes.js";
 import { recordingSpawner, scrub, serializeTranscript, type TranscriptEntry } from "../test/agent-transcripts.js";
 
-/** The turns the tests replay. Each is short, so recording costs little. */
+/** 测试结果会重播，每张都短，所以录制成本很小。 */
 const SCENARIOS = {
   edit: {
     readOnly: false,
@@ -36,7 +30,7 @@ const SCENARIOS = {
   },
 } as const;
 
-/** Claude Code's built-in tools; others in its list come from the person's plugins and settings. */
+/** Claude 代码的内置工具；其列表中的其他工具来自人物的插件和设置。 */
 const CLAUDE_TOOLS = new Set(["Agent", "AskUserQuestion", "Bash", "BashOutput", "Edit", "EnterPlanMode", "ExitPlanMode", "Glob", "Grep", "KillShell", "MultiEdit", "NotebookEdit", "Read", "Task", "TodoWrite", "WebFetch", "WebSearch", "Write"]);
 
 function pick(value: Record<string, unknown>, keys: readonly string[]): Record<string, unknown> {
@@ -44,15 +38,12 @@ function pick(value: Record<string, unknown>, keys: readonly string[]): Record<s
 }
 
 /**
- * Keeps only what the adapters read of the messages that describe the
- * person's setup: their commands, agents, plugins, Skills, MCP servers and
- * account, leaving out the lines about their own MCP servers. The rest of a
- * transcript is the turn itself.
+ * 只保留适配器所读到的描述人物设置的信息：其命令，智能体，插件，技能， MCP 服务器和账号，将自己 MCP 服务器的行省掉，其余的笔录是转动本身。
  */
 function withoutPersonalSetup(entry: TranscriptEntry): TranscriptEntry[] {
   if (!("line" in entry) || entry.from !== "cli" || !entry.line || typeof entry.line !== "object") return [entry];
   const line = entry.line as Record<string, any>;
-  // How the person's own MCP servers start, by name.
+  // 个人自己的 MCP 服务器是如何开始的，由名字决定。
   if (line.method === "mcpServer/startupStatus/updated" && !String(line.params?.name).startsWith("ohmygame")) return [];
   if (line.type === "system" && line.subtype === "init")
     return [{ ...entry, line: {
@@ -63,7 +54,7 @@ function withoutPersonalSetup(entry: TranscriptEntry): TranscriptEntry[] {
   const response = line.type === "control_response" ? line.response?.response : undefined;
   if (response && typeof response === "object" && "commands" in response)
     return [{ ...entry, line: { ...line, response: { ...line.response, response: pick(response, ["claude_code_version", "current_permission_mode", "output_style", "session_state"]) } } }];
-  // Codex's `config/read`: the adapter reads only whether OhMyGame is one of the person's MCP servers.
+  // Codex 的 `config/read`：适配器只读 OhMyGame 是否是人物的 MCP 服务器之一。
   if (line.result?.config && line.result?.origins)
     return [{ ...entry, line: { ...line, result: { config: { ...pick(line.result.config, ["model"]), mcp_servers: {} } } } }];
   return [{ ...entry, line: withoutIdentifiers(line) }];
@@ -71,7 +62,7 @@ function withoutPersonalSetup(entry: TranscriptEntry): TranscriptEntry[] {
 
 const IDENTIFIERS = new Set(["accountId", "account_id", "userId", "user_id", "organizationId", "organization_id", "email"]);
 
-/** Replaces the values of fields that identify the account, wherever they are. */
+/** 替换用于识别账户的字段的值，无论它们位于何处。 */
 function withoutIdentifiers(value: unknown): any {
   if (Array.isArray(value)) return value.map(withoutIdentifiers);
   if (!value || typeof value !== "object") return value;
@@ -79,7 +70,7 @@ function withoutIdentifiers(value: unknown): any {
     [key, IDENTIFIERS.has(key) && typeof item === "string" ? key.toLowerCase().includes("email") ? "user@example.com" : "redacted" : withoutIdentifiers(item)]));
 }
 
-/** The text a streamed piece carries, and where it goes, for the pieces a scrub must see whole. */
+/** 流着的文字随处可见擦拭必须看清。 */
 function streamedPiece(entry: TranscriptEntry): { stream: string; text: string; set(text: string): TranscriptEntry } | undefined {
   if (!("line" in entry) || entry.from !== "cli" || !entry.line || typeof entry.line !== "object") return undefined;
   const line = entry.line as Record<string, any>;
@@ -103,16 +94,14 @@ function streamedPiece(entry: TranscriptEntry): { stream: string; text: string; 
 }
 
 /**
- * A private value can be split between streamed pieces, where replacing it
- * in each piece misses it. Such a stream is given whole in its first piece,
- * and its other pieces are left empty.
+ * 私有值可以被流块分割，在每个流块中替换它会错过它。这样流块在它的第一流中被给出了完整，而它的其他部分则被留空。
  */
 function joinSplitPrivateValues(entries: TranscriptEntry[], isPrivate: (text: string) => boolean): TranscriptEntry[] {
   const streams = new Map<string, number[]>();
   entries.forEach((entry, index) => {
     const piece = streamedPiece(entry);
     if (piece) streams.set(piece.stream, [...streams.get(piece.stream) ?? [], index]);
-    // A Claude message starts its blocks' indexes again.
+    // Claude 消息再次启动其块索引。
     const line = "line" in entry ? entry.line as Record<string, any> : undefined;
     if (line?.type === "stream_event" && line.event?.type === "message_start")
       for (const key of [...streams.keys()]) {
@@ -146,7 +135,7 @@ if (!model) throw new Error(`Name the ${runtime} model to record with`);
 
 const binaryPath = execFileSync(process.platform === "win32" ? "where" : "which", [driver.binary], { encoding: "utf8" }).split(/\r?\n/)[0]!.trim();
 const version = execFileSync(binaryPath, ["--version"], { encoding: "utf8" }).trim();
-// A fixed folder, so the paths in a transcript say nothing about the machine and the replay can use the same ones.
+// 固定的目录，所以记录稿中的路径对机器和重播没有提及，可以使用相同的。
 const root = process.platform === "win32" ? path.join(os.tmpdir(), "ohmygame-transcript") : "/tmp/ohmygame-transcript";
 await rm(root, { recursive: true, force: true });
 const workspacePath = path.join(root, "workspace");
@@ -187,7 +176,7 @@ const sink: NativeTurnSink = {
   compaction: () => {},
   nativeSession: () => {},
   requestUserInput: async () => { throw new Error("The recorded scenarios ask no questions"); },
-  // Recorded with full access, or read-only where the adapter refuses changes itself; anything else asked is declined.
+  // 以全程访问录制，或者在适配器拒绝修改时只读；其他要求的都会被拒绝。
   requestApproval: async (details) => {
     log("approval:", JSON.stringify(details).slice(0, 200));
     return "deny";

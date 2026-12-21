@@ -87,7 +87,7 @@ it.each(["1.18.33", "2.0.29", "3.0.0-beta.1", "3.0.0"])(
   },
 );
 
-// These cases execute POSIX script fixtures; Windows cannot start them as native CLIs.
+// 这些案件执行 POSIX 脚本定着； Windows 无法以本地 CLIs 开头。
 it.skipIf(process.platform === "win32")("accepts the reported Codex alpha by checking an ephemeral thread, not its version", async () => {
   const { service, binary, messages } = await fixture(
     codex("0.162.0-alpha.17.2"),
@@ -215,7 +215,7 @@ it.skipIf(process.platform === "win32")(
           typeof message === "string" && message.startsWith("/api/session"),
       ),
     ).toBe(false);
-    // OpenCode keeps the person's own permission rules and saved grants.
+    // OpenCode 保留了个人的许可规则，并节省了赠款。
     expect(sent).toContainEqual({
       config: ["share", "snapshots", "instructions"],
     });

@@ -1,6 +1,6 @@
 import type { MenuItemConstructorOptions } from "electron";
 import { describe, expect, it, vi } from "vitest";
-import { applicationMenuTemplate, isApplicationMenuLabels, windowContextMenuTemplate, type WindowContextMenuParams } from "../src/desktop/application-menu.js";
+import { applicationMenuTemplate, isApplicationMenuLabels, windowContextMenuTemplate, type WindowContextMenuParams } from "../src/desktop/menus/application-menu.js";
 import en from "../src/renderer/locales/en.js";
 import zhCN from "../src/renderer/locales/zh-CN.js";
 
@@ -15,7 +15,7 @@ function roles(items: MenuItemConstructorOptions[]): unknown[] {
 }
 
 describe("application menu", () => {
-  // These mirror Electron's default menus, which they replace.
+  // 这些镜像 Electron 的默认菜单，它们会替换。
   it("keeps Electron's Windows menu", () => {
     expect(roles(applicationMenuTemplate({}, "win32"))).toEqual([
       ["fileMenu", ["quit"]],
@@ -52,7 +52,7 @@ describe("application menu", () => {
       .filter((item) => item.role === "quit" || item.role === "close")
       .map((item) => item.label);
     expect(labelsOf("win32")).toEqual(["退出", "关闭"]);
-    expect(labelsOf("darwin")).toEqual(["退出 OhMyGame", "关闭窗口"]);
+    expect(labelsOf("darwin")).toEqual(["退出 GameStudio", "关闭窗口"]);
   });
 
   it("accepts only a record of strings as labels", () => {

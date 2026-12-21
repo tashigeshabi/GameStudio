@@ -6,13 +6,13 @@ import type {
   CheckpointChangeItem,
   CheckpointFileView,
   TurnChanges,
-} from "../src/shared/contracts.js";
+} from "../src/shared/contracts/contracts.js";
 import {
   TurnChangesFooter,
   TurnChangesViews,
   type TurnChangesControls,
   type TurnUndoOutcome,
-} from "../src/renderer/turn-changes.js";
+} from "../src/renderer/features/agent/turn-changes.js";
 
 let root: ReturnType<typeof createRoot>;
 let container: HTMLDivElement;
@@ -61,8 +61,7 @@ function controls(overrides: Partial<TurnChangesControls> = {}) {
 }
 
 /**
- * `turn` stands for the id of the turn around the footer, which a reloaded
- * conversation changes, and `revision` for the workspace's, which changes with its files.
+ * `turn` 代表转动脚步器的ID，一个重装的对讲机会改变，而 `revision` 代表工作区，它会随着文件而改变。
  */
 async function render(
   value: TurnChangesControls,
@@ -166,7 +165,7 @@ describe("TurnChangesFooter", () => {
       "false",
     );
     expect(texts(".turn-changes-summary .change-counts")).toEqual(["+12-0"]);
-    // No deletions reads quieter than real ones.
+    // 删掉的读数比真实的要安静。
     expect(texts(".turn-changes-summary .is-zero")).toEqual(["-0"]);
     expect(container.querySelector(".turn-changes-list")).toBeNull();
     expect(button("Reapply")).toBeUndefined();
@@ -457,7 +456,7 @@ describe("TurnChangesFooter", () => {
     await click("old/notes.md");
     expect(texts('[role="alert"]')).toEqual(["File not found"]);
 
-    // A file that could not be read is asked for again when it is reopened.
+    // 无法读取的文件在重新打开时再次被请求。
     file.mockResolvedValueOnce({
       path: "old/notes.md",
       before: { binary: false, content: "gone\n" },
@@ -667,7 +666,7 @@ describe("TurnChangesFooter", () => {
 
     await click("Overwrite them");
 
-    // The files that were shown go along: no other file may be overwritten.
+    // 显示的文件随行：其它文件都不可覆盖。
     expect(undo).toHaveBeenLastCalledWith("checkpoint-1", "overwrite", [
       "src/game.js",
       "old/notes.md",
@@ -814,7 +813,7 @@ describe("TurnChangesFooter", () => {
     expect(button("Undo")!.disabled).toBe(true);
     expect(button("Keep them")!.disabled).toBe(true);
     expect(button("Overwrite them")!.disabled).toBe(true);
-    // Looking at the changes and backing out stay possible.
+    // 观察变化支持退出仍然是可能的。
     expect(button("3 files changed")!.disabled).toBe(false);
     expect(button("Cancel")!.disabled).toBe(false);
   });
@@ -927,7 +926,7 @@ describe("TurnChangesFooter", () => {
     expect(value.load).toHaveBeenCalledTimes(2);
     expect(value.file).toHaveBeenCalledTimes(1);
 
-    // The files changed before the list that was asked for after the undo arrived.
+    // 撤销到来后要求的列表之前的文件已更改。
     await render(value, { files: 3, undone: true, kept: 1 }, "live-turn", 1);
 
     expect(value.load).toHaveBeenCalledTimes(3);
@@ -937,7 +936,7 @@ describe("TurnChangesFooter", () => {
     expect(texts('[role="status"]')).toEqual([
       "1 file was put back. 1 file was left as it is.",
     ]);
-    // Immutable paths remain visible while their current state refreshes.
+    // 不可移动路径在目前状态刷新时仍然可见。
     expect(texts(".turn-change-path")).toHaveLength(3);
     expect(texts(".turn-change-badge")).toEqual([]);
 
@@ -949,13 +948,13 @@ describe("TurnChangesFooter", () => {
       "Already put back",
       "Already put back",
     ]);
-    // Its immutable diff stays cached and open while the current path state refreshes.
+    // 它的不可变的diff在目前路径状态刷新时会保持缓存和打开。
     expect(value.file).toHaveBeenCalledTimes(1);
     expect(button("assets/hero.png")!.getAttribute("aria-expanded")).toBe(
       "true",
     );
 
-    // The answer of the earlier load says how the files stood before, so it is dropped.
+    // 早期负载的答案是文件在之前是如何形成的，所以被丢弃。
     await act(async () => lists[1](LIST));
     expect(texts(".turn-change-badge")).toEqual([
       "Already put back",

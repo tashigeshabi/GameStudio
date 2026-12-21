@@ -124,7 +124,7 @@ Redis 保存运行中的房间状态、连接和短期重连信息；PostgreSQL/
 
 ### 6.2 登录策略
 
-项目当前的登录上下文由 Supabase Auth 提供：渲染器从 Supabase 会话获取 access token，并同步给云端服务（见 [auth.tsx](../src/renderer/auth.tsx)）。游戏不直接拿 Supabase 凭证：OhMyGame 账号服务为每个游戏签发短期的游戏令牌，多人服务用账号服务公开的公钥校验，见 [Game sign-in](game-sign-in.md)。
+项目当前的登录上下文由 Supabase Auth 提供：渲染器从 Supabase 会话获取 access token，并同步给云端服务（见 [auth.tsx](../src/renderer/features/auth/auth.tsx)）。游戏不直接拿 Supabase 凭证：OhMyGame 账号服务为每个游戏签发短期的游戏令牌，多人服务用账号服务公开的公钥校验，见 [Game sign-in](game-sign-in.md)。
 
 登录不是多人游戏的必选项。推荐默认使用游客身份：首次打开时可调用 Supabase Anonymous Sign-Ins，或者由多人服务签发短期 guest token。用户输入昵称后即可创建或加入房间。需要跨设备、找回长期数据、社交关系或反作弊时，再要求用户完成现有的 Supabase OAuth 登录。
 

@@ -14,8 +14,7 @@ afterEach(async () => {
   vi.restoreAllMocks();
   for (const close of cleanup.splice(0).reverse()) await close();
 });
-// Windows starts only .exe programs, so it cannot run these script stand-ins, and
-// discovery ignores them there (see docs/agent-runtimes.md).
+// Windows 只启动.exe程序，因此无法运行这些脚本站点，发现时忽略了那里的程序（参见 docs/agent-runtimes.md）。
 async function fixture() {
   const root = await mkdtemp(path.join(os.tmpdir(), "ohmygame-model-cache-"));
   cleanup.push(() => rm(root, { recursive: true, force: true }));
@@ -115,7 +114,7 @@ require("node:readline").createInterface({input:process.stdin}).on("line", line 
     root,
   );
   expect(result.models.map((model) => model.id)).toEqual(["first", "second"]);
-  // Only the "priority" tier is fast mode.
+  // 只有"优先级"是快模式。
   expect(result.models.map((model) => model.fastMode)).toEqual([undefined, true]);
 });
 
@@ -185,7 +184,7 @@ it("keeps the last reported usage limits across a restart", async () => {
   expect((await service.status("claude-code-cli")).limits).toEqual([fiveHour]);
   expect((await service.status("codex-cli")).limits).toBeUndefined();
 
-  // Earlier System default reports may belong to the folder OhMyGame was launched with.
+  // 较早的系统默认报告可能属于与 OhMyGame 一同启动的目录。
   const work = path.join(root, "work");
   await mkdir(work);
   const profile = await service.addAccountProfile("claude-code-cli", "Work", work);
@@ -207,7 +206,7 @@ it("keeps the last reported usage limits across a restart", async () => {
   expect(upgraded.cachedLimits("opencode-cli")).toEqual([fiveHour]);
 });
 
-// npm's Windows shims, read on any platform: what they run is started directly.
+// npm 的 Windows shims，在任意平台上读：运行内容直接启动。
 it("reads what an npm .cmd shim runs, and only Node scripts or programs inside it", async () => {
   const { npmShimTarget } = await import("../src/daemon/agent-runtimes/npm-shim.js");
   const root = await mkdtemp(path.join(os.tmpdir(), "ohmygame-npm-shim-"));
@@ -229,13 +228,13 @@ it("reads what an npm .cmd shim runs, and only Node scripts or programs inside i
   expect(npmShimTarget(await shim("agent", npm("node", "node_modules\\agent\\dist\\cli.mjs")), env)).toEqual({
     file: path.join(nodeDir, "node.exe"), args: [path.join(root, "node_modules", "agent", "dist", "cli.mjs")],
   });
-  // A program in the package runs as it is.
+  // 软件包里的程序运行正常。
   expect(npmShimTarget(await shim("native", `@ECHO off\r\n"%~dp0\\node_modules\\agent\\agent.exe"   %*\r\n`), env))
     .toEqual({ file: path.join(root, "node_modules", "agent", "agent.exe"), args: [] });
-  // Node next to the shim comes first.
+  // 闪电旁边的节点是第一。
   await writeFile(path.join(root, "node.exe"), "");
   expect(npmShimTarget(path.join(root, "agent.cmd"), env)?.file).toBe(path.join(root, "node.exe"));
-  // Another interpreter, a missing file, or Node nowhere: not started.
+  // 另一个解释器，一个丢失的文件，或者 Node 无处可查：尚未开始。
   expect(npmShimTarget(await shim("sh", npm("sh", "node_modules\\agent\\dist\\cli.mjs")), env)).toBeUndefined();
   expect(npmShimTarget(await shim("missing", npm("node", "node_modules\\agent\\gone.js")), env)).toBeUndefined();
   expect(npmShimTarget(await shim("plain", "@echo off\r\ncalc.exe %*\r\n"), env)).toBeUndefined();

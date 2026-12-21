@@ -108,7 +108,7 @@
   color: var(--color-text);
 }
 
-/* Refresh sits beside the views as a plain icon, tinted only on hover. */
+/* 刷新坐在视图旁边，是一个平庸的图标，只在悬浮时用锡。 */
 .file-explorer-views > .icon-button {
   width: 26px;
   height: 26px;
@@ -273,7 +273,7 @@
   margin: 0;
   padding: var(--space-2) var(--space-6) var(--space-2) 0;
   overflow: auto;
-  /* The panel's own surface: the tree and the file read as one panel. */
+  /* 面板本身的表面：树和文件读作一个面板。 */
   background: var(--color-surface);
   color: var(--color-text);
   font-family: var(--font-mono);
@@ -473,7 +473,7 @@
   min-height: 0;
   padding: 20px 28px;
   overflow: auto;
-  /* A file read as a document: the app's text size, with headings that stand out. */
+  /* 文件读作文档：app的文本大小，标题突出。 */
   font-size: var(--text-md);
   line-height: 1.7;
 }
@@ -501,8 +501,9 @@
   background: var(--color-surface);
 }
 
-/* One row, as on the Library page without its title: the kind tabs, then
-   the search, filters and order at the right. */
+/*
+ * 一行，如同没有标题的库页：类型标签，然后是右边的搜索，过滤和秩序。
+ */
 .assets-search {
   width: 200px;
   min-width: 0;

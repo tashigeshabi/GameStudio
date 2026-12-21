@@ -1,7 +1,5 @@
 /**
- * Runs rules from defineGame and defineRealtimeGame: the room's own commands, and the
- * compiler that turns rules into the adapter a room calls. The game service uses it, and so
- * does the browser of a player who hosts a game whose rules run there. Free of Node APIs.
+ * 从 defineGame 和 defineRealtimeGame 运行规则：房间自己的命令，以及将规则转换为适配器的编译器房间呼叫。游戏服务使用它，游戏主机的浏览器也使用它。免费的节点 APIs。
  */
 import {
   isRealtimeGameDefinition,
@@ -26,16 +24,16 @@ import {
   type TurnCommand,
 } from "./multiplayer-protocol.js";
 
-/** Rules as a room calls them. */
+/** 规矩是房间叫他们。 */
 export type GameAdapter = MultiplayerGameAdapter<MultiplayerGameState, TurnCommand>;
 
 export const TURN_SECONDS = 60;
 
-/** A realtime adapter's tick in milliseconds: its own, or the default. */
+/** 实时适配器的勾选以毫秒表示：其自有，或默认。 */
 export function tickMsOf(adapter: { tickMs?: number }): number {
   return adapter.tickMs ?? DEFAULT_TICK_MS;
 }
-/** Throws unless the tick is a whole number of milliseconds the service can run. */
+/** 除非勾选是服务可以运行的整数毫秒，否则就扔出。 */
 export function checkTickMs(tickMs: number): void {
   if (!Number.isInteger(tickMs) || tickMs < TICK_MS_RANGE.min || tickMs > TICK_MS_RANGE.max)
     throw new Error(`tickMs must be a whole number from ${TICK_MS_RANGE.min} to ${TICK_MS_RANGE.max}.`);
@@ -50,7 +48,7 @@ export function nextTurn(state: MultiplayerGameState, now = Date.now()): void {
   state.turnDeadline = now + TURN_SECONDS * 1000;
 }
 
-/** Ends the match with these winners: one, several for a team, or none for a draw. */
+/** 结束与这些获胜者的比赛：一，数人为一队，或无平局。 */
 export function finishMatch(state: MultiplayerGameState, winners: readonly string[]): void {
   state.phase = "finished";
   state.winnerPlayerIds = [...winners];
@@ -58,10 +56,10 @@ export function finishMatch(state: MultiplayerGameState, winners: readonly strin
 }
 
 /**
- * The room's own commands: the owner starts, restarts once a match has finished, closes and
- * removes players. The room sets up each round through onRoundStart. Rules build on it
- * and handle their game's commands themselves; any other command is rejected. A match left
- * with fewer than players.min seats after a removal ends without a winner.
+ * 房间自己的命令：主人公开始，一旦比赛完成就重启，关闭和删除玩家。
+ * 房间通过 onRoundStart 设置每轮。
+ * 规则以此为基础，并自行处理他们的游戏命令；任何其他命令都被拒绝。
+ * 取消赛后剩下的少于 players.min 的比赛没有获胜者。
  */
 export function createRoomAdapter(
   mode: MultiplayerMode,
@@ -93,7 +91,7 @@ export function createRoomAdapter(
         )
           throw new Error("Choose another player to remove.");
       } else if (command.type === "start" || command.type === "restart") {
-        // The room checks the player count against the adapter's seats.
+        // 房间检查玩家与适配器座位的比数。
         if (state.ownerId !== playerId)
           throw new Error("Only the room owner can start the match.");
         if (command.type === "start" && state.phase !== "lobby")
@@ -128,8 +126,7 @@ function random(): number {
   return globalThis.crypto.getRandomValues(new Uint32Array(1))[0]! / 2 ** 32;
 }
 /**
- * The next of a lockstep round's random numbers (mulberry32): state.seed holds where the
- * sequence is, so every page that runs the rules from the same state draws the same ones.
+ * 下一轮锁步回合的随机数（multberry32）： state.seed 占据序列的位置，因此每个运行规则的页面都从同一状态中抽取相同的规则。
  */
 function seededRandom(state: MultiplayerGameState): number {
   let t = (state.seed! + 0x6d2b79f5) >>> 0;
@@ -145,7 +142,7 @@ function seatAfter(state: MultiplayerGameState, playerId: string): string {
 }
 
 function context(state: MultiplayerGameState, now: number): GameContext {
-  // A lockstep round's state carries a seed, and its rules draw from it.
+  // 锁步轮的状态带有种子，其规则从中吸取。
   const draw = typeof state.seed === "number" ? () => seededRandom(state) : random;
   return {
     players: state.players.map((player) => player.playerId),
@@ -164,7 +161,7 @@ function context(state: MultiplayerGameState, now: number): GameContext {
   };
 }
 
-/** The game must stay plain data: it is saved, sent to players and restored after a restart. */
+/** 游戏必须保留纯数据：保存，发送给玩家，重启后恢复。 */
 function plainGame(value: unknown, source: string): Record<string, unknown> {
   if (!isRecord(value)) throw new Error(`${source} must return an object.`);
   try {
@@ -179,19 +176,16 @@ function checkPlayers({ min, max }: { min: number; max: number }): void {
     throw new Error(`players must be whole numbers from 1 to ${MULTIPLAYER_MAX_CLIENTS}, with min no more than max.`);
 }
 
-/** How compileGame runs rules outside a room, such as in a test. */
+/** compileGame 如何在室外运行规则，比如在测试中。 */
 export interface CompileOptions {
   /**
-   * The clock moves, timeouts and views read when the room does not pass its time, in
-   * milliseconds. Defaults to Date.now; simulateRoom passes its own.
+   * 时钟移动、超时和查看值在房间不通过时以毫秒表示。默认为 Date.now； simulateRoom 则通过它自己的时间。
    */
   clock?: () => number;
 }
 
 /**
- * Turns rules from defineGame or defineRealtimeGame into the adapter rooms run. The room
- * keeps its own lobby, start, restart, close and kick commands; for turn-based rules every other
- * command is a move named by payload.action, and realtime rules read each player's input.
+ * 将规则从 defineGame 或 defineRealtimeGame 转换为适配器运行的房间，房间保留自己的大厅，启动，重启，关闭和踢动命令；因为回合规则所有其他命令都是由 payload.action 命名的动作，实时规则读取每个玩家的输入。
  */
 export function compileGame<G extends object, Moves extends Record<string, MoveDefinition<G>>>(
   definition: GameDefinition<G, Moves>,
@@ -222,7 +216,7 @@ function compileTurnGame<G extends object, Moves extends Record<string, MoveDefi
   const turnMs = (definition.turnSeconds ?? TURN_SECONDS) * 1000;
   if (!Number.isFinite(turnMs) || turnMs <= 0) throw new Error("turnSeconds must be positive.");
   const room = createRoomAdapter("turn-based", { min, max }, clock);
-  // The room validates and then applies the same command; a move runs once, so its random draws hold.
+  // 房间验证，然后应用相同的命令；一个动作运行一次，所以它的随机抽取稳住。
   const validated = new WeakMap<TurnCommand, MultiplayerGameState>();
 
   function play(state: MultiplayerGameState, playerId: string, command: TurnCommand): MultiplayerGameState {
@@ -276,14 +270,14 @@ function compileTurnGame<G extends object, Moves extends Record<string, MoveDefi
       const next = room.applyCommand(state, playerId, command);
       const now = clock();
       if (command.type === "kick" && state.phase === "playing") {
-        // The removed player's turn passes on with a full turn; the rules may now decide the match.
+        // 被移除的玩家的转局以全转转转通过；规则现在可以决定比赛。
         if (next.currentPlayerId !== state.currentPlayerId) next.turnDeadline = now + turnMs;
         const result = definition.endIf?.(next.game as G, context(next, now));
         if (result) finishMatch(next, result.winners);
       }
       return next;
     },
-    // The room calls it after start and restart, with the finished match on a restart.
+    // 房间在开始和重启后调用，在重启时完成的比赛。
     onRoundStart(state, now, finished) {
       const next = structuredClone(state);
       const previous = finished?.game === undefined ? undefined : (structuredClone(finished.game) as G);
@@ -296,7 +290,7 @@ function compileTurnGame<G extends object, Moves extends Record<string, MoveDefi
       const late = next.currentPlayerId;
       let chosen: string | undefined;
       if (definition.timeout && next.game !== undefined) {
-        // The rules decide what a missed turn costs; the service remains the time authority.
+        // 规则决定错过的轮次费用；服务仍然是时间授权。
         const ctx: MoveContext = {
           ...context(next, now),
           playerId: late,
@@ -341,8 +335,7 @@ function realtimeContext(state: MultiplayerGameState, now: number): RealtimeGame
 }
 
 /**
- * Realtime rules run on the room's tick. Each round starts from setup, and the room's
- * own commands work as for any rules; the game's players act only through their input.
+ * 实时规则运行在房间的勾选上，每回合从设置开始，房间自己的命令与任何规则一样有效；游戏的玩家只能通过他们的输入来行动。
  */
 function compileRealtimeGame<G extends object, Input extends object, Action extends object>(
   definition: RealtimeGameDefinition<G, Input, Action>,
@@ -354,7 +347,7 @@ function compileRealtimeGame<G extends object, Input extends object, Action exte
   const readAction = definition.action;
   if (readAction !== undefined && typeof readAction !== "function") throw new Error("action must be a function that reads one action.");
   const room = createRoomAdapter("realtime", definition.players, clock);
-  /** Runs one of the rules' functions on a copy of the game and keeps the result if it is plain data. */
+  /** 在游戏副本上运行规则的功能之一，如果结果为纯数据，则保留结果。 */
   const update = (
     state: MultiplayerGameState,
     now: number,
@@ -398,16 +391,16 @@ function compileRealtimeGame<G extends object, Input extends object, Action exte
         try {
           read[playerId] = definition.input(input, playerId);
         } catch {
-          /* An input the rules reject for this player is ignored. */
+          /* 拒绝为此玩家输入规则的输入会被忽略。 */
         }
       }
       const acted: PlayerAction<Action>[] = [];
-      // The room only queues actions when the rules read them.
+      // 房间只在规则读取时排队动作。
       for (const { playerId, action } of readAction ? actions : []) {
         try {
           acted.push({ playerId, action: readAction!(action, playerId) });
         } catch {
-          /* The room checked it on arrival; an action refused now is dropped. */
+          /* 房间到达时检查过，现已拒绝行动。 */
         }
       }
       return update(state, now, "tick", (G, ctx) => definition.tick(G, ctx, read, dt, acted));

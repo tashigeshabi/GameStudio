@@ -12,7 +12,7 @@ import { RoomStore } from "../packages/server/src/store.js";
 import { createBuiltInAdapter, createBuiltInAdapters, gomokuRules } from "@ohmygame/games";
 import { MultiplayerClient } from "@ohmygame/game-sdk/multiplayer";
 import { isGomokuState } from "@ohmygame/games/gomoku";
-import { LocalMultiplayerRuntime } from "../src/daemon/local-multiplayer.js";
+import { LocalMultiplayerRuntime } from "../src/daemon/modules/multiplayer/local-multiplayer.js";
 import { FakePeerConnection } from "./fake-peer-connection.js";
 import {
   applyStateChanges,
@@ -146,7 +146,7 @@ describe("multiplayer service over HTTP and WebSocket", () => {
     room.onMessage("snapshot", (value) => {
       result.snapshot = value;
     });
-    // Realtime ticks arrive as changes to the snapshot before, as the SDK applies them.
+    // 实时勾选随着前作的快照的更改而到达，因为 SDK 应用了它们。
     room.onMessage("snapshot.delta", (value: SnapshotDelta) => {
       if (result.snapshot?.sequence === value.base)
         result.snapshot = { ...result.snapshot, sequence: value.sequence, serverTime: value.serverTime, state: applyStateChanges(result.snapshot.state, value.changes), acks: value.acks };
@@ -239,7 +239,7 @@ describe("multiplayer service over HTTP and WebSocket", () => {
 
   it("plays stones as defineGame moves: no pass, and the owner restarts the race once it ends", async () => {
     const [first, second] = await match();
-    // Turn-based connections may send ten messages a second; pace this player's commands.
+    // 基于回合的连接可能每秒发送10条消息；速度此玩家的命令。
     const paced = async (...args: Parameters<typeof command>) => {
       await new Promise((resolve) => setTimeout(resolve, 120));
       return command(...args);
@@ -297,19 +297,18 @@ describe("multiplayer service over HTTP and WebSocket", () => {
     expect(created.status).toBe(201);
     const deployment = await created.json() as MultiplayerManifestConfig;
     expect(deployment).toMatchObject({ gameId: "game-1", serverUrl: "https://games.example.test", authPolicy: "guest-or-account", adapterId: "stones", maxClients: 3 });
-    // The same settings find the same deployment; others make a new one, up to the game's limit.
+    // 相同的设置找到相同的部署；其他人则会做出新的，达到游戏的极限。
     expect(await (await register("game-1", "owner-token", settings)).json()).toEqual(deployment);
-    // "public", the older name, is the same deployment.
+    // "公"，旧名，是同调部署。
     expect(await (await register("game-1", "owner-token", { ...settings, roomPolicy: "public" })).json()).toEqual(deployment);
     expect((await register("game-1", "owner-token", { ...settings, adapterId: "missing" })).status).toBe(400);
     expect((await register("game-1", "owner-token", { ...settings, maxClients: 2 })).status).toBe(201);
     expect((await register("game-1", "owner-token", { ...settings, maxClients: 4 })).status).toBe(409);
     expect((await register("game-1", "owner-token", { ...settings, code: "evil" })).status).toBe(400);
-    // A game's own rules run in its players' browsers, so the service registers their
-    // deployments without having the rules.
+    // 游戏本身的规则运行在玩家的浏览器中，因此服务在没有规则的情况下会登记他们的部署。
     expect((await register("game-2", "rules-owner", { ...settings, adapterId: "host" })).status).toBe(201);
     expect((await register("game-2", "rules-owner", { mode: "realtime", adapterId: "lockstep", tickMs: 50, maxClients: 4, roomPolicy: "drop-in", reconnectSeconds: 15 })).status).toBe(201);
-    // Its rooms open at once, and the deployment survives a restart.
+    // 其房间立即开放，部署在重启后得以幸存。
     const [first] = await match(deployment);
     expect(first.snapshot!.state.phase).toBe("playing");
     await service.stop();
@@ -335,7 +334,7 @@ describe("multiplayer service over HTTP and WebSocket", () => {
     const boards = (store as unknown as { boards: Map<string, { scores: Map<string, { name: string; score: number; public: boolean }> }> }).boards;
     await wait(() => expect(boards.get("ranked-stones\u0000match.wins")?.scores.size).toBe(1));
     const [entry] = [...boards.get("ranked-stones\u0000match.wins")!.scores.values()];
-    // Guests are counted for themselves only, as with submitted scores.
+    // 客人只按自己计，如所报分数。
     expect(entry).toMatchObject({ score: 1, public: false, name: first.snapshot!.state.players.find((player) => player.playerId === winner)!.displayName });
   });
 
@@ -388,7 +387,7 @@ describe("multiplayer service over HTTP and WebSocket", () => {
   it("passes a seated player's message to the room in every kind of room, before a match too", async () => {
     type Got = { from: string; message: Record<string, unknown> }[];
     const listen = (got: Got) => ({ onMessage: (from: string, message: Record<string, unknown>) => got.push({ from, message }) });
-    // A turn-based room still waiting for its owner to start.
+    // 一间轮次的房间仍在等待主人的启动。
     const [ownerGot, guestGot]: Got[] = [[], []];
     const owner = player(config, {}, listen(ownerGot));
     await owner.createRoom({ displayName: "Owner" });
@@ -402,7 +401,7 @@ describe("multiplayer service over HTTP and WebSocket", () => {
     await wait(() => expect(ownerGot).toEqual([{ from: guest.playerId, message: { emote: "wave" } }]));
     expect(() => owner.emit({ big: "x".repeat(2000) })).toThrow("small plain object");
 
-    // A realtime room whose rules the service runs.
+    // 实时房间，服务由他负责。
     const deployment = await dropIn();
     const got: Got = [];
     const [first, second] = [player(deployment), player(deployment, {}, listen(got))];
@@ -414,7 +413,7 @@ describe("multiplayer service over HTTP and WebSocket", () => {
   });
 
   it("drops a player's messages beyond the limit each second", async () => {
-    // A realtime room, whose connections may send far more than the message limit.
+    // 一个实时房间，其连接可能发送远超过消息限制。
     const deployment = await dropIn();
     const room = await (await transport()).joinOrCreate(multiplayerRoomType(deployment), joinOptions(deployment));
     room.onMessage("*", () => {});
@@ -423,7 +422,7 @@ describe("multiplayer service over HTTP and WebSocket", () => {
     try {
       await receiver.quickPlay();
       expect(receiver.roomId).toBe(room.roomId);
-      // A page without the SDK's own check: within at most two seconds the service passes on two seconds' worth.
+      // 一个没有 SDK 自己的检查的页面：在最多两秒内，服务通过2秒的值。
       for (let index = 0; index < 4 * ROOM_MESSAGES_PER_SECOND; index++) room.send("owner.emit", { id: `m${index}`, message: { index } });
       await wait(() => expect(received).toBeGreaterThanOrEqual(ROOM_MESSAGES_PER_SECOND));
       await new Promise((resolve) => setTimeout(resolve, 300));
@@ -442,7 +441,7 @@ describe("multiplayer service over HTTP and WebSocket", () => {
       client.create(multiplayerRoomType(config), { ...joinOptions(), ...versions, creationKey: randomUUID() });
     await expect(create({ protocolVersion: 2 })).rejects.toMatchObject({ code: 426, message: expect.stringMatching(/does not support yet.*Update the service/) });
     await expect(create({ protocolVersion: 0 })).rejects.toMatchObject({ code: 426, message: expect.stringMatching(/no longer supports.*Update the game/) });
-    // A newer client that still speaks version 1 joins and is spoken to in it.
+    // 一个新客户端仍然使用版本1加入并被其所诉说。
     const newer = await create({ protocolVersion: 3, minProtocolVersion: 1 });
     const ready = new Promise<unknown>((resolve) => newer.onMessage("ready", resolve));
     newer.onMessage("*", () => {});
@@ -550,7 +549,7 @@ describe("multiplayer service over HTTP and WebSocket", () => {
       rules.validateCommand(state, "a", kick);
       const next = rules.applyCommand(state, "a", kick);
       expect(next.phase).toBe(phase);
-      // Nobody won a race that ended because a player was removed.
+      // 没有人赢得一场比赛，比赛因为一个玩家被淘汰而结束。
       expect(next.winnerPlayerId).toBe("");
     }
   });
@@ -561,14 +560,14 @@ describe("multiplayer service over HTTP and WebSocket", () => {
     expect(resolveGameAdapter(gomoku, builtIn).players).toEqual({ min: 2, max: 2 });
     expect(() => resolveGameAdapter({ ...gomoku, maxClients: 3 }, builtIn)).toThrow("The gomoku rules need exactly 2 players.");
     expect(() => resolveGameAdapter({ ...gomoku, mode: "realtime" }, builtIn)).toThrow("does not match the game mode");
-    // The service plays only the rules it is given.
+    // 服务只播放它给出的规则。
     expect(() => resolveGameAdapter(gomoku)).toThrow("No server rules adapter registered for gomoku.");
     const trio: GameAdapter = { ...createBuiltInAdapter("stones"), players: { min: 3, max: 3 } };
     expect(resolveGameAdapter({ ...config, adapterId: "trio", maxClients: 3 }, { trio })).toBe(trio);
     expect(() => resolveGameAdapter({ ...config, adapterId: "trio", maxClients: 4 }, { trio })).toThrow("The trio rules need exactly 3 players.");
   });
 
-  /** A service whose only deployment plays the given rules, for adapters the service does not ship. */
+  /** 服务员只按规定部署，适配者不运送。 */
   async function customService(
     adapterId: string,
     adapter: GameAdapter,
@@ -612,7 +611,7 @@ describe("multiplayer service over HTTP and WebSocket", () => {
         },
       },
       endIf: (G) => (G.played.length === 3 ? { winners: G.team } : undefined),
-      // Each player sees their own cards and only how many the others hold.
+      // 每个玩家都看到自己的牌，只看到其他手持多少张牌。
       playerView: (G, _ctx, playerId) => ({
         ...G,
         hands: Object.fromEntries(Object.entries(G.hands).map(([id, hand]) => [id, id === playerId ? hand : (hand as number[]).length])),
@@ -646,7 +645,7 @@ describe("multiplayer service over HTTP and WebSocket", () => {
       for (const other of seats.filter((candidate) => candidate !== seat))
         expect(view(seat).hands[other.playerId!]).toBe(2);
 
-    // Wrong turn, a card the player lacks and a move the rules do not have are rejected.
+    // 转错，玩家缺少的牌和规则没有的动作被拒绝。
     expect((await result(left.moves.play({ card: own[1]![0]! }))).error?.code).toBe("not_your_turn");
     const missing = [1, 2, 3, 4, 5, 6].find((card) => !own[0]!.includes(card))!;
     expect((await result(owner.moves.play({ card: missing }))).error?.message).toBe("That card is not in your hand.");
@@ -685,7 +684,7 @@ describe("multiplayer service over HTTP and WebSocket", () => {
     await mkdir(path.join(workspace, "server"));
     await mkdir(path.join(workspace, "src"));
     await writeFile(path.join(workspace, "multiplayer.json"), JSON.stringify({ multiplayer: deployment }));
-    // Rules may import the game's own code, and need no OhMyGame package installed.
+    // 规则可能导入游戏自己的代码，不需要安装 OhMyGame 包。
     await writeFile(path.join(workspace, "src", "start.ts"), "export const START: number = 1;\n");
     const rules = (start: string) => `import { defineGame } from "@ohmygame/server";
 import { START } from "../src/start.ts";
@@ -725,7 +724,7 @@ export default defineGame({
       await dev.stop();
     }
 
-    // A rules file needs an adapter ID no registered rules use, and an unregistered ID needs a rules file.
+    // 一个规则文件需要适配器 ID 不使用注册规则，一个未注册的 ID 需要规则文件。
     await writeFile(path.join(workspace, "server", "rules.ts"), rules("1"));
     await writeFile(path.join(workspace, "multiplayer.json"), JSON.stringify({ multiplayer: { ...deployment, adapterId: "gomoku" } }));
     await expect(startDevServer({ workspace, watch: false, adapters: createBuiltInAdapters() })).rejects.toThrow("needs its own adapterId");
@@ -752,7 +751,7 @@ export default defineGame({
     const rules = createBuiltInAdapter("stones");
     const hands: GameAdapter = {
       ...rules,
-      // The room sets up each round through onRoundStart, after the start command.
+      // 房间通过 onRoundStart 设置每回合，在开始命令之后。
       onRoundStart: (state) => ({
         ...state,
         game: { hands: Object.fromEntries(state.players.map((p) => [p.playerId, [`secret-${p.playerId}`]])) },
@@ -785,7 +784,7 @@ export default defineGame({
       handSizes: { [ownerId]: 1, [guestId]: 1 },
     }));
     await wait(() => expect(owner.snapshot!.state.game?.hands).toEqual({ [ownerId]: [`secret-${ownerId}`] }));
-    // No message, including the ones sent before and after the deal, carries another seat's hand.
+    // 没有消息，包括交易前后发送的信息，都携带着另一个座位的手。
     expect(received.owner.join("")).not.toContain(`secret-${guestId}`);
     expect(received.guest.join("")).not.toContain(`secret-${ownerId}`);
     const http = await fetch(`${endpoint}/v1/rooms/${owner.room.roomId}/snapshot`, {
@@ -794,7 +793,7 @@ export default defineGame({
     expect(http.state.game?.hands).toEqual({ [ownerId]: [`secret-${ownerId}`] });
   });
 
-  /** A realtime drop-in deployment of the arena rules, or of rules built on them. */
+  /** 即时部署竞技场规则，或建立在其上的规则。 */
   function dropIn(
     settings: Partial<MultiplayerManifestConfig> = {},
     serverOptions: Partial<Parameters<typeof createMultiplayerServer>[0]> = {},
@@ -812,7 +811,7 @@ export default defineGame({
       storage: memoryStorage(),
       identityStorage: memoryStorage(),
       transport: new Client(endpoint),
-      // Other tests leave players alone on purpose; only the merge tests let them move.
+      // 其他测试则故意让玩家独处；只有合并测试才让他们移动。
       mergeCheckMs: 60_000,
       ...options,
     }, callbacks);
@@ -828,7 +827,7 @@ export default defineGame({
     expect(first.snapshot!.state.ownerId).toBe("");
     await second.quickPlay();
     expect(second.roomId).toBe(first.roomId);
-    // The second seat meets the arena's minimum, so the room starts the round itself.
+    // 第二座满足竞技场的最小要求，因此房间会自己开始圆圈。
     await wait(() => expect(first.snapshot?.state.phase).toBe("playing"));
     await third.quickPlay();
     expect(third.roomId).toBe(first.roomId);
@@ -864,7 +863,7 @@ export default defineGame({
     const elsewhere = player(deployment);
     await elsewhere.quickPlay();
     expect(elsewhere.roomId).not.toBe(first.roomId);
-    // An invitation to a full room fails instead of moving the friend to another room.
+    // 整个房间的邀请失败了而不是把朋友搬到另一个房间。
     await expect(player(deployment).joinRoom({ roomCode: first.roomCode })).rejects.toThrow();
     await wait(() => expect(first.snapshot?.state.players).toHaveLength(1));
     expect(first.snapshot!.state.phase).toBe("lobby");
@@ -904,13 +903,13 @@ export default defineGame({
   it("brings players who are each alone in a drop-in room together", async () => {
     const deployment = await dropIn({}, {}, createBuiltInAdapter("roam"));
     const [first, second] = [player(deployment, { mergeCheckMs: 200 }), player(deployment, { mergeCheckMs: 200 })];
-    // A direct create opens a second room, as returning to a held seat can.
+    // 直接创造会打开第二个房间，因为返回一个被搁置的座位可以。
     await first.quickPlay({ displayName: "First" });
     await second.createRoom({ displayName: "Second" });
     expect(second.roomId).not.toBe(first.roomId);
     await wait(() => expect(first.roomId).toBe(second.roomId));
     await wait(() => expect(first.snapshot?.state.players.filter((p) => p.connected)).toHaveLength(2));
-    // Whoever moved receives the new room's snapshot a moment after the other player sees them arrive.
+    // 移动的人在另一个玩家看到他们到达后，会收到新房间的快照。
     await wait(() => expect(second.snapshot?.state.players.map((p) => p.displayName).sort()).toEqual(["First", "Second"]));
     expect(first.status).toBe("connected");
     expect(second.status).toBe("connected");
@@ -933,7 +932,7 @@ export default defineGame({
     await wait(() => expect(loner.roomId).toBe(busy));
     await wait(() => expect(host.snapshot?.state.players.filter((p) => p.connected)).toHaveLength(3));
     expect([host.roomId, guest.roomId]).toEqual([busy, busy]);
-    // Moving rooms reconnects without reporting a closed connection to the game.
+    // 移动房间重新连接，没有报告与游戏的闭合连接。
     expect(statuses).not.toContain("closed");
   });
 
@@ -947,7 +946,7 @@ export default defineGame({
     const start = seat().x;
     const send = vi.spyOn(Room.prototype, "send");
     try {
-      // 60 calls a second, as a game loop makes while a key is held.
+      // 60呼叫秒，就像游戏循环在握键时所制造的。
       const frames = setInterval(() => walker.sendInput({ x: 1, y: 0 }), 1000 / 60);
       await new Promise((resolve) => setTimeout(resolve, 2000));
       clearInterval(frames);
@@ -986,14 +985,14 @@ export default defineGame({
     await wait(() => expect(walker.snapshot?.state.phase).toBe("playing"));
     const start = walker.snapshot!.state.players[0]!.x;
     walker.sendInput({ x: 1, y: 0 });
-    // Before any trip to the service: the walker has moved, and the service's room has not.
+    // 凡行行前：行者已动，行者房未动。
     expect(walker.snapshot!.state.players[0]!.x).toBeGreaterThan(start);
     expect(walker.confirmed!.state.players[0]!.x).toBe(start);
     const frames = setInterval(() => walker.sendInput({ x: 1, y: 0 }), 1000 / 60);
     await wait(() => expect(walker.confirmed!.state.players[0]!.x).toBeGreaterThan(start + 3));
     clearInterval(frames);
     walker.sendInput({ x: 0, y: 0 });
-    // Once the service has read every input, the guess and the service agree.
+    // 一旦服务读取了所有输入，猜想和服务就同意。
     await wait(() => expect(walker.snapshot!.state.players[0]!.x).toBeCloseTo(walker.confirmed!.state.players[0]!.x, 5));
   });
 
@@ -1003,7 +1002,7 @@ export default defineGame({
     let snapshots = 0;
     const explorer = player(deployment, {}, { onEvent: (event) => events.push(event.type), onSnapshot: () => snapshots++ });
     await explorer.quickPlay();
-    // One explorer is enough; there is nobody to wait for.
+    // 一个探险家就够了，没有人可以等待。
     await wait(() => expect(explorer.snapshot?.state.phase).toBe("playing"));
     const me = () => explorer.snapshot!.state.players[0]!;
     expect(Math.hypot(me().x - 50, me().y - 50)).toBeLessThanOrEqual(6.01);
@@ -1011,12 +1010,12 @@ export default defineGame({
     await wait(() => expect(me().x).toBe(0));
     clearInterval(frames);
     explorer.sendInput({ x: 0, y: 0 });
-    // Every tick that moved the explorer sent a snapshot, and no event beside it.
+    // 每一个移动到探险家的勾勾都发出快照，没有其他事件。
     expect(snapshots).toBeGreaterThan(20);
     expect(events).not.toContain("state.updated");
-    // Each tick says which of the explorer's inputs it read, for the page to replay the rest.
+    // 每个勾选符都写着它读到的哪些输入，以便页面重播其余的。
     await wait(() => expect(explorer.snapshot!.acks![0]).toBeGreaterThan(20));
-    // Walking through the centre or into the edge finishes nothing.
+    // 穿过中心或进入边缘什么都没有完成。
     expect(explorer.snapshot!.state.phase).toBe("playing");
     const friend = player(deployment);
     await friend.quickPlay();
@@ -1038,7 +1037,7 @@ export default defineGame({
     before.sendCommand("start");
     await wait(() => expect(guest.snapshot?.state.phase).toBe("playing"));
     const playerId = before.playerId;
-    // The refreshed page has what the old one saved, while the old socket still looks open.
+    // 刷新版的页面有旧版保存的，而旧版套接字仍然打开。
     const copy = memoryStorage();
     for (let index = 0; index < storage.length; index++) copy.setItem(storage.key(index)!, storage.getItem(storage.key(index)!)!);
     const reloaded = new Client(endpoint);
@@ -1046,7 +1045,7 @@ export default defineGame({
     const after = new MultiplayerClient({ manifest: config, storage: copy, identityStorage, transport: reloaded });
     wrappers.push(after);
     expect(await after.reconnect()).toBe(true);
-    // Back through its reconnection token, to the same seat, not joined again as a member.
+    // 经由其复联符，同座，不复加盟为会员。
     expect(joinById).not.toHaveBeenCalled();
     expect(after.playerId).toBe(playerId);
     await wait(() => expect(guest.snapshot!.state.players[0]).toMatchObject({ playerId, connected: true }));
@@ -1066,13 +1065,13 @@ export default defineGame({
     await wait(() => expect(guest.snapshot?.state.phase).toBe("playing"));
     owner.dispose();
     await wait(() => expect(guest.snapshot!.state.players[0]!.connected).toBe(false));
-    // Same account, nothing saved for the room: joining by code takes the held seat back.
+    // 同一账户，没有为房间保存任何东西：通过代码加入会让被扣的座位返回。
     const elsewhere = new MultiplayerClient({ manifest: config, storage: memoryStorage(), identityStorage, transport: new Client(endpoint) });
     wrappers.push(elsewhere);
     await elsewhere.joinRoom({ roomCode });
     await wait(() => expect(elsewhere.playerId).toBe(playerId));
     await wait(() => expect(guest.snapshot!.state.players[0]).toMatchObject({ playerId, connected: true }));
-    // The dropped connection's window ending later does not take the seat away.
+    // 关闭的连接窗口不会让座位消失。
     await new Promise((resolve) => setTimeout(resolve, config.reconnectSeconds * 1000 + 300));
     expect(guest.snapshot!.state.players).toHaveLength(2);
     expect(guest.snapshot!.state.players[0]).toMatchObject({ playerId, connected: true });
@@ -1141,7 +1140,7 @@ export default defineGame({
   it("runs realtime rules at their own tick with the input shape they declare", async () => {
     const arena = createBuiltInAdapter("arena");
     const dts: number[] = [];
-    // A jump counter that also counts ticks, to show the room steps a round nobody steers.
+    // 跳台上还有滴答用来显示房间的步子没人会操纵。
     const jumper: GameAdapter = {
       ...arena,
       tickMs: 100,
@@ -1166,7 +1165,7 @@ export default defineGame({
     await wait(() => expect(errors).toHaveLength(2));
     first.room.send("input", { inputId: 2, jump: true });
     await wait(() => expect((first.snapshot!.state.game as { jumps: number }).jumps).toBeGreaterThan(0));
-    // Without fresh input the rules still step, at 100 ms ticks of 0.1 seconds.
+    // 没有新的输入规则仍然步，100毫秒滴答0.1秒。
     const { ticks } = first.snapshot!.state.game as { ticks: number };
     await wait(() => expect((first.snapshot!.state.game as { ticks: number }).ticks).toBeGreaterThan(ticks + 2));
     expect(new Set(dts)).toEqual(new Set([0.1]));
@@ -1219,7 +1218,7 @@ export default defineGame({
       const guestIdentityStorage = memoryStorage();
       const guest = new MultiplayerClient({ manifest: gomoku, allowLocalhost: true, storage: guestStorage, identityStorage: guestIdentityStorage });
       clients.push(owner, guest);
-      // Each client asks for its guest session before the player joins, and joining uses it.
+      // 每个客户端在玩家加入前都会要求其客座会话，加入后会使用。
       const guestRequests = () => fetched.mock.calls.filter(([url]) => String(url).endsWith("/v1/guests")).length;
       expect(guestRequests()).toBe(2);
       await owner.createRoom();
@@ -1229,10 +1228,9 @@ export default defineGame({
       await wait(() => expect(guest.playerId).toBeTruthy());
       expect(guest.playerId).not.toBe(owner.playerId);
       expect(guestRequests()).toBe(2);
-      // The service tells the owner its seat and invitation once, unasked.
+      // 服务告知主人其座位和邀请，一次，未请示。
       expect(readies).toEqual([owner.roomCode]);
-      // Guest sessions, invitations and matchmaking all go without cookies, so a browser
-      // sends them over one connection instead of opening a second for matchmaking.
+      // 客座会话，邀请函和配对都不用饼干，所以浏览器会通过一个连接发送，而不是打开第二个配对。
       const toService = fetched.mock.calls.filter(([url]) => String(url instanceof Request ? url.url : url).startsWith(gomoku.serverUrl));
       expect(toService.map(([url]) => new URL(String(url instanceof Request ? url.url : url)).pathname)).toEqual(
         expect.arrayContaining(["/v1/guests", "/v1/rooms/resolve", expect.stringMatching(/^\/matchmake\/create\//)]),
@@ -1265,7 +1263,7 @@ export default defineGame({
       const written = await before.configure("local-restore", "arena", { dropIn: true });
       await before.close();
 
-      // The preferred port is taken, as by a second OhMyGame, so the service listens elsewhere.
+      // 首选的端口被采用，如第二个 OhMyGame，所以服务在别处听。
       const runtime = new LocalMultiplayerRuntime(busyPort);
       try {
         const restored = await runtime.restore("local-restore", written);
@@ -1276,7 +1274,7 @@ export default defineGame({
         clients.push(player);
         await player.quickPlay();
         await wait(() => expect(player.snapshot?.state.players).toHaveLength(1));
-        // Another game's deployment, an edited one, or one this runtime did not write stays unregistered.
+        // 另一游戏的部署，一个编辑过的，或者这个运行时间的一次没有保留未注册的写。
         expect(await runtime.restore("other-game", written)).toBeUndefined();
         expect(await runtime.restore("local-restore", { ...written, reconnectSeconds: 60 })).toBeUndefined();
         expect(await runtime.restore("local-restore", { ...written, deploymentId: "public-v1" })).toBeUndefined();
@@ -1304,7 +1302,7 @@ export default defineGame({
     const runtime = new LocalMultiplayerRuntime(0);
     const clients: MultiplayerClient[] = [];
     const play = async (manifest: MultiplayerManifestConfig) => {
-      // The page imports the rules file; every player passes it, and the hosting one runs it.
+      // 页面导入规则文件；每个玩家都会通过，由主机运行。
       const rules = await loadRulesDefinition(rulesFile);
       const results: TurnCommandResult[] = [];
       const [owner, guest] = [0, 1].map(() => {
@@ -1314,8 +1312,7 @@ export default defineGame({
       }) as [MultiplayerClient, MultiplayerClient];
       await owner.createRoom();
       await wait(() => expect(owner.roomCode).toMatch(/^[A-F0-9]{16}$/));
-      // Host assignment is asynchronous and advances the room sequence after joining.
-      // Wait for that snapshot before another player joins and the owner starts a match.
+      // 主机任务是同步的，在加入后推进房间序列。等待快照，然后另一个玩家加入，主人机开始匹配。
       await wait(() => {
         expect(owner.hosting).toBe(true);
         expect(owner.snapshot?.state.hostPlayerId).toBe(owner.playerId);
@@ -1329,7 +1326,7 @@ export default defineGame({
     };
     try {
       await expect(runtime.configure("cards", "custom")).rejects.toThrow("Write server/rules.ts first");
-      // The rules may be written before setup copies the SDK into the game.
+      // 规则可以在将 SDK 复制到游戏中之前写成。
       await writeFile(rulesFile, rules(1));
       const config = await runtime.configure("cards", "custom", {}, rulesFile);
       expect(config).toMatchObject({ mode: "turn-based", adapterId: "host", maxClients: 3, deploymentId: "local-host-turn-based-3p-v1" });
@@ -1343,11 +1340,11 @@ export default defineGame({
       owner.moves.add({ by: 4 });
       await wait(() => expect(guest.snapshot!.state.game).toEqual({ count: 5, seats: 2 }));
 
-      // The guest's move is applied by the owner's rules.
+      // 客家的移动由主人规则实施。
       guest.moves.add({ by: 2 });
       await wait(() => expect(owner.snapshot!.state.game).toEqual({ count: 7, seats: 2 }));
 
-      // Edited rules reach the rooms of pages that load them again.
+      // 编辑的规则到达了重新加载它们的页面的房间。
       await writeFile(rulesFile, rules(50));
       expect(await runtime.restore("cards", config, rulesFile)).toEqual(config);
       const [next] = await play(config);
@@ -1356,8 +1353,7 @@ export default defineGame({
       await expect(runtime.restore("cards", config, rulesFile)).rejects.toThrow();
       await writeFile(rulesFile, rules(1, "{ min: 9, max: 10 }"));
       await expect(runtime.configure("cards", "custom", {}, rulesFile)).rejects.toThrow("need 9 to 10 players; local rooms hold 2 to 8");
-      // OhMyGame only reads the rules' shape, in a worker: their top-level code runs once
-      // per version of the file, and a hang is cut off instead of stopping OhMyGame.
+      // OhMyGame 只读规则的形状，在工人身上：他们的顶级代码每版本文件运行一次，一个吊断而不是停止 OhMyGame。
       const loads = path.join(workspace, "loads.txt");
       await writeFile(rulesFile, `import { appendFileSync } from "node:fs";\nappendFileSync(${JSON.stringify(loads)}, "x");\n${rules(1)}`);
       await runtime.configure("cards", "custom", {}, rulesFile);
@@ -1377,8 +1373,7 @@ export default defineGame({
     const workspace = await mkdtemp(path.join(tmpdir(), "ohmygame-realtime-rules-"));
     const rulesFile = path.join(workspace, "server", "rules.ts");
     await mkdir(path.dirname(rulesFile));
-    // A one-row snake: it keeps its heading in G, a dash jumps it forward once, reaching the
-    // wall wins the round, and wins carry over to the next round.
+    // 一行蛇：它保持G的航向，破折线跳过一次向前，到达墙边就赢得了轮子，胜利后就转会到下一轮。
     await writeFile(rulesFile, `import { defineRealtimeGame } from "@ohmygame/game-sdk";
 type Snake = { x: number; dir: "none" | "left" | "right" };
 export default defineRealtimeGame({
@@ -1415,10 +1410,9 @@ export default defineRealtimeGame({
     const clients: MultiplayerClient[] = [];
     try {
       const config = await runtime.configure("snake", "custom", { dropIn: true }, rulesFile);
-      // Realtime rules that hide nothing run in every player's browser, in lockstep.
+      // 实时规则，将任何东西隐藏在每一个玩家的浏览器中，在锁步中运行。
       expect(config).toMatchObject({ mode: "realtime", roomPolicy: "drop-in", adapterId: "lockstep", tickMs: 50, deploymentId: "local-lockstep-50ms-4p-dropin-v1" });
-      // After OhMyGame restarts, a deployment comes back at the service's address as it ran
-      // its rules, so a game set up before lockstep keeps its host until it is set up again.
+      // OhMyGame 重启后，在运行规则时，一个部署会回到服务地址，因此在锁步号之前设置的游戏会保留它的主机，直到再次设置。
       const { tickMs: _tickMs, ...hosted } = { ...config, adapterId: "host", deploymentId: "local-host-realtime-4p-dropin-v1", serverUrl: "http://127.0.0.1:1" };
       expect(await runtime.restore("snake", hosted, rulesFile)).toMatchObject({ adapterId: "host", deploymentId: "local-host-realtime-4p-dropin-v1", serverUrl: config.serverUrl });
       expect(await runtime.restore("snake", { ...config, serverUrl: "http://127.0.0.1:1" }, rulesFile)).toEqual(config);
@@ -1437,7 +1431,7 @@ export default defineRealtimeGame({
       const snakes = (client: MultiplayerClient) => game(client)?.snakes ?? {};
       const [first, second] = [join(), join()];
       await first.quickPlay();
-      // One player is enough to start, and a latecomer joins the running round.
+      // 一人玩家足以启动，一名后人加入运行回合。
       await wait(() => expect(Object.keys(snakes(first))).toEqual([first.playerId]));
       await second.quickPlay();
       expect(second.roomId).toBe(first.roomId);
@@ -1446,16 +1440,16 @@ export default defineRealtimeGame({
       await wait(() => expect(errors).toContain("Send { dir }."));
       await second.leave();
       await wait(() => expect(Object.keys(snakes(first))).toEqual([first.playerId]));
-      // One input sets the heading; the snake keeps moving long after the input itself expires.
+      // 一个输入设置了标题；蛇在输入本身过期后会持续很长时间移动。
       first.sendInput({ dir: "right" });
       await wait(() => expect(first.snapshot?.state.phase).toBe("finished"));
       expect(first.snapshot!.state.winnerPlayerIds).toEqual([first.playerId]);
       expect(snakes(first)[first.playerId!]!.x).toBe(19);
-      // The drop-in room starts the next round from setup, which keeps the wins.
+      // 投球室从设定开始下一轮，这保持了胜利。
       await wait(() => expect(first.snapshot?.state.phase).toBe("playing"));
       expect(snakes(first)[first.playerId!]).toEqual({ x: 2, dir: "none" });
       expect(game(first)!.wins).toEqual({ [first.playerId!]: 1 });
-      // An action is read in exactly one tick: one dash moves the snake once and no more.
+      // 动作用一个字来读：一个破折线动蛇一次，不再动。
       expect(first.sendAction({ dash: 4 })).toBe(true);
       await wait(() => expect(errors).toContain("Dash one to three cells."));
       expect(first.sendAction({ dash: 3 })).toBe(true);
@@ -1465,7 +1459,7 @@ export default defineRealtimeGame({
       await first.leave();
       expect(first.sendAction({ dash: 1 })).toBe(false);
 
-      // In a room with an owner, the owner restarts a finished round, and setup keeps the wins.
+      // 在拥有拥有者的房间里，拥有者重启一个完成的回合，并设置保持胜负。
       const owned = await runtime.configure("snake", "custom", { dropIn: false }, rulesFile);
       const owner = new MultiplayerClient(
         { manifest: owned, rules, allowLocalhost: true, storage: memoryStorage(), identityStorage: memoryStorage() },
@@ -1480,7 +1474,7 @@ export default defineRealtimeGame({
       await wait(() => expect(owner.snapshot?.state.phase).toBe("playing"));
       owner.sendInput({ dir: "right" });
       await wait(() => expect(owner.snapshot?.state.phase).toBe("finished"));
-      // The finished round stays finished until the owner asks for another.
+      // 完成的回合将一直保持到主人要求再完成。
       await new Promise((resolve) => setTimeout(resolve, 200));
       expect(owner.snapshot!.state.phase).toBe("finished");
       owner.sendCommand("restart");
@@ -1494,7 +1488,7 @@ export default defineRealtimeGame({
     }
   });
 
-  /** A service whose rooms run their rules on a player's browser. */
+  /** 一个服务，其房间在玩家浏览器上运行规则。 */
   async function hostedService(settings: Partial<MultiplayerManifestConfig>) {
     await service.stop();
     const deployment: MultiplayerManifestConfig = { ...config, gameId: "hosted", adapterId: "host", reconnectSeconds: 1, ...settings };
@@ -1513,7 +1507,7 @@ export default defineRealtimeGame({
     service.registerLocalDeployment(manifest);
     return manifest;
   }
-  /** The owner hosts and has seen both: a start sent on an older room state is refused. */
+  /** 主人主机和已经看到两者：一个在旧房间状态上发送的开始被拒绝。 */
   const ownerReady = (owner: Pick<MultiplayerClient, "hosting" | "snapshot" | "playerId">) =>
     wait(() => {
       expect(owner.hosting).toBe(true);
@@ -1545,12 +1539,12 @@ export default defineRealtimeGame({
       await ownerReady(owner);
       owner.sendCommand("start");
       await wait(() => expect(guest.snapshot?.state.phase).toBe("playing"));
-      // Each player sees only their own hand; the host runs the rules but others never get its view.
+      // 每个玩家只看到自己的手；主机运行规则，但其他人却永远得不到自己的视角。
       expect(guest.snapshot!.state.game).toEqual({ hands: { [guest.playerId!]: `secret-${guest.playerId}` }, turns: 0 });
       expect(owner.snapshot!.state.game).toEqual({ hands: { [owner.playerId!]: `secret-${owner.playerId}` }, turns: 0 });
       owner.moves.pass();
       await wait(() => expect(guest.snapshot?.state.currentPlayerId).toBe(guest.playerId));
-      // Out of turn: the host's rules refuse it, with their reason.
+      // 转而：东道主的规则拒绝，有他们的理由。
       const refused = await new Promise<TurnCommandResult>((resolve) => {
         const id = owner.moves.pass();
         const check = setInterval(() => {
@@ -1563,8 +1557,7 @@ export default defineRealtimeGame({
       });
       expect(refused).toMatchObject({ accepted: false, error: { code: "not_your_turn", message: "It is another player's turn." } });
 
-      // The host's connection drops: the guest's page takes over the rules at once, and the
-      // owner, back on its own, plays on in the same seat without asking for the room.
+      // 主持人联线下降：客页一时接管规则主人公自发回场，在同一座位上玩而不要求房间。
       (owner as unknown as { room: Room }).room.connection.close(4010);
       await wait(() => expect(guest.hosting).toBe(true));
       expect(hosting).toEqual([true, false]);
@@ -1575,7 +1568,7 @@ export default defineRealtimeGame({
       owner.moves.pass();
       await wait(() => expect(guest.snapshot!.state.game).toMatchObject({ turns: 3 }));
 
-      // The owner leaves mid-match: the guest keeps the rules and play goes on.
+      // 主人公离开中场比赛：客人守规矩，玩下去。
       await owner.leave();
       await wait(() => expect(guest.hosting).toBe(true));
       await wait(() => expect(guest.snapshot!.state.hostPlayerId).toBe(guest.playerId));
@@ -1589,7 +1582,7 @@ export default defineRealtimeGame({
     }
   });
 
-  /** Two players in a started hosted turn-based room: the owner hosts and moves first. */
+  /** 开始的托管回合制房间中的两名玩家：主人公主机和先动。 */
   async function hostedTurns(deploymentId: string) {
     const rules = defineGame({
       players: { min: 2, max: 2 },
@@ -1622,8 +1615,7 @@ export default defineRealtimeGame({
   it("answers a command sent twice with one result while the hosting player applies it", async () => {
     const { owner, guest, results, dispose } = await hostedTurns("turns-resent");
     try {
-      // A page resends a command it has no answer for when it reconnects, so the room can
-      // hold two copies of one command before the hosting player has applied the first.
+      // 一个页面重发送一个在重联时它没有答案的命令，这样房间就可以在托管玩家应用第一个之前持有一个命令的两份副本。
       const resent: TurnCommand = { commandId: randomUUID(), expectedSequence: owner.snapshot!.sequence, type: "action", payload: { action: "pass" } };
       const room = (owner as unknown as { room: Room }).room;
       room.send("command", resent);
@@ -1638,7 +1630,7 @@ export default defineRealtimeGame({
       await wait(() => expect(owner.snapshot?.state.game).toMatchObject({ turns: 2 }));
       await wait(() => expect(guest.snapshot?.state.game).toMatchObject({ turns: 2 }));
 
-      // A refusal from the hosting player's rules is one answer too.
+      // 拒绝主机玩家的规则也是一个答案。
       const refused: TurnCommand = { ...resent, commandId: randomUUID(), expectedSequence: guest.snapshot!.sequence };
       const guestRoom = (guest as unknown as { room: Room }).room;
       guestRoom.send("command", refused);
@@ -1654,7 +1646,7 @@ export default defineRealtimeGame({
 
   it("plays on in a hosted room after a command it cannot save", async () => {
     const { owner, guest, dispose } = await hostedTurns("turns-unsaved");
-    // Neither the command nor its refusal can be saved; the next command is still applied.
+    // 命令或拒绝都无法保存；下一个命令仍然适用。
     const errors = vi.spyOn(console, "error").mockImplementation(() => {});
     const save = vi.spyOn(RoomStore.prototype, "save");
     const unsaved = () => { throw new Error("The disk is full."); };
@@ -1696,14 +1688,13 @@ export default defineRealtimeGame({
       const first = guest.snapshot!.state.currentPlayerId;
       const guestId = guest.playerId!;
 
-      // Both pages close mid-match: their seats stay for them, and the turn runs out
-      // with no page to run the rules, so it waits instead of failing every second.
+      // 两页都关闭中场比赛：他们的座位会留给他们，轮次时没有页面来运行规则，因此它会等待而不是每秒都失败。
       owner.dispose();
       guest.dispose();
       await new Promise((resolve) => setTimeout(resolve, 2_500));
       expect(errors.mock.calls.filter(([message]) => String(message).includes("could not apply"))).toEqual([]);
 
-      // The owner comes back, runs the rules again and the overdue turn times out.
+      // 主人回来，又执行规则和逾期的转折时间。
       restored = new MultiplayerClient({ manifest, rules, allowLocalhost: true, storage: ownerStorage, identityStorage: ownerIdentity });
       expect(await restored.reconnect()).toBe(true);
       await wait(() => expect(restored!.hosting).toBe(true));
@@ -1745,12 +1736,11 @@ export default defineRealtimeGame({
       await second.quickPlay();
       expect(second.roomId).toBe(first.roomId);
       await wait(() => expect(ticks(second)).toBeGreaterThan(ticks(first) - 5));
-      // The host's own action goes straight to its rules, and its game shows each tick
-      // before the service sends it back; the guest sees it too, once.
+      // 主持人自己的动作直接按照规则进行，其游戏在服务发送回之前，会显示每个勾；客人也看到一次。
       first.sendAction({ boost: true });
       await wait(() => expect((second.snapshot!.state.game as { boosts: number }).boosts).toBe(1));
       expect(ticks(first)).toBeGreaterThanOrEqual(ticks(second));
-      // The guest's action reaches the host's rules once, and a bad one comes back as an error.
+      // 嘉宾的动作一度达到主持人的规则，一个坏的又以错误的形式回来。
       second.sendAction({ boost: true });
       await wait(() => expect((first.snapshot!.state.game as { boosts: number }).boosts).toBe(2));
       second.sendAction({ boost: false } as never);
@@ -1768,7 +1758,7 @@ export default defineRealtimeGame({
   });
 
   it("runs realtime rules in every player's browser in lockstep, alike everywhere, and catches up a latecomer", async () => {
-    // Every tick may drop food at a random place, so pages that drew different numbers would differ at once.
+    // 每一个勾选可能把食物丢在一个随机的地方，所以抽取不同数字的页会同时不同。
     type Game = { ticks: number; rounds: number; startedAt: number; x: Record<string, number>; food: number[]; ended: string };
     const rules = defineRealtimeGame({
       players: { min: 1, max: 4 },
@@ -1810,16 +1800,13 @@ export default defineRealtimeGame({
     };
     const game = (client: MultiplayerClient<typeof rules>) => client.snapshot?.state.game as Game | undefined;
     /**
-     * Pages show a guess a little ahead of the frames they have, which a change they could
-     * not foresee, such as a player joining, corrects. Once nothing changes, every tick two
-     * pages both showed must be the same on both.
+     * 页面显示一个比它们拥有的框架稍早一点的猜测，玩家加入这样的变化是无法预见的，正确的。一旦没有任何变化，双页的勾选都必定是相同的。
      */
     const alike = async (a: number, b: number) => {
       await new Promise((resolve) => setTimeout(resolve, 300));
       for (const byTick of seen) byTick.clear();
       const sharedTicks = () => [...seen[a]!.keys()].filter((tick) => seen[b]!.has(tick));
-      // Slow CI runners can deliver fewer than four frames in a fixed 400 ms.
-      // Wait for the sample count; still compare every common frame below.
+      // 慢 CI 跑者可以在固定的400ms中提供不到四个帧。等待样本计数；仍然比较下面的每一个常见帧。
       await wait(() => expect(sharedTicks().length).toBeGreaterThan(3));
       const shared = sharedTicks();
       for (const tick of shared) expect(seen[b]!.get(tick)).toBe(seen[a]!.get(tick));
@@ -1834,14 +1821,14 @@ export default defineRealtimeGame({
       first.sendInput({ dx: 1 });
       second.sendInput({ dx: -1 });
       await wait(() => expect(game(second)!.x[first.playerId!]).toBeGreaterThan(0));
-      // Nobody hosts, and each page's own run of the rules reaches the same states.
+      // 没有人主机，每页的运行规则到达相同的州。
       expect(first.hosting || second.hosting).toBe(false);
       await alike(0, 1);
-      // confirmed is the newest frame from the service, which the shown guess runs ahead of.
+      // 证实是服务中最新的框架，显示的猜测在前方运行。
       const confirmed = first.confirmed!.state.game as Game;
       expect(confirmed.ticks).toBeLessThanOrEqual(game(first)!.ticks);
       expect(Object.keys(confirmed.x).sort()).toEqual([first.playerId, second.playerId].sort());
-      // After a checkpoint, a latecomer starts from it and runs on in step.
+      // 检查站之后，一个迟到者从检查站开始，并步入检查站。
       await new Promise((resolve) => setTimeout(resolve, 2300));
       await late.quickPlay();
       expect(late.roomId).toBe(first.roomId);
@@ -1850,7 +1837,7 @@ export default defineRealtimeGame({
       await alike(0, 2);
       await alike(1, 2);
 
-      // An action ends the round on every page; the next one's setup gets the last game.
+      // 动作结束每一页的回合；下一轮的设定得到最后一场比赛。
       expect(second.sendAction({ end: false } as never)).toBe(true);
       second.sendAction({ end: true });
       await wait(() => expect(first.snapshot?.state.phase).toBe("finished"));
@@ -1869,7 +1856,7 @@ export default defineRealtimeGame({
   it("passes each player's own state on in an owner room, with shared things first come first served", async () => {
     const runtime = new LocalMultiplayerRuntime(0);
     try {
-      // Local setup: no rules file; the deployment names how often states go out.
+      // 本地设置：没有规则文件；部署名称州级出局频率。
       const local = await runtime.configure("party", "owner", { dropIn: true });
       expect(local).toMatchObject({ mode: "realtime", adapterId: "owner", tickMs: 100, roomPolicy: "drop-in", deploymentId: "local-owner-100ms-4p-dropin-v1" });
       expect(await runtime.restore("party", { ...local, serverUrl: "http://127.0.0.1:1" })).toEqual(local);
@@ -1890,7 +1877,7 @@ export default defineRealtimeGame({
       expect(b.roomId).toBe(a.roomId);
       await wait(() => expect(b.snapshot?.state.phase).toBe("playing"));
       await wait(() => expect(a.playerId && b.playerId).toBeTruthy());
-      // The page's own state shows at once; the others' arrive within a tick, only what changed.
+      // 页面的状态会立刻显示；其他人的到来会在一个勾中，只有改变的东西。
       a.setState({ x: 1, name: "A" });
       expect(game(a)!.players[a.playerId!]).toEqual({ x: 1, name: "A" });
       await wait(() => expect(game(b)?.players[a.playerId!]).toEqual({ x: 1, name: "A" }));
@@ -1898,11 +1885,11 @@ export default defineRealtimeGame({
       await wait(() => expect(game(b)!.players[a.playerId!]).toEqual({ x: 2, name: "A" }));
       expect(() => a.setState({ big: "x".repeat(5000) })).toThrow("small plain object");
 
-      // The first page to set up the shared area does; the second finds it taken.
+      // 建立共享区域的第一个页面确实存在；第二个页面发现它被拿走。
       expect(await a.updateShared([{ key: "food:1", value: { x: 3 }, expectAbsent: true }])).toBe(true);
       expect(await b.updateShared([{ key: "food:1", value: { x: 9 }, expectAbsent: true }])).toBe(false);
       await wait(() => expect(game(b)!.shared).toEqual({ "food:1": { x: 3 } }));
-      // Both eat the same food at once: exactly one gets it, together with its new food.
+      // 两者同时吃同样的食物：一个完全得到，连同它的新食物。
       const eaten = await Promise.all([
         a.updateShared([{ key: "food:1", expect: { x: 3 } }, { key: "food:2", value: { x: 5 }, expectAbsent: true }]),
         b.updateShared([{ key: "food:1", expect: { x: 3 } }, { key: "food:3", value: { x: 6 }, expectAbsent: true }]),
@@ -1911,18 +1898,18 @@ export default defineRealtimeGame({
       await wait(() => expect(Object.keys(game(a)!.shared)).toEqual([eaten[0] ? "food:2" : "food:3"]));
       expect(game(b)!.shared).toEqual(game(a)!.shared);
 
-      // A message reaches the other page, which applies what only the sender saw.
+      // 消息到达另一页，应用只有发送者看到的内容。
       expect(a.emit({ crash: b.playerId })).toBe(true);
       await wait(() => expect(messages).toEqual([{ from: a.playerId, message: { crash: b.playerId } }]));
 
-      // The first page to end the round decides; the next round starts with nothing kept.
+      // 结束回合的第1页决定；下一轮开始时没有保留任何东西。
       a.finishRound([b.playerId!, "nobody"]);
       await wait(() => expect(b.snapshot?.state.phase).toBe("finished"));
       expect(b.snapshot!.state.winnerPlayerIds).toEqual([b.playerId]);
       await wait(() => expect(a.snapshot?.state.phase).toBe("playing"));
       await wait(() => expect(game(a)).toEqual({ players: { [a.playerId!]: {} }, shared: {} }));
 
-      // A player who leaves takes their state with them.
+      // 离开的玩家会带着他们去状态。
       b.setState({ x: 7 });
       await wait(() => expect(game(a)!.players[b.playerId!]).toEqual({ x: 7 }));
       const left = b.playerId!;
@@ -1949,10 +1936,10 @@ export default defineRealtimeGame({
       for (const [client, got] of signals) raw(client).onMessage("p2p.signal", (value: unknown) => got.push(value));
       raw(b).onMessage("owner.frame", (value: unknown) => frames.push(value));
 
-      // Passed on unread, with who sent it, to the one player it names.
+      // 被传到未读的，与谁寄的，给它命名的玩家。
       raw(a).send("p2p.signal", { to: b.playerId, data: { description: { type: "offer", sdp: "v=0" } } });
       await wait(() => expect(signals.get(b)).toEqual([{ from: a.playerId, data: { description: { type: "offer", sdp: "v=0" } } }]));
-      // Not to anyone else, not to the sender, not when too large or malformed.
+      // 任何人，不是发送者，当太大或畸形。
       raw(a).send("p2p.signal", { to: a.playerId, data: { x: 1 } });
       raw(a).send("p2p.signal", { to: "nobody", data: { x: 1 } });
       raw(a).send("p2p.signal", { to: c.playerId, data: { sdp: "x".repeat(9000) } });
@@ -1962,7 +1949,7 @@ export default defineRealtimeGame({
       expect(signals.get(a)).toEqual([]);
       expect(signals.get(b)).toHaveLength(1);
 
-      // Each state carries its version on the sender's page, which frames and later syncs pass on.
+      // 每个状态都会在发送者的页面上携带其版本，该版本框和之后的同步会传递。
       a.setState({ x: 1 });
       a.setState({ x: 2 });
       await wait(() => expect(frames.some((frame) => (frame as { players?: Record<string, { seq?: number }> }).players?.[a.playerId!]?.seq === 2)).toBe(true));
@@ -1984,7 +1971,7 @@ export default defineRealtimeGame({
 
   it("sends owner states and messages straight between pages that connect, and through the service to the rest", async () => {
     FakePeerConnection.reset();
-    // A slow tick: whatever arrives within a fraction of it came straight from the other page.
+    // 慢滴答：任何到达的，都直接来自另一页。
     const manifest = await hostedService({ deploymentId: "owner-direct", adapterId: "owner", tickMs: 1000, mode: "realtime", roomPolicy: "drop-in", maxClients: 4 });
     const messages = new Map<MultiplayerClient, { from: string; message: Record<string, unknown> }[]>();
     const join = (p2p: boolean) => {
@@ -2015,19 +2002,19 @@ export default defineRealtimeGame({
         expect(directStates()).toBeGreaterThan(before);
         await new Promise((resolve) => setTimeout(resolve, 40));
       }
-      // The player without a direct connection gets it through the service, a tick later.
+      // 没有直接连接的玩家通过服务获得，稍后会得到一个勾选。
       await wait(() => expect(players(c)?.[a.playerId!]).toEqual({ x: 3 }));
-      // And the service's copy does not take B back to an older state.
+      // 而服务副本并不能将B带回一个更老的状态。
       await new Promise((resolve) => setTimeout(resolve, 1100));
       expect(players(b)?.[a.playerId!]).toEqual({ x: 3 });
 
-      // A message arrives once on each page, though B gets it both ways.
+      // 一条信息会传到每一页，不过B是双向的。
       expect(a.emit({ boom: 1 })).toBe(true);
       await wait(() => expect(messages.get(c)).toEqual([{ from: a.playerId, message: { boom: 1 } }]));
       await new Promise((resolve) => setTimeout(resolve, 200));
       expect(messages.get(b)).toEqual([{ from: a.playerId, message: { boom: 1 } }]);
 
-      // Leaving closes the page's connections; the other page lets the player go.
+      // 离开会关闭页面连接；另一页会让玩家去。
       const left = b.playerId!;
       await b.leave();
       expect(b.peers).toEqual({});

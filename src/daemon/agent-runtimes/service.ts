@@ -5,7 +5,7 @@ import type {
   SessionManager,
   ToolDefinition,
 } from "@earendil-works/pi-coding-agent";
-import type { AgentModel, AgentUsageLimit, NativeActivity } from "../../shared/contracts.js";
+import type { AgentModel, AgentUsageLimit, NativeActivity } from "../../shared/contracts/contracts.js";
 import {
   ACCOUNT_RUNTIME_IDS,
   AGENT_RUNTIME_IDS,
@@ -23,9 +23,9 @@ import {
   type UpdateAgentRuntimeRequest,
   type AgentAccountProfile,
   type AgentAccountProfileStatus,
-} from "../../shared/agent-runtimes.js";
-import type { SkillCatalogItem } from "../agent.js";
-import type { EffectiveMcpConfig, McpGuard, PluginMcpHost } from "../plugin-mcp-host.js";
+} from "../../shared/agent/agent-runtimes.js";
+import type { SkillCatalogItem } from "../modules/agent/agent.js";
+import type { EffectiveMcpConfig, McpGuard, PluginMcpHost } from "../modules/plugin/plugin-mcp-host.js";
 import {
   agentRuntimeDefinition,
   agentRuntimeIds,
@@ -54,7 +54,7 @@ import {
   recoverAgentDirectories,
 } from "./process-recovery.js";
 import { bounded, NativeCodingSession, type NativeDriver, type NativeTurnSink, type NativeUsage, type PromptImage } from "./native-session.js";
-import type { HostedToolHooks } from "../tool-hooks.js";
+import type { HostedToolHooks } from "../modules/agent/tool-hooks.js";
 import { ToolBridge } from "./tool-bridge.js";
 import type { DriverContext, HttpBridgeHandlers, SaveGeneratedImage } from "./driver-context.js";
 import { AgentRuntimeSettingsStore } from "./settings.js";
@@ -66,14 +66,11 @@ import { OpenCodeDriver } from "./opencode.js";
 import type { ProjectSkill } from "./project-skills.js";
 
 /**
- * The client name Claude Code reports for OhMyGame's conversations. Run with
- * `-p`, it otherwise reports the generic `sdk-cli`, which subscriptions count
- * against the 5-hour limit about twice as fast for the same work
- * (anthropics/claude-code#97074). OhMyGame's own name, rather than another
- * client's, keeps the report accurate. Off the `sdk-*` names Claude Code also
- * offers its claude.ai Artifact tools; turning them off keeps the tools the
- * session had under `sdk-cli`.
- * Sign-in and model checks keep the CLI's default: they send no model requests.
+ * 客户端名称 Claude 代码报告 OhMyGame 的对话。
+ * 使用 `-p` 运行，否则它会报告通用 `sdk-cli`，订阅时与5小时限制相抵，大约是同一项工作（anthropics/claude-code #97074）的两倍。
+ * OhMyGame 的自名，而不是另一个客户端的，保持报告准确。
+ * 关闭 `sdk-*` 名称 Claude 代码还提供 claude.ai 艺术工具；关闭它们保留会议在 `sdk-cli` 下拥有的工具。
+ * 签名和模型检查保留 CLI 的默认：它们不会发送模型请求。
  */
 const CLAUDE_CLIENT_ENV = {
   CLAUDE_CODE_ENTRYPOINT: "ohmygame",
@@ -83,28 +80,26 @@ const CLAUDE_CLIENT_ENV = {
 const STATUS_TTL_MS = 60_000;
 
 /**
- * Coding agents see OhMyGame's tools under their CLI's MCP names; Pi needs
- * no such line. They plan in their own plan modes.
+ * 编码智能体在 CLI 的 MCP 名称下查看 OhMyGame 的工具； Pi 不需要这样的线条。它们用自己的计划模式来规划。
  */
 const NATIVE_INSTRUCTIONS =
   "OhMyGame's own tools (canvas checks, image, video, 3D and audio generation, game playtesting, questionnaire, update_plan and plugin services) come from its ohmygame tool server; your CLI may name them with a prefix such as mcp__ohmygame__ or ohmygame_. Use questionnaire for choices or confirmations in any turn. The Skills your CLI lists are readable where it lists them, even outside the workspace: read a Skill's files directly when a request calls for it.";
-/** What a coding agent hears from OhMyGame: a project's instructions, then how to use OhMyGame's tools. */
+/** 编码智能体从 OhMyGame 那里听到的：项目指令，然后如何使用 OhMyGame 的工具。 */
 export function nativeAgentInstructions(projectInstructions: string): string {
   return `${projectInstructions}\n\n${NATIVE_INSTRUCTIONS}`;
 }
 const MODELS_TTL_MS = 10 * 60_000;
 const MODELS_WAIT_MS = 6_000;
-/** How long a stopped sealed turn may take to settle, once asked and once more before its process is stopped. */
+/** 停止的密封轮次可能需要多长时间才能解决，一旦问及再次，过程就会停止。 */
 const RUN_STOP_MS = 1_500;
 /**
- * How long an agent started ahead for the next sealed answer waits before it
- * stops, and how long Codex's app server waits for another sealed turn.
+ * 一个智能体在下一个封存的答案开始前等待了多久， Codex 的应用服务器等待了多久，等待另一个封存的转折。
  */
 const WARM_IDLE_MS = 2 * 60_000;
-/** How many settings of sealed answers keep an agent started ahead at once. */
+/** 有多少个封存的答案设置让智能体立即启动。 */
 const WARM_LIMIT = 3;
 
-/** A catalog load's result, or undefined when it is still loading after MODELS_WAIT_MS. */
+/** 目录载荷的结果，或者在 MODELS_WAIT_MS 之后仍在加载时的 undefined。 */
 async function withinModelsWait<T>(load: Promise<T>): Promise<T | undefined> {
   let timer: ReturnType<typeof setTimeout> | undefined;
   return Promise.race([
@@ -135,7 +130,7 @@ export interface NativeSessionRequest {
   contextWindow?: number;
   workspacePath: string;
   sessionManager: SessionManager;
-  /** OhMyGame's tools for the project, as Pi gets them. */
+  /** OhMyGame 's 的工具用于项目，因为 Pi 得到了它们。 */
   tools: ToolDefinition[];
   saveGeneratedImage?: SaveGeneratedImage;
   toolHooks?: HostedToolHooks;
@@ -150,7 +145,7 @@ export interface NativeSessionRequest {
   snapshotBeforeMessage?: () => Promise<string>;
   turnNotice?: () => Promise<string | undefined>;
   requestUserInput: NativeTurnSink["requestUserInput"];
-  /** Hears what the agent runs apart from its turns: subagents, background commands and their approvals. */
+  /** 听到智能体运行与其轮次不同的：子智能体，背景命令和他们的批准。 */
   onNativeActivity?: (activity?: NativeActivity) => void;
   requestApproval(
     details: ApprovalRequestDetails,
@@ -158,43 +153,43 @@ export interface NativeSessionRequest {
     signal?: AbortSignal,
   ): Promise<ApprovalDecision>;
   skills?: () => SkillCatalogItem[];
-  /** The project's own Skills in `skills`, which the agent loads itself. */
+  /** 该项目在 `skills` 中自有技能，智能体自行加载。 */
   projectSkills?: readonly ProjectSkill[];
 }
 
-/** One sealed turn outside a conversation: an answer, or work done only with `tools`. */
+/** 一个密封的轮次在谈话之外：一个答案，或者只用 `tools` 完成的工作。 */
 export interface AgentRunRequest {
   runtime: AgentRuntimeId;
   profileId?: string;
   model: string;
   reasoningLevel?: string;
-  /** Replaces the CLI's own system prompt. */
+  /** 替换 CLI 的系统提示。 */
   instructions: string;
   prompt: string;
   images?: PromptImage[];
-  /** The only tools the agent may call, under their own names; none for a plain answer. */
+  /** 智能体可以使用的唯一工具，以他们自己的名义使用；没有一种是简单的答案。 */
   tools?: ToolDefinition[];
-  /** Hears each call the agent makes to `tools`, including one refused for its arguments. */
+  /** 听到智能体给 `tools` 的每通电话，包括拒绝其论点的一次。 */
   onToolCall?(name: string): void;
-  /** A native session an earlier run kept, to continue it, with the same `instructions`. */
+  /** 早期的本地会议，保留下来，继续，使用相同的 `instructions`。 */
   resume?: string;
-  /** Keeps the native session, returned as `nativeSession`, for a later run to continue. */
+  /** 保留本地会话，以 `nativeSession` 形式返回，以便以后继续运行。 */
   keepSession?: boolean;
   signal?: AbortSignal;
-  /** The answer so far, each time it grows; a later text block replaces an earlier one. */
+  /** 至今为止，每次增加时，答案都会被替换；后来的文本块会取代更早的文本块。 */
   onText?(text: string): void;
 }
 
 export interface AgentRunResult {
-  /** The turn's last text block: remarks made before calling a tool are left out. */
+  /** 轮次的最后一个文本块：在调用工具前所作的评论被忽略。 */
   text: string;
-  /** Tokens the turn spent, when the agent reported them. */
+  /** 被智能体报告时轮次了。 */
   usage?: NativeUsage;
   stopReason: "stop" | "aborted";
   nativeSession?: string;
 }
 
-/** What a sealed turn's agent starts with. */
+/** 被封住的轮次的智能体开始。 */
 interface SealedSetup {
   runtime: AgentRuntimeId;
   binaryPath: string;
@@ -210,22 +205,22 @@ interface SealedSetup {
 
 interface SealedDriver {
   driver: NativeDriver;
-  /** Stops the agent and removes its private folder; once, however often it is called. */
+  /** 停止智能体并删除其私人目录；一次，但无论它经常被调用。 */
   dispose(): Promise<void>;
 }
 
-/** An agent started ahead for the next sealed answer. */
+/** 一个智能体开始准备下一个密封的答案。 */
 interface WarmAgent {
   runtime: AgentRuntimeId;
-  /** The agent, before it has started; undefined when its folder couldn't be made. */
+  /** 智能体，开始前； undefined 时其目录无法制作。 */
   made: Promise<SealedDriver | undefined>;
-  /** Whether it started; one that didn't is already stopped. */
+  /** 是否开始；还没有停止。 */
   ready: Promise<boolean>;
   dropped: boolean;
   timer: NodeJS.Timeout;
 }
 
-/** What `work` settles with, or undefined as soon as `signal` aborts. */
+/** `work` 与什么和解，或者 `signal` 中止后立即解决 undefined。 */
 function unlessAborted<T>(work: Promise<T>, signal: AbortSignal): Promise<T | undefined> {
   if (signal.aborted) return Promise.resolve(undefined);
   return new Promise((resolve) => {
@@ -238,13 +233,13 @@ function unlessAborted<T>(work: Promise<T>, signal: AbortSignal): Promise<T | un
   });
 }
 
-/** Whether an agent can run sealed: the built-in CLIs can, plugin agents when they declare how. */
+/** 智能体能否运行封存：内置的 CLIs 能够，插件智能体在声明如何运行时会显示。 */
 export function standaloneRuntime(runtime: AgentRuntimeId): boolean {
   if (isBuiltInAgentRuntimeId(runtime)) return true;
   return Boolean(agentRuntimeDefinition(runtime).acp?.sealed);
 }
 
-/** The protocol adapter for an agent. A sealed turn starts a plugin agent with its declared launch. */
+/** 智能体的协议适配器。密封的轮次启动一个插件智能体，并宣布启动。 */
 function driverFor(runtime: AgentRuntimeId, context: DriverContext): NativeDriver {
   if (runtime === "claude-code-cli") return new ClaudeCodeDriver(context);
   if (runtime === "codex-cli") return new CodexDriver(context);
@@ -265,10 +260,7 @@ function driverFor(runtime: AgentRuntimeId, context: DriverContext): NativeDrive
 }
 
 /**
- * The coding agents OhMyGame can run conversations with. Nothing here runs
- * until something asks. Conversation model discovery only probes enabled
- * agents; the image catalog can independently probe Codex for media use.
- * A slow or broken CLI only delays its own status and models.
+ * 编码智能体 OhMyGame 可以运行对话。在此不运行到有询问。对话模型发现时只能启用智能体；图像目录可以独立检测 Codex 供媒体使用。慢速或破损的 CLI 只会延迟自己的状态和模型。
  */
 export class AgentRuntimeService {
   readonly settings: AgentRuntimeSettingsStore;
@@ -284,7 +276,7 @@ export class AgentRuntimeService {
     string,
     { bridge: ToolBridge; handlers: HttpBridgeHandlers }
   >();
-  /** Agents started ahead for sealed answers, by the settings they started with. */
+  /** 智能体们开始寻找密封的答案由他们开始的设置。 */
   #warm = new Map<string, WarmAgent>();
   #closed = false;
   #modelErrors = new Map<
@@ -297,7 +289,7 @@ export class AgentRuntimeService {
     }
   >();
   onLimitsReported?: () => void;
-  /** Each account's quota windows as last reported; they outlive the conversation that reported them. */
+  /** 每一个账户的配额窗口，如上一个报告；它们比报告它们的对话活得更久。 */
   #limits = new Map<string, AgentUsageLimit[]>();
   #changing = new Set<string>();
   #logins = new Map<string, () => Promise<void>>();
@@ -326,16 +318,16 @@ export class AgentRuntimeService {
       const reports = current && stored.limits && typeof stored.limits === "object" ? stored.limits as Record<string, unknown> : stored;
       for (const [id, limits] of Object.entries(reports)) {
         const known = isAgentRuntimeId(id) || ACCOUNT_RUNTIME_IDS.some((runtime) => id.startsWith(`${runtime}:`));
-        // Before version 2, System default reported for whichever folder OhMyGame was launched with.
+        // 在第二版之前，系统默认报告，以任何使用 OhMyGame 目录的版本为单位。
         if (known && Array.isArray(limits) && (current || !isAccountRuntimeId(id)))
           this.#limits.set(id, limits.filter(isUsageLimit));
       }
     } catch {
-      // No limits reported yet, or a damaged file: they arrive with the next report.
+      // 尚未报告限制，或文件损坏：它们随下一份报告而到达。
     }
   }
 
-  /** Keeps the latest quota windows across restarts, since Claude Code reports them only during a conversation. */
+  /** 保留最新的配额窗口，以覆盖重启，因为 Claude 代码只在对话中报告它们。 */
   #recordLimits(id: string, limits: AgentUsageLimit[]): void {
     this.#limits.set(id, limits);
     this.#recordLimitsCache();
@@ -355,7 +347,7 @@ export class AgentRuntimeService {
   }
 
   async statuses(recheck = false): Promise<AgentRuntimeStatus[]> {
-    // Built-in agents start now, pinning their accounts; plugin agents once they are known.
+    // 内建智能体现在开始，固定账户；插件智能体一旦知道。
     const builtIn = AGENT_RUNTIME_IDS.map((id) => this.status(id, recheck));
     await this.#pluginAgents;
     const plugins = agentRuntimeIds()
@@ -364,29 +356,29 @@ export class AgentRuntimeService {
     return Promise.all([...builtIn, ...plugins]);
   }
 
-  /** Agents read the plugins' agents once this settles, as after startup or a plugin change. */
+  /** 智能体器在此结算后读取插件的智能体器，如启动后或插件更改后。 */
   pluginAgentsChanging(work: Promise<void>): void {
     this.#pluginAgents = work;
   }
 
-  /** Whether the agent exists, once the plugins' agents are known. */
+  /** 智能体是否存在，一旦知道插件的智能体。 */
   async known(id: AgentRuntimeId): Promise<boolean> {
     await this.#pluginAgents;
     return this.has(id);
   }
 
-  /** Forgets what was checked about an agent, as when its plugin changes how it starts. */
+  /** 忘记检查过的智能体，如其插件会改变其启动方式。 */
   forget(id: AgentRuntimeId): void {
     this.#invalidate(id);
     this.#dropWarmOf(id);
   }
 
-  /** Whether the agent is built in, or added by a plugin that is installed and on. */
+  /** 智能体是建在，还是由安装和运行的插件添加。 */
   has(id: AgentRuntimeId): boolean {
     return !!findAgentRuntimeDefinition(id);
   }
 
-  /** Media can use Codex's sign-in without enabling it as a conversation agent. */
+  /** 媒体可以使用 Codex 的登录，而无需允许它作为对话智能体。 */
   async codexImageConnection(recheck = false) {
     const binary = await resolveBinary("codex-cli", this.settings.get("codex-cli").binaryPath, recheck);
     if (!binary) return undefined;
@@ -451,8 +443,7 @@ export class AgentRuntimeService {
     }
     const probe = await this.#probe(id, binary, recheck, profileId);
     if (this.#revisions.get(cacheKey) !== revision) return this.status(id, false, profileId);
-    // Enabling or rechecking a CLI checks the same protocol used by model
-    // discovery. A timeout remains a probe/catalog failure, not incompatibility.
+    // 允许或重新检查 CLI 检查模型发现所用的相同协议。超时仍然是 probe/catalog 失败，而不是不兼容。
     if (settings.enabled) await this.#loadModels(id, profileId).catch(() => {});
     if (this.#revisions.get(cacheKey) !== revision) return this.status(id, false, profileId);
     return {
@@ -494,7 +485,7 @@ export class AgentRuntimeService {
     )
       throw new Error("The executable path must be absolute");
     this.#dropWarmOf(id);
-    // Supported npm shims are resolved to their launch target.
+    // 支援的 npm shims 决心达到他们的发射目标。
     if (
       request.binaryPath &&
       /\.(?:cmd|bat|ps1)$/i.test(request.binaryPath) &&
@@ -523,7 +514,7 @@ export class AgentRuntimeService {
     return this.status(id, request.binaryPath !== undefined);
   }
 
-  /** Lists enabled agents. Pickers can take a snapshot while their CLIs load in the background. */
+  /** 列表启用智能体。Pickers 可以在后台加载 CLIs 时抓取快照。 */
   async models(profileIds: AccountProfileIds = {}, { background = false } = {}): Promise<{ models: AgentModel[]; loading: AgentRuntimeId[] }> {
     const loading: AgentRuntimeId[] = [];
     const load = async (id: AgentRuntimeId) => {
@@ -542,7 +533,7 @@ export class AgentRuntimeService {
       loading.push(id);
       return [];
     };
-    // Built-in agents start now, pinning their accounts; plugin agents once they are known.
+    // 内建智能体现在开始，固定账户；插件智能体一旦知道。
     const builtIn = AGENT_RUNTIME_IDS.map(load);
     await this.#pluginAgents;
     const lists = await Promise.all([
@@ -552,7 +543,7 @@ export class AgentRuntimeService {
     return { models: lists.flat(), loading };
   }
 
-  /** Supplies display metadata for a saved model without waiting for a CLI. */
+  /** 用品显示保存的模型的元数据，而不等待 CLI。 */
   cachedModel(id: AgentRuntimeId, modelId: string, profileId?: string): AgentModel | undefined {
     const settings = this.settings.get(id);
     if (!settings.enabled) return undefined;
@@ -574,8 +565,7 @@ export class AgentRuntimeService {
   }
 
   /**
-   * The models an account offers, or undefined when its catalog cannot be read
-   * in time (signed out, slow or failing), so callers do not judge a model by it.
+   * 账户提供模式，或者在它的目录无法及时读取（签名出，慢或失败）时， undefined，所以呼叫者不会通过它判断一个模式。
    */
   async offeredModels(
     id: AgentRuntimeId,
@@ -586,7 +576,7 @@ export class AgentRuntimeService {
     return models?.length ? models : undefined;
   }
 
-  /** Starts the CLI's own sign-in. A browser page comes back when the CLI hands one out; otherwise the command to run. */
+  /** 启动 CLI 的签名。 CLI 将一个签名递出后，浏览器页面会返回；否则运行的命令。 */
   async login(id: AgentRuntimeId, profileId?: string): Promise<AgentRuntimeLoginResponse> {
     const definition = agentRuntimeDefinition(id);
     const binary = await resolveBinary(id, this.settings.get(id).binaryPath);
@@ -683,8 +673,7 @@ export class AgentRuntimeService {
       );
     const probe = await this.#probe(request.runtime, binary, false, request.profileId);
     if (probe?.requirementError) throw probe.requirementError;
-    // Do not offer a catalog during setup then reject the same CLI only after
-    // its first message. This uses the discovery cache and sends no model turn.
+    // 在设置期间不要提供目录，然后仅在第一个消息后拒绝相同的 CLI。这使用发现缓存，并且不发送模式转折。
     try {
       await this.#loadModels(request.runtime, request.profileId);
     } catch (cause) {
@@ -713,7 +702,7 @@ export class AgentRuntimeService {
         );
       }
     } catch {
-      // Plugin servers that cannot start leave the agent without them, as a failed MCP server does in Pi.
+      // 无法启动代理服务器的插件服务器没有它们，正如 MCP 服务器在 Pi 中失败时所做的那样。
       pluginTool = undefined;
     }
     const bridge = new ToolBridge([
@@ -723,7 +712,7 @@ export class AgentRuntimeService {
     const env = await this.#environment(request.runtime, binary.path, request.profileId);
     if (request.runtime === "claude-code-cli" && settings.identifyAsOhMyGame)
       Object.assign(env, CLAUDE_CLIENT_ENV);
-    // Codex conversations with the same executable, environment and Skills share one app server.
+    // Codex 与同一可执行器的对讲，环境和技能共享一个应用服务器。
     const codexServer =
       request.runtime === "codex-cli"
         ? await codexServerIdentity(
@@ -811,10 +800,7 @@ export class AgentRuntimeService {
   }
 
   /**
-   * Runs one sealed turn: the agent sees only `instructions`, `prompt` and
-   * `tools`, works in an empty folder, and cannot use its own tools, MCP
-   * servers, hooks, Skills or configured instructions. Approvals are refused
-   * and questions cancelled, since nobody is watching. Failures throw.
+   * 运行一个密封的轮次：智能体只看到 `instructions` 、 `prompt` 和 `tools`，在一个空目录中工作，无法使用自己的工具、 MCP 服务器、 钩子、 技能或配置指令。拒绝批准和取消提问，因为没有人在看。失败会丢弃。
    */
   async run(request: AgentRunRequest): Promise<AgentRunResult> {
     const runtime = request.runtime;
@@ -836,7 +822,7 @@ export class AgentRuntimeService {
     let driver: NativeDriver | undefined;
     let settled = false;
     let turn: Promise<unknown> | undefined;
-    // Stop as a conversation does: ask the agent, then stop its process.
+    // 停止像谈话一样：问经纪人，然后停止其过程。
     const abort = () => {
       controller.abort();
       const running = driver;
@@ -866,14 +852,14 @@ export class AgentRuntimeService {
         tools: request.tools ?? [],
         ...(request.onToolCall ? { onToolCall: request.onToolCall } : {}),
       };
-      // A plain answer starts on an agent started ahead with the same settings, when there is one, and starts the next.
+      // 一个简单的答案从一个智能体开始，在同一设置开始，当有一个，然后开始下一个。
       const warm = !setup.tools.length && !setup.resume && runtime !== "codex-cli"
         ? createHash("sha256").update(JSON.stringify([definition, profileId, binary.path, env, request.model, request.reasoningLevel, request.instructions, setup.keepSession])).digest("hex")
         : undefined;
       const taken = warm ? this.#takeWarm(warm) : undefined;
       if (warm) this.#startWarm(warm, setup);
       if (taken) {
-        // Stopping doesn't wait for it to finish starting: stopping the agent ends its start.
+        // 停止不等待它结束开始：停止智能体结束它的开始。
         sealed = await taken.made;
         if (sealed && (await unlessAborted(taken.ready, controller.signal)) === false) sealed = undefined;
       }
@@ -940,16 +926,16 @@ export class AgentRuntimeService {
     } finally {
       settled = true;
       request.signal?.removeEventListener("abort", abort);
-      // An answer doesn't wait for the agent to stop; a kept session, a stop or a failure does, so the next turn finds it settled.
+      // 答案不等待智能体停止；一个保持的会话，一个停止或失败都会发生，所以下一转发现它已经解决了。
       const closing = sealed?.dispose().catch(() => {});
       if (!answered || request.keepSession) await closing;
     }
   }
 
-  /** An agent for one sealed turn, in the agent's empty folder, with only `tools`. */
+  /** 一个密封轮次的智能体，在智能体的空目录中，只有 `tools`。 */
   async #sealedDriver(setup: SealedSetup): Promise<SealedDriver> {
     const { runtime } = setup;
-    // One empty folder per agent, so a kept session resumes where it was made.
+    // 每个智能体一个空目录，所以一个保存的会话恢复它制作的地方。
     const workspace = path.join(this.#root, "sealed", runtime);
     await mkdir(workspace, { recursive: true, mode: 0o700 });
     await mkdir(path.join(this.#root, "sessions"), { recursive: true, mode: 0o700 });
@@ -997,7 +983,7 @@ export class AgentRuntimeService {
     }
   }
 
-  /** Takes the agent started ahead for these settings. */
+  /** 使智能体程序在设置中提前启动。 */
   #takeWarm(key: string): WarmAgent | undefined {
     const entry = this.#warm.get(key);
     if (!entry) return undefined;
@@ -1006,7 +992,7 @@ export class AgentRuntimeService {
     return entry;
   }
 
-  /** Starts an agent ahead for the next sealed answer with these settings, which stops after a while unused. */
+  /** 启动智能体程序，以这些设置为下一个封存的答案，在一个未使用的时间后停止。 */
   #startWarm(key: string, setup: SealedSetup): void {
     if (this.#closed || this.#warm.has(key)) return;
     for (const [oldest, entry] of this.#warm) {
@@ -1017,7 +1003,7 @@ export class AgentRuntimeService {
     const entry: WarmAgent = {
       runtime: setup.runtime,
       made,
-      // One dropped before its folder is made never starts.
+      // 在一个被丢弃的目录永远无法启动之前。
       ready: made.then(async (agent) => {
         if (!agent) return false;
         try {
@@ -1038,7 +1024,7 @@ export class AgentRuntimeService {
     this.#warm.set(key, entry);
   }
 
-  /** Stops an agent started ahead, even one still starting. */
+  /** 停止了智能体开始前，甚至一个仍然开始。 */
   #dropWarm(key: string, entry: WarmAgent): Promise<void> {
     if (this.#warm.get(key) === entry) this.#warm.delete(key);
     clearTimeout(entry.timer);
@@ -1046,15 +1032,13 @@ export class AgentRuntimeService {
     return entry.made.then((agent) => agent?.dispose());
   }
 
-  /** An agent started ahead with old settings isn't used again. */
+  /** 一种以旧设置开始的智能体程序不再使用。 */
   #dropWarmOf(runtime: AgentRuntimeId): void {
     for (const [key, entry] of this.#warm) if (entry.runtime === runtime) void this.#dropWarm(key, entry);
   }
 
   /**
-   * Answers an MCP request that came in over HTTP with a session's token.
-   * The token is compared in constant time and works only while a turn of
-   * that conversation runs; outside one, every call is refused.
+   * 以会话符号回答 HTTP 发出的 MCP 请求。将该符号按常时比较，只在对话轮次时有效；在一次对话之外，每一次通话都被拒绝。
    */
   async handleBridgeRequest(
     authorization: string | undefined,
@@ -1108,7 +1092,7 @@ export class AgentRuntimeService {
     return { status: 200, body: Array.isArray(body) ? answers : answers[0] };
   }
 
-  /** Stops every CLI still running: sessions let go of theirs without waiting, sign-ins may still be open. */
+  /** 停止每 CLI 仍然运行：会话不等待就放走他们的，签注可能仍然开放。 */
   async close(): Promise<void> {
     this.#closed = true;
     await Promise.all([...this.#warm].map(([key, entry]) => this.#dropWarm(key, entry)));
@@ -1164,7 +1148,7 @@ export class AgentRuntimeService {
     return selected === "system" ? id : `${id}:${selected}`;
   }
 
-  /** Read the last quota report without starting a CLI or refreshing authentication. */
+  /** 阅读上一配额报告而不启动 CLI 或刷新认证。 */
   cachedLimits(runtime: AgentRuntimeId, profileId?: string): AgentUsageLimit[] | undefined {
     return this.#limits.get(this.#key(runtime, profileId));
   }
@@ -1189,7 +1173,7 @@ export class AgentRuntimeService {
     try {
       if (!configDirectory) {
         await mkdir(directory, { recursive: true, mode: 0o700 });
-        // A managed Codex home gets its own file-backed sign-in; do not edit imported configurations.
+        // 一个管理好的 Codex 家获得自己的文件备份的签名；不编辑导入的配置。
         if (runtime === "codex-cli") await writeFile(path.join(directory, "config.toml"), 'cli_auth_credentials_store = "file"\n', { mode: 0o600, flag: "wx" });
       }
       return await this.settings.addProfile(runtime, name, directory, !configDirectory);
@@ -1199,7 +1183,7 @@ export class AgentRuntimeService {
     }
   }
 
-  /** A directory an account may connect to: it exists and belongs neither to the app nor to System default. */
+  /** 一个账户可能连接到的目录：它存在，既不属于应用，也不属于系统默认。 */
   async #connectableDirectory(runtime: AccountRuntimeId, configDirectory: string): Promise<string> {
     const info = await stat(configDirectory).catch(() => undefined);
     if (!info?.isDirectory()) throw new Error("Choose an existing configuration directory");
@@ -1207,7 +1191,7 @@ export class AgentRuntimeService {
     const managedRoot = await realpath(path.join(this.#root, "account-profiles")).catch(() => path.join(this.#root, "account-profiles"));
     if (directory === managedRoot || directory.startsWith(`${managedRoot}${path.sep}`))
       throw new Error("Managed account directories cannot be imported");
-    // Naming System default's directory explicitly gives Claude another Keychain entry and global config file.
+    // 命名系统默认目录明确给予 Claude 另一个键链条目和全局配置文件。
     const system = systemConfigDirectory(runtime);
     if (directory === await realpath(system).catch(() => path.resolve(system)))
       throw new Error("System default already uses this configuration directory");
@@ -1215,9 +1199,7 @@ export class AgentRuntimeService {
   }
 
   /**
-   * Renames an account or points it at another directory. Its id stays, so its
-   * conversations keep it; one whose native session is not in the new directory
-   * finds that session expired and continues with a history handoff.
+   * 重命名账户或将其指向另一个目录。它的 id 保留，所以它的对话会保留它；一个在新目录中未存在本地会话的人发现该会话过期，并用历史交接继续。
    */
   async updateAccountProfile(
     runtime: AccountRuntimeId,
@@ -1257,7 +1239,7 @@ export class AgentRuntimeService {
     });
   }
 
-  /** Stops everything using an account's directory and drops what was read from it, then runs `work`. */
+  /** 使用账户目录停止所有内容，并删除从中读取的内容，然后运行 `work`。 */
   async #whileProfileStopped<T>(
     runtime: AccountRuntimeId,
     profileId: string,
@@ -1274,7 +1256,7 @@ export class AgentRuntimeService {
       await stopLogin?.();
       this.#logins.delete(cacheKey);
       await Promise.allSettled(pending);
-      // Invalidate before the registry changes; late probes cannot repopulate its cache.
+      // 在注册更改前无效；后期的探测器无法重排其缓存。
       this.#invalidate(runtime, profileId);
       const result = await work();
       this.#limits.delete(cacheKey);
@@ -1299,7 +1281,7 @@ export class AgentRuntimeService {
     }
   }
 
-  /** The CLI's executable and the environment its commands run in, or undefined when it is not installed. */
+  /** CLI 的可执行性和环境，它的命令运行在其中，或者在未安装时运行在 undefined。 */
   async cli(
     id: AgentRuntimeId,
   ): Promise<{ path: string; env: Record<string, string> } | undefined> {
@@ -1342,10 +1324,7 @@ export class AgentRuntimeService {
   }
 
   /**
-   * Signs a managed configuration out with its CLI before its directory goes.
-   * Claude keeps a macOS sign-in in a Keychain entry keyed to the directory,
-   * which removing the directory would leave behind. A missing CLI or a failed
-   * sign-out does not keep the directory.
+   * 在目录开始前用 CLI 签名管理配置。 Claude 在按键键键入目录的键链条目中保留一个 macOS 签名，将删除目录会留下。丢失的 CLI 或失败的签名退出不会保存目录。
    */
   async #signOut(id: AccountRuntimeId, configDirectory: string): Promise<void> {
     const binary = await resolveBinary(id, this.settings.get(id).binaryPath).catch(() => undefined);
@@ -1525,14 +1504,13 @@ export class AgentRuntimeService {
           });
         throw cause;
       } finally {
-        // Cleanup must preserve the probe's result or original error.
+        // 清理必须保存探测器的结果或原错误。
         await folder.remove().catch((cause: unknown) => {
           console.warn("Could not remove the model probe folder", id, cause);
         });
       }
     })().catch((cause: unknown) => {
-      // A failed or missing CLI settles a snapshot too. Keep the next picker
-      // poll from restarting the same discovery while its status is fresh.
+      // CLI 失败或缺失也会解决快照。在发现状态新鲜时，下一次采摘者投票不会重新开始相同的发现。
       if (this.#revisions.get(cacheKey) === revision) {
         const at = this.#modelErrors.get(cacheKey)?.at ?? Date.now();
         this.#models.set(cacheKey, { models: [], at });
@@ -1547,11 +1525,9 @@ export class AgentRuntimeService {
 }
 
 /**
- * The sign-in command a person can run for an account. A profile names its
- * folder. System default clears the variable, which the person's terminal may
- * set even when OhMyGame was launched without it.
+ * 个人可以运行账户的签名命令。配置文件名是其目录。系统默认清除变量，即使 OhMyGame 启动时，个人终端也可能设置该变量。
  */
-/** A command line for the person to read: a part that isn't plain is quoted, so spaces and line breaks show. */
+/** 用于人物读取的命令行：引用了非平坦的部分，所以空格和换行符显示。 */
 function commandLine(parts: readonly string[]): string {
   return parts.map((part) => /^[\w@%+=:,./-]+$/.test(part) ? part : JSON.stringify(part)).join(" ");
 }
@@ -1560,7 +1536,7 @@ function signInCommand(id: AgentRuntimeId, binaryPath: string, env: Record<strin
   const variable = id === "claude-code-cli" ? "CLAUDE_CONFIG_DIR" : id === "codex-cli" ? "CODEX_HOME" : undefined;
   if (!variable) {
     const definition = agentRuntimeDefinition(id);
-    // An agent that names no sign-in command signs in when it runs on its own.
+    // 一个智能体，当它运行时，没有命名的登录命令标志。
     return (
       definition.loginCommand ??
       (process.platform === "win32"
@@ -1572,7 +1548,7 @@ function signInCommand(id: AgentRuntimeId, binaryPath: string, env: Record<strin
   const args = id === "codex-cli" ? "login" : "auth login";
   if (process.platform === "win32") {
     const run = `& '${binaryPath.replaceAll("'", "''")}' ${args}`;
-    // Assigning $null removes the variable, without an error when it is absent.
+    // 指定 $ null 将删除变量，缺时不会出错。
     return `$env:${variable} = ${directory ? `'${directory.replaceAll("'", "''")}'` : "$null"}; ${run}`;
   }
   const run = `'${binaryPath.replaceAll("'", "'\\''")}' ${args}`;

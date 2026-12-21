@@ -1,25 +1,25 @@
 import { createRoot } from "react-dom/client";
 import { init as initSentry } from "@sentry/electron/renderer";
-import { App } from "./app.js";
-import { AuthProvider } from "./auth.js";
-import { projectHash } from "./routes.js";
-import { applyAutoUpdate, launchProject } from "./general-preferences.js";
-import { applyAppearance, applyChatFont, applyPalette, applyPluginTheme, readAppearance, readChatFont, readPalette, readPluginTheme, restoreZoom } from "./appearance.js";
-import { sendNotificationPreferences } from "./agent-notifications.js";
-import { DesktopWindowFrame, sendApplicationMenuLabels } from "./desktop-window-frame.js";
-import { initializeAnalytics, initializeUsageData } from "./analytics.js";
-import { initializeRuntimeConnection } from "./runtime-connection.js";
-import { RuntimeNotice } from "./runtime-notice.js";
-import { ErrorBoundary } from "./error-boundary.js";
+import { App } from "./app/app.js";
+import { AuthProvider } from "./features/auth/auth.js";
+import { projectHash } from "./app/routes.js";
+import { applyAutoUpdate, launchProject } from "./pages/settings/general-preferences.js";
+import { applyAppearance, applyChatFont, applyPalette, applyPluginTheme, readAppearance, readChatFont, readPalette, readPluginTheme, restoreZoom } from "./app/appearance.js";
+import { sendNotificationPreferences } from "./features/agent/agent-notifications.js";
+import { DesktopWindowFrame, sendApplicationMenuLabels } from "./layouts/desktop-window-frame.js";
+import { initializeAnalytics, initializeUsageData } from "./utils/analytics.js";
+import { initializeRuntimeConnection } from "./features/desktop/runtime-connection.js";
+import { RuntimeNotice } from "./features/desktop/runtime-notice.js";
+import { ErrorBoundary } from "./app/error-boundary.js";
 import { ToastProvider, TooltipLayer } from "./ui/index.js";
-import { DesktopCloseGuard } from "./desktop-close-guard.js";
+import { DesktopCloseGuard } from "./features/desktop/desktop-close-guard.js";
 import "./styles.css";
-import "./runtime-recovery.css";
+import "./features/desktop/runtime-recovery.css";
 import { t } from "./i18n.js";
 
 const root = document.getElementById("root");
 if (!root) throw new Error("Renderer root was not found");
-// Settings → General → Open to: a launch on Home goes to the last project instead.
+// 设置 – 一般 – 开放给：在家启动则转到最后一个项目。
 const reopen = !window.location.hash || window.location.hash === "#/" ? launchProject() : undefined;
 if (reopen) window.history.replaceState(window.history.state, "", projectHash(reopen));
 await initializeUsageData(true);
@@ -55,5 +55,5 @@ createRoot(root).render(
     <DesktopWindowFrame>{content}</DesktopWindowFrame>
   </DesktopCloseGuard>,
 );
-// Analytics waits until the first frame is up.
+// 分析师们等待第一帧的到来。
 requestIdleCallback(initializeAnalytics, { timeout: 2_000 });

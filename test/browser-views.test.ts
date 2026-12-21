@@ -1,6 +1,6 @@
-import { ElectronBrowserDriver } from "../src/desktop/browser-driver.js";
+import { ElectronBrowserDriver } from "../src/desktop/windows/browser-driver.js";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { BrowserState } from "../src/shared/browser.js";
+import type { BrowserState } from "../src/shared/contracts/browser.js";
 
 const electron = vi.hoisted(() => {
   class Events {
@@ -111,7 +111,7 @@ import {
   BROWSER_PARTITION,
   BrowserViews,
   browserShortcut,
-} from "../src/desktop/browser-views.js";
+} from "../src/desktop/windows/browser-views.js";
 
 const labels = {
   openLinkInNewTab: "Open",
@@ -241,7 +241,7 @@ describe("the Browser panel's pages", () => {
     });
     expect(electron.views[0]!.setVisible).toHaveBeenLastCalledWith(true);
 
-    // Another tab loads when it is first shown; the first hides and goes quiet.
+    // 首次显示时，还会有另一个标签负载；第一个隐藏并安静下来。
     views.select("p1", "b");
     expect(electron.views).toHaveLength(2);
     expect(electron.views[1]!.webContents.loadURL).toHaveBeenCalledWith(
@@ -271,7 +271,7 @@ describe("the Browser panel's pages", () => {
       tabs: [tab],
     } = views.open("p1");
     expect(tab).toMatchObject({ url: "", title: "" });
-    // A new tab shows the panel's own page, with no page loaded behind it.
+    // 一个新的标签显示面板自己的页面，后面没有加载页面。
     expect(electron.views).toHaveLength(0);
     expect(() => views.navigate("p1", tab!.id, "javascript:alert(1)")).toThrow(
       /web pages only/,
@@ -344,7 +344,7 @@ describe("the Browser panel's pages", () => {
     });
     views.layout("p1", "panel", layout);
     expect(view.setVisible).toHaveBeenLastCalledWith(false);
-    // A cancelled navigation isn't a failure.
+    // 取消的导航不是失败。
     view.webContents.emit(
       "did-fail-load",
       {},
@@ -367,7 +367,7 @@ describe("the Browser panel's pages", () => {
       tabs: [{ id: "b" }],
     });
     expect(electron.views[0]!.webContents.close).toHaveBeenCalled();
-    // A panel that was replaced leaves the pages to the new one.
+    // 更换的面板将页面留给新的页。
     views.attach("p1", "panel-2", editor, layout, saved, labels);
     views.detach("p1", "panel");
     expect(views.state("p1").tabs).toHaveLength(1);

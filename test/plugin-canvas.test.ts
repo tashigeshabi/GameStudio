@@ -3,13 +3,13 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import { createApp } from "../src/daemon/app.js";
-import type { CanvasBoardDetail, CanvasWorkspaceDetail } from "../src/shared/canvas-workspace.js";
-import type { AssetCanvasNode, ProjectState, ToolJob, WorkspaceFile } from "../src/shared/contracts.js";
-import type { ProjectPluginCanvas } from "../src/shared/plugins.js";
-import { validatePluginManifest } from "../src/shared/plugin-manifest.js";
-import { canvasBatchCopies } from "../src/renderer/asset-canvas-clipboard.js";
-import { canvasChainHasCycle, canvasChainTextStep, staleCanvasNodes } from "../src/shared/canvas-chains.js";
-import { canvasNodeLayout } from "../src/shared/canvas-node-layout.js";
+import type { CanvasBoardDetail, CanvasWorkspaceDetail } from "../src/shared/canvas/canvas-workspace.js";
+import type { AssetCanvasNode, ProjectState, ToolJob, WorkspaceFile } from "../src/shared/contracts/contracts.js";
+import type { ProjectPluginCanvas } from "../src/shared/plugins/plugins.js";
+import { validatePluginManifest } from "../src/shared/plugins/plugin-manifest.js";
+import { canvasBatchCopies } from "../src/renderer/features/canvas/asset-canvas-clipboard.js";
+import { canvasChainHasCycle, canvasChainTextStep, staleCanvasNodes } from "../src/shared/canvas/canvas-chains.js";
+import { canvasNodeLayout } from "../src/shared/canvas/canvas-node-layout.js";
 
 const fixtures: { app: ReturnType<typeof createApp>; directories: string[] }[] = [];
 afterEach(async () => {
@@ -21,7 +21,7 @@ afterEach(async () => {
 
 const PNG = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jRZkAAAAASUVORK5CYII=";
 
-// Two nodes: one copies its image into its output folder, one describes what it got.
+// 两个节点：一个是将它的图像复制到它的输出目录中，一个是描述它得到了什么。
 const FRAMES = `
 import { copyFile } from "node:fs/promises";
 import path from "node:path";
@@ -55,7 +55,7 @@ const MANIFEST = {
         output: "text", run: { native: "describe" },
       },
     ],
-    // Since removed; a plugin that still names presets loads without them.
+    // 自此已删除；仍然名符其实的插件会预设负载。
     canvasPresets: [{ id: "knight", title: "%knight%", board: "./presets/knight.json" }],
   },
 };
@@ -82,14 +82,14 @@ async function setup() {
   const base = `/projects/${project.id}/canvas`;
   const workspace = (await app.inject({ method: "GET", url: `${base}/workspace` })).json<CanvasWorkspaceDetail>();
   const boardUrl = `${base}/boards/${workspace.boards[0]!.id}`;
-  /** Puts a picture on the canvas, as an upload does. */
+  /** 将图片放在画布上，就像上传一样。 */
   const upload = async (name: string) => {
     const uploaded = await app.inject({ method: "POST", url: `${base}/assets?name=${name}.png&mediaType=image%2Fpng`, headers: { "content-type": "application/octet-stream" }, payload: Buffer.from(PNG, "base64") });
     expect(uploaded.statusCode, uploaded.body).toBe(201);
     return uploaded.json<{ id: string; name: string }>();
   };
   const image: AssetCanvasNode = { id: "hero", type: "asset", position: { x: 0, y: 0 }, data: { assetId: (await upload("hero")).id, mediaType: "image" } };
-  /** Saves these plugin nodes beside the image, generates `id` and waits for its job. */
+  /** 将图像旁的这些插件节点保存起来，生成 `id` 并等待它的工作。 */
   const run = async (nodes: AssetCanvasNode[], id: string) => {
     const detail = (await app.inject({ method: "GET", url: boardUrl })).json<CanvasBoardDetail>();
     detail.board.nodes = [image, ...nodes];
@@ -134,7 +134,7 @@ describe("plugin canvas nodes", () => {
     const files = (await app.inject({ method: "GET", url: `/projects/${project.id}/files` })).json<WorkspaceFile[]>();
     expect(files).toContainEqual(expect.objectContaining({ path: output!.path, origin: "generated" }));
 
-    // Defaults fill settings the person left alone; a text node's output is text, and it can feed another node.
+    // 默认填充了一个人独处的设置；文本节点的输出是文本，可以喂另一个节点。
     const described = await run([plugin("describe", "acme/frames:describe", {}, { source: [{ type: "node", nodeId: "hero" }, { type: "node", nodeId: "hero" }] })], "describe");
     expect(described.job.status).toBe("succeeded");
     expect(described.node.data.text).toBe("Seen: image/image/png, image/image/png xx2");
@@ -182,10 +182,10 @@ describe("plugin canvas nodes", () => {
     const jobs = async () => (await app.inject({ method: "GET", url: `${base}/jobs` })).json<ToolJob[]>();
     const board = async () => (await app.inject({ method: "GET", url: boardUrl })).json<CanvasBoardDetail>();
     const latest = (all: ToolJob[]) => Object.fromEntries([...all].reverse().map((job) => [job.context!.nodeId, job.upstream]));
-    // A chain starts each node after the one before finishes, so wait for its last run.
+    // 完成前的每个节点开始一个链，所以等待其最后一次运行。
     const settle = (count: number) => expect.poll(async () => { const all = await jobs(); return all.length >= count && !all.some((job) => job.status === "running"); }, { timeout: 10_000 }).toBe(true);
 
-    // Start from the image: copy, then describe, each after what it reads.
+    // 从图像开始：复制，然后描述，每一个在读完之后。
     const started = await app.inject({ method: "POST", url: `${boardUrl}/nodes/hero/regenerate` });
     expect(started.statusCode, started.body).toBe(202);
     expect(started.json<{ nodes: string[] }>().nodes).toEqual(["copy", "describe"]);
@@ -195,7 +195,7 @@ describe("plugin canvas nodes", () => {
     expect(latest(await jobs())).toMatchObject({ copy: { hero: `asset:${image.data.assetId}` }, describe: { copy: `asset:${copied.assetId}` } });
     expect(staleCanvasNodes(current.nodes, latest(await jobs()))).toEqual(new Set());
 
-    // A new picture upstream leaves both out of date, until the chain runs again from the copy.
+    // 上游的新图片都过时了，直到链条从副本中再次运行。
     const other = await upload("villain");
     const detail = await board();
     detail.board.nodes = detail.board.nodes.map((node) => node.id === "hero" ? { ...node, data: { ...node.data, assetId: other.id } } as AssetCanvasNode : node);
@@ -206,11 +206,11 @@ describe("plugin canvas nodes", () => {
     await settle(4);
     current = (await board()).board;
     expect(staleCanvasNodes(current.nodes, latest(await jobs()))).toEqual(new Set());
-    // Pointing describe at another source, with the old one unchanged, leaves it out of date too.
+    // 指向另一个来源，旧的源没有变化，也让它过时了。
     const rewired = current.nodes.map((node) => node.id === "describe" ? { ...node, data: { ...node.data, inputs: { source: [{ type: "node", nodeId: "hero" }] } } } as AssetCanvasNode : node);
     expect(staleCanvasNodes(rewired, latest(await jobs()))).toEqual(new Set(["describe"]));
 
-    // From the image with nothing changed, the copy still runs again rather than handing back its output.
+    // 从画面上看，没有改变，复制品仍然会再次运行，而不是交还其输出。
     const again = (await app.inject({ method: "POST", url: `${boardUrl}/nodes/hero/regenerate` })).json<{ job: ToolJob & { reused?: string } }>().job;
     expect(again).toMatchObject({ context: { nodeId: "copy" } });
     expect(again.reused).toBeUndefined();
@@ -218,7 +218,7 @@ describe("plugin canvas nodes", () => {
     await new Promise((resolve) => setTimeout(resolve, 600));
     const count = (await jobs()).length;
 
-    // A failure stops the chain before what reads it.
+    // 失败在读到之前就停止了锁链。
     const broken = await board();
     broken.board.nodes = broken.board.nodes.map((node) => node.id === "copy" ? { ...node, data: { ...node.data, params: { escape: true } } } as AssetCanvasNode : node);
     expect((await app.inject({ method: "PUT", url: boardUrl, payload: broken })).statusCode).toBe(200);
@@ -241,16 +241,16 @@ describe("plugin canvas nodes", () => {
     const groups = copies.filter((node) => node.type === "group");
     expect(groups.map((node) => node.data)).toEqual([{ name: "villain.png" }, { name: "squire.png" }]);
     expect(groups[1]!.position.y).toBeGreaterThan(groups[0]!.position.y);
-    // b1–b3 are the first copy: its image, then copy and describe reading it, without the original's output.
+    // b1–b3是第一张副本：它的图像，然后复制和描述读取，没有原版的输出。
     expect(copies.find((node) => node.id === "b1")).toMatchObject({ type: "asset", parentId: "b4", data: { assetId: pictures[0]!.id, mediaType: "image" } });
     expect(copies.find((node) => node.id === "b3")!.data).toMatchObject({ inputs: { source: [{ type: "node", nodeId: "b2" }] } });
 
-    // A Text node a model writes, with something run after it, keeps a chain from starting.
+    // 一个文本节点一个模型写，后面有东西运行，保持链条从开始。
     const caption = { id: "caption", type: "text", position: { x: 500, y: 0 }, data: { text: "old", instruction: "Describe it", references: [{ type: "node", nodeId: "hero" }] } } as unknown as AssetCanvasNode;
     const reader = plugin("reader", "acme/frames:describe", {}, { source: [{ type: "node", nodeId: "caption" }] });
     expect(canvasChainTextStep([image, caption, reader], "hero")?.id).toBe("caption");
     expect(canvasChainTextStep([image, caption], "hero")).toBeUndefined();
-    // Two nodes after the image that read each other have no order to run in.
+    // 相读图像后的两个节点没有命令可以运行。
     const first = plugin("first", "acme/frames:describe", {}, { source: [{ type: "node", nodeId: "hero" }, { type: "node", nodeId: "second" }] });
     const second = plugin("second", "acme/frames:describe", {}, { source: [{ type: "node", nodeId: "first" }] });
     expect(canvasChainHasCycle([image, first, second], "hero")).toBe(true);
@@ -267,7 +267,7 @@ describe("plugin canvas nodes", () => {
     const board = (await app.inject({ method: "GET", url: boardUrl })).json<CanvasBoardDetail>().board;
     const described = board.nodes.filter((node) => node.type === "plugin" && node.parentId && (node.data as { node: string }).node === "acme/frames:describe");
     expect(described.map((node) => typeof (node.data as { text?: string }).text)).toEqual(["string", "string"]);
-    // The originals didn't run.
+    // 原作没有运行。
     expect(board.nodes.find((node) => node.id === "describe")!.data).not.toHaveProperty("text");
   });
 });

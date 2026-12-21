@@ -1,6 +1,4 @@
-// Pi treats provider credentials in the environment, such as GEMINI_API_KEY,
-// as connected providers. Tests start without the developer's own; a test that
-// needs one stubs it.
+// Pi 将环境中的供应商资格，如 GEMINI_API_KEY，作为连接的提供者处理。测试在没有开发者自己的情况下开始；测试需要一个分贝。
 const PROVIDER_CREDENTIAL = /_API_KEY$|^AWS_/i;
 const PROVIDER_AUTH_ENV = new Set([
   "HF_TOKEN",
@@ -27,5 +25,5 @@ for (const name of Object.keys(process.env)) {
   }
 }
 
-// Model catalogs stay offline in tests unless a case explicitly supplies a fake network refresh.
+// 模型目录在测试中保持离线，除非案件明确提供假网络刷新。
 process.env.PI_OFFLINE = "1";

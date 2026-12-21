@@ -1,16 +1,16 @@
 import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
-import { indexPluginPackage } from "../src/daemon/plugin-index.js";
-import { unpackPlugin } from "../src/daemon/plugin-pack.js";
+import { indexPluginPackage } from "../src/daemon/modules/plugin/plugin-index.js";
+import { unpackPlugin } from "../src/daemon/modules/plugin/plugin-pack.js";
 import { downloadWithRetry } from "./runtime-directory.js";
 import {
   isPluginVersion,
   npmPackagePluginIds,
   PLUGIN_ARCHIVE_MAX_BYTES,
-} from "../src/shared/plugins.js";
+} from "../src/shared/plugins/plugins.js";
 
-/** Build-time source, committed only after the exact npm release is published. */
+/** Build-time source，仅在 npm 的准确发布发布后才承诺。 */
 export interface LockedNpmPlugin {
   type: "npm";
   pluginId: string;
@@ -38,7 +38,7 @@ export function isLockedNpmPlugin(value: unknown): value is LockedNpmPlugin {
   );
 }
 
-/** No registry metadata or lifecycle scripts: the reviewed lock is authoritative. */
+/** 没有注册元数据或生命周期脚本：被审查的锁是权威的。 */
 export async function prepareNpmPlugin(
   entry: LockedNpmPlugin,
   directory: string,
@@ -54,11 +54,11 @@ export async function prepareNpmPlugin(
     AbortSignal.timeout(300_000),
   );
   await unpackPinnedNpmPlugin(entry, file, directory);
-  // Keep the exact npm bytes: the older ZIP packer filters dotfiles and dependencies.
+  // 保留精确的 npm 字节：较老的 ZIP 包过滤器点和依赖性。
   return readFile(file);
 }
 
-/** Also materializes verified package sources for host integration tests. */
+/** 还为主机集成测试提供了经核实的包源。 */
 export async function unpackPinnedNpmPlugin(
   entry: LockedNpmPlugin,
   file: string,

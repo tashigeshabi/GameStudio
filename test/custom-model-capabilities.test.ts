@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
-import type { RuntimeModel } from "../src/daemon/agent.js";
-import { customModelCatalog, knownCustomModel, resolveCustomModelCapabilities } from "../src/daemon/custom-model-capabilities.js";
-import { normalizeCustomProviderModel } from "../src/daemon/provider-model-settings.js";
-import { AGENT_REASONING_LEVELS } from "../src/shared/contracts.js";
-import { supportedReasoningLevels } from "../src/shared/reasoning.js";
+import type { RuntimeModel } from "../src/daemon/modules/agent/agent.js";
+import { customModelCatalog, knownCustomModel, resolveCustomModelCapabilities } from "../src/daemon/modules/model/custom-model-capabilities.js";
+import { normalizeCustomProviderModel } from "../src/daemon/modules/model/provider-model-settings.js";
+import { AGENT_REASONING_LEVELS } from "../src/shared/contracts/contracts.js";
+import { supportedReasoningLevels } from "../src/shared/agent/reasoning.js";
 
 const upstream: RuntimeModel = {
   provider: "openai", id: "gpt-6.1-sol", name: "GPT-6.1 Sol", api: "openai-responses", baseUrl: "https://api.example/v1",

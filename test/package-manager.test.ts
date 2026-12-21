@@ -7,7 +7,7 @@ import {
   packageManagerRunArguments,
   resolvePackageManager,
   resolvePackageManagerExecutable,
-} from "../src/daemon/package-manager.js";
+} from "../src/daemon/services/package-manager.js";
 
 describe("project package manager", () => {
   it("honors the declared manager before lockfiles, with project settings taking precedence", async () => {

@@ -1,5 +1,5 @@
 import { JsonRpcProcess, type JsonRpcHandlers } from "./json-rpc-process.js";
-import type { AgentUsageLimit } from "../../shared/contracts.js";
+import type { AgentUsageLimit } from "../../shared/contracts/contracts.js";
 import { record } from "./driver-context.js";
 import { AgentRuntimeCompatibilityError } from "./compatibility.js";
 
@@ -14,7 +14,7 @@ export function requireCodexPermissionProfile(
     );
 }
 
-/** Checks the experimental protocol without sending a prompt or retaining a thread. */
+/** 检查实验协议，而不发送提示或保留线索。 */
 export async function checkCodexCompatibility(
   server: CodexAppServer,
   directory: string,
@@ -27,7 +27,7 @@ export async function checkCodexCompatibility(
     timeoutMs,
   );
   const config: Record<string, unknown> = { notify: [] };
-  // A compatibility probe never starts the person's external MCP servers.
+  // 一个兼容性探测器从不启动人物的外部 MCP 服务器。
   for (const name of Object.keys(record(read.config?.mcp_servers) ?? {}))
     config[`mcp_servers.${name}.enabled`] = false;
   const response = await server.request<{
@@ -58,10 +58,10 @@ export async function checkCodexCompatibility(
 }
 
 const REQUEST_TIMEOUT_MS = 60_000;
-/** The server explicitly rejected an RPC, rather than losing its response. */
+/** 服务器明确拒绝一个 RPC，而不是失去其响应。 */
 export class CodexRequestError extends Error {}
 
-/** The service tier Codex lists as "Fast" (more speed, more usage). */
+/** 服务级的 Codex 列出为"快"(速度更高，使用率更高)。 */
 export const CODEX_FAST_TIER = "priority";
 
 export const CODEX_CLIENT = {
@@ -70,7 +70,7 @@ export const CODEX_CLIENT = {
   version: "1",
 };
 
-/** A JSON-RPC connection to `codex app-server` over its stdio, one message per line each way. */
+/** 在其stdio上方有一个 JSON - RPC 连接到 `codex app-server`，每条线路各一条消息。 */
 export class CodexAppServer extends JsonRpcProcess {
   constructor(
     binaryPath: string,
@@ -100,7 +100,7 @@ export class CodexAppServer extends JsonRpcProcess {
   }
 }
 
-/** The account's quota windows from a rate-limit read or update. */
+/** 账户的配额窗口从一个费率限制读取或更新。 */
 export function codexLimits(value: unknown): AgentUsageLimit[] {
   const data = record(value);
   const buckets = record(data?.rateLimitsByLimitId) ?? {

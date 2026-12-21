@@ -1,13 +1,13 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import type { Edge, Node, ReactFlowProps } from "@xyflow/react";
 import { describe, expect, it, vi } from "vitest";
-import { EditorCanvas } from "../src/renderer/editor-canvas.js";
+import { EditorCanvas } from "../src/renderer/features/canvas/editor-canvas.js";
 
 const flow = vi.hoisted(() => ({
   props: undefined as ReactFlowProps<Node, Edge> | undefined,
 }));
 
-// Capture the props EditorCanvas hands to React Flow, with the canvas zoomed to 2x and panned 110px right and 30px down.
+// 抓好 EditorCanvas 手的道具到 React Flow，画布放大到2x，右侧加平110px，下方加平30px。
 vi.mock("@xyflow/react", async (original) => ({
   ...(await original<typeof import("@xyflow/react")>()),
   ReactFlow: (props: ReactFlowProps<Node, Edge>) => {

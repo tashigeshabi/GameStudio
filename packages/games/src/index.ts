@@ -11,7 +11,7 @@ export { createRoamAdapter, ROAM_UNITS_PER_SECOND, spawnRoamPlayer, stepRoam } f
 export { createStonesAdapter } from "./stones.js";
 export { MATCH_WINS } from "./match-board.js";
 
-/** The rules OhMyGame offers its games. The service runs only the rules it is given. */
+/** OhMyGame 规则提供游戏，服务只运行它得到的规则。 */
 export type BuiltInAdapterId = "gomoku" | "stones" | "arena" | "roam";
 export const BUILT_IN_ADAPTER_IDS: readonly BuiltInAdapterId[] = ["gomoku", "stones", "arena", "roam"];
 
@@ -22,7 +22,7 @@ export function createBuiltInAdapter(id: BuiltInAdapterId): GameAdapter {
   return createRoamAdapter();
 }
 
-/** Every built-in rule set by adapterId, for createMultiplayerServer({ adapters }). */
+/** adapterId 设置的每条内置规则，用于 createMultiplayerServer ({适配器})。 */
 export function createBuiltInAdapters(): Record<BuiltInAdapterId, GameAdapter> {
   return Object.fromEntries(BUILT_IN_ADAPTER_IDS.map((id) => [id, createBuiltInAdapter(id)])) as Record<
     BuiltInAdapterId,

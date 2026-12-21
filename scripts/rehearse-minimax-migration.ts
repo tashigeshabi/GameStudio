@@ -1,12 +1,12 @@
-// Exercises settings migration on a disposable copy, never on the supplied data.
+// 练习在一次性副本上进行迁移，从提供的数据上不进行。
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 import { rehearseSettingsMigration } from "./rehearse-media-settings.js";
 import { inspectMinimaxMigration } from "./inspect-minimax-migration.js";
-import { snapshot, same } from "../src/daemon/minimax-settings-snapshot.js";
-import { prepareSettingsTransaction, resumeSettingsTransaction, rollbackSettingsTransaction, forgetSettingsTransaction } from "../src/daemon/minimax-settings-transaction.js";
-import { proposeMinimaxSettings } from "../src/daemon/minimax-migration-settings.js";
+import { snapshot, same } from "../src/daemon/providers/minimax/minimax-settings-snapshot.js";
+import { prepareSettingsTransaction, resumeSettingsTransaction, rollbackSettingsTransaction, forgetSettingsTransaction } from "../src/daemon/providers/minimax/minimax-settings-transaction.js";
+import { proposeMinimaxSettings } from "../src/daemon/providers/minimax/minimax-migration-settings.js";
 
 export function rehearseMinimaxMigration(dataDirectory: string) {
   return rehearseSettingsMigration(dataDirectory, {

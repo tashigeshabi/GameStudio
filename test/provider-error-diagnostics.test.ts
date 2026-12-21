@@ -8,7 +8,7 @@ import { isRetryableAssistantError } from "@earendil-works/pi-ai/utils/retry";
 import { isContextOverflow } from "@earendil-works/pi-ai/utils/overflow";
 import { normalizeContext } from "@earendil-works/pi-ai/utils/transcript";
 import { describe, expect, it } from "vitest";
-import { assistantMessageError } from "../src/daemon/agent-errors.js";
+import { assistantMessageError } from "../src/daemon/modules/agent/agent-errors.js";
 
 const model = Object.values(DEEPSEEK_MODELS)[0];
 const context = normalizeContext({ messages: [{ role: "user", content: [{ type: "text", text: "probe" }], timestamp: 1 }] });

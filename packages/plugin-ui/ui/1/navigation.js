@@ -1,19 +1,15 @@
-// Navigation: moving between a panel's views.
+// 导航：在面板视图之间移动。
 import { OmgElement, css, define } from "./base.js";
 
 /**
- * `<omg-tabs value aria-label>`: shows one of its `omg-tab` children, with a
- * row of their headings above. Arrow keys, Home and End move between tabs.
- * A page listens for `omg-tab-change`, since `change` would also come up from
- * the controls inside a tab.
- *
- * @attr {string} value - The `name` of the open tab; the first that isn't disabled without one.
- * @attr {string} aria-label - What the tabs choose between, for screen readers.
- * @prop {string} value - The open tab's name.
- * @fires {{ value: string }} omg-tab-change - The person opened a tab.
- * @slot - The `omg-tab` children.
- * @part list - The row of headings.
- * @part tab - A heading's button.
+ * `<omg-tabs value aria-label>`：显示其中的一个 `omg-tab` 子，上面有其标题的行。箭头键、 主键和尾端在标签之间移动。一个页面会监听 `omg-tab-change`，因为 `change` 也会从标签内的控件中出现。
+ * @attr {string} value - 打开标签的 `name`；第一个没有一个不禁用。
+ * @attr {string} aria-label - 标签选择的，用于屏幕阅读器。
+ * @prop {string} value - 开盘名。
+ * @fires {{ value: string }} omg-tab-change - 这个人开了个标签。
+ * @slot - `omg-tab` 儿童。
+ * @part list - 标题一行。
+ * @part tab - 一个方向的按钮。
  */
 class OmgTabs extends OmgElement {
   static observedAttributes = ["value", "aria-label"];
@@ -34,7 +30,7 @@ class OmgTabs extends OmgElement {
   ];
   static template = `<div class="list" part="list" role="tablist"></div><div class="panels"><slot></slot></div>`;
 
-  // Tabs added or removed, or a heading changed; not what this component sets on them.
+  // 标签上添加或删除，或标题更改；而不是此组件设置在它们上。
   #observer = new MutationObserver((records) => {
     if (records.some((record) => (record.type === "childList" ? record.target === this : record.target.parentElement === this))) this.update();
   });
@@ -55,7 +51,7 @@ class OmgTabs extends OmgElement {
       event.preventDefault();
       const name = /** @type {HTMLElement} */ (next).dataset.name;
       this.#open(/** @type {HTMLElement} */ (next));
-      // Opening draws the row again.
+      // 打开再次画行。
       this.#button(name)?.focus();
     });
   }
@@ -81,7 +77,7 @@ class OmgTabs extends OmgElement {
     return [...this.children].filter((child) => child.localName === "omg-tab");
   }
 
-  /** The tab `value` names, or the first that can open. */
+  /** 标签 `value` 名称，或第一个可以打开的名称。 */
   #current() {
     const tabs = this.#tabs;
     const value = this.getAttribute("value");
@@ -121,7 +117,7 @@ class OmgTabs extends OmgElement {
         return button;
       }),
     );
-    // A focused tab may have gone or been disabled; focus stays in the row.
+    // 焦点标签可能已经失效或已禁用；焦点留在行中。
     if (focused !== undefined) {
       const button = /** @type {HTMLButtonElement | undefined} */ (this.#button(focused));
       (button && !button.disabled ? button : list.querySelector('[aria-selected="true"]'))?.focus();
@@ -131,12 +127,11 @@ class OmgTabs extends OmgElement {
 }
 
 /**
- * `<omg-tab name heading disabled>`: one view of an `omg-tabs`.
- *
- * @attr {string} name - What `value` on the `omg-tabs` calls it; unique among its tabs.
- * @attr {string} heading - The text of its heading, and its name for screen readers.
- * @attr {boolean} disabled - It can't be opened.
- * @slot - The view.
+ * `<omg-tab name heading disabled>`：一个 `omg-tabs` 的视图。
+ * @attr {string} name - `omg-tabs` 上的 `value` 称它是什么；在其标签中独一无二。
+ * @attr {string} heading - 其标题的文本，以及屏幕阅读器的名称。
+ * @attr {boolean} disabled - 不可开。
+ * @slot - 风景。
  */
 class OmgTab extends OmgElement {
   static observedAttributes = ["heading"];

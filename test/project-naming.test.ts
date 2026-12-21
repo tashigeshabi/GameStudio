@@ -4,11 +4,11 @@ import path from "node:path";
 import type { ModelRuntime } from "@earendil-works/pi-coding-agent";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createApp } from "../src/daemon/app.js";
-import { TextModels } from "../src/daemon/text-models.js";
-import type { AgentModel, AgentModelRef } from "../src/shared/contracts.js";
-import { ProjectNaming } from "../src/daemon/project-naming.js";
-import { ProjectManager } from "../src/daemon/projects.js";
-import type { RuntimeModel } from "../src/daemon/agent.js";
+import { TextModels } from "../src/daemon/modules/model/text-models.js";
+import type { AgentModel, AgentModelRef } from "../src/shared/contracts/contracts.js";
+import { ProjectNaming } from "../src/daemon/modules/project/project-naming.js";
+import { ProjectManager } from "../src/daemon/modules/project/project.service.js";
+import type { RuntimeModel } from "../src/daemon/modules/agent/agent.js";
 
 const directories: string[] = [];
 const cleanups: (() => Promise<unknown>)[] = [];
@@ -58,25 +58,25 @@ describe("background project naming", () => {
       },
     });
     const ref = async (wanted?: AgentModelRef, workspace?: string) => (await models.choose(wanted, workspace))?.ref;
-    // A coding agent's model that runs sealed names the project itself; one that can't leaves it to the default.
+    // 一个运行封存名称的编码智能体型本身；一个不能让它留待默认。
     expect(await ref({ provider: "claude-code-cli", id: "opus" })).toEqual({ provider: "claude-code-cli", id: "opus" });
     expect(await ref({ provider: "agent.acme.gem.plain", id: "fast" })).toBeUndefined();
-    // The default: the app's Pi default, unless a coding agent's was chosen since, unless the project has its own.
+    // 默认：app的 Pi 默认，除非从此选择了编码智能体，除非项目有自己的。
     expect(await ref()).toEqual(appDefault);
     nativeDefault = { provider: "claude-code-cli", id: "opus" };
     expect(await ref(undefined, "/project")).toEqual(nativeDefault);
     projectDefault = { provider: "openai", id: "gpt-6" };
     expect(await ref(undefined, "/project")).toEqual(projectDefault);
-    // Also when the project's own choice is the app's.
+    // 也是当项目自己选择的是应用软件时。
     projectDefault = appDefault;
     expect(await ref(undefined, "/project")).toEqual(appDefault);
     projectDefault = undefined;
-    // An agent whose catalog is still loading is waited for.
+    // 还在装货的探员等着呢。
     loading = true;
     expect(await ref({ provider: "claude-code-cli", id: "opus" })).toEqual(nativeDefault);
     expect(await ref()).toEqual(nativeDefault);
     loading = false;
-    // With only a CLI, its model.
+    // 只有 CLI，它的型号。
     piModels = [];
     nativeDefault = undefined;
     expect(await ref()).toEqual({ provider: "claude-code-cli", id: "opus" });

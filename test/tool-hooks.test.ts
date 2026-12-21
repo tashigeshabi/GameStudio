@@ -1,20 +1,20 @@
 import { mkdir, mkdtemp, readFile, writeFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import { PluginToolApprovals } from "../src/daemon/plugin-tool-approvals.js";
+import { PluginToolApprovals } from "../src/daemon/modules/plugin/plugin-tool-approvals.js";
 import { describe, expect, it, vi } from "vitest";
 import { Type } from "typebox";
 import type { ExtensionAPI } from "@earendil-works/pi-coding-agent";
-import { PluginHooks } from "../src/daemon/plugin-hooks.js";
+import { PluginHooks } from "../src/daemon/modules/plugin/plugin-hooks.js";
 import { ToolBridge } from "../src/daemon/agent-runtimes/tool-bridge.js";
 import {
   pluginToolApprovalRequest,
   toolHookResult,
   toolHooksExtension,
-} from "../src/daemon/tool-hooks.js";
-import type { PluginIndexEntry } from "../src/daemon/plugin-index.js";
-import type { ProjectPlugins } from "../src/daemon/project-plugins.js";
-import type { ToolHookInput } from "../src/shared/plugin-hooks.js";
+} from "../src/daemon/modules/agent/tool-hooks.js";
+import type { PluginIndexEntry } from "../src/daemon/modules/plugin/plugin-index.js";
+import type { ProjectPlugins } from "../src/daemon/modules/project/project-plugins.js";
+import type { ToolHookInput } from "../src/shared/plugins/plugin-hooks.js";
 
 const call: ToolHookInput = {
   callId: "one",

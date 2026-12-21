@@ -1,11 +1,11 @@
-// Read-only CLI, including optional workspace/job inspection.
+// 仅读 CLI，包括可选的 workspace/job 检查。
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 import {
   inspectMinimaxMigration as inspectSettings,
   MINIMAX_MIGRATION_REGIONS,
-} from "../src/daemon/minimax-migration-settings.js";
+} from "../src/daemon/providers/minimax/minimax-migration-settings.js";
 import { inspectMinimaxWorkspaces } from "./inspect-minimax-workspaces.js";
 export { MINIMAX_MIGRATION_REGIONS };
 
@@ -58,7 +58,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
       process.exitCode = report.blockers.length ? 1 : 0;
     }
   } catch {
-    // JSON and argument errors can contain secrets supplied as input.
+    // JSON 和参数错误可以包含作为输入提供的秘密。
     console.error(
       "Inspection failed. Check arguments and use an existing, readable app data directory.",
     );

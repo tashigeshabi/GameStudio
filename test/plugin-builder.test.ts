@@ -3,18 +3,18 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import Fastify from "fastify";
 import sharp from "sharp";
-import { registerPluginIconRoutes, validatePluginIconImage } from "../src/daemon/plugin-icons.js";
+import { registerPluginIconRoutes, validatePluginIconImage } from "../src/daemon/modules/plugin/plugin-icons.js";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createHash, randomUUID } from "node:crypto";
-import { PluginSetupManager, registerPluginSetupRoutes, type PluginWorkspaceProjects } from "../src/daemon/plugin-setup.js";
-import type { ProjectState } from "../src/shared/contracts.js";
-import { PluginMcpHost } from "../src/daemon/plugin-mcp-host.js";
-import { PluginServices } from "../src/daemon/plugin-services.js";
-import { exportPlugin } from "../src/daemon/plugin-export.js";
-import { GitHubAccount } from "../src/daemon/plugin-github.js";
-import { PluginConfigurationStore } from "../src/daemon/plugin-configuration.js";
-import { indexPluginPackage } from "../src/daemon/plugin-index.js";
-import { extractArchive } from "../src/daemon/archive-extraction.js";
+import { PluginSetupManager, registerPluginSetupRoutes, type PluginWorkspaceProjects } from "../src/daemon/modules/plugin/plugin-setup.js";
+import type { ProjectState } from "../src/shared/contracts/contracts.js";
+import { PluginMcpHost } from "../src/daemon/modules/plugin/plugin-mcp-host.js";
+import { PluginServices } from "../src/daemon/modules/plugin/plugin-services.js";
+import { exportPlugin } from "../src/daemon/modules/plugin/plugin-export.js";
+import { GitHubAccount } from "../src/daemon/modules/plugin/plugin-github.js";
+import { PluginConfigurationStore } from "../src/daemon/modules/plugin/plugin-configuration.js";
+import { indexPluginPackage } from "../src/daemon/modules/plugin/plugin-index.js";
+import { extractArchive } from "../src/daemon/storage/archive-extraction.js";
 import { checkFolder } from "../scripts/plugin-check.js";
 import { loadSkills, SessionManager } from "@earendil-works/pi-coding-agent";
 
@@ -39,11 +39,11 @@ async function environment() {
   cleanup.push(() => app.close());
   return { directory, agentDir, host, services, setup, manager, app, invalidate, projects };
 }
-/** The hidden projects behind the workspaces, as the app keeps them. */
+/** 工作区背后隐藏的项目，因为应用保存它们。 */
 function workspaceProjects(directory: string) {
   const all = new Map<string, ProjectState>();
   const working = new Set<string>();
-  /** Projects held from taking turns, as the app's workspace lock does. */
+  /** 工作区锁一样轮到项目。 */
   const held: string[] = [];
   return {
     all, working, held,
@@ -162,12 +162,12 @@ describe("Plugin Builder", () => {
     expect(folder).toBe(path.join(into, name));
     expect(JSON.parse(await readFile(path.join(folder, ".ohmygame-plugin/plugin.json"), "utf8")).id).toBe(`acme/${name}`);
     expect(JSON.parse(await readFile(path.join(folder, "package.json"), "utf8"))).toMatchObject({ name: `@acme/${name}`, version: "0.1.0" });
-    // It passes; this draft has no icon, which is only a warning.
+    // 它通过；这个草稿没有图标，这只是警告。
     expect((await checkFolder(folder)).map(({ level, message }) => `${level}: ${message}`)).toEqual([expect.stringMatching(/^warning: There is no icon/)]);
-    // Nothing installed changes, and a folder with files isn't overwritten.
+    // 没有安装任何更改，并且文件目录没有覆盖。
     expect(services.index.entries().map((item) => item.id)).toEqual([ID]);
     await expect(exportPlugin(entry, "acme", into)).rejects.toThrow("already has files");
-    // Nor is a file of that name.
+    // 也没有这个名字的档案。
     const other = path.join(directory, "elsewhere");
     await mkdir(other);
     await writeFile(path.join(other, name), "mine");
@@ -323,7 +323,7 @@ describe("Plugin Builder", () => {
     expect(second.id).not.toBe(first.id);
     expect(second.projectId).not.toBe(first.projectId);
     expect(projects.get(first.projectId)).toMatchObject({ type: "plugin", workspacePath: expect.stringContaining(first.id) });
-    // The workspace works while its project's agent does.
+    // 工作区在项目智能体工作的同时工作。
     projects.working.add(first.projectId);
     const listed = await manager().list();
     expect(listed).toHaveLength(2);
@@ -361,7 +361,7 @@ describe("Plugin Builder", () => {
     expect(stale.statusCode).toBe(409);
     const updated = await setup.draft(state.id);
     expect(updated.revision).not.toBe(draft.revision);
-    // The project takes no turn while it installs, so the agent can't change the reviewed draft.
+    // 项目安装时不轮次，因此智能体无法更改审查过的草稿。
     const install = services.installPersonal.bind(services);
     let heldWhileInstalling: string[] = [];
     vi.spyOn(services, "installPersonal").mockImplementation(async (...args) => { heldWhileInstalling = [...projects.held]; return install(...args); });
@@ -416,7 +416,7 @@ describe("Plugin Builder", () => {
       manifest.capabilities = { "project.files": "read" };
       manifest.contributes = { ...(manifest.contributes as object), panels: [{ id: "main", title: "Review board", area: "right", entry: "./ui/panel.html" }] };
     });
-    // Nothing runs before the agent hands the draft over.
+    // 智能体交出草稿前，什么都不能跑。
     expect(await setup.draftPanels(state.projectId, "en")).toEqual([]);
     await setup.prepare(state.id, root);
     const playground = path.join(directory, "plugin-setup", state.id, "workspace", "playground");
@@ -426,13 +426,13 @@ describe("Plugin Builder", () => {
     })]);
     expect((await stat(playground)).isDirectory()).toBe(true);
     expect(await setup.draftRuntimeOf(state.id)).toMatchObject({ plugin: `_draft/${state.id}`, entry: { id: ID, root: await realpath(root) } });
-    // Only its own workspace runs it, and nothing is installed.
+    // 仅由它自己的工作区运行，没有安装任何设备。
     expect(await setup.draftPanels(other.projectId, "en")).toEqual([]);
     expect(await setup.draftPanels(randomUUID(), "en")).toEqual([]);
     expect(services.index.entries()).toEqual([]);
     expect(await manager().draftPanels(state.projectId, "en")).toHaveLength(1);
 
-    // What its pages reported is the agent's to read, apart from any other plugin's, until it prepares again.
+    // 它的页面报道的是，除了其他插件外，智能体要读到，直到它再次准备。
     services.logs.add(`_draft/${state.id}`, { level: "error", source: "panel", text: "Review board: x is undefined" });
     const tool = (await setup.agentTools(projects.get(state.projectId)!))[0]!;
     const logs = async () => {
@@ -443,20 +443,20 @@ describe("Plugin Builder", () => {
     await setup.prepare(state.id, root);
     expect(await logs()).toEqual({ draft: [] });
 
-    // A playground that is a link would take its pages out of the workspace, so the draft doesn't run.
+    // 是一个连接的游乐场会从工作区中取出自己的页面，所以草稿不会运行。
     await rm(playground, { recursive: true });
     await symlink(directory, playground);
     expect(await setup.draftPanels(state.projectId, "en", { fresh: true })).toEqual([]);
     await rm(playground);
     expect(await setup.draftPanels(state.projectId, "en", { fresh: true })).toHaveLength(1);
-    // Nor does one in the playground.
+    // 游乐场里也没有。
     const inside = path.join(playground, "copy");
     await cp(root, inside, { recursive: true });
     await setup.prepare(state.id, inside);
     expect(await setup.draftPanels(state.projectId, "en")).toEqual([]);
     await setup.prepare(state.id, root);
 
-    // A draft that fails its checks, or sits at the workspace's root over its playground, doesn't run.
+    // 一份没有检查的草稿，或者坐在工作区的根部过它的操场，不会运行。
     await setManifest(root, (manifest) => { manifest.version = "not semver"; });
     await setup.prepare(state.id, root);
     expect(await setup.draftPanels(state.projectId, "en")).toEqual([]);
@@ -467,7 +467,7 @@ describe("Plugin Builder", () => {
     expect((await setup.prepare(flat.id, workspace)).errors).toEqual([]);
     expect(await setup.draftPanels(flat.projectId, "en")).toEqual([]);
 
-    // A draft without pages gets no playground.
+    // 没有页面的草稿没有游乐场。
     const skills = await setup.create();
     await setup.prepare(skills.id, await writeDraft(directory, skills.id));
     expect(await setup.draftRuntimeOf(skills.id)).toMatchObject({ plugin: `_draft/${skills.id}` });
@@ -501,7 +501,7 @@ describe("Plugin Builder", () => {
     expect(draft.plugin!.native).toMatchObject({ tools: [{ name: "echo", input: { required: ["text"] } }], commands: [{ id: "count", title: "Count" }], hooks: ["turn.completed"] });
     expect(draft.runAllowed).toBe(false);
 
-    // Nothing runs until the person allows what the draft asks for.
+    // 任何事物都无法运行直到当事人同意草稿的要求。
     const tool = (await setup.agentTools(projects.get(state.projectId)!))[0]!;
     const run = async (input: unknown) => {
       const [content] = (await tool.execute("call", { action: "run", input }, undefined, undefined, undefined as never)).content;
@@ -513,24 +513,24 @@ describe("Plugin Builder", () => {
 
     const playground = await realpath(path.join(directory, "plugin-setup", state.id, "workspace", "playground"));
     expect(await run({ tool: "echo", input: { text: "hi" } })).toMatchObject({ ok: true, result: { said: "first hi", folder: playground } });
-    // Input is checked against the draft's own schema, as an installed tool's is.
+    // 输入会按照草稿本身的策略进行检查，就像一个安装的工具一样。
     expect(await run({ tool: "echo", input: {} })).toMatchObject({ ok: false, error: expect.stringContaining("input") });
     expect(await run({ command: "count" })).toMatchObject({ ok: true, result: { count: 1 }, log: [expect.objectContaining({ text: expect.stringContaining("counting") })] });
     expect(await run({ hook: "turn.completed", input: { turn: "t1", files: [] } })).toMatchObject({ ok: true, result: { notice: "heard t1" } });
     expect(await run({ tool: "missing" })).toMatchObject({ ok: false, error: expect.stringContaining("does not declare a tool named missing") });
-    // What a run logged comes back with it, however full the draft's log already is.
+    // 记录的运行结果如何，不管草稿的日志已经满了。
     for (let index = 0; index < 600; index += 1) services.logs.add(`_draft/${state.id}`, { level: "info", source: "panel", text: `old ${index}` });
     expect(await run({ command: "count" })).toMatchObject({ ok: true, log: [expect.objectContaining({ text: expect.stringContaining("counting") })] });
     const both = await tool.execute("call", { action: "run", input: { tool: "echo", command: "count" } }, undefined, undefined, undefined as never);
     expect(both).toMatchObject({ isError: true, content: [{ text: "Name one of tool, command or hook to run" }] });
-    // It runs as its draft id, never as the plugin it would install.
+    // 它以它的草稿 ID 运行，而不是它会安装的插件。
     expect(services.log(ID).entries).toEqual([]);
 
-    // Changed code runs once handed over again, in a new host.
+    // 更改的代码运行一次再次移交，在一个新的主机中。
     await writeFile(path.join(root, "native/index.mjs"), code("second"));
     await setup.prepare(state.id, root);
     expect(await run({ tool: "echo", input: { text: "hi" } })).toMatchObject({ ok: true, result: { said: "second hi" } });
-    // Asking for more needs the person again.
+    // 要求更多需要的人再来一次。
     await setManifest(root, (manifest) => { manifest.capabilities = { native: true, network: ["api.example.com"] }; });
     expect((await setup.prepare(state.id, root)).runAllowed).toBe(false);
     await expect(setup.runDraft(state.id, { tool: "echo" }, { text: "hi" })).rejects.toThrow("hasn't allowed");
@@ -542,7 +542,7 @@ describe("Plugin Builder", () => {
     const state = await setup.create();
     const root = await writeDraft(directory, state.id);
     const draft = await setup.prepare(state.id, root);
-    // Nothing is installed, so there is nothing to compare.
+    // 没有安装任何设备，所以没有什么可比较的。
     expect(draft.update).toBeUndefined();
     await setup.installDraft(state.id, draft.revision!);
     expect((await setup.draft(state.id)).update).toBeUndefined();
@@ -558,7 +558,7 @@ describe("Plugin Builder", () => {
     await setManifest(root, (manifest) => { manifest.version = "0.2.0"; });
     await rm(path.join(root, "notes.md"));
     expect((await setup.draft(state.id)).update).toMatchObject({ version: { from: "0.1.0", to: "0.2.0" }, files: { added: [], removed: [] } });
-    // What it asks for more is said even when the installed package can't be read.
+    // 它要求的更多，即使安装的软件包无法读取，也会说出。
     await rm(services.index.get(ID)!.root, { recursive: true, force: true });
     const unread = (await manager().draft(state.id)).update;
     expect(unread).toMatchObject({ asks: { added: ["network:api.example.com"] } });
@@ -579,14 +579,14 @@ describe("Plugin Builder", () => {
     await setup.prepare(state.id, root);
     const tool = (await setup.agentTools(projects.get(state.projectId)!))[0]!;
     const preview = (input?: unknown) => tool.execute("call", { action: "preview", input }, undefined, undefined, undefined as never);
-    // Outside the desktop app nobody can answer.
+    // 在桌面应用外没人能回答。
     expect(await preview()).toMatchObject({ isError: true, content: [{ text: expect.stringContaining("desktop app") }] });
 
-    // The open workspace hears the request on its project's events and answers it.
+    // 开放的工作区会听到项目活动上的请求并回答。
     const asked: Array<{ projectId: string; setupId: string; request: string; panel?: string; revision: string; expires: number }> = [];
     setup.serveCaptures((projectId, data) => {
       asked.push({ projectId, ...data });
-      // Another workspace can't answer this one's request.
+      // 另一个工作区无法回答这个要求。
       expect(setup.answerCapture(randomUUID(), data.request, { error: "x" })).toBe(false);
       setup.answerCapture(state.id, data.request, { image: { panel: "board", mediaType: "image/webp", data: "AAAA", width: 400, height: 300, theme: "dark" } });
     });
@@ -594,15 +594,15 @@ describe("Plugin Builder", () => {
       { type: "text", text: JSON.stringify({ panel: "board", width: 400, height: 300, theme: "dark" }) },
       { type: "image", data: "AAAA", mimeType: "image/webp" },
     ] });
-    // It names the draft its preview must show, and when it is too late to answer.
+    // 它命名它的预览草稿必须显示，当它为时已晚，无法回答。
     expect(asked).toEqual([{ projectId: state.projectId, setupId: state.id, request: expect.any(String), panel: "board",
       revision: (await setup.draftRuntimeOf(state.id))!.entry.digest.slice(0, 16), expires: expect.any(Number) }]);
     expect(asked[0]!.expires).toBeGreaterThan(Date.now());
     expect(await preview({ panel: "missing" })).toMatchObject({ isError: true, content: [{ text: expect.stringContaining("no panel missing") }] });
-    // The page's reason reaches the agent.
+    // 页面的原因到达智能体。
     setup.serveCaptures((_projectId, data) => { setup.answerCapture(state.id, data.request, { error: "Panels can only be captured in the desktop app" }); });
     expect(await preview()).toMatchObject({ isError: true, content: [{ text: "Panels can only be captured in the desktop app" }] });
-    // An answer nobody waits for is refused.
+    // 无人等待的答案被拒绝。
     expect(setup.answerCapture(state.id, randomUUID(), { error: "late" })).toBe(false);
   });
 
@@ -712,7 +712,7 @@ describe("Plugin Builder", () => {
     await writeFile(path.join(directory, "plugin-setup", id, "state.json"), JSON.stringify({ id, mode: "configure", pluginId: "personal:tool" }));
     expect(await setup.list()).toEqual([]);
     await expect(setup.read(id)).rejects.toThrow("no longer available");
-    // A plugin to work on opens the person's own one to edit; there is no configuring mode.
+    // 一个要工作在打开个人自己的一个来编辑的插件；没有配置模式。
     await expect(setup.create("personal:tool")).rejects.toThrow("Select an installed plugin");
   });
 
@@ -788,7 +788,7 @@ describe("Plugin Builder", () => {
     const state = await setup.create();
     const root = await writeDraft(directory, state.id, true);
     const draft = await setup.prepare(state.id, root);
-    // It needs a setting that can't be filled in until it is installed.
+    // 它需要一个在安装之前无法填充的设置。
     const waiting = await app.inject({ method: "POST", url: `/plugins/setup-sessions/${state.id}/test/api`, payload: { revision: draft.revision } });
     expect(waiting.json()).toMatchObject({ status: "failed", message: expect.stringContaining("Install this draft") });
     expect((await app.inject({ method: "POST", url: `/plugins/setup-sessions/${state.id}/test/missing`, payload: { revision: draft.revision } })).statusCode).toBe(400);
@@ -812,13 +812,13 @@ describe("Plugin Builder", () => {
     await services.configure(ID, { key: "private-test-key" });
     const probed = vi.spyOn(services, "draftMcpServer");
 
-    // Another workspace names the same plugin.
+    // 另一个工作区名称是相同的插件。
     const other = await setup.create();
     const copy = await setup.prepare(other.id, await writeDraft(directory, other.id, true));
     expect(await setup.testDraft(other.id, "api", copy.revision!)).toMatchObject({ status: "failed", message: expect.stringContaining("Install this draft") });
     expect((await probed.mock.results.at(-1)!.value).secrets).toEqual([]);
 
-    // Its own workspace changed the package since the person installed it.
+    // 其自己的工作区自人安装后就改变了包。
     await setManifest(root, manifest => { manifest.description = "Changed after review"; });
     const changed = await setup.draft(owner.id);
     expect(await setup.testDraft(owner.id, "api", changed.revision!)).toMatchObject({ status: "failed" });
@@ -836,8 +836,7 @@ describe("Plugin Builder", () => {
 });
 
 /**
- * GitHub's device flow and the parts of its REST API publishing uses, in
- * memory: `answers` are what the token endpoint says, one poll each.
+ * GitHub 的设备流及其 REST API 出版用途的部分，在记忆中： `answers` 是符号端点所说的，每个端点一个民调。
  */
 function fakeGitHub(login = "Octo", answers: Record<string, unknown>[] = [{ access_token: "gho_valid" }]) {
   type Repo = { full_name: string; default_branch: string; topics: string[]; fork: boolean; private: boolean; html_url: string;
@@ -847,7 +846,7 @@ function fakeGitHub(login = "Octo", answers: Record<string, unknown>[] = [{ acce
   let token = "gho_valid";
   let failUpload = false;
   let workflowFirst = false;
-  // Right after an empty repository's first commit, GitHub still says it is empty.
+  // 在空寄存器首次承诺后， GitHub 仍然表示是空的。
   let settling = false;
   let next = 0;
   const sha = () => (++next).toString(16).padStart(40, "0");
@@ -865,7 +864,7 @@ function fakeGitHub(login = "Octo", answers: Record<string, unknown>[] = [{ acce
       if (failUpload) { failUpload = false; return Response.json({ message: "Server Error" }, { status: 502 }); }
       const [, owner, name, , id] = url.pathname.split("/").slice(1);
       const assets = repos.get(`${owner}/${name}`.toLowerCase())!.releases[Number(id)]!.assets;
-      // The release workflow attached its package first.
+      // 发布工作流程首先附上了它的软件包。
       if (workflowFirst) {
         workflowFirst = false;
         assets.push({ name: url.searchParams.get("name")!, bytes: Buffer.from("from the workflow") });
@@ -908,7 +907,7 @@ function fakeGitHub(login = "Octo", answers: Record<string, unknown>[] = [{ acce
       if (settling) { settling = false; return Response.json({ message: "Git Repository is empty." }, { status: 409 }); }
       return made(Buffer.from(body.content, "base64"));
     }
-    // A tree is the files it holds: its base tree's, then its own.
+    // 树是它持有的文件：它的基树，然后是自己的。
     if (route.endsWith("/git/trees")) {
       const files = new Map(body.base_tree ? objects.get(body.base_tree) as Map<string, Buffer> : []);
       for (const item of body.tree as { path: string; sha: string | null }[])
@@ -939,7 +938,7 @@ function fakeGitHub(login = "Octo", answers: Record<string, unknown>[] = [{ acce
     }
     throw new Error(`Unexpected request: ${route}`);
   });
-  /** A commit, made on GitHub, of these files. */
+  /** 这些文件中 GitHub 上的承诺。 */
   function commitOf(files: Map<string, Buffer>): string {
     const tree = sha();
     objects.set(tree, new Map(files));
@@ -968,7 +967,7 @@ describe("Publishing to GitHub", () => {
   const settled = (account: GitHubAccount) => vi.waitFor(() => expect(account.view().signIn).toBeUndefined());
 
   it("signs in with the device flow, waiting as GitHub asks, keeps the token encrypted and signs out", async () => {
-    // A failed request in between doesn't end it.
+    // 两次请求失败并不能结束。
     const github = fakeGitHub("Octo", [{ error: "authorization_pending" }, { status: 502 }, { error: "slow_down", interval: 10 }, { access_token: "gho_valid" }]);
     const { account: signedIn, waits, directory } = await account(github);
     expect(signedIn.view()).toEqual({});
@@ -1007,12 +1006,12 @@ describe("Publishing to GitHub", () => {
       id: "octo/design-review", version: "0.1.0",
       repository: "https://github.com/Octo/design-review", release: "https://github.com/Octo/design-review/releases/tag/v0.1.0",
     });
-    // It waited for GitHub to see the new repository's first commit.
+    // 它等待 GitHub 看到新寄存器的第一个承诺。
     expect(waits).toContain(2000);
     const repo = github.repos.get("octo/design-review")!;
     expect(repo).toMatchObject({ private: false, topics: ["ohmygame-plugin"], tags: new Set(["v0.1.0"]) });
     expect([...repo.files.keys()].sort()).toEqual([".ohmygame-plugin/plugin.json", "README.md", "package.json", "skills/review/SKILL.md", "skills/review/notes.md"]);
-    // The market's judgement: one .zip, the package at its top, its id the owner's and its version the tag's.
+    // 市场判断：1.zip，包头，其id是主人和版的标记。
     const [asset] = repo.releases[0]!.assets;
     expect(repo.releases[0]!.assets.map((item) => item.name)).toEqual(["design-review-v0.1.0.zip"]);
     const unpacked = path.join(directory, "unpacked");
@@ -1025,15 +1024,14 @@ describe("Publishing to GitHub", () => {
     await expect(signedIn.publish(services.index.get(ID)!)).rejects.toThrow("Version 0.1.0 of octo/design-review is already released on GitHub. Raise the plugin's version");
     expect(repo.releases).toHaveLength(1);
 
-    // A license added on GitHub stays.
+    // GitHub 号车停靠时加了许可证。
     repo.head = github.commitOf(new Map([...repo.files, ["LICENSE", Buffer.from("MIT")]]));
     repo.files.set("LICENSE", Buffer.from("MIT"));
-    // A file the plugin no longer has leaves the repository.
+    // 插件不再有寄存器的文件。
     await rm(path.join(root, "skills/review/notes.md"));
     await setManifest(root, (manifest) => { manifest.version = "0.2.0"; });
     await services.installPersonal(root, { consent: false });
-    // An upload that fails leaves a release without its package, which publishing again completes,
-    // with the package its commit holds only.
+    // 上传失败后，发行时没有它的软件包，软件包又再次完成，其承诺只持有该软件包。
     github.failNextUpload();
     await expect(signedIn.publish(services.index.get(ID)!)).rejects.toThrow("Server Error");
     const skill = path.join(root, "skills/review/SKILL.md");
@@ -1052,7 +1050,7 @@ describe("Publishing to GitHub", () => {
     ]);
     expect(JSON.parse(repo.files.get(".ohmygame-plugin/plugin.json")!.toString())).toMatchObject({ id: "octo/design-review", version: "0.2.0" });
 
-    // The release workflow attaching its package first is a release with its package.
+    // 首先附带其软件包的发布工作流程是与其软件包一起发布的发布。
     await setManifest(root, (manifest) => { manifest.version = "0.3.0"; });
     await services.installPersonal(root, { consent: false });
     github.workflowAttachesFirst();
@@ -1085,7 +1083,7 @@ describe("Publishing to GitHub", () => {
   it("won't publish a package that leaves out what its manifest names", async () => {
     const { setup, directory, services } = await environment();
     const root = await writeDraft(directory, (await setup.create()).id);
-    // npm's rules leave out what a folder's .gitignore names, so the release wouldn't hold the Skill.
+    // npm 的规矩是，不写什么目录的.gitignore名字，所以发行时不会持有"技能"。
     await writeFile(path.join(root, "skills/review/.gitignore"), "SKILL.md\n");
     await services.installPersonal(root, { consent: false });
     const github = fakeGitHub();
@@ -1106,7 +1104,7 @@ describe("Publishing to GitHub", () => {
     github.repos.set("octo/design-review", { full_name: "Octo/design-review", default_branch: "main", topics: [], fork: false, private: false, html_url: "", head: "1",
       files: new Map([[".ohmygame-plugin/plugin.json", Buffer.from(JSON.stringify({ id: "octo/other" }))]]), tags: new Set(), releases: [] });
     await expect(signedIn.publish(services.index.get(ID)!)).rejects.toThrow("already has a repository named design-review that isn't this plugin");
-    // A private one the token can't see.
+    // 私人的，信物看不见。
     github.repos.get("octo/design-review")!.private = true;
     await expect(signedIn.publish(services.index.get(ID)!)).rejects.toThrow("isn't this plugin");
   });

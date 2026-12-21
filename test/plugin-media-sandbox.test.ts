@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { runMediaAdapter, type MediaFetchRequest } from "../src/daemon/plugin-media-sandbox.js";
+import { runMediaAdapter, type MediaFetchRequest } from "../src/daemon/modules/plugin/plugin-media-sandbox.js";
 
 const call = (source: string, fields: Partial<Parameters<typeof runMediaAdapter>[0]> = {}) => runMediaAdapter({
   source, file: "./media.js", kind: "image", step: "start", args: [{ prompt: "a cat" }],
@@ -39,7 +39,7 @@ describe("plugin media sandbox", () => {
     await expect(call(`export default { image: { start() { throw new Error("vendor says no"); } } };`)).rejects.toThrow("./media.js image.start failed: vendor says no");
     await expect(call(`export default { video: { start: () => 1 } };`)).rejects.toThrow(/has no image\.start/);
     await expect(call(`export default { image: { start: () => ({ big: 1n }) } };`)).rejects.toThrow(/image\.start failed/);
-    // A getter runs in the sandbox, inside its limits, not in the app.
+    // 一个猎人跑在沙盒里，在其极限，而不是在应用中。
     await expect(call(`export default { image: { start: () => ({ get url() { throw new Error("got"); } }) } };`)).rejects.toThrow(/got/);
   });
 
@@ -63,11 +63,11 @@ describe("plugin media sandbox", () => {
   }, 20_000);
 
   it("runs nothing of the script's outside its limits, and lets go of what it read", async () => {
-    // An error whose message never ends is read in the VM, within the time limit.
+    // 信息永不结束的错误在 VM 中读取，时间范围内。
     await expect(call(`export default { image: { start() { throw new Proxy({}, { get() { for (;;) {} } }); } } };`)).rejects.toThrow(/ran for more than 2 seconds/);
-    // A replaced JSON.stringify doesn't change what crosses.
+    // 一个替换的 JSON.stringify 不会改变什么十字架。
     expect(await call(`JSON.stringify = () => ({ toString() { for (;;) {} } }); export default { image: { start: () => ({ a: 1 }) } };`)).toEqual({ a: 1 });
-    // Answers are freed as the script lets go of them: 40 answers of 3 MB fit in 64 MB.
+    // 解答随剧本释出：40个解答3 MB 适合64 MB。
     const body = "x".repeat(3 * 1024 * 1024);
     expect(await call(`export default { image: { async start(input, host) {
       let length = 0;

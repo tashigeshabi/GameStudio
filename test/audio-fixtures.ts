@@ -1,10 +1,10 @@
-/** Small, demuxable silence fixtures; no provider credentials or copyrighted audio. */
+/** 小型可调试的静音固定装置；没有提供者证书或版权录音。 */
 export function mp3Fixture(sampleRate: 24000 | 44100 | 48000 = 24000): Buffer {
   const frameSize = sampleRate === 44100 ? 417 : 192;
   return Buffer.concat(
     Array.from({ length: 10 }, () => {
       const frame = Buffer.alloc(frameSize);
-      // Mono MPEG-2/64 kbps/24 kHz, MPEG-1/128 kbps/44.1 kHz or MPEG-1/64 kbps/48 kHz.
+      // 单曲 MPEG-2/64 kbps/24 kHz， MPEG-1/128 kbps/44.1 kHz 或 MPEG-1/64 kbps/48 kHz 单曲。
       frame.set(
         sampleRate === 24000
           ? [0xff, 0xf3, 0x84, 0xc0]

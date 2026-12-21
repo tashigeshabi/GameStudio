@@ -3,7 +3,7 @@ import {
   countLineChanges,
   lineDiff,
   type DiffLine,
-} from "../src/shared/line-diff.js";
+} from "../src/shared/utils/line-diff.js";
 
 describe("lineDiff", () => {
   it("gives no hunks for identical texts", () => {
@@ -108,7 +108,7 @@ describe("lineDiff", () => {
       "28:28",
     ]);
 
-    // Six unchanged lines between two changes are all context, so nothing is left out.
+    // 两个变化之间的6条不变的行都是上下文，所以没有遗漏任何内容。
     const near = before.map((line, index) =>
       index === 4 || index === 11 ? `${line} changed` : line,
     );
@@ -174,7 +174,7 @@ describe("lineDiff", () => {
     expect(result[0]?.filter((line) => line.kind !== "same")).toEqual([
       { kind: "added", text: "inserted", after: 1 },
     ]);
-    // Only the last line, cut in a different place, differs at the end.
+    // 仅末行，切于别处，末端各异。
     expect(
       result[1]
         ?.filter((line) => line.kind !== "same")
@@ -216,7 +216,7 @@ describe("lineDiff", () => {
       after: size + 1,
     });
 
-    // Below the limit the shared line is found.
+    // 限制以下的共享线被找到。
     const smaller = lineDiff(
       text(before.slice(0, 700)),
       text(after.slice(0, 700)),

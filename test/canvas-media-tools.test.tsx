@@ -4,13 +4,13 @@ import { act, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";
 import type { Node } from "@xyflow/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import { MODELS_CHANGED_EVENT } from "../src/renderer/model-settings-events.js";
-import type { EditorCanvas } from "../src/renderer/editor-canvas.js";
-import type { CanvasBoardStorage } from "../src/renderer/canvas-board-storage.js";
-import type { CanvasDocuments } from "../src/renderer/canvas-document-node.js";
-import type { ImageModel, ProjectState, ToolJob } from "../src/shared/contracts.js";
-import { createAssetCanvasDocument } from "../src/shared/asset-canvas.js";
-import type { ImageNodeRuntime } from "../src/renderer/asset-canvas-flow.js";
+import { MODELS_CHANGED_EVENT } from "../src/renderer/pages/settings/model-settings-events.js";
+import type { EditorCanvas } from "../src/renderer/features/canvas/editor-canvas.js";
+import type { CanvasBoardStorage } from "../src/renderer/features/canvas/canvas-board-storage.js";
+import type { CanvasDocuments } from "../src/renderer/features/canvas/canvas-document-node.js";
+import type { ImageModel, ProjectState, ToolJob } from "../src/shared/contracts/contracts.js";
+import { createAssetCanvasDocument } from "../src/shared/canvas/asset-canvas.js";
+import type { ImageNodeRuntime } from "../src/renderer/features/canvas/asset-canvas-flow.js";
 
 const captured = {
   props: undefined as Parameters<typeof EditorCanvas<Node>>[0] | undefined,
@@ -24,13 +24,13 @@ const runMedia = vi.fn();
 const upload = vi.fn(async (_projectId: string, file: File) => ({ id: "materialized", name: file.name, path: file.name, size: file.size, mediaType: "image" as const, contentType: file.type, createdAt: "2026-01-01T00:00:00.000Z" }));
 const save = vi.fn(async (value) => value);
 const imageModels: ImageModel[] = [];
-vi.doMock(path.resolve("src/renderer/canvas-sync.ts"), () => ({ followCanvasChanges: () => () => {} }));
-const backgroundRemovalModels: import("../src/shared/contracts.js").BackgroundRemovalModel[] = [];
-const audioCatalog = vi.fn(async (): Promise<import("../src/shared/audio.js").AudioModelCatalog> => ({ models: [], providers: [] }));
+vi.doMock(path.resolve("src/renderer/features/canvas/canvas-sync.ts"), () => ({ followCanvasChanges: () => () => {} }));
+const backgroundRemovalModels: import("../src/shared/contracts/contracts.js").BackgroundRemovalModel[] = [];
+const audioCatalog = vi.fn(async (): Promise<import("../src/shared/media/audio.js").AudioModelCatalog> => ({ models: [], providers: [] }));
 const project = { id: "p", type: "asset-canvas" } as ProjectState;
 const generate = vi.fn(async (): Promise<ToolJob> => ({ id: "generated-job", toolId: "generate-image", createdAt: new Date().toISOString(), status: "running", title: "Actions" }));
-vi.doMock(path.resolve("src/renderer/editor-canvas.tsx"), async (original) => ({
-  ...(await original<typeof import("../src/renderer/editor-canvas.js")>()),
+vi.doMock(path.resolve("src/renderer/features/canvas/editor-canvas.tsx"), async (original) => ({
+  ...(await original<typeof import("../src/renderer/features/canvas/editor-canvas.js")>()),
   EditorCanvas: (props: Parameters<typeof EditorCanvas<Node>>[0]) => {
     captured.props = props;
     return <div>{props.nodes.map((node) => <div className="react-flow__node" data-id={node.id} key={node.id}>
@@ -61,19 +61,19 @@ vi.doMock("@xyflow/react", async (original) => ({
     </div>
   ),
 }));
-vi.doMock(path.resolve("src/renderer/canvas-api.ts"), async (original) => ({
-  ...(await original<typeof import("../src/renderer/canvas-api.js")>()),
+vi.doMock(path.resolve("src/renderer/features/canvas/canvas-api.ts"), async (original) => ({
+  ...(await original<typeof import("../src/renderer/features/canvas/canvas-api.js")>()),
   runCanvasMedia: runMedia,
 }));
 vi.doMock(
-  path.resolve("src/renderer/model-selector.tsx"),
+  path.resolve("src/renderer/features/model/model-selector.tsx"),
   async (original) => ({
-    ...(await original<typeof import("../src/renderer/model-selector.js")>()),
+    ...(await original<typeof import("../src/renderer/features/model/model-selector.js")>()),
     useAgentModels: () => ({ models: [], status: "ready" }),
   }),
 );
-vi.doMock(path.resolve("src/renderer/api.ts"), async (original) => ({
-  ...(await original<typeof import("../src/renderer/api.js")>()),
+vi.doMock(path.resolve("src/renderer/api/api.ts"), async (original) => ({
+  ...(await original<typeof import("../src/renderer/api/api.js")>()),
   listImageModelCatalog: async () => ({ models: imageModels, providers: [], backgroundRemovalModels }),
   listVideoModelCatalog: async () => ({ models: [], providers: [] }),
   listAudioModelCatalog: audioCatalog,
@@ -83,13 +83,13 @@ vi.doMock(path.resolve("src/renderer/api.ts"), async (original) => ({
   addCanvasMedia: upload,
   getWorkspaceAsset: async () => new Blob(),
 }));
-const { CanvasAssetProvider, canvasAssetSources } = await import("../src/renderer/use-workspace-asset-url.js");
-// A video the canvas has, for the tools that preview it.
+const { CanvasAssetProvider, canvasAssetSources } = await import("../src/renderer/hooks/use-workspace-asset-url.js");
+// 画布上的一个视频，用于预览它的工具。
 const VIDEO = { id: "video", name: "clip.mp4", path: "clip.mp4", size: 1, mediaType: "video" as const, contentType: "video/mp4", createdAt: "2026-01-01T00:00:00.000Z" };
 const { CanvasBoardEditor } =
-  await import("../src/renderer/asset-canvas-workspace.js");
+  await import("../src/renderer/features/canvas/asset-canvas-workspace.js");
 const { CanvasTableStorage } =
-  await import("../src/renderer/canvas-table-storage.js");
+  await import("../src/renderer/features/canvas/canvas-table-storage.js");
 let root: ReturnType<typeof createRoot>;
 let container: HTMLDivElement;
 beforeEach(async () => {
@@ -578,7 +578,7 @@ it("publishes each audio default to nodes, with project overrides and catalog re
     window.dispatchEvent(new Event(MODELS_CHANGED_EVENT));
     captured.props!.onNodesChange!([{ type: "add", item: { id: "audio", type: "audio", position: { x: 0, y: 500 }, data: { audioKind: "music", audioModel: { provider: "manual", id: "chosen" }, prompt: "theme" } } }]);
   });
-  await vi.waitFor(() => expect((captured.props!.nodes.find((node) => node.id === "audio")!.data.audioRuntime as import("../src/renderer/asset-canvas-flow.js").AudioNodeRuntime).defaultModels).toEqual({ speech, "sound-effect": effect, music }));
+  await vi.waitFor(() => expect((captured.props!.nodes.find((node) => node.id === "audio")!.data.audioRuntime as import("../src/renderer/features/canvas/asset-canvas-flow.js").AudioNodeRuntime).defaultModels).toEqual({ speech, "sound-effect": effect, music }));
   expect(captured.props!.nodes.find((node) => node.id === "audio")!.data).toMatchObject({ audioKind: "music", audioModel: { provider: "manual", id: "chosen" } });
 });
 

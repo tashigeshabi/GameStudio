@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { appendSystemPromptForProject } from "../src/daemon/agent-prompts.js";
+import { appendSystemPromptForProject } from "../src/daemon/modules/agent/agent-prompts.js";
 
 function prompt(project: Parameters<typeof appendSystemPromptForProject>[0]): string {
   return appendSystemPromptForProject(project).join("\n\n");
@@ -36,10 +36,10 @@ describe("OhMyGame system prompt", () => {
     expect(text).toContain("Colyseus + WebSocket");
     expect(text).toContain("For browser multiplayer using OhMyGame, call multiplayer_setup");
     expect(text).toContain("Do not silently substitute PeerJS");
-    // The SDK's own direct connections are allowed; a hand-made WebRTC stack is not.
+    // SDK 的自身直接连接被允许；手制的 WebRTC 堆栈是不允许的。
     expect(text).toContain("built-in p2p option");
     expect(text).toContain("server/rules.ts");
-    // Saves and multiplayer follow the identity line, briefly; their guides carry the rest.
+    // 保存和多人随身份线，短暂；他们的向导携带其余的。
     expect(text.indexOf("You are OhMyGame")).toBeLessThan(text.indexOf("multiplayer_setup"));
     expect(text).toContain("needs no cloud deployment");
     expect(text).toContain("the workspace root");
@@ -58,7 +58,7 @@ describe("OhMyGame system prompt", () => {
     expect(text).toContain("use game-studio when available");
     expect(text).toContain("multiplayer_setup");
     expect(text).toContain("Applications, tools, and content");
-    // Media rules come once, then how this project's type uses a file.
+    // 媒体规则一度出现，然后这个项目的类型如何使用文件。
     expect(text.match(/asset_search/g)).toHaveLength(1);
     expect(text.match(/\.ohmygame\/media\/generated\//g)).toHaveLength(1);
     expect(text).toContain("Add a fitting one with asset_use");

@@ -5,10 +5,10 @@ import path from "node:path";
 import { ModelRuntime } from "@earendil-works/pi-coding-agent";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createApp } from "../src/daemon/app.js";
-import { ProjectManager } from "../src/daemon/projects.js";
-import { ProviderModelSettingsStore } from "../src/daemon/provider-model-settings.js";
-import { defaultImageSettings, defaultModel3DSettings, defaultVideoSettings } from "../src/shared/custom-models.js";
-import type { CustomProviderModel, SaveCustomProviderRequest, ToolId } from "../src/shared/contracts.js";
+import { ProjectManager } from "../src/daemon/modules/project/project.service.js";
+import { ProviderModelSettingsStore } from "../src/daemon/modules/model/provider-model-settings.js";
+import { defaultImageSettings, defaultModel3DSettings, defaultVideoSettings } from "../src/shared/media/custom-models.js";
+import type { CustomProviderModel, SaveCustomProviderRequest, ToolId } from "../src/shared/contracts/contracts.js";
 import { canvasReference, generateOnCanvas, TINY_PNG } from "./canvas-generation.js";
 
 const directories: string[] = [];
@@ -26,7 +26,7 @@ const model = (id: string, usages: CustomProviderModel["usages"]): CustomProvide
 async function fixture(request: typeof fetch = vi.fn(async () => Response.json({ data: [] }))) {
   const directory = await mkdtemp(path.join(tmpdir(), "ohmygame-custom-media-"));
   directories.push(directory);
-  // This suite exercises only its simulated HTTP providers, regardless of local CLI logins.
+  // 这个套房只进行模拟的 HTTP 提供者的练习，不管本地 CLI 登录。
   await writeFile(path.join(directory, "agent-runtimes.json"), JSON.stringify({ runtimes: { "codex-cli": { binaryPath: path.join(directory, "missing-codex") } } }));
   const runtime = await ModelRuntime.create({ authPath: path.join(directory, "auth.json"), modelsPath: path.join(directory, "models.json"), modelsStorePath: path.join(directory, "catalog.json"), allowModelNetwork: false });
   const app = createApp({ dataDirectory: directory, piAgentDirectory: directory, createModelRuntime: async () => runtime,
@@ -39,7 +39,7 @@ async function fixture(request: typeof fetch = vi.fn(async () => Response.json({
   };
   return { app, runtime, directory, save };
 }
-/** Generates on a canvas node from a tool-shaped request; inline images become references on its canvas. */
+/** 从工具形状的请求生成画布节点；内嵌图像成为画布上的引用。 */
 async function start(app: ReturnType<typeof createApp>, tool: ToolId, { projectId, nodeId: _, imageModel, images, resolution, aspectRatio, duration, targetPolycount, ...data }: Record<string, unknown>) {
   const type = tool === "generate-image" ? "image" : tool === "generate-video" ? "video" : "model-3d";
   const params = Object.fromEntries(Object.entries({ resolution, aspectRatio, duration, targetPolycount }).filter(([, value]) => value !== undefined));

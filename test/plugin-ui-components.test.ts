@@ -5,22 +5,21 @@ import path from "node:path";
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { type ComponentManifest, componentManifest, componentTypes, contractChanges, contractFiles, declarations, parseComment, supportChanges } from "../scripts/plugin-ui-contract.js";
 import { checkFolder, checkPlugin } from "../scripts/plugin-check.js";
-import { checkPlugin as checkPackage } from "../src/daemon/plugin-check.js";
+import { checkPlugin as checkPackage } from "../src/daemon/modules/plugin/plugin-check.js";
 import { compareRuns } from "../scripts/plugin-ui-regression.js";
-import { validatePluginManifest } from "../src/shared/plugin-manifest.js";
-import { PLUGIN_UI_MAJORS } from "../src/shared/plugin-ui-versions.js";
+import { validatePluginManifest } from "../src/shared/plugins/plugin-manifest.js";
+import { PLUGIN_UI_MAJORS } from "../src/shared/plugins/plugin-ui-versions.js";
 
-// The components load as the app serves them, next to the bridge at
-// /_ohmygame/plugin-ui.js, so they are copied into that layout first, in the
-// project's ignored .runtime folder, where the test's module loader reaches.
+// 应用将组件放在桥接脚本
+// /_ohmygame/plugin-ui.js 旁，因此测试前先按相同的目录结构复制组件。
+// 目标位置是项目忽略的 .runtime 目录，测试模块加载器可以访问该目录。
 let served: string;
 let calls: { method: string; params?: Record<string, unknown> }[];
 let answer: (id: number, method: string, params?: Record<string, unknown>) => void;
 let app: MessagePort;
 
 beforeAll(async () => {
-  // happy-dom has no top layer. Exercise component state here; the Electron
-  // panel regression and interactive browser checks cover native placement.
+  // happy-dom 没有顶层。练习组件在此状态； Electron 面板回归和交互式浏览器检查覆盖本地位置。
   HTMLElement.prototype.showPopover = function () {};
   HTMLElement.prototype.hidePopover = function () {};
 
@@ -29,7 +28,7 @@ beforeAll(async () => {
   await mkdir(path.join(served, "_ohmygame"));
   await cp("packages/plugin-ui/index.js", path.join(served, "_ohmygame/plugin-ui.js"));
   await cp("packages/plugin-ui/ui", path.join(served, "_ohmygame/ui"), { recursive: true });
-  // As in a page, the components load before the app sends its port.
+  // 和页面一样，组件在应用发送端口前加载。
   await import(/* @vite-ignore */ path.join(served, "_ohmygame/ui/1/index.js"));
   const channel = new MessageChannel();
   app = channel.port1;
@@ -161,14 +160,14 @@ describe("page components", () => {
     expect(heard).toEqual([["game.png"]]);
     expect(events).toEqual(["input", "change"]);
     picker.files.pop();
-    expect(picker.files).toEqual([png]); // callers cannot mutate selection through the getter
+    expect(picker.files).toEqual([png]); // 调用者不能通过获取器突变选择
     drop([text]);
     drop([png, jpeg]);
     expect(rejected).toEqual(["accept", "multiple"]);
     expect(picker.files).toEqual([png]);
     expect(shadow(picker, "error").textContent).toBe("Choose one image");
     Object.defineProperty(input, "files", { configurable: true, value: [] });
-    input.dispatchEvent(new Event("change", { bubbles: true })); // chooser cancelled
+    input.dispatchEvent(new Event("change", { bubbles: true })); // 选择器已取消
     expect(picker.files).toEqual([png]);
     picker.setAttribute("disabled", "");
     drop([jpeg]);
@@ -190,7 +189,7 @@ describe("page components", () => {
     const count = heard.length;
     picker.clear();
     expect(picker.files).toEqual([]);
-    expect(heard).toHaveLength(count); // programmatic clear is silent
+    expect(heard).toHaveLength(count); // 方案明确而无声
     input.blur();
   });
 
@@ -221,7 +220,7 @@ describe("page components", () => {
     expect(input.value).toBe("textures");
     dialog.open = false;
     dialog.open = true;
-    panel.dispatchEvent(new Event("close")); // stale queued close after reopening
+    panel.dispatchEvent(new Event("close")); // 重新打开后已关闭 stale 队列
     expect(dialog.open).toBe(true);
     dialog.remove();
     expect(panel.open).toBe(false);
@@ -255,7 +254,7 @@ describe("page components", () => {
     expect(field.value).toBe("custom-dist");
     wrapper.remove();
     document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" }));
-    expect(outer!.open).toBe(true); // detached instances have no global listeners
+    expect(outer!.open).toBe(true); // 脱开的例没有全局的听众
     document.body.append(wrapper);
     expect(shadow(outer!, "panel").hidden).toBe(false);
     outer!.setAttribute("disabled", "");
@@ -266,8 +265,7 @@ describe("page components", () => {
     const wrapper = html(`<div><omg-popover label="Build settings"><omg-stack><omg-input label="Folder" value="dist"></omg-input><omg-checkbox label="Maps"></omg-checkbox></omg-stack></omg-popover><button>Outside</button></div>`);
     const popover = wrapper.querySelector("omg-popover")! as HTMLElement & { open: boolean };
     shadow(popover, "button").click();
-    // Native pointer focusing can briefly report body, with a microtask before
-    // focusin reaches the destination. The previous focusout check closed here.
+    // 本地指针聚焦可以短暂报告身体，焦点到达目的地前有一个微任务。先前的焦点退出检查在这里关闭。
     shadow(popover, "panel").blur();
     await Promise.resolve();
     expect(popover.open).toBe(true);
@@ -280,8 +278,7 @@ describe("page components", () => {
     expect(popover.open).toBe(false);
     shadow(popover, "button").click();
     expect(input.value).toBe("web-export");
-    // Flush field cleanup with document focus; happy-dom cannot query a
-    // shadow root's activeElement while a sibling shadow root owns focus.
+    // 以文档焦点进行 Flush 字段清理；快乐度不能查询阴影根的 activeElement，而兄弟姐妹阴影根拥有焦点。
     wrapper.querySelector("button")!.focus();
     await settle();
   });
@@ -334,7 +331,7 @@ describe("page components", () => {
   it("sizes a floating hint where it has all its room, so moving it doesn't change its width", () => {
     const tooltip = html(`<omg-tooltip content="A long hint that would wrap near the edge"><omg-button>Run</omg-button></omg-tooltip>`);
     const panel = shadow(tooltip, "tooltip");
-    // Like a browser, the hint wraps narrower the further right it starts.
+    // 像浏览器一样，提示的包装范围会缩小，越靠近它开始的右侧。
     const measuredAt: string[] = [];
     vi.spyOn(panel, "getBoundingClientRect").mockImplementation(() => {
       measuredAt.push(panel.style.left);
@@ -363,7 +360,7 @@ describe("page components", () => {
     input.value = "co";
     input.dispatchEvent(new Event("input", { bubbles: true, composed: true }));
     expect(queries).toEqual(["co"]);
-    // Committing the native search text must not announce a selected value.
+    // 提交本地搜索文本时，不得宣布选定的值。
     input.dispatchEvent(new Event("change", { bubbles: true }));
     expect(box.value).toBe("a");
     expect(values).toEqual([]);
@@ -381,7 +378,7 @@ describe("page components", () => {
     expect(box.query).toBe("");
     box.setAttribute("manual-filter", "");
     input.click();
-    expect(queries.at(-1)).toBe(""); // reopening remote search requests the unfiltered list
+    expect(queries.at(-1)).toBe(""); // 重新打开远程搜索请求未过滤列表
     box.setAttribute("loading", "");
     expect(shadow(box, "options").children).toHaveLength(0);
     box.innerHTML = `<option value="c">Copy renamed</option><option value="d" disabled>Disabled</option>`;
@@ -396,7 +393,7 @@ describe("page components", () => {
     expect(input.value).toBe("Copy renamed");
     box.innerHTML = `<option value="e">Elsewhere</option>`;
     await settle();
-    expect(input.value).toBe("Copy renamed"); // async pages may omit the selected option
+    expect(input.value).toBe("Copy renamed"); // async 页面可能省略选中的选项
     box.remove();
     document.body.append(box);
     expect(box.value).toBe("c");
@@ -441,7 +438,7 @@ describe("page components", () => {
     next.click();
     expect(requested).toEqual([2]);
     expect(pagination.shadowRoot!.activeElement).toBe(next);
-    pagination.removeAttribute("disabled"); // failed request: same target can be retried
+    pagination.removeAttribute("disabled"); // 请求失败：同一目标可以重试
     next.click();
     expect(requested).toEqual([2, 2]);
     pagination.setAttribute("page", "3");
@@ -569,7 +566,7 @@ describe("page components", () => {
     await settle();
     expect(buttons().map((button) => button.textContent)).toEqual(["First", "B", "C", "D"]);
 
-    // The focused tab goes away: focus moves to the tab that opens instead.
+    // 焦点标签会消失：焦点移动到打开的标签上。
     tabs.value = "d";
     buttons()[3]!.focus();
     tabs.querySelector('omg-tab[name="d"]')!.setAttribute("disabled", "");
@@ -603,7 +600,7 @@ describe("page components", () => {
     expect(shadow(card, "header").hidden).toBe(true);
     expect(shadow(card, "body").hidden).toBe(true);
 
-    // A text node's words changing tells no slot; the place shows all the same.
+    // 文本节点的字变不表示档位；该地点显示的都一样。
     const late = html(`<omg-card> </omg-card>`);
     await settle();
     expect(shadow(late, "body").hidden).toBe(true);
@@ -669,7 +666,7 @@ describe("page components", () => {
   it("copies a select's options and keeps its value", async () => {
     const select = html<HTMLElement & { value: string }>(`<omg-select label="Project" value="b"><option value="a">Alpha</option><option value="b">Beta</option></omg-select>`);
     const native = shadow(select, "select") as HTMLSelectElement;
-    // A parser may attach the select before its options.
+    // 解析器可以在选项前附加选中内容。
     await settle();
     expect([...native.options].map((option) => option.textContent)).toEqual(["Alpha", "Beta"]);
     expect(select.value).toBe("b");
@@ -682,12 +679,12 @@ describe("page components", () => {
     await settle();
     expect([...native.options].map((option) => option.value)).toEqual(["a", "b", "c"]);
     expect(select.value).toBe("a");
-    // `input` already crosses the shadow boundary; it arrives once.
+    // `input` 已经越过了阴影边界；它一次到达。
     const inputs: Event[] = [];
     select.addEventListener("input", (event) => inputs.push(event));
     native.dispatchEvent(new Event("input", { bubbles: true, composed: true }));
     expect(inputs).toHaveLength(1);
-    // As a native select, a value no option has leaves nothing chosen.
+    // 作为本地选择，一个没有选项的值没有留下任何选择。
     select.value = "missing";
     expect(select.value).toBe("");
   });
@@ -752,7 +749,7 @@ describe("page components", () => {
       expect(heard).toEqual([false]);
       toggle.checked = true;
       expect(box.checked).toBe(true);
-      // A page clearing an error as it hears input keeps the box as the person left it.
+      // 听到输入时清除错误的页面保留了框中的人留下的字段。
       toggle.setAttribute("error", "Required");
       toggle.addEventListener("input", () => toggle.removeAttribute("error"), { once: true });
       box.checked = false;
@@ -785,12 +782,12 @@ describe("page components", () => {
     await settle();
     expect(radios().map((radio) => radio.value)).toEqual(["a", "b", "c", "d"]);
     expect(radios()[1]!.checked).toBe(true);
-    // A choice made heard as input stays when the page changes the hint then.
+    // 当页更改提示时，输入会保留一个选择。
     segmented.addEventListener("input", () => segmented.setAttribute("hint", "Saved"), { once: true });
     radios()[0]!.checked = true;
     radios()[0]!.dispatchEvent(new Event("input", { bubbles: true, composed: true }));
     expect([radios()[0]!.checked, segmented.getAttribute("value")]).toEqual([true, "a"]);
-    // Options that change keep the keyboard where it was.
+    // 更改选项将键盘保留在原处。
     radios()[0]!.focus();
     segmented.insertAdjacentHTML("beforeend", `<option value="e">E</option>`);
     await settle();
@@ -892,11 +889,11 @@ describe("page components", () => {
     const first = picture();
     first.dispatchEvent(new Event("load"));
     expect([events, image.complete, frame.classList.contains("loaded"), shadow(image, "broken").hidden]).toEqual([["load"], true, true, true]);
-    // Drawing again for another attribute doesn't load it again.
+    // 再次绘制另一个属性，不会再次加载它。
     image.setAttribute("alt", "A green slime");
     expect([picture(), image.complete]).toEqual([first, true]);
 
-    // A new address loads afresh, and a late report for the old one is ignored, even while the new one loads.
+    // 新地址重新加载，旧地址的晚报被忽略，即使新地址加载。
     image.setAttribute("src", "missing.png");
     expect([image.complete, image.naturalWidth, picture() === first, picture().alt]).toEqual([false, 0, false, "A green slime"]);
     first.dispatchEvent(new Event("load"));
@@ -905,14 +902,14 @@ describe("page components", () => {
     expect([events, image.complete, shadow(image, "broken").hidden]).toEqual([["load", "error"], true, false]);
     picture().dispatchEvent(new Event("load"));
     expect(events).toEqual(["load", "error"]);
-    // Setting the same address again tries it again.
+    // 重新设置同一地址。
     const failed = picture();
     image.setAttribute("src", "missing.png");
     expect([picture() === failed, picture().getAttribute("src"), image.complete, shadow(image, "broken").hidden]).toEqual([false, "missing.png", false, true]);
     picture().dispatchEvent(new Event("load"));
     expect(events).toEqual(["load", "error", "load"]);
 
-    // Out of the page, a new address still makes the old picture's late report not count.
+    // 出页后，新地址仍然使得旧画面的迟报不算数。
     const loading = picture();
     image.remove();
     image.setAttribute("src", "b.png");
@@ -920,7 +917,7 @@ describe("page components", () => {
     expect([image.complete, events.length]).toEqual([false, 3]);
     document.body.append(image);
 
-    // A shape it can't use leaves the picture at its own.
+    // 无法使用的形状会留下照片。
     for (const ratio of ["0", "-1/2", "wide", "4/0"]) {
       image.setAttribute("ratio", ratio);
       expect(frame.style.aspectRatio, ratio).toBe("");
@@ -953,12 +950,12 @@ describe("page components", () => {
       picture().dispatchEvent(new Event("load"));
       expect([events, image.complete, revoke.mock.calls]).toEqual([["load"], true, [["blob:test-1"]]]);
 
-      // Set again, it reads the file again.
+      // 重新设定，它会读取文件。
       image.setAttribute("file", "art/hero.png");
       await settle();
       expect(calls.map((call) => call.params?.path)).toEqual(["art/hero.png", "art/hero.png"]);
       expect(picture().getAttribute("src")).toBe(`blob:test-${made}`);
-      // Replaced at once, the first is never read; replaced while reading, its address goes unused.
+      // 一次替换，第一个从不读；在读时替换，其地址将不使用。
       image.setAttribute("file", "art/first.png");
       image.setAttribute("file", "art/other.png");
       await settle();
@@ -972,11 +969,11 @@ describe("page components", () => {
       expect(picture().getAttribute("src")).toBe(`blob:test-${made}`);
       expect(revoke.mock.calls).toContainEqual([`blob:test-${made - 1}`]);
 
-      // A read the app refuses is a picture that couldn't load.
+      // 读取应用拒绝是无法加载的照片。
       image.setAttribute("file", "secret/none.png");
       await settle();
       expect([events, image.complete, shadow(image, "broken").hidden]).toEqual([["load", "error"], true, false]);
-      // While there's a file, src isn't the picture, so setting it reads nothing; without a file, it is.
+      // 虽然有文件，但Src不是图片，所以设定它读不出来；没有文件，它就是。
       const reads = calls.length;
       image.setAttribute("src", "fallback.png");
       await settle();
@@ -984,7 +981,7 @@ describe("page components", () => {
       image.removeAttribute("file");
       expect(picture().getAttribute("src")).toBe("fallback.png");
 
-      // Taken out of the page while the file is read, or before it's drawn, it lets go of the address and loads again if it comes back.
+      // 在读取文件时被从页面中取出，或在绘制之前，它会放出地址，如果返回，会再次加载。
       calls.length = 0;
       revoke.mockClear();
       const removed = html<Image>(`<omg-image file="art/hero.png"></omg-image>`);
@@ -1002,7 +999,7 @@ describe("page components", () => {
       removed.remove();
       expect(revoke.mock.calls.at(-1)).toEqual([`blob:test-${made}`]);
 
-      // Once drawn, it stays drawn: there's no address left to let go of, and nothing to read.
+      // 画完之后，它就一直画着：没有留下可以放手的地址，也没有东西可以读。
       document.body.append(removed);
       await settle();
       shadow(removed, "image").dispatchEvent(new Event("load"));
@@ -1012,7 +1009,7 @@ describe("page components", () => {
       await settle();
       expect([calls.length, removed.complete]).toEqual([drawn, true]);
 
-      // Upgraded in a page, each attribute is reported first, already connected: drawing waits, so the file is read once.
+      // 升级在一个页面中，每个属性首先报告，已经连接：绘图等待，所以文件读一次。
       for (const markup of [["omg-image", { src: "fallback.png", file: "art/hero.png" }], ["omg-tile", { heading: "Hero", file: "art/hero.png" }]] as const) {
         document.body.replaceChildren();
         calls.length = 0;
@@ -1027,7 +1024,7 @@ describe("page components", () => {
         expect(calls.length, markup[0]).toBe(1);
       }
 
-      // Preview metadata and an inactive src don't reread the file; explicitly refreshing file does.
+      // 预览元数据和一个不活跃的src不会重读文件；明确刷新文件会。
       calls.length = 0;
       const preview = html(`<omg-image-preview file="art/hero.png" src="fallback.png" alt="Hero"></omg-image-preview>`) as HTMLElement & { open: boolean };
       await settle();
@@ -1050,7 +1047,7 @@ describe("page components", () => {
       preview.removeAttribute("file");
       expect(shadow(shadow(preview, "thumbnail"), "image").getAttribute("src")).toBe("next-fallback.png");
 
-      // A tile removed while loading and given another file reads only that one when it comes back.
+      // 加载时移除的瓷砖，给另一个文件时只读取它。
       calls.length = 0;
       const moved = html(`<omg-tile heading="hero.png" file="art/hero.png"></omg-tile>`);
       moved.remove();
@@ -1061,7 +1058,7 @@ describe("page components", () => {
       await settle();
       expect(calls.map((call) => call.params?.path)).toEqual(["art/next.png"]);
 
-      // A tile with both sources reads its file once, and uses src once the file goes.
+      // 具有两个源的瓦片读取其文件一次，文件一旦走开，就会使用src。
       calls.length = 0;
       const tile = html(`<omg-tile heading="hero.png" file="art/hero.png" src="fallback.png"></omg-tile>`);
       const inner = shadow(tile, "image");
@@ -1094,7 +1091,7 @@ describe("page components", () => {
     expect([image.getAttribute("src"), image.hasAttribute("pixelated"), image.getAttribute("fit")]).toEqual(["slime.png", true, "cover"]);
     expect(shadow(tile, "preview").style.aspectRatio).toBe("4 / 3");
     expect(button.getAttribute("aria-current")).toBe("true");
-    // Its picture loads once, not again each time the tile draws; setting the same address tries it again.
+    // 它的图片会加载一次，而不是每次抽动瓷砖时再次加载；设置同一地址会再次尝试。
     const picture = shadow(image, "image");
     tile.setAttribute("description", "PNG, 16 × 16");
     expect(shadow(image, "image")).toBe(picture);
@@ -1142,7 +1139,7 @@ describe("page components", () => {
     expect(prepare!.hasAttribute("busy")).toBe(true);
     expect(shadow(prepare!, "progress").textContent).toBe("Downloading…");
     expect((shadow(check!, "button") as HTMLButtonElement).disabled).toBe(true);
-    // A busy button takes no second click.
+    // 忙按键不需要第二次点击。
     shadow(prepare!, "button").click();
     await settle();
     expect(calls).toHaveLength(1);
@@ -1168,7 +1165,7 @@ describe("page components", () => {
     expect(calls).toEqual([{ method: "command.run", params: { command: "prepare" } }]);
     finish();
     await settle();
-    // The failure text beside a button isn't the button.
+    // 按钮旁边的失败文本不是按钮。
     answer = (id) => app.postMessage({ id, error: "Failed" });
     shadow(prepare!, "button").click();
     await settle();
@@ -1185,7 +1182,7 @@ describe("page components", () => {
     await settle();
     expect(shadow(button, "error").textContent).toBe("Python 3.8 or later is required");
     expect(shadow(button, "error").getAttribute("role")).toBe("alert");
-    // The failure is an attribute, so a page drawing the button again keeps it.
+    // 失败是一个属性，所以一个页面再次绘制按钮来保留它。
     expect(button.getAttribute("error")).toBe("Python 3.8 or later is required");
     const drawn = html(`<omg-command-button command="prepare" error="Still failing">Prepare</omg-command-button>`);
     expect(shadow(drawn, "error").textContent).toBe("Still failing");
@@ -1234,7 +1231,7 @@ describe("page components", () => {
     const manifest = JSON.parse(await readFile("packages/plugin-ui/gallery/.ohmygame-plugin/plugin.json", "utf8"));
     const checked = validatePluginManifest(manifest);
     expect(checked.ok ? [] : checked.issues).toEqual([]);
-    // Version 1 is stable, so the gallery needs no opt-in.
+    // 1版本稳定，因此画廊不需要选入。
     expect(manifest.ui.preview).toBeUndefined();
     const page = await readFile("packages/plugin-ui/gallery/panel/index.html", "utf8");
     const used = new Set([...page.matchAll(/<(omg-[a-z-]+)/g)].map(([, name]) => name!));
@@ -1246,7 +1243,7 @@ describe("page components", () => {
 
 describe("page components' contract", () => {
   it("is up to date with the components' doc comments", async () => {
-    // A Windows checkout may have CRLF line endings.
+    // Windows 的退票可能具有 CRLF 行的结束。
     for (const { file, text } of await contractFiles()) expect((await readFile(file, "utf8")).replace(/\r\n/g, "\n"), file).toBe(text);
   });
 
@@ -1261,7 +1258,7 @@ describe("page components' contract", () => {
       expect((component!.observedAttributes ?? []).filter((name) => !attributes.includes(name)), item.tagName).toEqual([]);
       const element = document.createElement(item.tagName);
       const parts = new Set([...element.shadowRoot!.querySelectorAll("[part]")].flatMap((node) => node.getAttribute("part")!.split(/\s+/)));
-      // These are drawn for each child, so they aren't in the template.
+      // 这些是给每个孩子画的，所以它们不在模板中。
       if (item.tagName === "omg-tabs") parts.add("tab");
       if (item.tagName === "omg-segmented") parts.add("segment");
       if (item.tagName === "omg-radio-group") parts.add("option");
@@ -1343,7 +1340,7 @@ describe("page components' contract", () => {
     const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
     html('<div><omg-old-test mode="a"></omg-old-test><omg-old-test mode="b"></omg-old-test><omg-old-test></omg-old-test></div>');
     await settle();
-    // Set after it connected, as a script would, it warns too.
+    // 设定在连接之后，和脚本一样，它也会警告。
     class Late extends OmgElement {
       static observedAttributes = ["mode"];
       static deprecatedAttributes = { mode: "Use kind." };
@@ -1367,7 +1364,7 @@ describe("page components' contract", () => {
       supportChanges(then, { majors, retiring: dates }, today, "dev");
     expect(check(stable, ["1", "2"])).toEqual({ breaking: [], notes: [] });
 
-    // It can't just go, or go before the date it had.
+    // 也不能在约会之前就走。
     expect(check(stable, ["2"]).breaking).toEqual(["Components 1 were stable at dev and are no longer served."]);
     expect(check(retiring, ["2"]).breaking).toEqual(["Components 1 were stable at dev and must be served until 2027-07-01."]);
     expect(check({ ...retiring, retiring: { 1: { since: "2026-01-01", until: today } } }, ["2"]).breaking).toHaveLength(1);
@@ -1375,7 +1372,7 @@ describe("page components' contract", () => {
     expect(check(past, ["2"], {})).toEqual({ breaking: [], notes: ["Components 1: no longer served, after 2027-05-31"] });
     expect(check({ ...stable, preview: new Set(["1"]) }, ["2"])).toEqual({ breaking: [], notes: ["Components 1 (preview): no longer served"] });
 
-    // Its date can't be moved closer, or be in the past when it's first set.
+    // 其日期不能更近，或于初定时，为过去。
     expect(check(retiring, ["1", "2"], { 1: { since: "2025-01-01", until: "2026-01-01" } }).breaking).toEqual([expect.stringContaining("can't move closer")]);
     expect(check(retiring, ["1", "2"], { 1: { since: "2026-01-01", until: "2027-08-01" } }).breaking).toEqual([]);
     expect(check(stable, ["1", "2"], { 1: { since: "2025-01-01", until: "2026-01-01" } }).breaking).toEqual([expect.stringContaining("12 months from 2027-06-01")]);
@@ -1413,7 +1410,7 @@ describe("page components' contract", () => {
       "<omg-button> part button was removed",
     ]);
     expect(contractChanges(before, { ...before, modules: [] }).breaking).toEqual(["<omg-button> was removed"]);
-    // Its types are named after the class.
+    // 其类型以班级命名。
     expect(contractChanges(before, contract(before.modules[0]!.declarations[0]!.attributes, { name: "OmgAction" })).breaking).toEqual([
       "<omg-button>'s class OmgButton, which names its types, became OmgAction",
     ]);
@@ -1440,7 +1437,7 @@ describe("page components' contract", () => {
           kind: "javascript-module",
           path: "ui/1/x.js",
           declarations: [
-            // Its base class isn't a component, so its interface declares what that base gives.
+            // 它的基质类不是一个组件，所以它的界面会声明该基质给出的东西。
             component("OmgA", "omg-a", { superclass: { name: "Shared", module: "ui/1/x.js" }, members: [{ kind: "field", name: "shared", type: { text: "string" }, inheritedFrom: { name: "Shared", module: "ui/1/x.js" } }], events: [event] }),
             component("OmgB", "omg-b", { superclass: { name: "OmgA", module: "ui/1/x.js" }, members: [{ kind: "field", name: "shared", type: { text: "string" }, inheritedFrom: { name: "Shared", module: "ui/1/x.js" } }], events: [event] }),
           ],
@@ -1463,7 +1460,7 @@ describe("page components' contract", () => {
           path: "ui/1/x.js",
           declarations: [
             component("OmgA", "omg-a", { members: [shared], events: [{ ...go, deprecated: "Use omg-run." }, { name: "omg-old", type: go.type, deprecated: "Use omg-new." }] }),
-            // Only this one deprecates what it inherits, so its interface says so.
+            // 只有这个会贬低它继承的东西，所以它的界面是这样说的。
             component("OmgB", "omg-b", { superclass: { name: "OmgA", module: "ui/1/x.js" }, members: [{ ...shared, deprecated: "Use other." }], events: [go] }),
           ],
           exports: [],
@@ -1471,7 +1468,7 @@ describe("page components' contract", () => {
       ],
     });
     expect(deprecation).toMatch(/interface OmgBElement extends OmgAElement \{\n[^}]*@deprecated Use other\.[^}]*shared: string;/);
-    // Another component still fires omg-go as it was, while nothing else fires omg-old.
+    // 另一部分仍然照原样发射OMG -GO，而其他没有火的OMG -old。
     expect(deprecation).not.toContain("Use omg-run.");
     expect(deprecation).toContain("@deprecated Use omg-new.");
   });
@@ -1490,11 +1487,11 @@ describe("regression check", () => {
       failures: ["acme/panel main (dark): <omg-x> never registered"],
       changed: ["acme/panel main (dark)"],
     });
-    // A page needn't connect, but one that did and stopped has broken.
+    // 不需要连接，但一个已经中断了。
     expect(compareRuns(undefined, [{ ...run([]), connected: false }]).failures).toEqual([]);
     expect(compareRuns([{ ...run([]), connected: false }], [{ ...run([]), connected: false }]).failures).toEqual([]);
     expect(compareRuns([{ ...run([]), connected: true }], [{ ...run([]), connected: false }]).failures).toEqual(["acme/panel main (dark): the page no longer connects to the app"]);
-    // Each scenario is its own view.
+    // 每个情景都是自己的观点。
     expect(compareRuns([run([], "a"), run([], "b", "connected")], [run([], "a"), run(["console: boom"], "b", "connected")]).failures).toEqual(["acme/panel main connected (dark): console: boom"]);
   });
 });
@@ -1543,7 +1540,7 @@ describe("plugin check", () => {
     expect(await named({ name: "panel", version: "1.0.0" })).toEqual(["The package's name must be scoped by the plugin's publisher: @acme/panel"]);
     expect(await named({ name: "@other/panel", version: "1.0.0" })).toEqual([expect.stringContaining("can only hold the plugin other/panel")]);
     expect(await named({ name: "@acme/panel", version: "1.0.1" })).toEqual(["The package's version 1.0.1 isn't the plugin's 1.0.0"]);
-    // One that isn't published is only added from GitHub or a folder.
+    // 未出版的仅从 GitHub 或目录中添加。
     expect(await named({ name: "panel", private: true })).toEqual([]);
     await rm(path.join(root, "package.json"));
     expect(await messages(root, "warning")).toContainEqual(expect.stringContaining("There is no package.json"));
@@ -1570,8 +1567,7 @@ describe("plugin check", () => {
       "/homepage isn't known to this version of OhMyGame, so it's ignored",
     ]);
     expect(await messages(root, "warning")).not.toContainEqual(expect.stringContaining("no icon"));
-    // One without an icon is shown by its first letter, which the author should know.
-    // (One with panels needs it for their tabs, so that's an error.)
+    // 一个没有图标的，用其第一个字母显示，作者应该知道。(一个有面板的，需要它来做标签，所以这是一个错误。)
     expect(await messages(await plugin({}, { major: 1 }, { icon: undefined, ui: undefined, contributes: {} }), "warning"))
       .toContainEqual(expect.stringContaining("There is no icon"));
     expect(await messages(root, "error")).toEqual([
@@ -1611,18 +1607,18 @@ describe("plugin check", () => {
     expect(await messages(await plugin({ "index.html": '<script src="/_ohmygame/ui/1/index.js"></script>' }), "error")).toEqual([expect.stringContaining('type="module"')]);
     expect(await messages(await plugin({ "index.html": `${load}<omg-button onclick="save()" data-on="x"></omg-button>` }), "error")).toEqual([expect.stringContaining("inline event handlers: onclick")]);
     expect(await messages(await plugin({ "index.html": `${load}<script type="module" src="./main.js"></script>`, "main.js": 'import { html } from "https://esm.sh/lit";\nconst shown = "from https://example.com";' }), "error")).toEqual([expect.stringContaining("no remote scripts: https://esm.sh/lit")]);
-    // Nor does a page beside it, in the same folder.
+    // 同一目录里也没有一页。
     const beside = await plugin({ "main.html": load, "settings.html": "<omg-button></omg-button>" }, { major: 1 }, { contributes: { panels: [{ id: "main", title: "Main", area: "center", entry: "./panel/main.html" }, { id: "settings", title: "Settings", area: "center", entry: "./panel/settings.html" }] } });
     expect(await checkPlugin(beside)).toContainEqual({ level: "error", file: path.join("panel", "settings.html"), message: expect.stringContaining("no script loads") });
-    // Another panel loading them doesn't help: it's another page.
+    // 另一面板加载它们没有用：这是另一页。
     const two = await plugin({ "index.html": load }, { major: 1 }, { contributes: { panels: [{ id: "one", title: "One", area: "center", entry: "./panel/index.html" }, { id: "two", title: "Two", area: "center", entry: "./two/index.html" }] } });
     await mkdir(path.join(two, "two"));
     await writeFile(path.join(two, "two/index.html"), "<omg-button></omg-button>");
     expect(await checkPlugin(two)).toContainEqual({ level: "error", file: path.join("two", "index.html"), message: expect.stringContaining("no script loads") });
-    // Version 1 is stable: a plugin needn't opt in to it.
+    // 1版本稳定：插件不需要选择加入。
     expect(await messages(await plugin({ "index.html": load }, {}), "error")).toEqual([]);
     expect(await messages(await plugin({ "index.html": `${load}<script TYPE="MODULE">go()</script>` }), "error")).toEqual([expect.stringContaining("no inline scripts")]);
-    // The install's own checks come first.
+    // 安装的自己检查是第一。
     expect(await messages(await plugin({ "index.html": load }, { major: 999 }), "error")).toEqual([expect.stringContaining("Update OhMyGame")]);
   });
 
@@ -1634,24 +1630,24 @@ describe("plugin check", () => {
     expect(await messages(page, "error")).toEqual([]);
     expect(await messages(await plugin({ "index.html": `<script data-src="https://example.com/x.js" src="./main.js"></script>${load}<p>Moving on: /_ohmygame/ui/999/index.js</p>` }), "error")).toEqual([]);
     expect(await messages(await plugin({ "index.html": '<script type="module" src="./main.js"></script><omg-button></omg-button>', "main.js": 'import(`/_ohmygame/ui/${major}/index.js`);' }), "error")).toEqual([]);
-    // At the package's root, only the page itself is served.
+    // 在包的根部，只服务于页面本身。
     const rootPage = await plugin({}, { major: 1 }, { contributes: { panels: [{ id: "main", title: "Main", area: "center", entry: "./index.html" }] } });
     await writeFile(path.join(rootPage, "index.html"), load);
     await mkdir(path.join(rootPage, "templates"));
     await writeFile(path.join(rootPage, "templates/game.html"), "<script>game()</script>");
     expect(await messages(rootPage, "error")).toEqual([]);
-    // Panels may share a script that loads them.
+    // 面板可能共享一个加载它们的脚本。
     const shared = await plugin({ "index.html": '<script type="module" src="./main.js"></script><omg-button></omg-button>', "main.js": 'import "/_ohmygame/ui/1/index.js";' }, { major: 1 }, { contributes: { panels: [{ id: "main", title: "Main", area: "center", entry: "./panel/index.html" }, { id: "settings", title: "Settings", area: "center", entry: "./settings/index.html" }] } });
     await mkdir(path.join(shared, "settings"));
     await writeFile(path.join(shared, "settings/index.html"), '<script type="module" src="../panel/main.js"></script><omg-button></omg-button>');
     expect(await messages(shared, "error")).toEqual([]);
-    // Nor does it have to load them from its own folder.
+    // 也不必从自己的目录中加载它们。
     const fromAssets = await plugin({}, { major: 1 }, { contributes: { panels: [{ id: "main", title: "Main", area: "center", entry: "./index.html" }] } });
     await writeFile(path.join(fromAssets, "index.html"), '<script type="module" src="./assets/main.js"></script><omg-button></omg-button>');
     await mkdir(path.join(fromAssets, "assets"));
     await writeFile(path.join(fromAssets, "assets/main.js"), 'import "/_ohmygame/ui/1/index.js";');
     expect(await messages(fromAssets, "error")).toEqual([]);
-    // A page's major isn't known here, so what it uses can't be judged, beyond saying so.
+    // 书中主要内容在这里并不为人所知，所以除了说这些之外，它所使用的内容是无法判断的。
     expect(await messages(await plugin({ "index.html": '<script type="module" src="/_ohmygame/ui/999/index.js"></script><omg-future></omg-future>' }), "error")).toEqual([expect.stringContaining("aren't served")]);
   });
 
@@ -1682,7 +1678,7 @@ describe("assistant session", () => {
     const { connect } = await import(/* @vite-ignore */ path.join(served, "_ohmygame/plugin-ui.js"));
     return (await connect()).assistant.session(options);
   }
-  // What the app answers each request with; a function gets the request's id and params.
+  // 应用以什么方式回答每个请求；一个函数得到请求的ID和params。
   function answers(table: Record<string, unknown>) {
     answer = (id, method, params) => {
       const value = table[method];
@@ -1733,19 +1729,19 @@ describe("assistant session", () => {
     expect(seen).toContain("running");
     expect(chat.state.status).toBe("ready");
 
-    // Back to the default, which doesn't read images: none are sent, and the choice is forgotten.
+    // 回到默认，即不读图像：没有被发送，选择被遗忘。
     calls = [];
     await chat.setModel();
     expect(calls).toContainEqual({ method: "storage.set", params: { key: "assistant.model", value: null } });
     expect(chat.state.using).toEqual(fast);
     await chat.send("Again", { images: [{ data: image }] });
     expect(asked).not.toHaveProperty("images");
-    // Each message names the model its images were checked against.
+    // 检查了每个消息中其图像的模型名称。
     expect(asked).toMatchObject({ model: { provider: "p", id: "fast" } });
     expect(await chat.send("", { images: [{ data: image }] })).toBeUndefined();
     await expect(chat.setModel({ provider: "p", id: "gone" })).rejects.toThrow("isn't one of the models set up");
 
-    // A picture alone is a message to a model that reads it.
+    // 光是照片就是给读它模型的信息。
     await chat.setModel(eyes);
     await chat.send("", { images: [{ data: image }] });
     expect(asked).toMatchObject({ text: "", model: { provider: "p", id: "eyes" } });
@@ -1765,7 +1761,7 @@ describe("assistant session", () => {
     await vi.waitFor(() => expect(calls.map((call) => call.method)).toContain("assistant.history"));
     history([]);
     await first;
-    // Loaded again, as when a drawer opens; the person picks a model before it's done.
+    // 又装上，如抽屉打开时；人先挑一个模型，再做。
     calls = [];
     const loaded = chat.load();
     await vi.waitFor(() => expect(calls.map((call) => call.method)).toContain("assistant.history"));
@@ -1786,7 +1782,7 @@ describe("assistant session", () => {
   });
 
   it("waits for a model, and clears a conversation it can't read to start again", async () => {
-    // With no model, a kept conversation still shows and can be cleared.
+    // 没有模特儿，保持对话仍然会出现，并且可以被清除。
     answers({ "models.list": [], "assistant.history": [{ role: "user", text: "Earlier", at: "t" }] });
     const chat = await session();
     await chat.load();
@@ -1809,14 +1805,14 @@ describe("assistant session", () => {
     expect(cleared).toBe(true);
     expect(chat.state).toMatchObject({ status: "ready", turns: [], error: "", canClear: false });
 
-    // A failed clear keeps the conversation going.
+    // 失败的清晰度使对话持续进行。
     answers({ "assistant.clear": new Error("The panel isn't showing") });
     await chat.clear();
     expect(chat.state).toMatchObject({ status: "ready", error: "The panel isn't showing" });
   });
 
   it("marks a stopped run and the tool it was waiting on", async () => {
-    // As the app does, a cancel ends the run it names with an error.
+    // 与应用一样，取消运行会以错误结束运行名称。
     let run = 0;
     answers({
       "models.list": [fast],

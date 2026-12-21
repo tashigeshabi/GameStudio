@@ -99,7 +99,7 @@
 
 **做什么**
 
-1. **项目索引**：新增 `src/daemon/project-plugin-index.ts`。
+1. **项目索引**：新增 `src/daemon/modules/project/project-plugin-index.ts`。
    - 扫描 `.ohmygame/plugins/<publisher>/<name>/`，用 `indexPluginPackage` 读取（它已经拒绝链接，并有大小和文件数上限）。
    - 按项目的 realpath 缓存，包的 digest 变了才重建。
    - manifest 的 id 和所在目录不一致时报错。

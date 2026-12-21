@@ -1,13 +1,13 @@
 import i18next from "i18next";
-import { MINIMAX_RETIRED_RETRY, SEEDANCE_RETIRED_RETRY, SEEDANCE_RETIRED_PROVIDER } from "../src/shared/media-migration-errors.js";
-import { observeWorkspaceVersion, workspaceVersion } from "../src/renderer/workspace-version.js";
-import { ApiError, request, ServiceUnreachableError } from "../src/renderer/api.js";
+import { MINIMAX_RETIRED_RETRY, SEEDANCE_RETIRED_RETRY, SEEDANCE_RETIRED_PROVIDER } from "../src/shared/media/media-migration-errors.js";
+import { observeWorkspaceVersion, workspaceVersion } from "../src/renderer/features/workspace/workspace-version.js";
+import { ApiError, request, ServiceUnreachableError } from "../src/renderer/api/api.js";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { addCanvasMedia, addCanvasMediaFromProject, addPlugin, addSourceItemToProject, compactConversation, copyProjectMedia, createConversation, createProject, deleteProject, deleteWorkspaceEntry, duplicateProject, getCheckpointChanges, getCheckpointFile, getConversation, getConversationCapabilities, getConversationContextUsage, getExploreGameCover, getHomeComposerCapabilities, getOpenAIEndpointSettings, getProjectCover, getUnfinishedChanges, getUnfinishedRestore, getWorkspaceAsset, getWorkspaceFile, inspectAddedPlugin, listLibrarySources, listModels, listProjects, listWorkspaceFiles, publishProject, readPluginSkill, reapplyCheckpoint, removePendingPrompt, renameConversation, renameProject, renameWorkspaceEntry, restoreUnfinished, reviseLastPrompt, searchLibrarySource, sendPrompt, setConversationModel, setConversationReasoning, setProjectCover, steerPendingPrompt, subscribeToProject, undoCheckpoint, updateAgentDefaults, updateOpenAIEndpointSettings, updateProjectRunSettings, uploadProjectMedia } from "../src/renderer/api.js";
-import { readPluginIconImage, updatePluginDraftIcon, getProjectCoverState, setProjectCoverMode } from "../src/renderer/api.js";
-import { exportProject, saveProjectDownload, streamProjectActivity, turnOnProjectPlugin } from "../src/renderer/api.js";
-import type { RuntimeEvent } from "../src/shared/contracts.js";
-import type { ServiceDownloadResult } from "../src/shared/desktop-runtime.js";
+import { addCanvasMedia, addCanvasMediaFromProject, addPlugin, addSourceItemToProject, compactConversation, copyProjectMedia, createConversation, createProject, deleteProject, deleteWorkspaceEntry, duplicateProject, getCheckpointChanges, getCheckpointFile, getConversation, getConversationCapabilities, getConversationContextUsage, getExploreGameCover, getHomeComposerCapabilities, getOpenAIEndpointSettings, getProjectCover, getUnfinishedChanges, getUnfinishedRestore, getWorkspaceAsset, getWorkspaceFile, inspectAddedPlugin, listLibrarySources, listModels, listProjects, listWorkspaceFiles, publishProject, readPluginSkill, reapplyCheckpoint, removePendingPrompt, renameConversation, renameProject, renameWorkspaceEntry, restoreUnfinished, reviseLastPrompt, searchLibrarySource, sendPrompt, setConversationModel, setConversationReasoning, setProjectCover, steerPendingPrompt, subscribeToProject, undoCheckpoint, updateAgentDefaults, updateOpenAIEndpointSettings, updateProjectRunSettings, uploadProjectMedia } from "../src/renderer/api/api.js";
+import { readPluginIconImage, updatePluginDraftIcon, getProjectCoverState, setProjectCoverMode } from "../src/renderer/api/api.js";
+import { exportProject, saveProjectDownload, streamProjectActivity, turnOnProjectPlugin } from "../src/renderer/api/api.js";
+import type { RuntimeEvent } from "../src/shared/contracts/contracts.js";
+import type { ServiceDownloadResult } from "../src/shared/contracts/desktop-runtime.js";
 
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -60,7 +60,7 @@ describe("renderer event stream", () => {
       await i18next.changeLanguage("zh-CN");
       const failure = await request("/health").catch((cause: unknown) => cause);
       expect(failure).toBeInstanceOf(ServiceUnreachableError);
-      // Not a refusal: the service may still have acted on it.
+      // 并非拒绝：服务可能仍然在采取行动。
       expect(failure).not.toBeInstanceOf(ApiError);
       expect((failure as Error).message).toBe("后台服务不可用");
     } finally {
@@ -331,7 +331,7 @@ describe("renderer project API", () => {
 
     expect(await turnOnProjectPlugin("p", "acme/missing")).toBe("not-offered");
     expect(await turnOnProjectPlugin("p", "acme/on")).toBeUndefined();
-    // A missing plugin keeps the project's choice and reports that it can't run.
+    // 缺失的插件会保留项目的选择，并报告它无法运行。
     expect(await turnOnProjectPlugin("p", "acme/gone")).toBe("not-installed");
     expect(puts()).toEqual([]);
     expect(await turnOnProjectPlugin("p", "acme/off")).toBeUndefined();
@@ -587,7 +587,7 @@ describe("renderer project API", () => {
 
     await expect(undoCheckpoint("project-1", "conversation-1", "checkpoint 1")).resolves.toEqual(result);
     await undoCheckpoint("project-1", "conversation-1", "checkpoint 1", "keep");
-    // To overwrite, the files the user was shown go along.
+    // 要覆盖，显示用户的文件会随身携带。
     await undoCheckpoint("project-1", "conversation-1", "checkpoint 1", "overwrite", ["src/b.js"]);
 
     const url = "/api/projects/project-1/conversations/conversation-1/checkpoints/checkpoint%201/undo";
@@ -642,7 +642,7 @@ describe("renderer project API", () => {
     expect(incomplete).toMatchObject({ status: 409, code: "CHECKPOINT_INCOMPLETE" });
     expect(incomplete).toHaveProperty("conflicts", undefined);
 
-    // Anything but a list of paths and a plain true is left out.
+    // 除了路径列表和普通 true 之外，其他的都被忽略了。
     vi.stubGlobal("fetch", vi.fn(async () => Response.json({ error: "Refused", conflicts: ["src/a.js", 2], blocked: "yes" }, { status: 409 })));
     const malformed = await undoCheckpoint("project-1", "conversation-1", "checkpoint-1").catch((error: unknown) => error);
     expect(malformed).toMatchObject({ status: 409, message: "Refused" });

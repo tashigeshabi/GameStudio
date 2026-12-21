@@ -1,12 +1,12 @@
 import { lstat, readdir, realpath } from "node:fs/promises";
 import path from "node:path";
-import { TOOL_IDS } from "../src/shared/contracts.js";
-import { canvasPath } from "../src/daemon/canvas-files.js";
-import { readCanvasBoard, readCanvasIndex } from "../src/daemon/canvas-workspace.js";
-import { inspectMediaJobs } from "../src/daemon/media-jobs.js";
-import { inspectMediaTaskJournal } from "../src/daemon/media-task-journal.js";
+import { TOOL_IDS } from "../src/shared/contracts/contracts.js";
+import { canvasPath } from "../src/daemon/modules/canvas/canvas-files.js";
+import { readCanvasBoard, readCanvasIndex } from "../src/daemon/modules/canvas/canvas-workspace.js";
+import { inspectMediaJobs } from "../src/daemon/modules/media/media-jobs.js";
+import { inspectMediaTaskJournal } from "../src/daemon/modules/media/media-task-journal.js";
 
-/** Counts only. Paths, prompts, model IDs outside the mapping and recovery IDs stay local. */
+/** 仅数，路径，提示，模型 IDs 在映射和恢复之外， IDs 留在本地。 */
 export async function inspectMinimaxWorkspaces(
   dataDirectory: string,
   workspaces: readonly string[],
@@ -41,7 +41,7 @@ export async function inspectMinimaxWorkspaces(
       invalidVideo: 0,
       missingJournal: 0,
     };
-    // Ordinals refer to --workspace argument order, not arbitrary stored IDs.
+    // 官话是指 --workspace 引证命令，而非任意存储的 IDs。
     const report = {
       workspace: ordinal + 1,
       boards,
@@ -68,7 +68,7 @@ export async function inspectMinimaxWorkspaces(
       boards.registered = registered.size;
       const found = new Set<string>();
       try {
-        // canvasPath checks both canvas and boards for links without creating either.
+        // canvasPath 检查画布和板板是否连结，但没有创建任何链接。
         const directory = path.dirname(
           await canvasPath(workspace, "boards/.inspection"),
         );
@@ -127,7 +127,7 @@ export async function inspectMinimaxWorkspaces(
           jobs.video++;
           const input = record(job.input) ? job.input : undefined;
           const model = input?.model;
-          // Retry uses input.model, not the display model or today's board setting.
+          // 重试使用 input.model，而不是显示模型或今天的棋盘设置。
           if (
             !record(model) ||
             typeof model.provider !== "string" ||
@@ -158,8 +158,7 @@ export async function inspectMinimaxWorkspaces(
             problems.add("unsupported-job-models");
           if (job.status !== "succeeded") {
             problems.add("unfinished-minimax-jobs");
-            // The builtin provider has no persistent vendor-task recovery. An
-            // absent journal must never be interpreted as permission to resubmit.
+            // 内置供应商没有持续恢复供应商任务。缺员日记绝不应被解释为允许重新提交。
             try {
               if (
                 (await inspectMediaTaskJournal(
@@ -223,7 +222,7 @@ export async function inspectMinimaxWorkspaces(
         if (state === "unconfirmed") journals.unconfirmed++;
         else if (state === "task-recorded") journals.taskRecorded++;
         else if (state === "result-recorded") journals.resultRecorded++;
-        else journals.unreadable++; // A disappearing file invalidates the snapshot.
+        else journals.unreadable++; // 正在消失的文件会使快照无效。
       } catch {
         journals.unreadable++;
       }

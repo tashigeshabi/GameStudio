@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { editPromptList, promptListLines } from "../src/renderer/prompt-lists.js";
+import { editPromptList, promptListLines } from "../src/renderer/features/chat/prompt-lists.js";
 
 describe("prompt lists", () => {
   it("continues ordered, unordered, nested and task lists with Shift+Enter", () => {

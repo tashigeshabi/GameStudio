@@ -1,4 +1,4 @@
-// OhMyGame's page components, version 1, stable: it only grows. Load them once:
+// OhMyGame 的页面组件，第1版，稳定：它只会增长。加载一次：
 //
 //   <script type="module" src="/_ohmygame/ui/1/index.js"></script>
 import "./layout.js";

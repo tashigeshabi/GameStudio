@@ -4,7 +4,7 @@ import { act, createElement } from "react";
 import { createRoot } from "react-dom/client";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { ProjectState } from "../src/shared/contracts.js";
+import type { ProjectState } from "../src/shared/contracts/contracts.js";
 const inspectProjectPreview = vi.fn(async () => ({}));
 const updateProjectRunSettings = vi.fn<() => Promise<ProjectState>>();
 const setProjectAppearance = vi.fn<(id: string, appearance: object) => Promise<ProjectState>>();
@@ -12,7 +12,7 @@ const getCheckpointHistory = vi.fn<(...args: unknown[]) => Promise<{ bytes: numb
 const clearCheckpointHistory = vi.fn<(...args: unknown[]) => Promise<void>>();
 const getFileHistorySettings = vi.fn(async () => ({ autoClearDays: 0 }));
 const setFileHistorySettings = vi.fn(async (autoClearDays: number) => ({ autoClearDays }));
-vi.doMock(path.resolve("src/renderer/api.ts"), () => ({
+vi.doMock(path.resolve("src/renderer/api/api.ts"), () => ({
   inspectProjectPreview,
   updateProjectRunSettings,
   getProjectCover: vi.fn(async () => undefined),
@@ -28,11 +28,11 @@ vi.doMock(path.resolve("src/renderer/api.ts"), () => ({
   setProjectLogo: vi.fn(),
 }));
 const { ProjectPreviewSettings } =
-  await import("../src/renderer/project-preview-settings.js");
+  await import("../src/renderer/pages/settings/project-preview-settings.js");
 const { ProjectGeneralSettings } =
-  await import("../src/renderer/project-appearance-settings.js");
-const { ProjectSettings } = await import("../src/renderer/project-settings.js");
-const { FileHistoryAutoClear } = await import("../src/renderer/project-file-history.js");
+  await import("../src/renderer/pages/settings/project-appearance-settings.js");
+const { ProjectSettings } = await import("../src/renderer/pages/settings/project-settings.js");
+const { FileHistoryAutoClear } = await import("../src/renderer/features/project/project-file-history.js");
 
 describe("ProjectPreviewSettings", () => {
   it.each([false, true])(
@@ -305,7 +305,7 @@ describe("the project's settings", () => {
     vi.mocked(setProjectAppearance).mockImplementation(async (_id, appearance) => ({ ...project, appearance }));
     await general(() => {});
     const radio = (name: string) => host.querySelector<HTMLButtonElement>(`[role="radio"][aria-label="${name}"]`)!;
-    // The default icons stay folded until asked for.
+    // 默认图标在请求之前会一直折叠。
     expect(radio("Rocket")).toBeNull();
     await act(async () => host.querySelector<HTMLButtonElement>(".project-appearance-library-toggle")!.click());
     await act(async () => radio("Rocket").click());
@@ -323,7 +323,7 @@ describe("the project's settings", () => {
     expect(section.textContent).toContain("19 KB used");
     expect(free.disabled).toBe(false);
 
-    // What the choice would free is read before the clear can be chosen.
+    // 选择自由的，在选择清晰之前先读一下。
     getCheckpointHistory.mockImplementation(async (_id, before) => before === undefined ? { bytes: 19133 } : { bytes: 19133, removableBytes: 15360, turns: 12 });
     const dialog = () => document.querySelector<HTMLElement>(".ui-dialog-sm")!;
     const clear = () => [...dialog().querySelectorAll<HTMLButtonElement>(".ui-dialog-footer button")].at(-1)!;
@@ -337,17 +337,17 @@ describe("the project's settings", () => {
     expect(clearCheckpointHistory).not.toHaveBeenCalled();
     await act(async () => clear().click());
     expect(clearCheckpointHistory).toHaveBeenCalledWith(project.id, expect.any(Number));
-    // The size is read again, and the dialog is gone.
+    // 大小又读了，对话框就不见了。
     expect(getCheckpointHistory).toHaveBeenLastCalledWith(project.id);
     expect(dialog()).toBeNull();
 
-    // Nothing to remove leaves the clear off, and so does a project without file history.
+    // 没有东西可以删除，没有文件历史的项目也一样。
     getCheckpointHistory.mockImplementation(async (_id, before) => before === undefined ? { bytes: 19133 } : { bytes: 19133, removableBytes: 0, turns: 0 });
     await act(async () => free.click());
     expect(clear().textContent).toBe("Nothing to clear");
     expect(clear().disabled).toBe(true);
 
-    // A custom date is picked on a calendar that opens over the dialog, up to today, and clears from that day's midnight.
+    // 在一个打开对话框的日历上选择一个自定义的日期，直到今天，从那天午夜开始就清除。
     const custom = [...dialog().querySelectorAll<HTMLButtonElement>("[role=radio]")].find((button) => button.textContent === "Custom")!;
     await act(async () => custom.click());
     const calendar = () => document.querySelector<HTMLElement>(".project-file-history-popover");
@@ -359,7 +359,7 @@ describe("the project's settings", () => {
     expect(days.filter((button) => button.disabled).length).toBe(sameMonth ? days.length - today.getDate() : 0);
     await act(async () => days[0]!.click());
     expect(getCheckpointHistory).toHaveBeenLastCalledWith(project.id, new Date(start.getFullYear(), start.getMonth(), 1).getTime());
-    // The calendar closes, and the choice names the date.
+    // 历法闭，选名日期。
     expect(calendar()).toBeNull();
     expect(custom.textContent).not.toBe("Custom");
   });
@@ -374,7 +374,7 @@ describe("the project's settings", () => {
     };
     const dialog = () => document.querySelector<HTMLElement>(".ui-dialog-sm");
     const footer = () => [...dialog()!.querySelectorAll<HTMLButtonElement>(".ui-dialog-footer button")];
-    // Turning it on asks first, and nothing changes until it is confirmed.
+    // 先打开问，直到确认为止，一切都不会改变。
     await choose("30 days");
     expect(dialog()!.textContent).toContain("older than 30 days");
     await act(async () => footer()[0]!.click());
@@ -384,7 +384,7 @@ describe("the project's settings", () => {
     await act(async () => footer().at(-1)!.click());
     expect(setFileHistorySettings).toHaveBeenCalledWith(30);
     expect(select.textContent).toContain("30 days");
-    // Keeping more needs no confirmation; keeping less asks again.
+    // 保留更多的不需要确认；保留更多的问题。
     await choose("1 year");
     expect(dialog()).toBeNull();
     expect(setFileHistorySettings).toHaveBeenLastCalledWith(365);

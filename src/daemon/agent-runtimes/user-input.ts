@@ -1,10 +1,10 @@
 import type {
   QuestionnaireInput,
   QuestionnaireQuestion,
-} from "../../shared/contracts.js";
+} from "../../shared/contracts/contracts.js";
 import { record } from "./driver-context.js";
 
-/** Preserve native choices; malformed or secret requests must not turn into an empty answer. */
+/** 保留本土选择；不正确或秘密的请求不得变成空洞的答案。 */
 export function nativeQuestions(
   value: unknown,
   runtime: "codex" | "codex-async" | "claude",
@@ -37,7 +37,7 @@ export function nativeQuestions(
         ...(typeof option?.description === "string"
           ? { description: option.description }
           : {}),
-        // A literal recommendation is evidence; order and description sentiment are not.
+        // 字面建议是证据；顺序和描述情绪不是。
         ...(runtime !== "codex-async" && /\((?:recommended|推荐)\)|（推荐）/i.test(label)
           ? { recommended: true }
           : {}),

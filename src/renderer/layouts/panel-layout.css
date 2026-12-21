@@ -1,0 +1,484 @@
+/*
+ * 面板布局：制表板的四个区域，窗口画布上各有张升卡，其间有分隔符。间隔值为 panel-layout.tsx 中的 GAP。
+ */
+.dock {
+  --dock-gap: 8px;
+  --dock-radius: 10px;
+  position: relative;
+  display: grid;
+  gap: var(--dock-gap);
+  height: 100%;
+  min-height: 0;
+  padding: 0 var(--dock-gap) var(--dock-gap) 0;
+}
+
+/* 闭合面板的视图，一直关闭屏幕（见 parkingLot）。 */
+.dock-parking {
+  position: fixed;
+  top: 0;
+  left: -10000px;
+  width: 800px;
+  height: 600px;
+  overflow: hidden;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+/* 堆放在一个狭窄的窗口中，区域滚动为一列。 */
+.dock.is-stacked {
+  overflow-y: auto;
+}
+
+.dock-area.is-hidden {
+  display: none;
+}
+
+.dock-area {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  border-radius: var(--dock-radius);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-raised);
+  /* 面板按区域宽度而不是窗口宽度来显示工具栏 */
+  container: dock-area / inline-size;
+}
+
+/* 掉到一个区域：一个软洗过它，一个薄的环，而不是一个重的框。 */
+.dock-area.is-drop::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  border-radius: inherit;
+  background: color-mix(in srgb, var(--color-accent) 8%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-accent) 55%, transparent);
+  pointer-events: none;
+}
+
+.dock-tabs {
+  display: flex;
+  flex: none;
+  align-items: center;
+  height: 44px;
+  padding: 0 var(--space-2);
+  /* 剪切，不滚动：工具栏的菜单仍然在条条下方打开。 */
+  overflow-x: clip;
+}
+
+/*
+ * 标签取其需要的，最多为60% 的条，并滚动过它；工具栏取其余的条。既不取决于哪个标签是打开的，所以打开一个则什么都不移动。拥挤的条会在其滚动过的边缘淡出标签，并列出全部。
+ */
+.dock-tab-list {
+  display: flex;
+  flex: 0 1 auto;
+  align-items: center;
+  gap: 2px;
+  min-width: 0;
+  max-width: 60%;
+  height: 100%;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.dock-tabs.is-scrolled-start .dock-tab-list {
+  mask-image: linear-gradient(to right, transparent, black 24px);
+}
+
+.dock-tabs.is-scrolled-end .dock-tab-list {
+  mask-image: linear-gradient(to left, transparent, black 24px);
+}
+
+.dock-tabs.is-scrolled-start.is-scrolled-end .dock-tab-list {
+  mask-image: linear-gradient(to right, transparent, black 24px, black calc(100% - 24px), transparent);
+}
+
+.dock-tabs:not(.is-crowded) .dock-all {
+  display: none;
+}
+
+.dock-tab-list > .ui-context-area {
+  display: contents;
+}
+
+/*
+ * 每个条条的标签看起来都一样：高圆如条条的按钮，开的一条填满，每个宽度都和它的标签一样，无论是否打开。
+ */
+.dock-tab {
+  position: relative;
+  display: flex;
+  flex: none;
+  align-items: center;
+  height: 28px;
+  border-radius: var(--radius-md);
+  color: var(--color-text-secondary);
+  transition: background-color var(--duration-fast), color var(--duration-fast);
+}
+
+.dock-tab:hover {
+  background: var(--color-hover);
+  color: var(--color-text);
+}
+
+.dock-tab.is-active {
+  background: var(--color-selected);
+  color: var(--color-text);
+}
+
+/* 键盘焦点环绕整个标签，里面，因为脱衣夹。 */
+.dock-tab-button:focus-visible {
+  outline: 0;
+}
+
+.dock-tab:has(.dock-tab-button:focus-visible),
+.dock-tab-close:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: -2px;
+}
+
+/* 拖动的标签留在原地，淡出，直到它降落 */
+.dock-tab.is-dragged {
+  opacity: 0.4;
+}
+
+/* 拖动的标签会落地 */
+.dock-tab.is-drop-before::before {
+  content: "";
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  left: -2px;
+  width: 2px;
+  border-radius: 1px;
+  background: var(--color-accent);
+}
+
+.dock-tab-button {
+  display: inline-flex;
+  flex: 1;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+  height: 100%;
+  padding: 0 var(--space-3);
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: var(--text-md);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.dock-tab[draggable="true"] {
+  cursor: grab;
+}
+
+.dock-tab-icon {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+}
+
+/* 长标题停止短，所以一个标签不能拿条。 */
+.dock-tab-label {
+  min-width: 0;
+  max-width: 12em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.dock-tab-icon img {
+  border-radius: 3px;
+}
+
+.dock-tab-badge {
+  flex: none;
+  min-width: 16px;
+  padding: 0 4px;
+  border-radius: var(--radius-pill);
+  background: var(--color-hover);
+  color: var(--color-text-secondary);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  line-height: 16px;
+  text-align: center;
+}
+
+/*
+ * 标签的关闭按钮仅在指针或键盘焦点位于标签上时显示，在标签的末尾，标签下逐渐淡出：它不需要空间，所以打开标签是不会移动任何动作的。
+ */
+.dock-tab-close {
+  position: absolute;
+  top: 50%;
+  right: 5px;
+  display: none;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--color-text-tertiary);
+  cursor: pointer;
+  translate: 0 -50%;
+  transition: background-color var(--duration-fast), color var(--duration-fast);
+}
+
+.dock-tab:is(:hover, :has(:focus-visible)) .dock-tab-close {
+  display: grid;
+}
+
+.dock-tab:is(:hover, :has(:focus-visible)):has(.dock-tab-close) .dock-tab-button {
+  mask-image: linear-gradient(to left, transparent 24px, black 34px);
+}
+
+/* 比它下面的标签更暗任何填满的。 */
+.dock-tab-close:hover {
+  background: color-mix(in srgb, var(--color-text) 10%, transparent);
+  color: var(--color-text);
+}
+
+.dock-all,
+.dock-add {
+  flex: none;
+}
+
+/* 单页标签是区域的标题：没有选中的填充。 */
+.dock-tabs.is-single .dock-tab.is-active {
+  background: transparent;
+}
+
+.dock-tabs.is-single .dock-tab.is-active:hover {
+  background: var(--color-hover);
+}
+
+/* 选项卡之后的当前面板的自控 */
+.dock-toolbar {
+  display: flex;
+  flex: 1 1 0;
+  align-self: stretch;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+  min-width: 0;
+  padding-left: var(--space-2);
+}
+
+/* 让项目名称在聊天动作重叠前缩短。 */
+.dock-toolbar:has(.chat-header-actions) {
+  min-width: max-content;
+}
+
+.chat-header-actions .agent-account-trigger-name {
+  max-width: max(0px, calc(100cqi - 360px));
+}
+
+@container dock-area (max-width: 320px) {
+  .chat-header-actions .agent-account-trigger :is(.agent-account-trigger-name, .agent-account-trigger-usage, svg:last-child) {
+    display: none;
+  }
+}
+
+/* 一个工具栏的控件保持它们的大小；什么不匹配折叠到QQ中。 */
+.dock-toolbar > * {
+  flex: none;
+}
+
+.dock-toolbar[hidden] {
+  display: none;
+}
+
+/* 一张面板的折叠工具在它没有自己的菜单时会去。 */
+.dock-tools-more {
+  flex: none;
+  margin-left: var(--space-1);
+}
+
+.dock-body {
+  position: relative;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+  border-radius: 0 0 var(--dock-radius) var(--dock-radius);
+}
+
+.dock-body > .ui-empty {
+  height: 100%;
+  justify-content: center;
+}
+
+.dock-panel {
+  position: relative;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.dock-panel[hidden] {
+  display: none;
+}
+
+.dock-panel.is-padded {
+  gap: var(--space-3);
+  padding: var(--space-3);
+  overflow: auto;
+}
+
+.dock-panel > .ui-empty {
+  height: 100%;
+  justify-content: center;
+}
+
+/* 调整手柄大小，位于空隙的中间，位于区域旁边 */
+.dock-resizer {
+  position: absolute;
+  z-index: 5;
+  touch-action: none;
+}
+
+.dock-resizer-left,
+.dock-resizer-right {
+  top: 0;
+  bottom: 0;
+  width: var(--space-2);
+  cursor: col-resize;
+}
+
+.dock-resizer-left {
+  right: calc((var(--dock-gap) + var(--space-2)) / -2);
+}
+
+.dock-resizer-right {
+  left: calc((var(--dock-gap) + var(--space-2)) / -2);
+}
+
+.dock-resizer-bottom {
+  top: calc((var(--dock-gap) + var(--space-2)) / -2);
+  right: 0;
+  left: 0;
+  height: var(--space-2);
+  cursor: row-resize;
+}
+
+/*
+ * 与主侧栏的增压器相同的发线：它显示指针一旦停在缺口中，在拖动时会稍加厚。
+ */
+.dock-resizer::after {
+  content: "";
+  position: absolute;
+  inset: var(--space-2) 0;
+  margin: auto;
+  border-radius: 1px;
+  background: transparent;
+  transition: background var(--duration-base) var(--ease-out);
+}
+
+.dock-resizer-left::after,
+.dock-resizer-right::after {
+  width: 1px;
+}
+
+.dock-resizer-bottom::after {
+  inset: 0 var(--space-2);
+  height: 1px;
+}
+
+.dock-resizer:hover::after,
+.dock-resizer:focus-visible::after {
+  background: var(--color-border-strong);
+  transition-delay: 150ms;
+}
+
+.dock-resizer:active::after {
+  background: var(--color-border-strong);
+  transition-delay: 0s;
+}
+
+.dock-resizer-left:active::after,
+.dock-resizer-right:active::after {
+  width: 2px;
+}
+
+.dock-resizer-bottom:active::after {
+  height: 2px;
+}
+
+/* 尚未设面板的一方的降落区 */
+.dock-zone {
+  position: absolute;
+  z-index: 20;
+  display: grid;
+  place-items: center;
+  border: 1px dashed var(--color-border-strong);
+  border-radius: var(--radius-lg);
+  background: color-mix(in srgb, var(--color-app) 70%, transparent);
+  backdrop-filter: blur(6px);
+  color: var(--color-text-tertiary);
+  font-size: var(--text-sm);
+  transition: background var(--duration-fast), border-color var(--duration-fast), color var(--duration-fast);
+}
+
+.dock-zone.is-drop {
+  border-style: solid;
+  border-color: color-mix(in srgb, var(--color-accent) 55%, transparent);
+  background: color-mix(in srgb, var(--color-accent) 10%, var(--color-app));
+  color: var(--color-text);
+}
+
+.dock-zone-left,
+.dock-zone-right {
+  top: 0;
+  bottom: 0;
+  width: 120px;
+}
+
+.dock-zone-left {
+  left: 0;
+}
+
+.dock-zone-right {
+  right: 0;
+}
+
+.dock-zone-bottom {
+  right: 128px;
+  bottom: 0;
+  left: 128px;
+  height: 88px;
+}
+
+/* 框架吞噬拖放和指针事件，因此游戏不能吃一个滴或调整大小。 */
+.dock.is-dragging iframe,
+.is-resizing-dock iframe {
+  pointer-events: none;
+}
+
+.is-resizing-dock,
+.is-resizing-dock * {
+  user-select: none;
+}
+
+/* 从布局外的视图（见 PanelMount）填充他们的面板。 */
+.dock-mount,
+.dock-view-toolbar {
+  display: contents;
+}
+
+.dock-view {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+
+.dock-view > * {
+  flex: 1;
+}

@@ -3,10 +3,10 @@ import path from "node:path";
 import { act, StrictMode, type ComponentProps } from "react";
 import { createRoot } from "react-dom/client";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import type { PluginSettingsStatus } from "../src/shared/plugin-settings.js";
-import type { ProviderSummary } from "../src/shared/contracts.js";
-import type { PluginMediaModelList, PluginSave3DModel } from "../src/shared/plugin-manifest.js";
-import type { PluginUninstallPreview, StorePlugin, StorePluginConfiguration } from "../src/shared/plugins.js";
+import type { PluginSettingsStatus } from "../src/shared/plugins/plugin-settings.js";
+import type { ProviderSummary } from "../src/shared/contracts/contracts.js";
+import type { PluginMediaModelList, PluginSave3DModel } from "../src/shared/plugins/plugin-manifest.js";
+import type { PluginUninstallPreview, StorePlugin, StorePluginConfiguration } from "../src/shared/plugins/plugins.js";
 
 let configuration: StorePluginConfiguration;
 let providers: ProviderSummary[] = [];
@@ -47,18 +47,18 @@ const api = {
     { id: "acme/maker:game", title: "Maker game", plugin: { id: "acme/maker", version: "1.0.0" } },
   ]),
 };
-vi.doMock(path.resolve("src/renderer/api.ts"), async () => ({
-  ...(await vi.importActual(path.resolve("src/renderer/api.ts"))),
+vi.doMock(path.resolve("src/renderer/api/api.ts"), async () => ({
+  ...(await vi.importActual(path.resolve("src/renderer/api/api.ts"))),
   ...api,
 }));
-const { groupStorePlugins, marketBlocks, marketNeedsApp, marketUpdate, sourceUpdate, StorePluginRow, StorePluginDetail: Detail, useEveryProjectSwitch, SessionBackgroundPrompt } = await import("../src/renderer/plugin-store.js");
+const { groupStorePlugins, marketBlocks, marketNeedsApp, marketUpdate, sourceUpdate, StorePluginRow, StorePluginDetail: Detail, useEveryProjectSwitch, SessionBackgroundPrompt } = await import("../src/renderer/pages/plugins/plugin-store.js");
 
 function StorePluginDetail(props: Omit<ComponentProps<typeof Detail>, "everyProject">) {
   const everyProject = useEveryProjectSwitch(props.onChanged);
   return <Detail {...props} everyProject={everyProject} />;
 }
 
-const { PluginMediaModels } = await import("../src/renderer/plugin-media-models.js");
+const { PluginMediaModels } = await import("../src/renderer/features/plugin/plugin-media-models.js");
 
 const row = (version: string, overrides: Partial<StorePlugin> = {}): StorePlugin => ({
   id: "acme/maker",
@@ -178,7 +178,7 @@ it("lists what it asks for, turns it on with its one switch and nothing to confi
   await act(async () => root.render(<StorePluginDetail group={group!} onChanged={onChanged} onRemoved={onRemoved} />));
   expect(document.body.textContent).toContain("Connect to these sitesapi.example.com");
   expect(document.querySelector(".plugin-store-adds")!.textContent).toContain("MCP serviceMaker CLI");
-  // Turning it on is allowing it, so nothing asks first; nor is there a second switch to stop it everywhere.
+  // 打开它就是允许它，所以没有什么先问；也没有第二个开关可以阻止它。
   await act(async () => document.querySelector<HTMLButtonElement>('button[role="switch"][aria-label="Turn Maker on in every project"]')!.click());
   expect(document.querySelector("[role=dialog]")).toBeNull();
   expect(document.querySelector(".plugin-instructions")?.textContent).toBe(row("2.0.0").adds.instructions);
@@ -193,7 +193,7 @@ it("lists what it asks for, turns it on with its one switch and nothing to confi
   expect(api.uninstallStorePlugin).not.toHaveBeenCalled();
   await act(async () => [...document.querySelectorAll(".ui-dialog button, [role=dialog] button")].find((item) => item.textContent === "Uninstall")!.dispatchEvent(new MouseEvent("click", { bubbles: true })));
   expect(api.uninstallStorePlugin).toHaveBeenCalledWith("acme/maker", "1.0.0", { keepData: false });
-  // Another version is still installed, so the page stays.
+  // 另一个版本仍然安装，因此页面会保留。
   expect(onRemoved).not.toHaveBeenCalled();
 });
 
@@ -206,7 +206,7 @@ it("updates from where it came from and says a local one is added again", async 
   await act(async () => root.render(<StorePluginDetail group={group!} updates={[update]} onUpdateSource={onUpdateSource} onAddAgain={onAddAgain} onChanged={async () => {}} onRemoved={() => {}} />));
   await act(async () => button("Update to bbbbbbb").click());
   expect(onUpdateSource).toHaveBeenCalledWith(update);
-  // Once that commit or version is installed, it isn't offered again before the next check.
+  // 一旦安装了承诺或版本，在下一次检查前就不再提供。
   const updated = { type: "github", repository: "acme/maker", commit: "b".repeat(40) } as const;
   await act(async () => root.render(<StorePluginDetail key="updated" group={groupStorePlugins([row("2.0.0", { origin: updated })])[0]!} updates={[update]} onUpdateSource={onUpdateSource} onChanged={async () => {}} onRemoved={() => {}} />));
   expect(document.body.textContent).not.toContain("Update to");
@@ -232,7 +232,7 @@ it("says a plugin stopped after crashing, shows its log, and turns it on again",
   expect(dialog.querySelector("pre")!.textContent).toBe("2026-11-04T08:00:00.000Z ERROR [host] Its extension host stopped (1) while it was running");
   await act(async () => [...dialog.querySelectorAll("button")].find((item) => item.textContent === "Turn on again")!.click());
   expect(api.restartStorePlugin).toHaveBeenCalledWith("acme/maker");
-  // Turning it off from its log turns it off in every project.
+  // 关闭它从它的日志关闭在每个项目。
   await act(async () => [...document.querySelectorAll("button")].find((item) => item.textContent === "View log")!.click());
   await act(async () => [...document.querySelector("[role=dialog]")!.querySelectorAll("button")].find((item) => item.textContent === "Turn off")!.click());
   expect(api.setStorePluginEveryProject).toHaveBeenCalledWith("acme/maker", false);
@@ -251,7 +251,7 @@ it("says what uninstalling the last version removes and leaves, and can keep its
   expect(dialog().textContent).toContain("Its data folder (3 KB)");
   expect(dialog().textContent).toContain("CastleForest");
   expect(dialog().textContent).toContain("./.maker/");
-  // Kept, the settings and data are no longer listed as removed.
+  // 设置和数据不再列为已删除。
   await act(async () => dialog().querySelector<HTMLInputElement>("input[type=checkbox]")!.click());
   expect(dialog().textContent).not.toContain("Its data folder");
   await act(async () => [...dialog().querySelectorAll("button")].find((item) => item.textContent === "Uninstall")!.dispatchEvent(new MouseEvent("click", { bubbles: true })));
@@ -275,7 +275,7 @@ it("keeps a bundled plugin installed and its saved secret unless cleared", async
   const [pathInput, tokenInput] = [...document.querySelectorAll<HTMLInputElement>(".plugin-configuration input")];
   expect(tokenInput!.placeholder).not.toBe("");
   await act(async () => type(pathInput!, "/opt/maker"));
-  // Typing a secret and emptying it again leaves the saved one alone.
+  // 打一个秘密，然后再次把它空出来留下一个被拯救的。
   await act(async () => type(tokenInput!, "x"));
   await act(async () => type(tokenInput!, ""));
   await act(async () => document.querySelector<HTMLFormElement>(".plugin-configuration form")!.requestSubmit());
@@ -329,7 +329,7 @@ it("shows the plugin's description, Skills and settings under tabs, without a sw
   expect(document.querySelector("h1")!.textContent).toContain("Beta");
   expect(panel("About").hidden).toBe(false);
   expect(panel("About").textContent).toContain("All about Maker.");
-  // What its switch means is said beside it.
+  // 开关的意思是说在它旁边。
   expect(document.querySelector(".plugin-enable")!.textContent).toContain("switch it for one project");
   expect(panel("Skills").hidden).toBe(true);
 
@@ -340,7 +340,7 @@ it("shows the plugin's description, Skills and settings under tabs, without a sw
   expect(api.readPluginSkill).toHaveBeenCalledWith("acme/maker", "skills/maker/SKILL.md");
   expect(panel("Skills").textContent).toContain("Using Maker");
   expect(panel("Skills").textContent).not.toContain("name: maker");
-  // Unsaved settings stay on the page while another tab shows.
+  // 未保存的设置在页面上保留，而另一个标签显示。
   expect(panel("Settings").querySelector("form")).not.toBeNull();
 });
 
@@ -361,7 +361,7 @@ it("shows a plugin's model providers as in Settings, and sets a key in a dialog 
   await act(async () => [...document.querySelectorAll<HTMLButtonElement>("[role=tab]")].find((tab) => tab.textContent === "Settings")!.click());
   const panel = document.querySelector<HTMLElement>(".plugin-settings")!;
   expect(panel.textContent).toContain("NVIDIA");
-  // Its key is set with the provider, so the form keeps only the other settings.
+  // 它的键与提供者设定，因此窗体只保留其他设置。
   expect(panel.textContent).toContain("Engine path");
   expect(panel.textContent).not.toContain("Token");
   await act(async () => panel.querySelector<HTMLElement>(".settings-provider-row button")!.click());
@@ -387,7 +387,7 @@ it("lists a media provider's models, loads more from the vendor, and turns one o
   expect(section().textContent).toContain("Load fal's models to turn on more.");
   await act(async () => [...section().querySelectorAll("button")].find((button) => button.textContent === "Load models")!.click());
   expect(api.listPluginMediaModels).toHaveBeenCalledWith("plugin.acme.maker.fal", "image");
-  // What was listed is off, under the hidden models, which loading opens.
+  // 上面列出的都是隐藏的模型打开的。
   expect(section().textContent).toContain("2 models were left out");
   expect(section().textContent).toContain("Other models (1)");
   const pro = section().querySelector<HTMLInputElement>("input[aria-label='Enable FLUX pro']")!;
@@ -404,21 +404,21 @@ it("tries an example in a project it suits, turning it on there, or in a new one
   const [group] = groupStorePlugins([row("1.0.0", { ...allowed, examples: ["Build a level"], appliesTo: ["general", "ohmygame/godot:godot-game"] })]);
   await act(async () => root.render(<StorePluginDetail group={group!} onChanged={async () => {}} onRemoved={() => {}} onTry={onTry} />));
   await act(async () => button("Build a level").click());
-  // By each project's own kind: a Web game is no General project, and a story suits neither.
+  // 每个项目都用自己的类型：一个网页游戏不是通用项目，故事也不适合。
   const listed = [...document.querySelectorAll(".project-switcher-item strong")].map((item) => item.textContent);
   expect(listed).toEqual(["Godot game"]);
   const target = { turnOn: "acme/maker", mention: { name: "maker", marketplaceId: "acme", displayName: "Maker" }, newProjectType: "general" };
   await act(async () => document.querySelector<HTMLButtonElement>(".project-switcher-item")!.click());
   expect(onTry).toHaveBeenLastCalledWith(target, "Build a level", "godot");
-  // The app leaves for the conversation; opening the picker again starts over.
+  // 应用离开谈话；再次打开拾取器开始。
   await act(async () => button("Build a level").click());
   await act(async () => document.querySelector<HTMLButtonElement>(".project-switcher-footer button")!.click());
-  expect(onTry).toHaveBeenLastCalledWith({ ...target, newProjectType: "acme/maker:game" }, "Build a level", undefined);
+  expect(onTry).toHaveBeenLastCalledWith(target, "Build a level", undefined);
 });
 
 it("offers Try without allowing first, holds it back in safe mode, and offers no new project of a type only a plugin adds", async () => {
   const onTry = vi.fn(async () => {});
-  // Trying it turns it on in the project, which allows it.
+  // 尝试在项目中打开它，它允许它。
   const [waiting] = groupStorePlugins([row("1.0.0", { examples: ["Build a level"] })]);
   await act(async () => root.render(<StorePluginDetail group={waiting!} onChanged={async () => {}} onRemoved={() => {}} onTry={onTry} />));
   expect(button("Build a level").disabled).toBe(false);
@@ -433,14 +433,13 @@ it("offers Try without allowing first, holds it back in safe mode, and offers no
   expect(document.querySelector(".project-switcher-footer")).toBeNull();
 });
 
-it("offers a compatible available plugin type for a plugin that contributes no type", async () => {
+it("hides new games for a Godot-only plugin", async () => {
   const onTry = vi.fn(async () => {});
   const plugin = row("1.0.0", { examples: ["Build a level"], appliesTo: ["ohmygame/godot:godot-game"], grants: { enabled: true, allowed: ["native", "network:api.example.com"] } });
   const [group] = groupStorePlugins([{ ...plugin, adds: { ...plugin.adds, projectTypes: [] } }]);
   await act(async () => root.render(<StorePluginDetail group={group!} onChanged={async () => {}} onRemoved={() => {}} onTry={onTry} />));
   await act(async () => button("Build a level").click());
-  await act(async () => document.querySelector<HTMLButtonElement>(".project-switcher-footer button")!.click());
-  expect(onTry).toHaveBeenCalledWith({ turnOn: "acme/maker", mention: { name: "maker", marketplaceId: "acme", displayName: "Maker" }, newProjectType: "ohmygame/godot:godot-game" }, "Build a level", undefined);
+  expect(document.querySelector(".project-switcher-footer")).toBeNull();
 });
 
 it("keeps a Skill's content below empty metadata", async () => {
@@ -454,18 +453,15 @@ it("keeps a Skill's content below empty metadata", async () => {
   expect(content.textContent).toContain("Last part");
 });
 
-it("keeps existing projects usable when the type for a new project fails to load", async () => {
+it("keeps existing projects usable without loading other creation types", async () => {
   const onTry = vi.fn(async () => {});
   const [group] = groupStorePlugins([row("1.0.0", { examples: ["Build a level"], appliesTo: ["ohmygame/godot:godot-game"] })]);
-  api.listProjectTypes.mockRejectedValueOnce(new Error("types offline"));
   await act(async () => root.render(<StorePluginDetail group={group!} onChanged={async () => {}} onRemoved={() => {}} onTry={onTry} />));
   await act(async () => button("Build a level").click());
   expect(document.querySelector(".project-switcher-item strong")?.textContent).toBe("Godot game");
-  await act(async () => button("Retry").click());
-  expect(api.listProjects).toHaveBeenCalledTimes(1);
-  expect(document.querySelector(".project-switcher-footer button")?.textContent).toContain("Maker game");
+  expect(document.querySelector(".project-switcher-footer")).toBeNull();
   onTry.mockRejectedValueOnce(new Error("could not start conversation"));
-  await act(async () => document.querySelector<HTMLButtonElement>(".project-switcher-footer button")!.click());
+  await act(async () => document.querySelector<HTMLButtonElement>(".project-switcher-item")!.click());
   expect(document.body.textContent).toContain("could not start conversation");
   await act(async () => button("Retry").click());
   expect(onTry).toHaveBeenCalledTimes(1);
@@ -473,13 +469,13 @@ it("keeps existing projects usable when the type for a new project fails to load
   expect(onTry).toHaveBeenCalledWith(expect.anything(), "Build a level", "godot");
 });
 
-it("offers a new project of the plugin's own type over a general one", async () => {
+it("offers only WeChat for plugins supporting general projects", async () => {
   const onTry = vi.fn(async () => {});
   const [group] = groupStorePlugins([row("1.0.0", { id: "ohmygame/godot", examples: ["Build a level"], appliesTo: ["general", "ohmygame/godot:godot-game"], grants: { enabled: true, allowed: ["native", "network:api.example.com"] } })]);
   await act(async () => root.render(<StorePluginDetail group={group!} onChanged={async () => {}} onRemoved={() => {}} onTry={onTry} />));
   await act(async () => button("Build a level").click());
   await act(async () => document.querySelector<HTMLButtonElement>(".project-switcher-footer button")!.click());
-  expect(onTry).toHaveBeenCalledWith({ turnOn: "ohmygame/godot", mention: { name: "godot", marketplaceId: "ohmygame", displayName: "Maker" }, newProjectType: "ohmygame/godot:godot-game" }, "Build a level", undefined);
+  expect(onTry).toHaveBeenCalledWith({ turnOn: "ohmygame/godot", mention: { name: "godot", marketplaceId: "ohmygame", displayName: "Maker" }, newProjectType: "general" }, "Build a level", undefined);
 });
 
 it("tries a plugin on in every project by mentioning it, in projects of a kind it names", async () => {
@@ -495,8 +491,7 @@ it("tries a plugin on in every project by mentioning it, in projects of a kind i
   const picker = () => document.querySelector(".project-switcher")?.textContent ?? document.body.textContent ?? "";
   expect(picker()).toContain("Web game");
   expect(picker()).not.toContain("Godot game");
-  await act(async () => document.querySelector<HTMLButtonElement>(".project-switcher-footer button")!.click());
-  expect(onTry).toHaveBeenCalledWith({ turnOn: "acme/worlds", mention: { name: "worlds", marketplaceId: "acme", displayName: "Worlds" }, newProjectType: "web-game" }, "Build a world", undefined);
+  expect(document.querySelector(".project-switcher-footer")).toBeNull();
 });
 
 it("says a preinstalled plugin came with the app, where from, and that it can be uninstalled", async () => {
@@ -505,9 +500,9 @@ it("says a preinstalled plugin came with the app, where from, and that it can be
     origin: { type: "github", repository: "example/tools", commit: "abc123" },
   })]);
   await act(async () => root.render(<StorePluginDetail group={group!} onChanged={async () => {}} onRemoved={() => {}} />));
-  // Its information says so; the name carries no second mark for it.
+  // 它的信息是这样说的；这个名字没有第二个标记。
   expect(document.querySelector("h1")!.textContent).not.toContain("Included");
-  expect(document.querySelector(".plugin-props")!.textContent).toContain("Included with OhMyGame");
+  expect(document.querySelector(".plugin-props")!.textContent).toContain("Included with GameStudio");
   expect(document.querySelector<HTMLAnchorElement>('a[href="https://github.com/example/tools"]')).not.toBeNull();
   await chooseFromMenu("Uninstall");
   expect(document.body.textContent).toContain("Version 1.0.0 and its files");
@@ -524,7 +519,7 @@ it("goes back to About when the open tab goes away with the newest version", asy
 });
 
 it("runs declared connection actions, preserves drafts and stops polling hidden settings without cancelling pairing", async () => {
-  const { PluginSettingsActions } = await import("../src/renderer/plugin-settings-actions.js");
+  const { PluginSettingsActions } = await import("../src/renderer/pages/settings/plugin-settings-actions.js");
   const plugin = row("1.0.0", { everyProject: true, settingsView: { fields: ["path"], status: true, connection: true, actions: [{ id: "pair", title: "Bind account" }, { id: "cancel-pair", title: "Cancel binding" }] } });
   let finish!: (value: PluginSettingsStatus) => void;
   api.runPluginSettingsAction.mockImplementationOnce(() => new Promise(resolve => { finish = resolve; }));
@@ -581,7 +576,7 @@ it("tests a plugin's MCP server from its Settings once it may run, with the guid
 });
 
 it("opens authorization only from explicit actions and reports saved configuration without secrets", async () => {
-  const { PluginSettingsActions } = await import("../src/renderer/plugin-settings-actions.js");
+  const { PluginSettingsActions } = await import("../src/renderer/pages/settings/plugin-settings-actions.js");
   const link = { title: "Continue in Feishu", url: "https://open.feishu.cn/registration", expiresAt: Date.now() + 60000 };
   const plugin = row("1.0.0", { settingsView: { fields: ["path"], status: true, connection: true, actions: [{ id: "begin", title: "Create robot" }, { id: "finish", title: "Connect robot" }] } });
   const opened = vi.spyOn(window, "open").mockReturnValue(null);
@@ -603,7 +598,7 @@ it("opens authorization only from explicit actions and reports saved configurati
 });
 
 it("refreshes settings saved by connection while retaining an unsaved manual draft", async () => {
-  const { StorePluginSettings } = await import("../src/renderer/plugin-store.js");
+  const { StorePluginSettings } = await import("../src/renderer/pages/plugins/plugin-store.js");
   const plugin = row("1.0.0");
   const render = (revision: number) => root.render(<StorePluginSettings plugin={plugin} revision={revision} />);
   await act(async () => render(0));
@@ -620,7 +615,7 @@ it("refreshes settings saved by connection while retaining an unsaved manual dra
 });
 
 it("offers revocable tool access even without configuration fields and retains failures", async () => {
-  const { PluginToolAccess } = await import("../src/renderer/plugin-tool-access.js");
+  const { PluginToolAccess } = await import("../src/renderer/features/plugin/plugin-tool-access.js");
   const [group] = groupStorePlugins([row("1.0.0", { settings: [], adds: { ...row("1.0.0").adds, hooks: ["tool.beforeCall"] } })]);
   await act(async () => root.render(<StorePluginDetail group={group!} onChanged={async () => {}} onRemoved={() => {}} />));
   expect(button("Settings")).toBeTruthy();
@@ -638,7 +633,7 @@ it("offers revocable tool access even without configuration fields and retains f
 });
 
 it("retains a completed revocation when its settings tab is hidden without stealing focus", async () => {
-  const { PluginToolAccess } = await import("../src/renderer/plugin-tool-access.js");
+  const { PluginToolAccess } = await import("../src/renderer/features/plugin/plugin-tool-access.js");
   let finish!: (value: never[]) => void;
   api.revokePluginToolAccess.mockImplementationOnce(() => new Promise((resolve) => { finish = resolve; }));
   await act(async () => root.render(<PluginToolAccess id="acme/maker" active />));
@@ -690,7 +685,7 @@ it("edits a plugin preset without rewriting omitted fields or localized titles, 
   const hidden = structuredClone(manual); hidden.models[1]!.shown = false;
   api.setPluginMediaModelsShown.mockResolvedValueOnce(hidden);
   await act(async () => host.querySelector<HTMLInputElement>("[aria-label='Enable manual/version']")!.click());
-  // Hiding retains the row, its editing controls and the model definition.
+  // 隐藏保留了行，其编辑控制和模型定义。
   expect(host.querySelector<HTMLInputElement>("[aria-label='Enable manual/version']")!.checked).toBe(false);
   await act(async () => host.querySelector<HTMLButtonElement>("[aria-label='Delete manual/version']")!.click());
   api.removePluginModel3D.mockResolvedValueOnce(list);
@@ -756,7 +751,7 @@ it("imports bounded JSON settings, preserves drafts after invalid files and igno
   expect(textarea.checkValidity()).toBe(true);
   await act(async () => document.querySelector<HTMLFormElement>(".plugin-configuration form")!.requestSubmit());
   expect(api.saveStorePluginConfiguration).toHaveBeenCalledWith("acme/maker", { workflow });
-  // The save fixture returns the previous stored value; the next import is a new draft.
+  // 保存固定返回先前存储的值；下一个导入是新草稿。
   await importFile(workflow);
   for (const text of ["null", "[]", "{broken"]) {
     await importFile(text);
@@ -793,7 +788,7 @@ it("offers an in-place Update button on rows with available updates and shows it
   };
   await act(async () => root.render(<StorePluginRow group={group!} market={market} selected={false} onUpdate={onUpdate} onOpen={onOpen} />));
   expect(host.querySelector(".installed-plugin-title")?.textContent).toBe("Maker");
-  // As in Discover: a community plugin says whose it is.
+  // 如"发现"(Discover)：一个社区插件说出是谁的。
   expect(host.querySelector(".installed-plugin-meta")?.textContent).toBe("Community · @acme");
   const updateButton = () => host.querySelector<HTMLButtonElement>('button[aria-label="Update Maker"]');
   expect(updateButton()?.title).toBe("Update to 1.2.0");
@@ -813,7 +808,7 @@ it("offers an in-place Update button on rows with available updates and shows it
   expect(updateButton()?.disabled).toBe(true);
   expect(updateButton()?.getAttribute("aria-busy")).toBeNull();
 
-  // Source commit updates show the short commit in the tooltip; no update hides the button.
+  // 源输入更新显示工具提示中的短承诺；没有更新隐藏按钮。
   const ghOrigin = { type: "github", repository: "acme/maker", commit: "a".repeat(40) } as const;
   const [ghGroup] = groupStorePlugins([row("1.0.0", { origin: ghOrigin })]);
   const sourceUpdate = { id: "acme/maker", commit: "b".repeat(40), source: { type: "github" as const, url: "https://github.com/acme/maker", commit: "b".repeat(40) } };
@@ -826,7 +821,7 @@ it("offers an in-place Update button on rows with available updates and shows it
   expect(onOpen).toHaveBeenCalledOnce();
 });
 
-it("offers no update that needs a newer OhMyGame, and says which version waits for it", async () => {
+it("offers no update that needs a newer GameStudio, and says which version waits for it", async () => {
   const origin = { type: "github", repository: "acme/maker", commit: "c".repeat(40), release: "v1.0.0" } as const;
   const [group] = groupStorePlugins([row("1.0.0", { origin })]);
   const listing = (version: string, needsApp?: string) => ({
@@ -834,13 +829,13 @@ it("offers no update that needs a newer OhMyGame, and says which version waits f
     plugins: [{ id: "acme/maker", version, ...(needsApp ? { needsApp } : {}), displayName: "Maker", description: "Make games.", asks: [], adds: {}, featured: false, sourceVerified: false, repository: "https://github.com/acme/maker" }],
     blocked: [],
   });
-  // 1.1.0 runs here and 2.0.0 doesn't yet: the update is to 1.1.0.
+  // 1.1.0运行于此，2.0尚未：更新为1.1.0。
   expect(marketUpdate(group!.plugin, listing("1.1.0", "2.0.0"))?.version).toBe("1.1.0");
   expect(marketNeedsApp(group!.plugin, listing("1.1.0", "2.0.0"))).toBe("2.0.0");
-  // Only a version that needs the app is newer: no update, only the note.
+  // 只有需要应用的版本才更新：没有更新，只有注释。
   expect(marketUpdate(group!.plugin, listing("2.0.0", "2.0.0"))).toBeUndefined();
   expect(marketNeedsApp(group!.plugin, listing("2.0.0", "2.0.0"))).toBe("2.0.0");
-  // Nor one the update check found before the market said so.
+  // 市场说到的更新支票也没有找到。
   const found = [{ id: "acme/maker", version: "2.0.0", source: { type: "market" as const, id: "acme/maker", version: "2.0.0" } }];
   expect(sourceUpdate(group!.plugin, listing("2.0.0", "2.0.0"), found)).toBeUndefined();
   expect(sourceUpdate(group!.plugin, listing("1.0.0"), found)?.version).toBe("2.0.0");
@@ -848,10 +843,10 @@ it("offers no update that needs a newer OhMyGame, and says which version waits f
   expect(host.querySelector('button[aria-label="Update Maker"]')).toBeNull();
   await act(async () => root.render(<StorePluginDetail group={group!} market={listing("2.0.0", "2.0.0")} onChanged={async () => {}} onRemoved={() => {}} onUpdate={vi.fn()} />));
   expect(document.body.textContent).not.toContain("Update to 2.0.0");
-  expect(document.body.textContent).toContain("v2.0.0 needs a newer OhMyGame");
+  expect(document.body.textContent).toContain("v2.0.0 needs a newer GameStudio");
 });
 
-/** Picks an item from the plugin page's ⋯ menu. */
+/** 从插件页的 QQ 菜单中选择一个项目。 */
 async function chooseFromMenu(label: string) {
   await act(async () => document.querySelector<HTMLButtonElement>('.plugin-head-actions button[aria-label^="More actions for"]')!.click());
   await act(async () => [...document.querySelectorAll<HTMLButtonElement>('[role="menuitem"]')].find((item) => item.textContent === label)!.click());

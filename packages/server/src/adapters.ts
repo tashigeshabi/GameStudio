@@ -3,17 +3,16 @@ import { HOST_ADAPTER_ID } from "@ohmygame/game-sdk/host";
 import { checkTickMs, createRoomAdapter, tickMsOf, type GameAdapter } from "@ohmygame/game-sdk/rules";
 export { createRoomAdapter, finishMatch, nextTurn, TURN_SECONDS, type GameAdapter } from "@ohmygame/game-sdk/rules";
 
-/** "exactly 2" or "2 to 8", for player count errors. */
+/** "准确的2"或"2至8"，用于玩家计数错误。 */
 export function describePlayerRange({ min, max }: GameAdapter["players"]): string {
   return min === max ? `exactly ${min}` : `${min} to ${max}`;
 }
 
 /**
- * The rules registered for a deployment's adapterId. Only the service operator registers
- * adapters; clients never upload executable rules. adapterId "host" needs none: a player's
- * browser runs the game's rules, and the service keeps only the room. Nor does "lockstep",
- * whose rules every player's browser runs: the service numbers frames at the deployment's tickMs.
- * Nor does "owner", where each page runs its own player and the service passes states on.
+ * 规则注册的部署 adapterId。
+ * 只有服务运营商注册适配器；客户端从不上传可执行规则。 adapterId "host"不需要：玩家的浏览器运行游戏规则，服务只保留房间。
+ * "锁步"也没有，其规则是每个玩家的浏览器运行：部署的 tickMs 时的服务编号框架。
+ * "所有者"也没有，其中每个页面运行自己的玩家，服务传递声明。
  */
 export function resolveGameAdapter(
   config: MultiplayerManifestConfig,
@@ -36,7 +35,7 @@ export function resolveGameAdapter(
   if (adapter.mode === "realtime" && !adapter.step)
     throw new Error("Realtime adapters must supply a simulation step.");
   if (adapter.mode === "realtime") checkTickMs(tickMsOf(adapter));
-  // A room the rules cannot fill would let players join a match that never starts.
+  // 规则不能填补的房间会让玩家加入永远无法开始的比赛。
   if (config.maxClients < adapter.players.min || config.maxClients > adapter.players.max)
     throw new Error(`The ${id} rules need ${describePlayerRange(adapter.players)} players.`);
   return adapter;

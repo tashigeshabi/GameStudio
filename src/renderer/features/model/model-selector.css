@@ -1,0 +1,363 @@
+/*
+ * 模式拾取器每张作曲家都会打开，它会作为一张小牌（思考和最近的模型）打开，并在浏览或键入时成为完整的列表。
+ */
+
+/* 提供商标志：彩色艺术品，黑色艺术品变白于黑暗 */
+.provider-mark {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  object-fit: contain;
+}
+
+:root:not([data-appearance="light"]) .provider-mark.is-monochrome {
+  filter: invert(1);
+}
+
+.provider-mark.is-initial {
+  border-radius: 3px;
+  background: var(--color-selected);
+  color: var(--color-text-secondary);
+  font-weight: var(--weight-medium);
+  line-height: 1;
+}
+
+/*
+ * 作曲家的按钮，大小和颜色都与套件的小选择（Home上旁边的选型者）：26px，12px文本，悬浮时一个安静的填充。
+ */
+.model-selector-trigger {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  max-width: 240px;
+  height: 26px;
+  padding: 0 var(--space-2);
+  border: 0;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--color-text-secondary);
+  font: inherit;
+  font-size: var(--text-sm);
+  cursor: pointer;
+}
+
+.model-selector-trigger:hover:not(:disabled),
+.model-selector-trigger[aria-expanded="true"] {
+  background: var(--color-hover);
+  color: var(--color-text);
+}
+
+.model-selector-trigger:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+/* 作曲家狭小时，名字就先让位。 */
+.model-selector-trigger .model-selector-name {
+  min-width: 0;
+  overflow: hidden;
+  font-weight: var(--weight-regular);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.model-selector-trigger .model-selector-reasoning-value {
+  flex: none;
+  color: var(--color-text-tertiary);
+}
+
+.model-selector-trigger .model-selector-caret {
+  flex: none;
+  color: var(--color-text-tertiary);
+}
+
+/*
+ * 作为工具包的菜单（overlay.css）：4px inset，30px行在13px，静音标题；当前型号有检查。
+ */
+.model-picker {
+  position: fixed;
+  z-index: var(--z-picker);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  width: 320px;
+  max-width: calc(100vw - 16px);
+  max-height: min(440px, calc(100dvh - 16px));
+  padding: var(--space-1);
+  overflow: hidden;
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-raised);
+  box-shadow: var(--shadow-float);
+  color: var(--color-text);
+  font-size: var(--text-md);
+  animation: ui-pop-in var(--duration-fast) var(--ease-out);
+}
+
+/* 列表保持一个高度，因此搜索框和标签都留在指针下。 */
+.model-picker.is-listing {
+  height: min(440px, calc(100dvh - 16px));
+}
+
+.model-picker-head {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 2px;
+}
+
+.model-picker-search {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+  height: 30px;
+  padding: 0 var(--space-1) 0 var(--space-2);
+  color: var(--color-text-tertiary);
+}
+
+.model-picker-search input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  background: none;
+  color: var(--color-text);
+  font: inherit;
+}
+
+.model-picker-search input::placeholder {
+  color: var(--color-text-tertiary);
+}
+
+.model-picker-icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--color-text-tertiary);
+  cursor: pointer;
+}
+
+.model-picker-icon:hover,
+.model-picker-icon:focus-visible {
+  outline: none;
+  background: var(--color-hover);
+  color: var(--color-text);
+}
+
+/* 思考：套件的分块控制，伸到卡片宽度。 */
+.model-picker-thinking {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-3);
+  margin: 2px var(--space-1) var(--space-1);
+}
+
+.model-picker-thinking-label {
+  flex: none;
+  padding-left: var(--space-1);
+  color: var(--color-text-secondary);
+  font-size: var(--text-sm);
+}
+
+.model-picker-thinking .ui-segmented {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+}
+
+.model-picker-thinking .ui-segmented button {
+  flex: 1;
+  justify-content: center;
+}
+
+/* 没有关卡，单靠快速模式就能保持行的右端。 */
+.model-picker-thinking-gap {
+  flex: 1;
+}
+
+.model-picker-fast {
+  flex: none;
+}
+
+.model-selector-fast {
+  flex: none;
+  color: var(--color-text-tertiary);
+}
+
+.model-picker-tabs {
+  display: flex;
+  flex: none;
+  gap: 2px;
+  margin-bottom: var(--space-1);
+  padding: 2px 2px 6px;
+  overflow-x: auto;
+  border-bottom: 1px solid var(--color-border);
+  scrollbar-width: none;
+}
+
+.model-picker-tabs.is-searching {
+  opacity: 0.45;
+}
+
+.model-picker-tabs button {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 5px;
+  height: 26px;
+  padding: 0 7px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--color-text-secondary);
+  font: inherit;
+  font-size: var(--text-sm);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+/*
+ * 选中的提供者可以包含一个长长的插件合格名称。在保留该行水平滚动的同时，保留它不取整个标签行。
+ */
+.model-picker-tabs button[aria-selected="true"] {
+  max-width: min(220px, 50%);
+  overflow: hidden;
+}
+
+/* 按钮是弹性行，所以椭圆形属于名字自己的盒子。 */
+.model-picker-tab-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.model-picker-tabs button:hover,
+.model-picker-tabs button:focus-visible {
+  outline: none;
+  background: var(--color-hover);
+  color: var(--color-text);
+}
+
+.model-picker-tabs button[aria-selected="true"] {
+  background: var(--color-selected);
+  color: var(--color-text);
+}
+
+.model-picker-list {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+
+.model-picker-group + .model-picker-group {
+  margin-top: var(--space-1);
+}
+
+.model-picker-heading {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 24px;
+  padding: 0 var(--space-2);
+  overflow: hidden;
+  color: var(--color-text-tertiary);
+  font-size: var(--text-xs);
+  white-space: nowrap;
+}
+
+.model-picker-item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  width: 100%;
+  height: 30px;
+  padding: 0 var(--space-2);
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--color-text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.model-picker-item.is-active,
+.model-picker-item:hover,
+.model-picker-item:focus-visible {
+  outline: none;
+  background: var(--color-hover);
+}
+
+.model-picker-item-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.model-picker-item-source {
+  flex: none;
+  max-width: 40%;
+  overflow: hidden;
+  color: var(--color-text-secondary);
+  font-size: var(--text-xs);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.model-picker-item-level {
+  flex: none;
+  color: var(--color-text-tertiary);
+  font-size: var(--text-xs);
+}
+
+.model-picker-check {
+  flex: none;
+}
+
+.model-picker-more {
+  color: var(--color-text-secondary);
+}
+
+.model-picker-more svg {
+  flex: none;
+  color: var(--color-text-tertiary);
+}
+
+.model-picker-setup {
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  justify-items: center;
+  text-align: center;
+}
+
+.model-picker-setup p {
+  margin: 0;
+  color: var(--color-text-secondary);
+  font-size: var(--text-sm);
+}
+
+.model-picker-setup div {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.model-picker-empty {
+  margin: 0;
+  padding: var(--space-4);
+  color: var(--color-text-tertiary);
+  font-size: var(--text-sm);
+  text-align: center;
+}

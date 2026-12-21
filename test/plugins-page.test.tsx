@@ -4,8 +4,8 @@ import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { ProviderSummary } from "../src/shared/contracts.js";
-import type { PluginAddPreview, PluginMarketListing, PluginSourceUpdate, StorePlugin, StorePluginConfiguration } from "../src/shared/plugins.js";
+import type { ProviderSummary } from "../src/shared/contracts/contracts.js";
+import type { PluginAddPreview, PluginMarketListing, PluginSourceUpdate, StorePlugin, StorePluginConfiguration } from "../src/shared/plugins/plugins.js";
 
 let store: StorePlugin[] = [];
 let market: PluginMarketListing = { status: "ready", plugins: [], blocked: [] };
@@ -24,12 +24,12 @@ const api = {
   readPluginUninstall: vi.fn(async () => ({ last: true, settings: 0, dataBytes: 0, projectFiles: [], projects: [] })),
   uninstallStorePlugin: vi.fn(async (id: string) => { store = store.filter((plugin) => plugin.id !== id); }),
 };
-vi.doMock(path.resolve("src/renderer/api.ts"), async () => ({
-  ...(await vi.importActual(path.resolve("src/renderer/api.ts"))),
+vi.doMock(path.resolve("src/renderer/api/api.ts"), async () => ({
+  ...(await vi.importActual(path.resolve("src/renderer/api/api.ts"))),
   ...api,
 }));
 
-const { PluginsSettings } = await import("../src/renderer/plugins.js");
+const { PluginsSettings } = await import("../src/renderer/pages/plugins/plugins.js");
 
 const pluginRow = (id: string, displayName: string, version: string, repository: string): StorePlugin => ({
   id,
@@ -153,7 +153,7 @@ describe("PluginsSettings", () => {
       const headings = () => [...host.querySelectorAll(".installed-plugin-group h2")].map((heading) => heading.textContent);
       expect(headings()).toEqual(["Updates", "Other"]);
       expect(cards()).toEqual(["Alpha", "Beta", "Gamma"]);
-      // A row is marked as a Discover row is: no seal, which is on the plugin's page, and whose it is only when it isn't OhMyGame's.
+      // 一行被标记为发现行是：无封，它位于插件的页面上，并且只有在不是 OhMyGame 's时才是它的。
       expect(host.querySelectorAll('.installed-plugin-title [role="img"][aria-label="Official"]')).toHaveLength(0);
       const meta = (name: string) => [...host.querySelectorAll(".installed-plugin-row")].find((row) => row.querySelector(".installed-plugin-name")?.textContent === name)?.querySelector(".installed-plugin-meta")?.textContent;
       expect(meta("Alpha")).toBe("Community · @acme");
@@ -176,7 +176,7 @@ describe("PluginsSettings", () => {
         await act(async () => row.dispatchEvent(new MouseEvent("contextmenu", { bubbles: true, cancelable: true })));
         return [...document.querySelectorAll<HTMLButtonElement>(".ui-popover-menu [role^='menuitem']")];
       };
-      // A plugin that comes with OhMyGame, with nothing newer, can't go.
+      // 与 OhMyGame 一起来的一个插件，没有更新的，不能去。
       expect((await menuFor("Beta")).map((item) => item.textContent)).toEqual(["On in every project", "View log"]);
       await act(async () => document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" })));
       let items = await menuFor("Alpha");
@@ -190,7 +190,7 @@ describe("PluginsSettings", () => {
       expect(dialog.textContent).toContain("Alpha");
       await act(async () => [...dialog.querySelectorAll<HTMLButtonElement>("button")].find((item) => item.textContent === "Uninstall")!.click());
       expect(api.uninstallStorePlugin).toHaveBeenCalledWith("acme/alpha", "1.0.0", { keepData: false });
-      // Its page was open, so the list comes back.
+      // 其页面是打开的，所以名单又回来了。
       expect(onPluginChange).toHaveBeenLastCalledWith();
       await renderInstalled();
       expect(cards()).toEqual(["Beta"]);
@@ -233,9 +233,9 @@ describe("PluginsSettings", () => {
       const updateAllButton = () => button("Update all")!;
 
       expect(alphaButton()?.title).toBe("Update to 1.1.0");
-      // The row's update reads as a button, not a bare reload icon.
+      // 列的更新读作按钮，而不是赤裸的重新加载图标。
       expect(alphaButton()?.textContent).toBe("Update");
-      // Both have updates, so their one group has no heading, and Update all.
+      // 两者都有更新，所以他们的一个组没有标题，并全部更新。
       expect(host.querySelector(".installed-plugin-group h2")).toBeNull();
       expect(cards()).toEqual(["Alpha", "Beta"]);
       expect(host.querySelector(".installed-plugin-list [role=switch]")).toBeNull();

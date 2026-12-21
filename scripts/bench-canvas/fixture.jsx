@@ -1,9 +1,9 @@
 import { useState } from "react";
 import { createRoot } from "react-dom/client";
-import { CanvasBoardEditor } from "benchmark-source/src/renderer/asset-canvas-workspace";
-import { CanvasTableStorage } from "benchmark-source/src/renderer/canvas-table-storage";
+import { CanvasBoardEditor } from "benchmark-source/src/renderer/features/canvas/asset-canvas-workspace";
+import { CanvasTableStorage } from "benchmark-source/src/renderer/features/canvas/canvas-table-storage";
 import { t } from "benchmark-source/src/renderer/i18n";
-import { createAssetCanvasDocument } from "benchmark-source/src/shared/asset-canvas";
+import { createAssetCanvasDocument } from "benchmark-source/src/shared/canvas/asset-canvas";
 import "benchmark-source/src/renderer/styles.css";
 import "@xyflow/react/dist/style.css";
 
@@ -60,7 +60,7 @@ Object.assign(window, {
     return saved.nodes.find((node) => node.id === "node-0")?.position;
   },
 });
-// Only the canvas is mounted. These reads normally come from the daemon.
+// 只有画布被挂载，这些读数通常来自守护进程。
 window.fetch = async () =>
   Response.json({
     models: [],

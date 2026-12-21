@@ -7,12 +7,12 @@ import sharp from "sharp";
 import { Type } from "typebox";
 import { createAgentSession, DefaultResourceLoader, ModelRuntime, SessionManager, SettingsManager, type AgentSession, type ToolDefinition } from "@earendil-works/pi-coding-agent";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { OpenAISessionTransport, type ResponseSocket } from "../src/daemon/openai-session-transport.js";
-import { OpenAISessionFiles } from "../src/daemon/openai-session-files.js";
-import { SessionImages, type Json } from "../src/daemon/session-images.js";
-import { installSessionImageRequests } from "../src/daemon/session-image-requests.js";
-import { assistantMessageError } from "../src/daemon/agent-errors.js";
-import type { ResponsesTransportMode } from "../src/shared/contracts.js";
+import { OpenAISessionTransport, type ResponseSocket } from "../src/daemon/providers/openai/openai-session-transport.js";
+import { OpenAISessionFiles } from "../src/daemon/providers/openai/openai-session-files.js";
+import { SessionImages, type Json } from "../src/daemon/modules/agent/session-images.js";
+import { installSessionImageRequests } from "../src/daemon/modules/agent/session-image-requests.js";
+import { assistantMessageError } from "../src/daemon/modules/agent/agent-errors.js";
+import type { ResponsesTransportMode } from "../src/shared/contracts/contracts.js";
 
 const completed = (output: unknown[] = []) => ({ type: "response.completed", response: { id: "sse-response", status: "completed", output, usage: { input_tokens: 1, output_tokens: 1, total_tokens: 2 } } });
 const sse = (...events: unknown[]) => new Response(events.map((event) => `data: ${JSON.stringify(event)}\n\n`).join(""), { headers: { "content-type": "text/event-stream" } });

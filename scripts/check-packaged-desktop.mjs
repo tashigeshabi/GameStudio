@@ -5,11 +5,11 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { extractFile } from "@electron/asar";
 import { inventory } from "./desktop-dependency-maps.mjs";
-import { startDaemon } from "../dist/desktop/daemon-process.js";
-import { isPreparedExampleCatalog } from "../dist/shared/examples.js";
+import { startDaemon } from "../dist/desktop/ipc/daemon-process.js";
+import { isPreparedExampleCatalog } from "../dist/shared/types/examples.js";
 import { isolateDesktopArchive } from "./isolated-desktop-archive.mjs";
 
-// Run against the assembled app, before creating installers or publishing it.
+// 运行与组装的应用相对应，然后创建安装器或发布。
 export default async function checkPackagedDesktop(context) {
   const { packager, appOutDir, electronPlatformName } = context;
   const resources = packager.getResourcesDir(appOutDir);
@@ -43,15 +43,14 @@ export default async function checkPackagedDesktop(context) {
   const ffmpegDirectory = path.join(resources, "app.asar.unpacked", "node_modules", "ffmpeg-static");
   const ffmpegName = process.platform === "win32" ? "ffmpeg.exe" : "ffmpeg";
   assert((await stat(path.join(ffmpegDirectory, ffmpegName))).isFile(), "Packaged FFmpeg executable is missing");
-  // FFmpeg is distributed under its own license, which must ship beside it.
-  // ffmpeg-static names it after the executable, so it is ffmpeg.exe.LICENSE on Windows.
+  // FFmpeg 以自己的执照进行分配，执照必须放在旁边。ffmpeg- static names it after the excutionable，所以它是 ffmpeg.exe.LICENSE 上的 Windows。
   assert((await stat(path.join(ffmpegDirectory, `${ffmpegName}.LICENSE`))).isFile(), "Packaged FFmpeg license is missing");
   const name = packager.appInfo.productFilename;
   const executable = electronPlatformName === "darwin"
     ? path.join(resources, "..", "MacOS", name)
     : path.join(appOutDir, electronPlatformName === "win32" ? `${name}.exe` : packager.executableName);
   const directory = await mkdtemp(path.join(tmpdir(), "ohmygame-packaged-runtime-"));
-  // Keep developer credentials and local app data out of the package check.
+  // 保留开发者证书和本地应用数据从软件包检查中退出。
   const environment = Object.fromEntries(
     ["PATH", "HOME", "USERPROFILE", "SystemRoot", "WINDIR", "TEMP", "TMP", "TMPDIR"]
       .filter(key => process.env[key] !== undefined)
@@ -59,9 +58,7 @@ export default async function checkPackagedDesktop(context) {
   );
   let daemon;
   try {
-    // Starting under release/ can silently load a missing production dependency
-    // from the checkout's node_modules. Resolve all app modules from a copy
-    // outside the checkout, including native files kept beside the archive.
+    // 从发布开始/ 可以默默地从退出的 node_modules 中加载缺失的制作依赖。解决退出外部副本中的所有应用模块，包括保存在存档旁的本地文件。
     const isolatedArchive = await isolateDesktopArchive(archive, directory);
     daemon = await startDaemon({
       executable,
@@ -90,9 +87,7 @@ export default async function checkPackagedDesktop(context) {
     console.log("Packaged Pi patch, daemon startup, authenticated API and MCP launcher passed.");
   } finally {
     await daemon?.stop();
-    // Windows can retain the executable image lock briefly after the process
-    // closes. electron-builder edits this executable as soon as afterPack
-    // returns, so give the loader time to release it first.
+    // Windows 可以在进程关闭后短暂保留可执行图像锁。电子构建器在 afterPack 返回后立即编辑此可执行文件，因此给加载器时间先发布。
     if (electronPlatformName === "win32") {
       await new Promise((resolve) => setTimeout(resolve, 2_000));
     }
@@ -100,7 +95,7 @@ export default async function checkPackagedDesktop(context) {
   }
 }
 
-/** Runs the launcher the way Claude Code and Codex do and reads its answer to `initialize`. */
+/** 运行发射机，就像 Claude 代码和 Codex 所做的一样，并读取其对 `initialize` 的答案。 */
 function externalMcpHandshake(executable, entry, dataDirectory, environment) {
   return new Promise((resolve, reject) => {
     const child = spawn(executable, [entry, "--data-dir", dataDirectory], {

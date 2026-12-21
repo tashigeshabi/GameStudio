@@ -1,8 +1,8 @@
-// Read-only settings inspection; do not construct the application or plugin services.
+// 只读设置检查；不构建应用或插件服务。
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
-import { inspectElevenLabsMigration } from "../src/daemon/elevenlabs-migration-settings.js";
+import { inspectElevenLabsMigration } from "../src/daemon/providers/elevenlabs/elevenlabs-migration-settings.js";
 export { inspectElevenLabsMigration };
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
@@ -28,7 +28,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
       process.exitCode = report.blockers.length ? 1 : 0;
     }
   } catch {
-    // Argument and parser errors may contain secrets. Emit only a fixed message.
+    // 参数和解析错误可能包含一些秘密。只发送一个固定消息。
     console.error(
       "Inspection failed. Check arguments and use an existing, readable app data directory.",
     );

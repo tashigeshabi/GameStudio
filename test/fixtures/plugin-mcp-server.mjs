@@ -1,7 +1,7 @@
 import { createInterface } from "node:readline";
 import { appendFileSync, writeFileSync } from "node:fs";
 if (process.argv[2]) writeFileSync(process.argv[2], String(process.pid));
-// A server the daemon starts must not be able to call the daemon as the app.
+// 守护进程启动的服务器不能将守护进程称为应用。
 if (process.env.OHMYGAME_DAEMON_TOKEN) throw new Error("The daemon access token reached an MCP server");
 const toolNames = process.argv.length > 4 ? process.argv.slice(4) : ["echo"];
 const input = createInterface({ input: process.stdin });

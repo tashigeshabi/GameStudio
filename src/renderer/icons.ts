@@ -152,7 +152,7 @@ import {
 import type { Icon as SolarIcon, IconProps as SolarIconProps } from "@solar-icons/react/lib/types";
 import { createElement, forwardRef, type ForwardRefExoticComponent, type RefAttributes } from "react";
 
-/** Named icon sizes in px; keep in step with --icon-size-* in tokens.css. */
+/** 在px中命名图标大小；与 --icon-size- * 在 tokens.css 中保持同步。 */
 export const ICON_SIZES = { xs: 12, sm: 14, md: 16, lg: 20 } as const;
 export type IconSize = keyof typeof ICON_SIZES;
 export type IconProps = Omit<SolarIconProps, "size" | "ref"> & { size?: IconSize | number };
@@ -162,7 +162,7 @@ function iconPx(size: IconProps["size"]): number {
   return typeof size === "number" ? size : ICON_SIZES[size ?? "md"];
 }
 
-/** A 24-unit stroke that draws 1.25px on screen; icons past 20px keep Solar's own 1.5. */
+/** 24个单位的中风，在屏幕上画1.25px；超过20px的图标保留了Solar自己的1.5。 */
 export function iconStroke(px: number): number {
   return Math.round(Math.max(1.5, (1.25 * 24) / px) * 1000) / 1000;
 }
@@ -178,7 +178,7 @@ function icon(Base: SolarIcon): IconComponent {
 
 type Shape = readonly [tag: "path" | "circle", attrs: Record<string, string | number>];
 
-/** An icon drawn here, sized and stroked like the Solar ones. */
+/** 画在这里的图标，大小和中线像太阳。 */
 function drawn(name: string, shapes: readonly Shape[], extraClass?: string): IconComponent {
   const Icon = forwardRef<SVGSVGElement, IconProps>(function Icon(
     { size, strokeWidth, className, style, color, alt, children, secondaryColor: _secondary, secondaryOpacity: _opacity, iconName: _name, isolated: _isolated, ...props },
@@ -228,7 +228,7 @@ export const Move = drawn("move-linear", [
   ["path", { d: "M18.5 9.5L21 12L18.5 14.5" }],
 ]);
 
-/** A quarter arc over a faint ring; spins on its own. */
+/** 四分之一弧度在微弱的环上；自旋。 */
 export const Spinner = drawn("spinner-linear", [
   ["path", { d: "M21 12C21 16.97 16.97 21 12 21C7.03 21 3 16.97 3 12C3 7.03 7.03 3 12 3", opacity: 0.25 }],
   ["path", { d: "M12 3C16.97 3 21 7.03 21 12" }],
@@ -328,7 +328,7 @@ export const LayoutGrid = icon(Widget4Icon);
 export const Library = icon(LibraryIcon);
 export const Leaf = icon(LeafIcon);
 export const Lightbulb = icon(LightbulbIcon);
-/** Skills: a wand with a star. */
+/** 技能：有星星的魔杖。 */
 export const Skill = icon(MagicWand2Icon);
 export const List = icon(HamburgerMenuIcon);
 export const LogIn = icon(LoginIcon);
@@ -391,7 +391,7 @@ export const Widget = icon(WidgetIcon);
 export const WindowFrame = icon(WindowFrameIcon);
 export const X = icon(CloseIcon);
 
-/** Filled versions for the sidebar page that is open. */
+/** 已打开的侧边栏页面的填充版本。 */
 export const HouseBold = icon(HomeBoldIcon);
 export const FolderWithFilesBold = icon(FolderWithFilesBoldIcon);
 export const UsersGroupRoundedBold = icon(UsersGroupRoundedBoldIcon);

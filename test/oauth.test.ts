@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { isOAuthAuthorizationUrl, OAuthCallbackFlow, startOAuthCallbackServer } from "../src/desktop/oauth.js";
+import { isOAuthAuthorizationUrl, OAuthCallbackFlow, startOAuthCallbackServer } from "../src/desktop/services/oauth.js";
 
 describe("desktop OAuth", () => {
   it("receives the callback on a temporary loopback server", async () => {

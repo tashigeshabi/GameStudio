@@ -18,12 +18,12 @@ sends the operations with both revisions and the `batch` to every window. Its
 other messages remain lists of what to read again. The editor still saves
 whole boards with PUT; the new editor (canvas plan, PR 8) sends operations
 instead. In development builds a board's options menu turns it on for a
-project. Its store (`src/renderer/canvas-board-store.ts`) shows each change at
+project. Its store (`src/renderer/features/canvas/canvas-board-store.ts`) shows each change at
 once, sends one batch at a time, applies the events in revision order, reads
 the board again after a gap or a file edit, and undoes by sending the reverse
 operations. `PUT .../boards/:boardId/view` keeps where this computer shows a
 board, apart from the board and its revision. Its generation nodes use the same
-forms as the editor (`src/renderer/canvas-generation-nodes.tsx`) and start their
+forms as the editor (`src/renderer/features/canvas/canvas-generation-nodes.tsx`) and start their
 runs with the same generate route once the store has sent what was typed; a
 node's latest job shows on it, waiting and failed runs in its header.
 `GET .../boards/:boardId/versions` lists every file each node's runs made,
@@ -33,14 +33,14 @@ so it undoes like any edit. A job the agent started through its tools records
 `by: "agent"` (older jobs don't say), and a node showing such a file says
 **Agent**.
 Document, table, file and plugin nodes use the editor's components too
-(`src/renderer/canvas-content-nodes.tsx`). Documents and tables still save as
+(`src/renderer/features/canvas/canvas-content-nodes.tsx`). Documents and tables still save as
 their own files, as in the old editor; a node body follows only the document it
-shows (`src/renderer/canvas-content.ts`), so typing in one doesn't draw the rest.
-It shares the editor's add and context menus (`src/renderer/canvas-menus.tsx`)
+shows (`src/renderer/features/canvas/canvas-content.ts`), so typing in one doesn't draw the rest.
+It shares the editor's add and context menus (`src/renderer/features/canvas/canvas-menus.tsx`)
 and its clipboard format, so nodes copied in one editor paste in the other;
 pasted, duplicated and Option-dragged copies each arrive as one batch.
 Files dropped, pasted or uploaded go through the same import
-(`src/renderer/canvas-file-import.ts`), and each import arrives as one batch.
+(`src/renderer/features/canvas/canvas-file-import.ts`), and each import arrives as one batch.
 A port adds a node that reads, or is read by, its node in one batch, and an
 input port picks references by clicking nodes. A plugin node's lines go to
 the input that reads each node.
@@ -156,7 +156,7 @@ saved on a Text node as `params.nativeReasoningLevel` instead of
 With no model at all, the picker points to Settings → Providers and Agents,
 and a generation answers 409 with `code: "no_text_model"`. A failure the
 person fixes themselves (signed out, quota, rate limit, access, setup) carries
-`errorCode`, the code chat uses (`src/daemon/agent-errors.ts`), and the canvas
+`errorCode`, the code chat uses (`src/daemon/modules/agent/agent-errors.ts`), and the canvas
 shows chat's wording for it.
 Each canvas job records `upstream`, what every node it read gave when it
 started (`asset:<id>`, or a hash of the text). A node whose last finished run
@@ -366,7 +366,7 @@ replaced or removed when the canvas opens.
   is said to have none, and none is made. It is read-only and available in
   planning mode.
 - `canvas_edit(boardId?, edits)` applies a list of edits as one list of board
-  operations (`src/daemon/canvas-edit.ts`): all of them or none, with the
+  operations (`src/daemon/modules/canvas/canvas-edit.ts`): all of them or none, with the
   problem named. `add` fills in a new node's defaults, an ID unless one is given,
   and a place beside the others; `asset` and `file` nodes take a project path.
   `update` takes a JSON Merge Patch of `data`, and moving a node into or out of
@@ -409,7 +409,7 @@ Dropping, pasting or uploading files imports Markdown and text files as
 documents (up to 1 MB) and CSV or TSV files as tables (up to 4 MB). Images
 (PNG, JPEG, GIF, WebP, AVIF, SVG), video (MP4, MOV, WebM), audio (MP3, WAV,
 Ogg, M4A) and GLB models go to the project's media as asset nodes, up to 200 MB each;
-`src/shared/media-files.ts` lists the media types, and the daemon checks each
+`src/shared/media/media-files.ts` lists the media types, and the daemon checks each
 file's data against its type. Any other file, such as a source file, font,
 archive or editor project, is copied into the project under
 `.ohmygame/media/files/` (a repeated name gets a `-2` suffix) and shown as a file node whose `data.path` is that

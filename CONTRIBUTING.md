@@ -321,7 +321,7 @@ hour, so set up custom SMTP before real users sign in with email.
 The Community website and hosted Publish service are in
 [`ohmygame-cloud`](https://github.com/WhiteTowerAI/ohmygame-cloud), which is
 currently private. Access is optional for contributing to this repository.
-The public client contract is [src/shared/publish-v1.ts](src/shared/publish-v1.ts);
+The public client contract is [src/shared/contracts/publish-v1.ts](src/shared/contracts/publish-v1.ts);
 [free cloud models](docs/free-cloud-models.md) documents the model/quota boundary.
 
 If you have access, point the client at your local or preview Cloud API:

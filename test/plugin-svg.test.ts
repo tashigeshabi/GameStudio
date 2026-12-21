@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { validatePluginIconImage } from "../src/daemon/plugin-icons.js";
+import { validatePluginIconImage } from "../src/daemon/modules/plugin/plugin-icons.js";
 
 const svg = (body: string, attributes = "") =>
   Buffer.from(

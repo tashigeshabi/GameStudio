@@ -1,14 +1,14 @@
-import { observeWorkspaceVersion } from "../src/renderer/workspace-version.js";
+import { observeWorkspaceVersion } from "../src/renderer/features/workspace/workspace-version.js";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   createCanvasTable,
   type CanvasTableDetail,
-} from "../src/shared/canvas-table.js";
-import type { CanvasWorkspaceDetail } from "../src/shared/canvas-workspace.js";
+} from "../src/shared/canvas/canvas-table.js";
+import type { CanvasWorkspaceDetail } from "../src/shared/canvas/canvas-workspace.js";
 import {
   CanvasTableStorage,
   readTableGenerations,
-} from "../src/renderer/canvas-table-storage.js";
+} from "../src/renderer/features/canvas/canvas-table-storage.js";
 
 let entries: Map<string, string>;
 beforeEach(() => {

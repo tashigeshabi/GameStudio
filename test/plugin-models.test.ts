@@ -4,16 +4,16 @@ import path from "node:path";
 import type { ModelRuntime } from "@earendil-works/pi-coding-agent";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createApp } from "../src/daemon/app.js";
-import type { RuntimeModel } from "../src/daemon/agent.js";
-import { PluginLimits } from "../src/daemon/plugin-limits.js";
-import { PluginModelError, PluginModels } from "../src/daemon/plugin-models.js";
-import { TextModels, type TextModelsOptions } from "../src/daemon/text-models.js";
+import type { RuntimeModel } from "../src/daemon/modules/agent/agent.js";
+import { PluginLimits } from "../src/daemon/modules/plugin/plugin-limits.js";
+import { PluginModelError, PluginModels } from "../src/daemon/modules/plugin/plugin-models.js";
+import { TextModels, type TextModelsOptions } from "../src/daemon/modules/model/text-models.js";
 import type { AgentRunRequest } from "../src/daemon/agent-runtimes/service.js";
-import { PluginAssistant, PluginAssistantError, type PluginAssistantTool } from "../src/daemon/plugin-assistant.js";
-import { PLUGIN_ASSISTANT_LIMITS, readPluginAssistantRequest, type PluginAssistantEvent } from "../src/shared/plugin-assistant.js";
-import { PLUGIN_MODEL_LIMITS, readPluginModelRequest } from "../src/shared/plugin-models.js";
-import { pluginUiRefusal, readPluginUiRequest } from "../src/shared/plugin-ui-protocol.js";
-import type { ProjectState } from "../src/shared/contracts.js";
+import { PluginAssistant, PluginAssistantError, type PluginAssistantTool } from "../src/daemon/modules/plugin/plugin-assistant.js";
+import { PLUGIN_ASSISTANT_LIMITS, readPluginAssistantRequest, type PluginAssistantEvent } from "../src/shared/plugins/plugin-assistant.js";
+import { PLUGIN_MODEL_LIMITS, readPluginModelRequest } from "../src/shared/plugins/plugin-models.js";
+import { pluginUiRefusal, readPluginUiRequest } from "../src/shared/plugins/plugin-ui-protocol.js";
+import type { ProjectState } from "../src/shared/contracts/contracts.js";
 
 const model = (id: string, images = false): RuntimeModel => ({
   provider: "openai", id, name: id.toUpperCase(), api: "openai-completions", baseUrl: "https://fixture.example/v1",
@@ -65,7 +65,7 @@ describe("plugin limits", () => {
     first.release();
     second.release({ uncount: true });
     second.release();
-    // The first still counts toward the minute, the second doesn't.
+    // 第一次还是数到分钟，第二次就数不到了。
     const third = take();
     const fourth = take();
     expect(take()).toEqual({ ok: false, reached: "concurrent" });
@@ -112,7 +112,7 @@ describe("plugin model requests", () => {
 
     await models.complete("acme/fx", undefined, ask("Look", { model: { provider: "openai", id: "fast" }, maxTokens: 4_000 }));
     expect(completeSimple.mock.calls[1]![0]).toBe(FAST);
-    // Without a default it is one of them, the first, as the app's own pickers do.
+    // 没有默认，它就是其中之一，第一个，就像应用的自己拾取者所做的那样。
     const unset = service(async () => answer("x"), null);
     expect((await unset.models.list())[0]).toMatchObject({ id: "fast", default: true });
     await expect(unset.models.complete("acme/fx", undefined, ask("x"))).resolves.toMatchObject({ model: { id: "fast" } });
@@ -146,7 +146,7 @@ describe("plugin model requests", () => {
         return { text: '```json\n{"ok":true}\n```', usage: { input: 30, output: 4, cacheRead: 0, cacheWrite: 0 }, stopReason: "stop" as const };
       },
     };
-    // Only a CLI: its model is the default, and one that can't be sealed isn't listed.
+    // 只有 CLI：它的模型是默认的，无法封存的模型没有列出。
     const { models, completeSimple, logs } = service(async () => answer("unused"), null, [], agents);
     expect(await models.list()).toEqual([{ provider: "claude-code-cli", id: "sonnet", name: "Sonnet", images: true, default: true }]);
     const read = readPluginModelRequest({ system: "You rate effects.", json: true, maxTokens: 50, messages: [
@@ -160,7 +160,7 @@ describe("plugin model requests", () => {
     expect(runs[0]).toMatchObject({ runtime: "claude-code-cli", model: "sonnet", reasoningLevel: "high", images: [{ type: "image", mimeType: "image/png", data: "aGk=" }, { type: "image", mimeType: "image/jpeg", data: "Ynll" }] });
     expect(runs[0]!.instructions).toContain("You rate effects.");
     expect(runs[0]!.instructions).toContain("Answer with JSON only");
-    // Images from earlier messages go too, each named where it came.
+    // 早期消息中的图像也会去，每个信息都命名为它来的地方。
     expect(runs[0]!.prompt).toContain("User: Rate these\n\nAttached images: image 1.\n\nAssistant: Which one?");
     expect(runs[0]!.prompt).toMatch(/The fire\n\nAttached images: image 2\.$/);
     expect(logs).toEqual(["acme/fx: Asked claude-code-cli/sonnet: 30 tokens in, 4 out"]);
@@ -176,13 +176,13 @@ describe("plugin model requests", () => {
       options?.signal?.addEventListener("abort", () => resolve(answer("", "aborted")), { once: true });
       waiting.push(() => resolve(answer("done")));
     }));
-    // Refused before it reaches a model, which doesn't count.
+    // 拒绝之前，它到达一个模型，这不算。
     for (let index = 0; index < 40; index++)
       await expect(models.complete("acme/fx", undefined, ask("x", { model: { provider: "openai", id: "gone" } }))).rejects.toMatchObject({ statusCode: 409 });
     const running = [0, 1, 2].map(() => models.complete("acme/fx", undefined, ask("x")));
     await vi.waitFor(() => expect(waiting).toHaveLength(3));
     await expect(models.complete("acme/fx", undefined, ask("x"))).rejects.toMatchObject({ statusCode: 429 });
-    // Another plugin has its own.
+    // 另一个插件有它自己的。
     const other = new AbortController();
     const stopped = models.complete("acme/other", undefined, ask("x"), other.signal);
     await vi.waitFor(() => expect(waiting).toHaveLength(4));
@@ -190,7 +190,7 @@ describe("plugin model requests", () => {
     await expect(stopped).rejects.toMatchObject({ message: "Cancelled" });
     for (const finish of waiting.splice(0, 3)) finish();
     await Promise.all(running);
-    // The one given up on already answered.
+    // 放弃的人已经回答过。
     waiting.length = 0;
     for (let index = 3; index < PLUGIN_MODEL_LIMITS.perMinute; index++) {
       const call = models.complete("acme/fx", undefined, ask("x"));
@@ -265,21 +265,21 @@ describe("plugin assistant", () => {
       { type: "tool.result", id: "call-1", name: "show_effect", result: JSON.stringify({ shown: "impacts/ricochet" }) },
       { type: "text", text: "Ricochet is on screen." },
     ]);
-    // The model is told its job and given the plugin's tools under their own names.
+    // 该模型被告知它的工作，并赋予了插件以自己的名字的工具。
     const [, context] = completeSimple.mock.calls[0]!;
     expect(context.systemPrompt).toBe("You make effects.");
     expect(context.tools?.map((tool) => tool.name)).toEqual(["show_effect"]);
-    // The second step reads the tool's answer.
+    // 第二步读工具的答案。
     expect(completeSimple.mock.calls[1]![1].messages.at(-1)).toMatchObject({ role: "toolResult", toolCallId: "call-1", isError: false });
     expect(logs).toHaveLength(2);
 
     const history = await runner.history("p", "acme/fx", "main");
     expect(history.map((entry) => [entry.role, entry.text])).toEqual([["user", "Show me ricochet"], ["assistant", "Showing it."], ["assistant", "Ricochet is on screen."]]);
     expect(history[1]).toMatchObject({ tools: [{ id: "call-1", name: "show_effect", input: { id: "impacts/ricochet" } }] });
-    // Another panel's conversation is its own.
+    // 另一个小组的对话是自己的。
     expect(await runner.history("p", "acme/fx", "side")).toEqual([]);
 
-    // The next run reads the conversation again, its tools' answers included.
+    // 接下来的运行读了一遍对话，它的工具的答案包括了。
     await run("How many bounces?").result;
     const replayed = completeSimple.mock.calls[2]![1].messages.map((message) => message.role);
     expect(replayed).toEqual(["user", "assistant", "toolResult", "assistant", "user"]);
@@ -305,7 +305,7 @@ describe("plugin assistant", () => {
     const controller = new AbortController();
     let release!: () => void;
     const { runner, run, directory } = await assistant(async (_model, _context, options) => {
-      // The first step answers; the second waits until it is stopped.
+      // 第一步答；第二步等停。
       if (!release) {
         release = () => {};
         return calling([{ id: "call-1", name: "show_effect", arguments: { id: "trails/smoke" } }]);
@@ -320,7 +320,7 @@ describe("plugin assistant", () => {
     await expect(running.result).rejects.toThrow("Cancelled");
     expect((await runner.history("p", "acme/fx", "main")).map((entry) => entry.role)).toEqual(["user", "assistant"]);
 
-    // A conversation another version kept is left as it is.
+    // 还有一个版本保存下来的谈话就如现在这样。
     const [folder] = await import("node:fs/promises").then((fs) => fs.readdir(directory));
     const [name] = await import("node:fs/promises").then((fs) => fs.readdir(path.join(directory, folder!)));
     const file = path.join(directory, folder!, name!);
@@ -344,7 +344,7 @@ describe("plugin assistant", () => {
     await vi.waitFor(() => expect(running.events.some((event) => event.type === "tool")).toBe(true));
     controller.abort();
     await expect(running.result).rejects.toMatchObject({ message: "Cancelled", statusCode: 409 });
-    // The tool after the stopped one never runs.
+    // 被阻止后的工具从不运行。
     expect(shown).toEqual([]);
     const history = await runner.history("p", "acme/fx", "main");
     expect(history.map((entry) => entry.role)).toEqual(["user", "assistant"]);
@@ -367,7 +367,7 @@ describe("plugin assistant", () => {
   describe("on a coding agent's model", () => {
     const sonnet = { provider: "claude-code-cli", id: "sonnet", name: "Sonnet", providerName: "Claude Code", reasoningLevels: [], standalone: true };
     type Tool = NonNullable<AgentRunRequest["tools"]>[number];
-    // As the bridge does: each call is heard, then refused once the turn has stopped.
+    // 如桥所为：每通电话都听到，然后在轮次停止后被拒绝。
     const use = async (request: AgentRunRequest, id: string, input: unknown) => {
       request.onToolCall?.("show_effect");
       if (request.signal!.aborted) throw new Error("The turn was cancelled");
@@ -396,7 +396,7 @@ describe("plugin assistant", () => {
       await expect(first.result).resolves.toEqual({ text: "Ricochet is on screen.", model: { provider: "claude-code-cli", id: "sonnet" }, usage: { input: 30, output: 5 }, steps: 2 });
       expect(completeSimple).not.toHaveBeenCalled();
       expect(shown).toEqual(["impacts/ricochet"]);
-      // Each text block is told once, as a Pi model's steps are.
+      // 每个文本块都被告知一次，因为 Pi 模型的步数是。
       expect(first.events).toEqual([
         { type: "text", text: "Showing it." },
         { type: "tool", id: "call-1", name: "show_effect", input: { id: "impacts/ricochet" } },
@@ -411,7 +411,7 @@ describe("plugin assistant", () => {
       expect(history.map((entry) => [entry.role, entry.text])).toEqual([["user", "Show me ricochet"], ["assistant", "Showing it."], ["assistant", "Ricochet is on screen."]]);
       expect(history[1]).toMatchObject({ tools: [{ id: "call-1", name: "show_effect" }] });
 
-      // The next run continues the agent's session with just the new message.
+      // 接下来的运行继续智能体会话仅用新消息。
       await expect(run("How many bounces?").result).resolves.toMatchObject({ text: "It bounces twice.", steps: 1 });
       expect(runs[1]).toMatchObject({ resume: "session-1", prompt: "How many bounces?" });
     });
@@ -427,12 +427,12 @@ describe("plugin assistant", () => {
       expect(runs[2]!.resume).toBeUndefined();
       expect(runs[2]!.prompt).toContain("The conversation in this panel so far:\n\nUser: Show me ricochet\n\nAssistant: Answer 0");
       expect(runs[2]!.prompt).toMatch(/Answer this message:\n\nAnd smoke\?$/);
-      // Other instructions start a new session too.
+      // 其他指示也开始新的会话。
       const read = readPluginAssistantRequest({ text: "Once more", system: "You make trails." });
       if (!read.ok) throw new Error(read.error);
       await runner.run({ projectId: "p", workspacePath: "/w", plugin: "acme/fx", panel: "main", request: read.request, tools: [], onEvent: () => {}, signal: new AbortController().signal });
       expect(runs[3]!.resume).toBeUndefined();
-      // So do other tools, which an agent keeps as its session began with them.
+      // 智能体在会议开始时保留的其他工具也一样。
       await runner.run({ projectId: "p", workspacePath: "/w", plugin: "acme/fx", panel: "main", request: read.request, tools: [], onEvent: () => {}, signal: new AbortController().signal });
       expect(runs[4]).toMatchObject({ resume: "session-4" });
       await run("With the tools again").result;
@@ -564,10 +564,10 @@ describe("plugin model routes", () => {
     expect(asked.statusCode, asked.body).toBe(200);
     expect(asked.json()).toMatchObject({ text: "A spark", usage: { input: 12, output: 5 } });
     expect(completeSimple).toHaveBeenCalledTimes(1);
-    // It writes nothing, so it never waits for the workspace or fails for an old version of it.
+    // 它写什么，所以它从来不等待工作区，或者失败一个旧版本。
     const stale = await app.inject({ method: "POST", url: `${base}/complete`, headers: { "x-workspace-version": "stale" }, payload: { messages: [{ role: "user", text: "x" }] } });
     expect(stale.statusCode, stale.body).toBe(200);
-    // Without a default model set up, the first one answers.
+    // 没有设置默认模型，第一个答案。
     expect((await app.inject({ method: "POST", url: `${base}/complete`, payload: { messages: [{ role: "user", text: "x" }] } })).json()).toMatchObject({ model: { provider: "openai", id: "fast" } });
     expect((await app.inject({ method: "POST", url: `${base}/complete`, payload: { messages: [] } })).statusCode).toBe(400);
     const log = (await app.inject({ method: "GET", url: "/plugin-store/acme/fx/log" })).json<{ entries: Array<{ text: string }> }>();

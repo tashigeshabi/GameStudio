@@ -4,21 +4,21 @@ import path from "node:path";
 import Fastify from "fastify";
 import sharp from "sharp";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import { ProjectManager } from "../src/daemon/projects.js";
-import { ToolRunner } from "../src/daemon/tools.js";
-import { projectToolMedia } from "../src/daemon/canvas-assets.js";
-import { readProjectAssets } from "../src/daemon/project-assets.js";
-import { MAX_ASSET_CANVAS_NODES } from "../src/shared/asset-canvas-schema.js";
-import { canvasImagePresetPrompt, type CanvasImagePreset } from "../src/shared/canvas-image-presets.js";
-import { createAssetCanvasDocument, effectLibraryPrompt } from "../src/shared/asset-canvas.js";
+import { ProjectManager } from "../src/daemon/modules/project/project.service.js";
+import { ToolRunner } from "../src/daemon/services/tools.js";
+import { projectToolMedia } from "../src/daemon/modules/canvas/canvas-assets.js";
+import { readProjectAssets } from "../src/daemon/modules/project/project-assets.js";
+import { MAX_ASSET_CANVAS_NODES } from "../src/shared/canvas/asset-canvas-schema.js";
+import { canvasImagePresetPrompt, type CanvasImagePreset } from "../src/shared/canvas/canvas-image-presets.js";
+import { createAssetCanvasDocument, effectLibraryPrompt } from "../src/shared/canvas/asset-canvas.js";
 import { mp3Fixture } from "./audio-fixtures.js";
 import {
   allActionsPrompt,
   characterAssetPrompt,
   continuousActionsPrompt,
-} from "../src/shared/canvas-character-tools.js";
+} from "../src/shared/canvas/canvas-character-tools.js";
 
-const { registerCanvasRoutes } = await import("../src/daemon/canvas-routes.js");
+const { registerCanvasRoutes } = await import("../src/daemon/modules/canvas/canvas-routes.js");
 
 let directory: string;
 let app: ReturnType<typeof Fastify>;
@@ -52,9 +52,9 @@ beforeEach(async () => {
     .toBuffer();
   assetId = (await addAsset("source.png", bytes)).id;
 });
-/** Puts a file on the project's canvas, as an upload does. */
+/** 将文件放在项目的画布上，就像上传一样。 */
 const addAsset = (name: string, bytes: Uint8Array) => store.addAsset(project.id, name, { bytes });
-/** Writes nodes into a board's file as an earlier version saved them, which opening the board migrates. */
+/** 将节点写入一个棋盘文件，作为早期版本保存，打开棋盘迁移。 */
 async function writeLegacyNodes(boardId: string, nodes: unknown[]): Promise<void> {
   const file = path.join(project.workspacePath, "canvas/boards", `${boardId}.json`);
   await writeFile(file, JSON.stringify({ ...JSON.parse(await readFile(file, "utf8")), nodes, edges: [] }));
@@ -84,7 +84,7 @@ it("opens the upload slots, density groups and guides of an earlier template as 
   expect(byId("density")!.data).not.toHaveProperty("pixelStyle");
   expect(byId("guide")!.data).toEqual({ text: "Add a reference, then generate.", instruction: "" });
   expect(byId("filled")).toMatchObject({ type: "asset", title: "Reference", parentId: "density", data: { assetId, mediaType: "image" } });
-  // An empty slot would generate from an empty prompt and fail the sheet that reads it.
+  // 空位会从空的提示生成，并且会让读取它的工作表失效。
   expect(byId("empty")).toMatchObject({ type: "text", title: "Clothing", parentId: "density", data: { text: "", instruction: "" } });
   expect(byId("sheet")!.data).toEqual({ prompt: "Knight", params, images: [{ type: "node", nodeId: "filled" }] });
   expect(byId("example")!.data).toEqual({ assetId, mediaType: "image" });
@@ -120,7 +120,7 @@ it.each(["building", "terrain", "tileset"].flatMap((presetId) =>
 it.each(["coarse", "classic", "detailed"] as const)("generates an image that saved the %s density with the one pixel style", async (level) => {
   const boardId = (await store.workspace(project.id)).boards[0]!.id;
   const output = { id: "tileset", type: "image", parentId: "nested", position: { x: 0, y: 0 }, data: { prompt: "", params: { resolution: "1K", aspectRatio: "1:1" }, images: [] } };
-  // Earlier versions saved a density on the image and on the group around it, and a preset generation expanded.
+  // 早期版本在图像上和周围的组上节省了密度，一个预设的生成扩展。
   await writeLegacyNodes(boardId, [
     { id: "density", type: "group", position: { x: 0, y: 0 }, width: 600, height: 720, data: { name: "Density", pixelStyle: level } },
     { id: "nested", type: "group", parentId: "density", position: { x: 0, y: 0 }, width: 540, height: 650, data: { name: "Nested workflow" } },
@@ -175,7 +175,7 @@ it("saves an image model's settings on its node and sends them with the request"
   const saved = await app.inject({ method: "PUT", url: `/projects/${project.id}/canvas/boards/${boardId}`, payload: { board, revision: current.revision } });
   expect(saved.statusCode, saved.body).toBe(200);
   expect((await store.board(project.id, boardId)).board.nodes[0]!.data).toMatchObject({ params: { view: "side", directions: 8, outline: false } });
-  // Settings are plain values by key; a nested value isn't one.
+  // 设置是按键的普通值；嵌入值不是一。
   const nested = { ...board, nodes: [{ ...node, data: { ...node.data, params: { ...node.data.params, view: { side: true } } } }] };
   const refused = await app.inject({ method: "PUT", url: `/projects/${project.id}/canvas/boards/${boardId}`, payload: { board: nested, revision: (await store.board(project.id, boardId)).revision } });
   expect(refused.statusCode).toBe(400);
@@ -280,7 +280,7 @@ it("sends a saved person and clothing quick reskin with both references", async 
       ],
     },
   };
-  // Saved by an earlier version, whose generation expanded the preset.
+  // 由早期版本所保存，其一代扩充了预设。
   await writeLegacyNodes(boardId, [node]);
   const start = startImage();
   await store.generateNode(project.id, boardId, node.id);

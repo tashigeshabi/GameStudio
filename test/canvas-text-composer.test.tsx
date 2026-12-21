@@ -1,8 +1,8 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
-import { CanvasTextComposer, textEffort } from "../src/renderer/canvas-text-composer.js";
-import { CanvasNodeReferenceStrip } from "../src/renderer/canvas-node-references.js";
-import type { AgentModel } from "../src/shared/contracts.js";
+import { CanvasTextComposer, textEffort } from "../src/renderer/features/canvas/canvas-text-composer.js";
+import { CanvasNodeReferenceStrip } from "../src/renderer/features/canvas/canvas-node-references.js";
+import type { AgentModel } from "../src/shared/contracts/contracts.js";
 
 const model: AgentModel = { provider: "openai", providerName: "OpenAI", id: "test", name: "Test", reasoningLevels: ["off", "medium", "high"] };
 const props = { models: [model], modelStatus: "ready" as const, defaultModel: model, instruction: "Write", onModel: () => {}, onInstruction: () => {}, onEffort: () => {}, onGenerate: () => {} };
@@ -33,7 +33,7 @@ describe("canvas text reasoning", () => {
     const agentProps = { ...props, models: [model, codex], defaultModel: codex };
     const html = renderToStaticMarkup(<CanvasTextComposer {...agentProps} defaultNativeReasoningLevel="high" />);
     expect(html).toContain('title="Text model: Codex · GPT-6.2 Sol · High"');
-    // A choice wins over the default's; another model doesn't take the default's effort.
+    // 一个选择胜过默认；另一个模型不承担默认的努力。
     expect(renderToStaticMarkup(<CanvasTextComposer {...agentProps} defaultNativeReasoningLevel="high" effort={{ nativeReasoningLevel: "medium" }} />)).toContain('aria-description="Reasoning: Medium"');
     expect(renderToStaticMarkup(<CanvasTextComposer {...agentProps} defaultModel={model} model={codex} defaultNativeReasoningLevel="high" />)).toContain('aria-description="Reasoning: Low"');
     expect(textEffort(codex, {}, { defaultModel: codex, defaultNativeReasoningLevel: "high" })).toEqual({ nativeReasoningLevel: "high" });

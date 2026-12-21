@@ -1,13 +1,8 @@
-// Loads plugins' panels against the page components, in the Chromium the app
-// ships: `bun run plugin-ui:regression [--base <git ref>] [--out <folder>] [plugin folders]`.
-// Each panel opens in both appearances and is checked for errors in its console
-// and components that never registered, and a picture is kept. With --base it
-// runs again on that ref's components, on this machine, so fonts don't count:
-// what fails is only what is newly wrong, and pictures that changed are listed
-// without failing, as a change in how things look isn't a break. With no folders
-// it runs the plugins this repository has. Commands don't run, so every panel
-// shows how it takes that; plugin-ui-regression-scenarios.json gives a plugin's
-// commands results, so its panel shows other states too.
+// 加载插件的面板对着页面组件，在Chrimium中，应用船： `bun run plugin-ui:regression [--base <git ref>] [--out <folder>] [plugin folders]`。
+// 每个面板都打开，检查控制台和从未注册的组件的错误，并保存一张图片。
+// --base 再次运行在 ref的组件上，在这个机器上，所以字体不计数：失败的只是新错误，而改变的图片被列出而不失败，作为事物看起来的改变不是断层。
+// 没有目录，它运行着这个寄存器的插件。
+// 命令不运行，所以每个面板都显示它是如何操作的； plugin-ui-regression-scenarios.json 给出了插件的命令结果，所以它的面板也显示其他状态。
 import { spawn, execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { createServer } from "node:http";
@@ -17,30 +12,30 @@ import type { AddressInfo } from "node:net";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { PluginIndex, type PluginIndexEntry } from "../src/daemon/plugin-index.js";
-import { startPluginUiServer } from "../src/daemon/plugin-ui-server.js";
-import { accentTokens, PAGE_TOKENS, PLUGIN_UI_HANDSHAKE, PLUGIN_UI_PROTOCOL_VERSION, pluginUiRefusal, readPluginUiRequest, type PluginAccent, type PluginUiCapabilities } from "../src/shared/plugin-ui-protocol.js";
+import { PluginIndex, type PluginIndexEntry } from "../src/daemon/modules/plugin/plugin-index.js";
+import { startPluginUiServer } from "../src/daemon/modules/plugin/plugin-ui-server.js";
+import { accentTokens, PAGE_TOKENS, PLUGIN_UI_HANDSHAKE, PLUGIN_UI_PROTOCOL_VERSION, pluginUiRefusal, readPluginUiRequest, type PluginAccent, type PluginUiCapabilities } from "../src/shared/plugins/plugin-ui-protocol.js";
 
 const DEFAULT_PLUGINS = ["packages/plugin-ui/gallery", ".runtime/preinstalled-plugin-sources/taptap-maker"];
 const APPEARANCES = ["dark", "light"] as const;
 
-/** One panel in one appearance, as the browser found it. */
+/** 浏览器发现的一块面板，一个外观。 */
 export interface PanelRun {
   plugin: string;
   panel: string;
-  /** Which results its commands had; none means they all failed. */
+  /** 结果是它的命令；没有一项命令是它们都失败了。 */
   scenario?: string;
   appearance: string;
-  /** What is wrong with it, with addresses that don't differ between runs. */
+  /** 和运行的地址没有区别这有什么问题。 */
   issues: string[];
-  /** Whether its page connected to the app, which a page needn't do. */
+  /** 其页面是否连接到应用，页面不需要这样做。 */
   connected?: boolean;
-  /** The picture's file, and its SHA-256, so equal pictures compare equal. */
+  /** 图片的文件，及其 SHA -256，所以等价图片比较等价。 */
   file?: string;
   picture?: string;
 }
 
-/** What makes `head` worse than `base`, and which pictures differ. */
+/** 是什么使得 `head` 比 `base` 更糟糕，哪些图片不同。 */
 export function compareRuns(base: readonly PanelRun[] | undefined, head: readonly PanelRun[]): { failures: string[]; changed: string[] } {
   const name = (run: PanelRun) => `${run.plugin} ${run.panel}${run.scenario ? ` ${run.scenario}` : ""} (${run.appearance})`;
   const failures: string[] = [];
@@ -54,7 +49,7 @@ export function compareRuns(base: readonly PanelRun[] | undefined, head: readonl
   return { failures, changed };
 }
 
-/** What a person who allowed everything the plugin asks for gives its pages. */
+/** 一个允许插件要求的一切的人会给出它的页面。 */
 function capabilitiesOf(entry: PluginIndexEntry): PluginUiCapabilities {
   const asked = entry.manifest.capabilities;
   return {
@@ -64,7 +59,7 @@ function capabilitiesOf(entry: PluginIndexEntry): PluginUiCapabilities {
   };
 }
 
-/** The page the panel loads in: the app's frame, its tokens and its answers, with nothing behind them. */
+/** 面板加载的页面：应用的帧，其符和答案，后面没有东西。 */
 const harness = `<!doctype html>
 <html><head><meta charset="utf-8"><link rel="stylesheet" href="/tokens.css">
 <style>html, body { height: 100%; margin: 0; background: var(--color-surface); } iframe { display: block; width: 100%; height: 100%; border: 0; background: transparent; }</style>
@@ -139,7 +134,7 @@ frame.addEventListener("load", async () => {
 frame.src = query.get("src");
 </script></body></html>`;
 
-/** Copies a ref's components, the package's only part a run on it changes. */
+/** 复制一个参考的组件，包的只是一部分运行它的变化。 */
 function componentsAt(ref: string, directory: string): Promise<unknown[]> {
   const files = execFileSync("git", ["ls-tree", "-r", "--name-only", ref, "packages/plugin-ui"], { encoding: "utf8" }).split("\n").filter(Boolean);
   return Promise.all(
@@ -203,7 +198,7 @@ async function main(): Promise<void> {
   await new Promise<void>((resolve) => host.listen(0, "127.0.0.1", resolve));
   const hostOrigin = `http://127.0.0.1:${(host.address() as AddressInfo).port}`;
 
-  /** Runs every panel on the components in `sdkDirectory`. */
+  /** 运行 `sdkDirectory` 中组件上的每个面板。 */
   async function run(label: string, sdkDirectory: string): Promise<PanelRun[]> {
     const server = await startPluginUiServer({ index, sdkDirectory, frameAncestors: [hostOrigin] });
     try {

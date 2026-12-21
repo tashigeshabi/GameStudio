@@ -1,5 +1,4 @@
-// Shared mechanics for panel-local overlays. The browser's top layer escapes
-// clipping ancestors, but deliberately stays within the plugin's iframe.
+// 共享用于面板- 局部覆盖的机械。浏览器的顶层会逃脱剪切祖先，但刻意停留在插件的 iframe 中。
 import { css, containsFocus } from "./base.js";
 
 export const FLOATING = css(`
@@ -13,7 +12,7 @@ export const FLOATING = css(`
 
 const opened = [];
 
-/** One overlay's listeners and observers live exactly as long as it is open. */
+/** 一个覆盖的听众和观察者只要打开就活得非常久。 */
 export class Floating {
   constructor(host, anchor, panel, dismiss, placement = () => "bottom-start") {
     this.host = host;
@@ -55,8 +54,7 @@ export class Floating {
       true,
     );
     this.host.ownerDocument.addEventListener("keydown", key, true);
-    // Observe the destination, not activeElement during focusout: Chromium can
-    // temporarily report body between a top-layer panel and its slotted input.
+    // 观察目的地，而非 activeElement 在聚焦时：铬可以在顶层面板与其时档输入之间临时报告机体。
     this.host.ownerDocument.addEventListener("focusin", dismissOutside, true);
     this.stop = () => {
       resized.disconnect();
@@ -92,9 +90,7 @@ export class Floating {
       ? above >= panel.scrollHeight || above > below
       : below < panel.scrollHeight && above > below;
     panel.style.maxHeight = `${Math.min(420, up ? above : below)}px`;
-    // Measured from the viewport's corner, where it has all the room it may
-    // take: where it was last, its text would wrap narrower, then widen once
-    // moved, and every move would resize it again.
+    // 从景点的角落测量，它拥有它可能走的所有房间：在它最后的角落，它的文本会包窄，然后在移动后拓宽，每一步都会再次调整大小。
     panel.style.left = "0px";
     panel.style.top = "0px";
     const { width, height } = panel.getBoundingClientRect();

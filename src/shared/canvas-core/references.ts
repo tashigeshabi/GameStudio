@@ -1,6 +1,6 @@
-import type { AssetCanvasNode } from "../contracts.js";
+import type { AssetCanvasNode } from "../contracts/contracts.js";
 
-/** Where node `to` reads node `from`, by the two nodes' types: a data field, or `inputs.<id>` of a plugin node; undefined when it can't. */
+/** 在节点 `to` 读取节点 `from` 时，按两个节点的类型：一个数据字段，或者插件节点的 `inputs.<id>`；不能读取时的 undefined。 */
 export function canvasReadsAs(from: AssetCanvasNode, to: AssetCanvasNode, input?: string): string | undefined {
   const media = from.type === "asset" ? from.data.mediaType : from.type;
   const text = from.type === "text" || from.type === "document", image = media === "image", model = media === "model" || media === "model-3d" || media === "animate-3d";
@@ -16,7 +16,7 @@ export function canvasReadsAs(from: AssetCanvasNode, to: AssetCanvasNode, input?
 
 const sameNode = (reference: unknown, nodeId: string) => (reference as { type?: string; nodeId?: string } | undefined)?.type === "node" && (reference as { nodeId: string }).nodeId === nodeId;
 
-/** The data patch that makes node `to` read node `from`; undefined when it can't, or already does. */
+/** 使 `to` 节点读取 `from` 的数据补丁；不能读取时的 undefined，或已经读取。 */
 export function withCanvasSource(to: AssetCanvasNode, from: AssetCanvasNode, input?: string): Record<string, unknown> | undefined {
   const field = canvasReadsAs(from, to, input);
   if (!field) return undefined;
@@ -29,8 +29,7 @@ export function withCanvasSource(to: AssetCanvasNode, from: AssetCanvasNode, inp
 }
 
 /**
- * The data patch that drops what a node reads from `nodeId`, or undefined when it reads nothing from it. With
- * `input`, only that input of a plugin node.
+ * 将节点从 `nodeId` 读取的内容降为“ ” 的数据补丁，或当它从中读取到任何内容时的 undefined。仅用 `input` 输入插件节点。
  */
 export function withoutCanvasSource(node: AssetCanvasNode, nodeId: string, input?: string): Record<string, unknown> | undefined {
   const data = node.data as Record<string, unknown>, patch: Record<string, unknown> = {};

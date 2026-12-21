@@ -2,8 +2,8 @@
 import { act, createElement, useEffect } from "react";
 import { createRoot } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { DesktopRuntimeState } from "../src/shared/desktop-runtime.js";
-import type { ProjectState, RuntimeEvent } from "../src/shared/contracts.js";
+import type { DesktopRuntimeState } from "../src/shared/contracts/desktop-runtime.js";
+import type { ProjectState, RuntimeEvent } from "../src/shared/contracts/contracts.js";
 import { promptField, promptText, typePrompt } from "./prompt-field.js";
 
 let root: ReturnType<typeof createRoot>;
@@ -93,9 +93,9 @@ describe("renderer service recovery", () => {
     async (promptGeneration) => {
       installDesktop();
       const { updateRuntimeConnection } =
-        await import("../src/renderer/runtime-connection.js");
-      const { ProjectShell } = await import("../src/renderer/project-shell.js");
-      const { AuthProvider } = await import("../src/renderer/auth.js");
+        await import("../src/renderer/features/desktop/runtime-connection.js");
+      const { ProjectShell } = await import("../src/renderer/pages/workspace/project-shell.js");
+      const { AuthProvider } = await import("../src/renderer/features/auth/auth.js");
       updateRuntimeConnection(ready(2));
       const { posts } = installProjectRuntime();
       const handled = vi.fn();
@@ -120,7 +120,7 @@ describe("renderer service recovery", () => {
         ),
       );
       if (promptGeneration === 1) {
-        // A message held while the service restarted goes back to the input box, to send again.
+        // 服务重新启动时所持消息会返回输入框，以再次发送。
         expect(posts).toEqual([]);
         expect(handled).toHaveBeenCalledTimes(1);
         expect(container.querySelector(".composer-info")?.textContent).toContain("wasn't sent while the service restarted");
@@ -138,9 +138,9 @@ describe("renderer service recovery", () => {
 
   it("pauses the current preview on recovery while allowing a later project to start normally", async () => {
     installDesktop();
-    const { updateRuntimeConnection } = await import("../src/renderer/runtime-connection.js");
-    const { ProjectShell } = await import("../src/renderer/project-shell.js");
-    const { AuthProvider } = await import("../src/renderer/auth.js");
+    const { updateRuntimeConnection } = await import("../src/renderer/features/desktop/runtime-connection.js");
+    const { ProjectShell } = await import("../src/renderer/pages/workspace/project-shell.js");
+    const { AuthProvider } = await import("../src/renderer/features/auth/auth.js");
     const { previews } = installProjectRuntime("web-game");
     const renderProject = (projectId: string) => root.render(<AuthProvider>
       <ProjectShell key={projectId} projectId={projectId} conversationId="conversation" onOpenConversation={() => {}} onNavigate={() => {}} onHome={() => {}} />
@@ -162,9 +162,9 @@ describe("renderer service recovery", () => {
   it("loads the home project list once after the initial desktop handshake", async () => {
     const service = installDesktop();
     service.state.mockResolvedValue(ready(1));
-    const { initializeRuntimeConnection } = await import("../src/renderer/runtime-connection.js");
-    const { Home } = await import("../src/renderer/home.js");
-    const { AuthProvider } = await import("../src/renderer/auth.js");
+    const { initializeRuntimeConnection } = await import("../src/renderer/features/desktop/runtime-connection.js");
+    const { Home } = await import("../src/renderer/pages/home/home.js");
+    const { AuthProvider } = await import("../src/renderer/features/auth/auth.js");
     const requests: string[] = [];
     vi.stubGlobal("fetch", vi.fn(async (url: string) => {
       requests.push(new URL(url).pathname);
@@ -183,14 +183,14 @@ describe("renderer service recovery", () => {
       listener(ready(2));
       return () => {};
     });
-    const { initializeRuntimeConnection, runtimeConnection } = await import("../src/renderer/runtime-connection.js");
+    const { initializeRuntimeConnection, runtimeConnection } = await import("../src/renderer/features/desktop/runtime-connection.js");
     await initializeRuntimeConnection();
     expect(runtimeConnection()).toEqual(ready(2));
   });
 
   it("lets a thumbnail window connect without asking the desktop app about the service", async () => {
     const service = installDesktop();
-    const { initializeRuntimeConnection, runtimeConnection } = await import("../src/renderer/runtime-connection.js");
+    const { initializeRuntimeConnection, runtimeConnection } = await import("../src/renderer/features/desktop/runtime-connection.js");
     await initializeRuntimeConnection({ followService: false });
     expect(runtimeConnection()).toMatchObject({ status: "ready", runtime: { url: "http://127.0.0.1:1000", token: "old-token" } });
     expect(service.state).not.toHaveBeenCalled();
@@ -200,7 +200,7 @@ describe("renderer service recovery", () => {
   it("refreshes reads only when a service generation becomes ready and retains editable views", async () => {
     installDesktop();
     const { updateRuntimeConnection, useReadyRuntimeGeneration } =
-      await import("../src/renderer/runtime-connection.js");
+      await import("../src/renderer/features/desktop/runtime-connection.js");
     updateRuntimeConnection(ready(1));
     const read = vi.fn();
     function View() {
@@ -230,7 +230,7 @@ describe("renderer service recovery", () => {
   it("keeps the home view mounted across recovery", async () => {
     installDesktop();
     const { updateRuntimeConnection } =
-      await import("../src/renderer/runtime-connection.js");
+      await import("../src/renderer/features/desktop/runtime-connection.js");
     updateRuntimeConnection(ready(1));
     vi.stubGlobal(
       "fetch",
@@ -244,8 +244,8 @@ describe("renderer service recovery", () => {
         ),
       ),
     );
-    const { App } = await import("../src/renderer/app.js");
-    const { AuthProvider } = await import("../src/renderer/auth.js");
+    const { App } = await import("../src/renderer/app/app.js");
+    const { AuthProvider } = await import("../src/renderer/features/auth/auth.js");
     window.history.replaceState(null, "", "#/");
     await act(async () =>
       root.render(
@@ -254,11 +254,10 @@ describe("renderer service recovery", () => {
         </AuthProvider>,
       ),
     );
-    // The idea is typed in the new game dialog, opened from a type card.
-    await act(async () =>
-      container.querySelector<HTMLButtonElement>(".new-game-card")!.click(),
-    );
     const input = promptField(document.body);
+    expect(input.closest(".agent-composer")).not.toBeNull();
+    await act(async()=>container.querySelector<HTMLButtonElement>(".agent-shortcuts button")!.click());
+    expect(promptText(document.body).length).toBeGreaterThan(0);
     await typePrompt("My unsent game idea", document.body);
     await act(async () =>
       updateRuntimeConnection({
@@ -275,8 +274,8 @@ describe("renderer service recovery", () => {
   it("uses new credentials and rejects mutations while offline without replaying them", async () => {
     installDesktop();
     const { updateRuntimeConnection } =
-      await import("../src/renderer/runtime-connection.js");
-    const { request } = await import("../src/renderer/api.js");
+      await import("../src/renderer/features/desktop/runtime-connection.js");
+    const { request } = await import("../src/renderer/api/api.js");
     const fetchMock = vi.fn(async () => Response.json({ status: "ok" }));
     vi.stubGlobal("fetch", fetchMock);
     updateRuntimeConnection(ready(1));
@@ -315,9 +314,9 @@ describe("renderer service recovery", () => {
   it("refreshes settings after recovery without replacing an unsaved form", async () => {
     installDesktop();
     const { updateRuntimeConnection } =
-      await import("../src/renderer/runtime-connection.js");
+      await import("../src/renderer/features/desktop/runtime-connection.js");
     const { NetworkSettingsPanel } =
-      await import("../src/renderer/network-settings.js");
+      await import("../src/renderer/pages/settings/network-settings.js");
     updateRuntimeConnection(ready(1));
     const fetchMock = vi.fn(async () =>
       Response.json({
@@ -358,8 +357,8 @@ describe("renderer service recovery", () => {
 
   it.each([false, true])("loads a plugin's page and preserves its unsaved settings across recovery (loaded: %s)", async (loaded) => {
     installDesktop();
-    const { updateRuntimeConnection } = await import("../src/renderer/runtime-connection.js");
-    const { PluginsSettings } = await import("../src/renderer/plugins.js");
+    const { updateRuntimeConnection } = await import("../src/renderer/features/desktop/runtime-connection.js");
+    const { PluginsSettings } = await import("../src/renderer/pages/plugins/plugins.js");
     updateRuntimeConnection(ready(1));
     let catalogReads = 0;
     const plugin = {
@@ -400,8 +399,8 @@ describe("renderer service recovery", () => {
   it("resets an event cursor across daemon generations and receives low-numbered new events", async () => {
     installDesktop();
     const { updateRuntimeConnection } =
-      await import("../src/renderer/runtime-connection.js");
-    const { subscribeToProject } = await import("../src/renderer/api.js");
+      await import("../src/renderer/features/desktop/runtime-connection.js");
+    const { subscribeToProject } = await import("../src/renderer/api/api.js");
     updateRuntimeConnection(ready(1));
     const requests: string[] = [];
     const received: number[] = [];
@@ -466,8 +465,8 @@ describe("renderer service recovery", () => {
   it("shows recovery controls without unmounting the current view or input", async () => {
     const service = installDesktop();
     const { updateRuntimeConnection } =
-      await import("../src/renderer/runtime-connection.js");
-    const { RuntimeNotice } = await import("../src/renderer/runtime-notice.js");
+      await import("../src/renderer/features/desktop/runtime-connection.js");
+    const { RuntimeNotice } = await import("../src/renderer/features/desktop/runtime-notice.js");
     updateRuntimeConnection(ready(1));
     await act(async () =>
       root.render(
@@ -503,11 +502,11 @@ describe("pane and preview boundaries", () => {
   it("tracks internal navigation without replacing the game and reloads or opens its current scene", async () => {
     installDesktop();
     vi.stubGlobal("fetch", vi.fn(async () => Response.json([])));
-    const { CodingWorkspace } = await import("../src/renderer/coding-workspace.js");
-    const { updateRuntimeConnection } = await import("../src/renderer/runtime-connection.js");
+    const { CodingWorkspace } = await import("../src/renderer/pages/workspace/coding-workspace.js");
+    const { updateRuntimeConnection } = await import("../src/renderer/features/desktop/runtime-connection.js");
     updateRuntimeConnection(ready(1));
     const open = vi.spyOn(window, "open").mockReturnValue(null);
-    // The desktop app's openExternal takes only sign-in pages; the game goes through a new window.
+    // 桌面应用的 openExternal 只取登录页；游戏通过新窗口。
     const openExternal = vi.fn(async () => { throw new Error("Invalid OAuth authorization URL"); });
     Object.assign(window.ohMyGameDesktop!, { openExternal });
     const project: ProjectState = { id: "routes", name: "Routes", type: "web-game", updatedAt: new Date(0).toISOString(), workspacePath: "/tmp/routes", preview: { status: "ready", url: "http://127.0.0.1:4000" } };
@@ -530,7 +529,7 @@ describe("pane and preview boundaries", () => {
     expect(menuItem("Reload preview")).toBeUndefined();
     expect(menuItem("Restart preview service")).toBeDefined();
     expect(menuItem("Preview logs")).toBeDefined();
-    // The toolbar's browser page is a client of its own, so the editor keeps its reload stream.
+    // 工具栏的浏览器页面是自己的客户端，因此编辑器保留其重新加载流。
     await act(async () => menuItem("Open in browser")!.click());
     const page = new URL(String(open.mock.calls[0][0]));
     expect(`${page.pathname}?level=${page.searchParams.get("level")}${page.hash}`).toBe("/scene-2?level=2#boss");
@@ -549,9 +548,9 @@ describe("pane and preview boundaries", () => {
   it("opens preview logs over the Code panel while the game is hidden", async () => {
     installDesktop();
     vi.stubGlobal("fetch", vi.fn(async () => Response.json([])));
-    const { CodingWorkspace } = await import("../src/renderer/coding-workspace.js");
-    const { createPanelNodes } = await import("../src/renderer/panel-layout.js");
-    const { updateRuntimeConnection } = await import("../src/renderer/runtime-connection.js");
+    const { CodingWorkspace } = await import("../src/renderer/pages/workspace/coding-workspace.js");
+    const { createPanelNodes } = await import("../src/renderer/layouts/panel-layout.js");
+    const { updateRuntimeConnection } = await import("../src/renderer/features/desktop/runtime-connection.js");
     updateRuntimeConnection(ready(1));
     const project: ProjectState = { id: "logs", name: "Logs", type: "web-game", updatedAt: new Date(0).toISOString(), workspacePath: "/tmp/logs", preview: { status: "stopped", logs: "Preview was stopped." } };
     const nodes = { preview: createPanelNodes(), design: createPanelNodes(), canvas: createPanelNodes(), code: createPanelNodes(), assets: createPanelNodes() };
@@ -562,14 +561,14 @@ describe("pane and preview boundaries", () => {
     await act(async () => root.render(createElement(CodingWorkspace, { ...props, panels: { nodes, visible: new Set(["preview", "code"] as const), onShow: () => {} } })));
     await act(async () => (document.querySelector('[aria-label="More"]') as HTMLButtonElement).click());
     await act(async () => [...document.querySelectorAll<HTMLButtonElement>('[role="menuitem"]')].find((item) => item.textContent?.includes("Preview logs"))!.click());
-    // The desktop game steps aside for the logs, and the same menu item closes them.
+    // 桌面游戏步骤为日志留一旁，同样的菜单项会关闭它们。
     expect(document.querySelector(".preview-logs")?.hasAttribute("data-native-preview-overlay")).toBe(true);
     await act(async () => (document.querySelector('[aria-label="More"]') as HTMLButtonElement).click());
     await act(async () => [...document.querySelectorAll<HTMLButtonElement>('[role="menuitem"]')].find((item) => item.textContent?.includes("Close preview logs"))!.click());
     expect(document.querySelector(".preview-logs")).toBeNull();
     await act(async () => (document.querySelector('[aria-label="More"]') as HTMLButtonElement).click());
     await act(async () => [...document.querySelectorAll<HTMLButtonElement>('[role="menuitem"]')].find((item) => item.textContent?.includes("Preview logs"))!.click());
-    // Only the Code panel is on screen now.
+    // 只能用代码面板在屏幕上。
     await act(async () => root.render(createElement(CodingWorkspace, { ...props, panels: { nodes, visible: new Set(["code"] as const), onShow: () => {} } })));
     expect(nodes.code.body.querySelector(".coding-workspace > .preview-logs")?.textContent).toContain("Preview was stopped.");
     await act(async () => (document.querySelector('[aria-label="Close preview logs"]') as HTMLButtonElement).click());
@@ -578,7 +577,7 @@ describe("pane and preview boundaries", () => {
   });
 
   it("keeps sibling input available when a pane throws and permits a retry", async () => {
-    const { ErrorBoundary } = await import("../src/renderer/error-boundary.js");
+    const { ErrorBoundary } = await import("../src/renderer/app/error-boundary.js");
     vi.spyOn(console, "error").mockImplementation(() => {});
     let broken = true;
     function Pane() {
@@ -623,7 +622,7 @@ describe("pane and preview boundaries", () => {
       configurable: true,
       value: undefined,
     });
-    const { PreviewView } = await import("../src/renderer/coding-workspace.js");
+    const { PreviewView } = await import("../src/renderer/pages/workspace/coding-workspace.js");
     const project = {
       id: "project",
       name: "Game",
@@ -664,7 +663,7 @@ describe("pane and preview boundaries", () => {
 
   it("says a project from elsewhere waits for the person to start it", async () => {
     Object.defineProperty(window, "ohMyGameDesktop", { configurable: true, value: undefined });
-    const { PreviewView } = await import("../src/renderer/coding-workspace.js");
+    const { PreviewView } = await import("../src/renderer/pages/workspace/coding-workspace.js");
     const project = {
       id: "project",
       name: "Their game",
@@ -687,8 +686,8 @@ describe("game panel without a web build", () => {
     const container = document.createElement("div");
     document.body.append(container);
     const root = createRoot(container);
-    const { PreviewView } = await import("../src/renderer/coding-workspace.js");
-    const { PluginSlotsContext } = await import("../src/renderer/project-plugin-contributions.js");
+    const { PreviewView } = await import("../src/renderer/pages/workspace/coding-workspace.js");
+    const { PluginSlotsContext } = await import("../src/renderer/features/project/project-plugin-contributions.js");
     const run = vi.fn(async () => undefined);
     const command = { id: "acme/engine:run", plugin: "acme/engine", title: "Run in Engine", slots: [{ slot: "game.start" }], run: { native: "run" } };
     const slots = { commands: [command], when: { values: {}, plugins: new Set(["acme/engine"]) }, run };
@@ -704,20 +703,20 @@ describe("game panel without a web build", () => {
     expect(container.textContent).toContain("Play it in its engine");
     await act(async () => [...container.querySelectorAll("button")].find((button) => button.textContent === "Run in Engine")!.click());
     expect(run).toHaveBeenCalledWith(command);
-    // A Web Game project has no web preview switch to turn off, so it shows the error as it is.
+    // 一个Web Game项目没有关闭的网页预览切换，所以显示了它现在的错误。
     await act(async () => root.render(createElement(PreviewView, { project: { ...project, type: "web-game", preview: { status: "waiting", error: "This folder has no package.json dev script that starts a preview server.", issue: "no-web-project" } } as never, url: undefined, reload: 0, revision: 0, viewport: "fit" as const, onRetry: () => {}, onSettings: () => {} })));
     expect(container.textContent).not.toContain("No web game in this folder");
     expect(container.textContent).toContain("package.json dev script that starts");
     await act(async () => root.render(view({ status: "error", error: "Godot's web export templates aren't installed.\nexport: line 1\nexport: line 2" })));
-    // A failed preview says so in a short title; the message reads under it, the build's output in the details.
+    // 一个失败的预览在短标题中是这样说的；消息在它下面读，在细节中是建筑的输出。
     expect(container.querySelector('[role="alert"] .ui-empty-title')?.textContent).toBe("The preview didn't start");
     expect(container.querySelector('[role="alert"] .ui-empty-description')?.textContent).toBe("Godot's web export templates aren't installed.");
-    // The build's output is folded last, under the actions, so opening it moves nothing above.
+    // 建筑的输出是最后折叠的，在动作下，所以打开它不会移动到上面。
     expect(container.querySelector(".preview-status-panel > details:last-child")?.textContent).toContain("export: line 2");
-    // The engine's command joins Retry in one row; the logs and settings sit below as links.
+    // 引擎的命令将Retrich合并为一行；日志和设置坐到下面作为链接。
     expect([...container.querySelectorAll(".preview-recovery-actions button")].map((button) => button.textContent)).toEqual(["Retry preview", "Run in Engine"]);
     expect([...container.querySelectorAll(".preview-recovery-links button")].map((button) => button.textContent)).toEqual(["Project settings"]);
-    // An engine's plugin the folder turned on, waiting to be allowed, is offered first; allowing it is what adds its commands.
+    // 引擎的插件，打开的目录等待允许，首先被提供；允许它添加命令。
     const allow = vi.fn(async () => { throw new Error("Wait for the agent to finish first"); });
     const waiting = { commands: [], when: { values: {}, plugins: new Set<string>() }, run, waiting: [{ id: "acme/unreal", displayName: "Unreal Engine" }], allow };
     await act(async () => root.render(createElement(PluginSlotsContext.Provider, { value: waiting as never },
@@ -731,8 +730,8 @@ describe("game panel without a web build", () => {
   });
 
   it("gives `when` the preview's status", async () => {
-    const { projectWhenContext } = await import("../src/renderer/project-plugin-contributions.js");
-    const { matchesWhen } = await import("../src/shared/plugin-when.js");
+    const { projectWhenContext } = await import("../src/renderer/features/project/project-plugin-contributions.js");
+    const { matchesWhen } = await import("../src/shared/plugins/plugin-when.js");
     const context = projectWhenContext({ type: "general", preview: { status: "error" } }, []);
     expect(matchesWhen("preview.status == 'error'", context)).toBe(true);
     expect(matchesWhen("preview.status == 'error'", projectWhenContext({ type: "general" }, []))).toBe(false);

@@ -3,11 +3,11 @@ import { mkdtemp, readFile, readdir } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { describe, expect, it, vi } from "vitest";
-import { ImageGenerationError, type ImageGenerator } from "../src/daemon/openai-image.js";
-import { ToolRunner } from "../src/daemon/tools.js";
+import { ImageGenerationError, type ImageGenerator } from "../src/daemon/providers/openai/openai-image.js";
+import { ToolRunner } from "../src/daemon/services/tools.js";
 import { projectMedia } from "./project-media.js";
-import type { MediaTaskJournal } from "../src/daemon/media-task-journal.js";
-import { MAX_ANIMATION_ACTIONS } from "../src/shared/generation-config.js";
+import type { MediaTaskJournal } from "../src/daemon/modules/media/media-task-journal.js";
+import { MAX_ANIMATION_ACTIONS } from "../src/shared/media/generation-config.js";
 
 const TEST_VIDEO_MODEL = { provider: "openrouter", id: "example/video-model" } as const;
 
@@ -131,7 +131,7 @@ describe("tool runner", () => {
   });
 
   it("runs the selected video model with a Library image reference", async () => {
-    // A plugin's generation leaves the vendor's result in the journal until the video is stored.
+    // 插件的一代将供应商的结果留在日记中，直到视频被存储。
     const generate = vi.fn(async (_input: unknown, _signal: unknown, options: { journal: MediaTaskJournal }) => {
       await options.journal.begin({ request: 1 });
       await options.journal.finish([{ url: "https://cdn.example/v.mp4" }]);
@@ -164,7 +164,7 @@ describe("tool runner", () => {
       aspectRatio: "16:9",
       resolution: "720p",
     }, undefined, { journal: expect.any(Object) });
-    // Stored, so the journal was cleared: nothing is left for a retry to fetch.
+    // 存储，所以日记被清除：没有剩余可供重试获取的。
     const journal = generate.mock.calls[0]![2].journal;
     await expect(journal.begin({ request: 1 })).resolves.toEqual({ state: "new" });
     journal.release();
@@ -271,14 +271,14 @@ describe("tool runner", () => {
       ? { ...input, prompt: `${input.prompt}, pixel art`, requestedPrompt: input.prompt, pluginChanges: changes }
       : input);
     await runner.load();
-    // A request can't bring its own record of what plugins changed.
+    // 请求不能带来自己对插件改变的记录。
     const forged = { requestedPrompt: "forged", pluginChanges: [{ plugin: "x/y", version: "9.9.9", fields: ["prompt"] }] };
     const run = await runner.run("generate-image", { prompt: "A cat", size: "1024x1024", ...forged } as never, undefined, "project-1");
     expect(generate).toHaveBeenCalledWith({ prompt: "A cat, pixel art", size: "1024x1024" }, undefined, { journal: expect.any(Object), outputs: 1 });
     expect(run).toMatchObject({ prompt: "A cat, pixel art", requestedPrompt: "A cat", pluginChanges: changes });
     expect(JSON.parse(await readFile(path.join(dataDirectory, "tools", "runs", run.id, "run.json"), "utf8"))).toMatchObject({ prompt: "A cat, pixel art", requestedPrompt: "A cat", pluginChanges: changes });
 
-    // A retry brings back the prepared request: plugins don't change it twice, and its record stays.
+    // 复试带回了已准备好的请求：插件不会改变两次，其记录会保留下来。
     const prepared = await runner.prepare("generate-image", { prompt: "A bird", size: "1024x1024" }, "project-1");
     const retried = await runner.prepare("generate-image", prepared, "project-1", { hooksApplied: true });
     expect(retried).toMatchObject({ prompt: "A bird, pixel art", requestedPrompt: "A bird", pluginChanges: changes });
@@ -305,7 +305,7 @@ describe("tool runner", () => {
     expect(generate).toHaveBeenCalledTimes(2);
     expect(generate).toHaveBeenCalledWith({ prompt: "Four icons", resolution: "1K", aspectRatio: "1:1" }, undefined, { journal: expect.any(Object), outputs: 2 });
     expect(run.files).toEqual([
-      // The run keeps its own names; a project it is saved to names them after the prompt.
+      // 运行保留了自己的名称；保存到提示后命名的项目。
       { name: "output-1.webp", mediaType: "image/webp", title: "Four-icons-1.webp" },
       { name: "output-2.webp", mediaType: "image/webp", title: "Four-icons-2.webp" },
     ]);
@@ -318,7 +318,7 @@ describe("tool runner", () => {
     const png = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0, 0, 13]);
     const jpeg = Buffer.from([0xff, 0xd8, 0xff, 0xe0, 0, 16]);
     const outputs = [png, jpeg];
-    // A proxy can ignore the requested WebP format and return other bytes.
+    // 代理可以忽略请求的 WebP 格式，返回其他字节。
     const generate = vi.fn<ImageGenerator["generate"]>().mockImplementation(async () => ({
       bytes: outputs.shift()!,
       mediaType: "image/webp",

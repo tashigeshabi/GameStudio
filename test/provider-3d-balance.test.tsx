@@ -3,11 +3,11 @@ import path from "node:path";
 import { act } from "react";
 import { createRoot } from "react-dom/client";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import type { Model3DBalance } from "../src/shared/contracts.js";
+import type { Model3DBalance } from "../src/shared/contracts/contracts.js";
 
 const api = { balance: vi.fn() };
-vi.doMock(path.resolve("src/renderer/api.ts"), () => ({ model3DBalance: api.balance, MODELS_CHANGED_EVENT: "ohmygame-models-changed" }));
-const { Provider3DBalance } = await import("../src/renderer/provider-3d-balance.js");
+vi.doMock(path.resolve("src/renderer/api/api.ts"), () => ({ model3DBalance: api.balance, MODELS_CHANGED_EVENT: "ohmygame-models-changed" }));
+const { Provider3DBalance } = await import("../src/renderer/features/model/provider-3d-balance.js");
 
 let container: HTMLDivElement;
 let root: ReturnType<typeof createRoot>;

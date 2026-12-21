@@ -1,9 +1,15 @@
-// Renders build/icon-macos.svg into build/icon.icns. macOS only: `swift scripts/build-mac-icon.swift`.
+// Renders the brand SVG into build/icon.icns. macOS only: `swift scripts/build-mac-icon.swift`.
 // macOS does not mask app icons, so the SVG carries Apple's rounded tile and transparent margin itself.
 import AppKit
 
 let root = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
-let source = root.appendingPathComponent("build/icon-macos.svg")
+struct Brand: Decodable {
+    struct Logo: Decodable { let source: String }
+    let logo: Logo
+}
+let config = root.appendingPathComponent("config")
+let brand = try JSONDecoder().decode(Brand.self, from: Data(contentsOf: config.appendingPathComponent("brand.json")))
+let source = config.appendingPathComponent(brand.logo.source)
 let output = root.appendingPathComponent("build/icon.icns")
 guard let svg = NSImage(contentsOf: source) else { fatalError("Could not load \(source.path)") }
 

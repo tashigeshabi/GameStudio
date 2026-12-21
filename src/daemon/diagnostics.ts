@@ -5,19 +5,19 @@ import path from "node:path";
 import type { Readable } from "node:stream";
 import type { FastifyInstance } from "fastify";
 import { ZipFile } from "yazl";
-import { diagnosticsFileName } from "../shared/diagnostics.js";
-import { createLogRedactor } from "../shared/log-redaction.js";
+import { diagnosticsFileName } from "../shared/utils/diagnostics.js";
+import { createLogRedactor } from "../shared/utils/log-redaction.js";
 
 const APP_VERSION: string = createRequire(import.meta.url)(
   "../../package.json",
 ).version;
-/** The files the desktop app writes; anything else in the folder stays out. */
+/** 桌面应用所撰写的文件；目录中的其他文件都保留在外。 */
 const LOG_FILE = /^(?:main|daemon)(?:\.\d+)?\.log$/;
 
-/** A section that could not be read says why instead of failing the export. */
+/** 无法读取的一节说明了为何出口没有失败。 */
 export type DiagnosticsSection<T> = T | { error: string };
 
-/** What is connected and enabled, by name only: never keys, accounts or paths. */
+/** 连接和启用的事物，仅指名称：永远不按键、 账户或路径。 */
 export interface DiagnosticsSummary {
   providers: DiagnosticsSection<
     {
@@ -43,8 +43,7 @@ export interface DiagnosticsSummary {
 }
 
 /**
- * People export diagnostics when something is broken, so a part that fails
- * to load is recorded in place and the logs are still exported.
+ * 人一旦有东西被打破，就会输出诊断，因此一个不能加载的部分会记录在原位，并且木头仍然出口。
  */
 export async function diagnosticSection<T>(
   load: () => T | Promise<T>,
@@ -59,17 +58,16 @@ export async function diagnosticSection<T>(
 export interface DiagnosticsOptions<
   Summary extends object = DiagnosticsSummary,
 > {
-  /** Where the desktop app writes its logs. A daemon started on its own has none. */
+  /** 桌面应用写日志的地方。自动启动的守护进程没有。 */
   logDirectory?: string;
-  /** The daemon describes providers, agents and plugins; the desktop app, when the service is down, its status. */
+  /** 守护进程描述提供者，智能体和插件；桌面应用，当服务下降时，其状态。 */
   summary: () => Promise<Summary>;
   redact?: (text: string) => string;
   now?: () => Date;
 }
 
 /**
- * A ZIP for bug reports: the desktop logs, which are redacted as they are
- * written, and `system.json`. It holds no settings, conversations or project files.
+ * 错误报告使用 ZIP：桌面日志，其内容在写时会编辑，以及 `system.json`。它没有设置、 对话或项目文件。
  */
 export async function diagnosticsArchive<Summary extends object>(
   options: DiagnosticsOptions<Summary>,
@@ -152,10 +150,10 @@ async function logFiles(
       .sort()
       .map(async (name) => {
         try {
-          // Read now: the desktop app keeps appending, and a ZIP entry needs a fixed size.
+          // 现在读：桌面应用继续附加，一个 ZIP 条目需要固定大小。
           return { name, content: await readFile(path.join(directory, name)) };
         } catch (error) {
-          // Rotation can move a file between listing and reading.
+          // 旋转可以在列表和读取之间移动一个文件。
           if ((error as NodeJS.ErrnoException).code === "ENOENT")
             return undefined;
           throw error;

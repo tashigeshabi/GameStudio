@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { promptContextBlock, promptContextLabels, splitPromptContext, withProjectDesignContext } from "../src/daemon/prompt-context.js";
+import { promptContextBlock, promptContextLabels, splitPromptContext, withProjectDesignContext } from "../src/daemon/modules/agent/prompt-context.js";
 
 describe("Editor prompt context", () => {
   const contexts = [
@@ -24,7 +24,7 @@ describe("Editor prompt context", () => {
     expect(splitPromptContext("Plain text")).toEqual({ rest: "Plain text", block: "" });
     expect(promptContextLabels("\n\n<editor-context>\nnot json\n</editor-context>")).toEqual([]);
     expect(promptContextLabels("\n\n<editor-context>\n{\"items\":[{\"kind\":\"other\",\"label\":\"x\"}]}\n</editor-context>")).toEqual([]);
-    // The former Story editor's labels aren't shown.
+    // 前"故事"编辑部的标签没有显示。
     expect(promptContextLabels("\n\n<editor-context>\n{\"items\":[{\"kind\":\"playable-node\",\"label\":\"Lobby\"}]}\n</editor-context>")).toEqual([]);
   });
 

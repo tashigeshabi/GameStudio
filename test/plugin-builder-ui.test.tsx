@@ -2,22 +2,22 @@
 import { act } from "react";
 import { createRoot } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { PluginBuilder } from "../src/renderer/plugin-builder.js";
-import type { PluginIcon } from "../src/shared/plugins.js";
-import type { PluginSetupSummary } from "../src/shared/plugin-setup.js";
-import type { ProjectWorkspace } from "../src/renderer/project-shell.js";
+import { PluginBuilder } from "../src/renderer/pages/plugins/plugin-builder.js";
+import type { PluginIcon } from "../src/shared/plugins/plugins.js";
+import type { PluginSetupSummary } from "../src/shared/plugins/plugin-setup.js";
+import type { ProjectWorkspace } from "../src/renderer/pages/workspace/project-shell.js";
 import i18next from "i18next";
 
-vi.mock("../src/renderer/auth.js", async importOriginal => ({
-  ...await importOriginal<typeof import("../src/renderer/auth.js")>(),
+vi.mock("../src/renderer/features/auth/auth.js", async importOriginal => ({
+  ...await importOriginal<typeof import("../src/renderer/features/auth/auth.js")>(),
   useAuth: () => ({ state: { status: "signed-out" }, openSignIn: () => {} }),
 }));
 
-// The project's chat is the project shell's; here it only places the workspace's parts, as the shell does.
+// 项目的聊天是项目 shell的；这里只放工作区的零件，就像 shell 一样。
 const shell = vi.hoisted(() => ({ busy: false, asked: [] as string[], opened: [] as string[], props: undefined as undefined | { projectId: string; workspace: ProjectWorkspace } }));
-vi.mock("../src/renderer/project-shell.js", async () => {
+vi.mock("../src/renderer/pages/workspace/project-shell.js", async () => {
   const { useState } = await import("react");
-  const { createPanelNodes } = await import("../src/renderer/panel-layout.js");
+  const { createPanelNodes } = await import("../src/renderer/layouts/panel-layout.js");
   return {
     ProjectShell: (props: { projectId: string; workspace: ProjectWorkspace }) => {
       shell.props = props;
@@ -52,7 +52,7 @@ let installationFailed: boolean;
 let requests: string[];
 let everyProject: boolean;
 let draftIcon: PluginIcon | undefined;
-/** The package's files: two images an icon can be, and others it can't. */
+/** 包的文件：一个图标可以有两个图像，而其他的则不能。 */
 const draftFiles = [{ path: "SKILL.md" }, { path: "assets/logo.svg" }, { path: "media/cover.png" }, { path: "media/clip.gif" }];
 let iconChanged: boolean;
 let savedIcon: unknown;
@@ -159,7 +159,7 @@ afterEach(async () => {
 });
 const routing = { onNavigate: () => {}, onOpenConversation: () => {} };
 const button = (label: string) => container.querySelector<HTMLButtonElement>(`[aria-label="${label}"]`)!;
-/** An entry in the menu under the plugin's name, which stays open for a look. */
+/** 插件名称下的菜单条目，保留打开查看。 */
 const menuEntry = async (label: string) => {
   if (!document.querySelector('[role="menu"]')) await act(async () => container.querySelector<HTMLButtonElement>(".project-name")!.click());
   return [...document.querySelectorAll<HTMLButtonElement>('[role="menuitem"]')].find(item => item.textContent === label);
@@ -168,7 +168,7 @@ const choose = async (label: string) => {
   const entry = await menuEntry(label);
   await act(async () => entry!.click());
 };
-/** Answers the delete confirmation, which is a dialog rather than the browser's confirm. */
+/** 回答删除确认，这是一种对话框，而不是浏览器的确认。 */
 const answer = async (choice: "Delete" | "Uninstall" | "Cancel") => {
   const dialog = document.querySelector<HTMLElement>('[role="dialog"]')!;
   expect(dialog).toBeTruthy();
@@ -225,7 +225,7 @@ describe("Plugin Builder removal controls", () => {
     await press("Sign in with GitHub");
     expect(dialog().textContent).toContain("ABCD-1234");
     expect(opened).toHaveBeenCalledWith("https://github.com/login/device", "_blank", "noopener,noreferrer");
-    // Opening GitHub again is the main action while the code waits.
+    // 打开 GitHub 再次是主动作，而代码等待。
     expect([...dialog().querySelectorAll("button")].map(item => item.textContent)).toContain("Copy code and open GitHub");
     await press("Cancel");
 
@@ -340,7 +340,7 @@ describe("Plugin Builder layout", () => {
 
     await act(async () => button("Run greet").click());
     const dialog = document.querySelector<HTMLElement>('[role="dialog"]')!;
-    // The input starts from the tool's schema.
+    // 输入从工具的图谋开始。
     expect(JSON.parse(dialog.querySelector("textarea")!.value)).toEqual({ name: "" });
     await act(async () => [...dialog.querySelectorAll<HTMLButtonElement>("button")].find(item => item.textContent === "Run")!.click());
     expect(runs).toEqual([{ tool: "greet", input: { name: "" } }]);
@@ -353,7 +353,7 @@ describe("Plugin Builder layout", () => {
     const onTryPlugin = async (target: { turnOn?: string }, prompt: string, projectId?: string) => { tried.push({ prompt, projectId, turnOn: target.turnOn }); };
     iconChanged = true;
     await act(async () => root.render(<PluginBuilder sessionId={sessionId} {...routing} onTryPlugin={onTryPlugin} />));
-    // Changes that aren't installed aren't what would be tried.
+    // 没有安装的更改不是试验的。
     const tryButton = () => [...container.querySelectorAll<HTMLButtonElement>("button")].find(item => item.textContent === "Try in a project");
     expect(tryButton()).toBeUndefined();
     iconChanged = false;
@@ -362,7 +362,7 @@ describe("Plugin Builder layout", () => {
     const picker = container.querySelector<HTMLElement>(".plugin-try-popover")!;
     expect(picker.textContent).toContain("Space game");
     await act(async () => picker.querySelector<HTMLButtonElement>(".project-switcher-item")!.click());
-    // With no examples of its own, it starts with a prompt that names it.
+    // 以它自己没有例子为起点，它从一个给它命名的提示开始。
     expect(tried).toEqual([{ prompt: "Show me what Review can do here.", projectId: "game", turnOn: storeId }]);
   });
 
@@ -374,18 +374,18 @@ describe("Plugin Builder layout", () => {
     await act(async () => [...alert!.querySelectorAll<HTMLButtonElement>("button")].find(item => item.textContent === "View log")!.click());
     const dialog = document.querySelector<HTMLElement>('[role="dialog"]')!;
     await act(async () => [...dialog.querySelectorAll<HTMLButtonElement>("button")].find(item => item.textContent === "Fix with AI")!.click());
-    // The request goes to this workspace's composer, in English, with what was logged.
+    // 请求是给这个工作区的作曲家的，用英语，用记录的内容。
     expect(shell.asked).toHaveLength(1);
     expect(shell.asked[0]).toContain("The installed version of this plugin logged these errors.");
     expect(shell.asked[0]).toContain("ERROR [call] Tool greet failed: x is undefined");
-    // Only what went wrong: what it printed besides isn't an error to chase.
+    // 惟有错误：它所印刷的，不是追逐的。
     expect(shell.asked[0]).not.toContain("[console] ok");
     expect(document.querySelector('[role="dialog"]')).toBeNull();
   });
 
   it("puts a request left by Fix with AI elsewhere in the composer when the workspace opens", async () => {
     sessions = [{ id: sessionId, projectId: "project", title: "Review", status: "installed", pluginId: storeId, createdAt: 0, updatedAt: 0 }];
-    const { openPluginBuilder } = await import("../src/renderer/plugin-builder-navigation.js");
+    const { openPluginBuilder } = await import("../src/renderer/pages/plugins/plugin-builder-navigation.js");
     await act(async () => openPluginBuilder(storeId, { prompt: "Fix it" }));
     expect(window.location.hash).toBe(`#/plugins/builder/${sessionId}`);
     await act(async () => root.render(<PluginBuilder sessionId={sessionId} {...routing} />));
@@ -403,7 +403,7 @@ describe("Plugin Builder layout", () => {
     expect(section.textContent).toContain("3 files changed");
     const update = () => [...container.querySelectorAll<HTMLButtonElement>("button")].find(item => item.textContent === "Update plugin")!;
     await act(async () => update().click());
-    // Nothing installs until the person allows what it asks for more.
+    // 除非当事人允许更多要求否则任何装置都不会被安装。
     expect(requests).not.toContain(`POST /plugins/setup-sessions/${sessionId}/install`);
     const dialog = document.querySelector<HTMLElement>('[role="dialog"]')!;
     expect(dialog.textContent).toContain("Allow what the update asks for?");
@@ -426,7 +426,7 @@ describe("Plugin Builder layout", () => {
     const items = [...container.querySelectorAll<HTMLButtonElement>(".plugin-builder-rail-item")];
     expect(items.map(item => item.getAttribute("aria-label"))).toEqual(["Review", "Older"]);
     expect(items[0]?.getAttribute("aria-current")).toBe("page");
-    // Each lists its conversations on hover, as a project does.
+    // 每个都列出其对话的悬浮状态，就像一个项目一样。
     expect(items[1]?.getAttribute("aria-haspopup")).toBe("dialog");
     await act(async () => items[1]!.click());
     expect(window.location.hash).toBe("#/plugins/builder/other");
@@ -443,7 +443,7 @@ describe("Plugin Builder layout", () => {
     await act(async () => button("New plugin").click());
     expect(requests).not.toContain("POST /plugins/setup-sessions");
     expect(window.location.hash).toBe("#/plugins/builder/blank");
-    // One something was said in is left as it is, though it couldn't be named.
+    // 说到的一件事是留下的，虽然它不能命名。
     spoken = { "blank-project": 2 };
     window.location.hash = "";
     await act(async () => button("New plugin").click());
@@ -474,7 +474,7 @@ describe("Plugin Builder icons", () => {
   it("offers the package's images as tiles and saves the one picked", async () => {
     await act(async () => root.render(<PluginBuilder sessionId={sessionId} {...routing} />));
     await act(async () => button("Change plugin icon").click());
-    // Only images an icon can be, with no path to type.
+    // 只有图像可以使用，没有路径可以输入。
     expect(tiles().map(element => element.textContent)).toEqual(["logo.svg", "cover.png"]);
     expect(document.querySelector('[aria-label="Plugin icon path"]')).toBeNull();
     expect(modalButton("Save icon").disabled).toBe(true);
@@ -502,7 +502,7 @@ describe("Plugin Builder icons", () => {
     const file = new File(["test-image"], "logo-upload.svg", { type: "image/svg+xml" });
     await upload(file);
     expect(createUrl).toHaveBeenCalledWith(file);
-    // The upload is a tile of its own, picked.
+    // 上传是它自己挑的瓷砖。
     expect(tile("logo-upload.svg").getAttribute("aria-pressed")).toBe("true");
     expect(tile("logo-upload.svg").querySelector("img")?.getAttribute("src")).toBe("blob:icon-preview");
     await act(async () => { modalButton("Save icon").click(); await vi.waitFor(() => expect(savedIcon).toBeDefined()); });

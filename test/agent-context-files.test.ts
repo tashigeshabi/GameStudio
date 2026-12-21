@@ -1,6 +1,6 @@
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { projectContextFiles } from "../src/daemon/agent.js";
+import { projectContextFiles } from "../src/daemon/modules/agent/agent.js";
 
 describe("project context files", () => {
   it("keeps only context files from the workspace and the agent directory", () => {

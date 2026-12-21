@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
 import i18next from "i18next";
-import { composerContextItems } from "../src/renderer/composer-context-menu.js";
-import { mentionQuery, slashCommandQuery } from "../src/renderer/composer-mentions.js";
-import { pageCommand, slashCommands } from "../src/renderer/project-plugin-contributions.js";
-import type { ProjectPluginCommand } from "../src/shared/plugins.js";
+import { composerContextItems } from "../src/renderer/features/chat/composer-context-menu.js";
+import { mentionQuery, slashCommandQuery } from "../src/renderer/features/chat/composer-mentions.js";
+import { pageCommand, slashCommands } from "../src/renderer/features/project/project-plugin-contributions.js";
+import type { ProjectPluginCommand } from "../src/shared/plugins/plugins.js";
 
 const options = {
   capabilities: {
@@ -74,7 +74,7 @@ describe("unified composer context menu", () => {
       { id: "acme/maker:docs", plugin: "acme/maker", title: "Docs", slots: [{ slot: "project.menu" }], run: { url: "https://example.com" } },
     ];
     const at = (type: string) => slashCommands(commands, { values: { "project.type": type } }).map((command) => command.id);
-    // A slotted command shows where its `when` holds; a slash name alone shows everywhere.
+    // 一个档期命令显示它的 `when` 所持位置；一个斜线名称单独显示在任何地方。
     expect(at("acme/maker:game")).toEqual(["acme/maker:upload", "acme/maker:preview"]);
     expect(at("web-game")).toEqual(["acme/maker:upload"]);
     const pluginCommands = slashCommands(commands, { values: { "project.type": "acme/maker:game" } });

@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { VolcengineSeedAudioProvider } from "../src/daemon/volcengine-seed-audio-provider.js";
+import { VolcengineSeedAudioProvider } from "../src/daemon/providers/volcengine/volcengine-seed-audio-provider.js";
 
 import { mp3Fixture, wavFixture } from "./audio-fixtures.js";
 

@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { PLUGIN_LOG_MAX_CHARS, PLUGIN_LOG_MAX_ENTRIES, PluginLogs, redactCredentials } from "../src/daemon/plugin-logs.js";
+import { PLUGIN_LOG_MAX_CHARS, PLUGIN_LOG_MAX_ENTRIES, PluginLogs, redactCredentials } from "../src/daemon/modules/plugin/plugin-logs.js";
 
 it("keeps each plugin's latest lines, cut to length", () => {
   const logs = new PluginLogs();
@@ -30,18 +30,18 @@ it("redacts saved secrets and what looks like a credential before anyone reads t
   let saved = ["s3cr3t-value"];
   const logs = new PluginLogs(() => saved);
   logs.add("acme/maker", { level: "error", source: "call", text: "Login with s3cr3t-value failed" });
-  // Changing the secret afterwards doesn't bring the old one back.
+  // 事后改变秘密不会把旧的带回来。
   saved = ["n3w-value"];
   logs.add("acme/maker", { level: "error", source: "call", text: "Then n3w-value failed" });
   expect(logs.read("acme/maker").map((entry) => entry.text)).toEqual(["Login with [redacted] failed", "Then [redacted] failed"]);
-  // A secret at the cut is redacted before the line is cut, so no part of it stays.
+  // 切口处的秘密在切线前被修改，所以其中没有一部分留下。
   saved = ["abcdefgh"];
   logs.add("acme/cut", { level: "info", source: "native", text: `${"x".repeat(PLUGIN_LOG_MAX_CHARS - 4)}abcdefgh` });
   expect(logs.read("acme/cut")[0]!.text).not.toContain("abcd");
-  // So is one the extension host already cut, before it got here.
+  // 扩展主机已经切了，在此之前它已经切了。
   expect(redactCredentials(`Failed with abc…`, ["abcdefgh"])).toBe("Failed with [redacted]…");
   expect(redactCredentials(`Built 3 levels…`, ["abcdefgh"])).toBe("Built 3 levels…");
-  // Secrets that overlap, or contain each other, go together, whole or cut.
+  // 互相重叠或相互内涵的秘密，一起走，完整或切开。
   expect(redactCredentials("Failed with abcd…", ["abcdefgh", "cdefghijkl"])).toBe("Failed with [redacted]…");
   expect(redactCredentials("Failed with abcdefgh12345…", ["abcdefgh", "abcdefgh1234567890"])).toBe("Failed with [redacted]…");
   expect(redactCredentials("a zzzzabcd…", ["zzzzab", "abcdefgh"])).toBe("a [redacted]…");
@@ -52,6 +52,6 @@ it("redacts saved secrets and what looks like a credential before anyone reads t
   expect(redactCredentials('{"api_key": "k-123456", "name": "ok"}')).toBe('{"api_key": "[redacted]", "name": "ok"}');
   expect(redactCredentials("key sk-abcdefghijklmnopqrstuv and ghp_abcdefghijklmnopqrstuvwxyz0123")).toBe("key [redacted] and [redacted]");
   expect(redactCredentials("AKIAABCDEFGHIJKLMNOP eyJhbGciOiJIUzI1.eyJzdWIiOiIxMjM0.SflKxwRJSMeKKF2QT4f")).toBe("[redacted] [redacted]");
-  // Plain text stays as it is, and a secret too short to be one isn't hunted for.
+  // 文字不变，秘密太短，不能成为秘密是不会被追寻的。
   expect(redactCredentials("Built 3 levels in 2s", ["ab"])).toBe("Built 3 levels in 2s");
 });

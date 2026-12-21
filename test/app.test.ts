@@ -1,6 +1,6 @@
-import type { BrowserDriver } from "../src/shared/browser-use.js";
-import { WEB_GAME_USE_CAPABILITIES, type GameRuntimeAdapter } from "../src/shared/playtest.js";
-import type { AudioGenerationRequest, GeneratedAudio } from "../src/shared/audio.js";
+import type { BrowserDriver } from "../src/shared/contracts/browser-use.js";
+import { WEB_GAME_USE_CAPABILITIES, type GameRuntimeAdapter } from "../src/shared/preview/playtest.js";
+import type { AudioGenerationRequest, GeneratedAudio } from "../src/shared/media/audio.js";
 import { mp3Fixture } from "./audio-fixtures.js";
 import { mkdir, mkdtemp, readFile, readdir, realpath, rm, stat, utimes, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
@@ -9,10 +9,10 @@ import type { ModelRuntime } from "@earendil-works/pi-coding-agent";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createApp } from "../src/daemon/app.js";
 import { AgentRuntimeService, type AgentRunRequest } from "../src/daemon/agent-runtimes/service.js";
-import type { CodingSession } from "../src/daemon/agent.js";
-import { CHECKPOINT_ENTRY, TURN_END_ENTRY } from "../src/daemon/checkpoint-extension.js";
-import { ConversationManager } from "../src/daemon/conversations.js";
-import { MODEL_3D_MODELS } from "../src/shared/generation-config.js";
+import type { CodingSession } from "../src/daemon/modules/agent/agent.js";
+import { CHECKPOINT_ENTRY, TURN_END_ENTRY } from "../src/daemon/modules/history/checkpoint-extension.js";
+import { ConversationManager } from "../src/daemon/modules/chat/conversations.js";
+import { MODEL_3D_MODELS } from "../src/shared/media/generation-config.js";
 import { generateOnCanvas } from "./canvas-generation.js";
 import { bundledWithStudios } from "./studio-plugins.js";
 
@@ -37,7 +37,7 @@ describe("daemon", () => {
     apps.push(app);
     const activity = async () => (await app.inject({ method: "GET", url: "/projects/activity" })).json().activity;
     expect(await activity()).toEqual([]);
-    // Project lists follow the same activity as a stream of changed snapshots.
+    // 项目清单遵循的是与一串变化的快照相同的活动。
     const streaming = new AbortController();
     const base = await app.listen({ host: "127.0.0.1", port: 0 });
     const stream = await fetch(`${base}/projects/activity/events`, { signal: streaming.signal });
@@ -52,7 +52,7 @@ describe("daemon", () => {
         buffer = blocks.pop()!;
         for (const block of blocks) {
           if (!block.startsWith("event: activity")) continue;
-          // A snapshot also carries project names, so a new project can repeat the activity.
+          // 即时图片还带有项目名称，因此新项目可以重复活动。
           const { activity: current, names: latestNames } = JSON.parse(block.split("data: ")[1]!);
           names = latestNames;
           if (JSON.stringify(streamed.at(-1)) !== JSON.stringify(current)) streamed.push(current);
@@ -73,7 +73,7 @@ describe("daemon", () => {
       expect(response.statusCode).toBe(202);
       await vi.waitFor(() => expect(prompt).toHaveBeenCalled());
       expect(await activity()).toEqual([{ projectId: project.id, status: "running" }]);
-      // A running conversation stays in the list; an idle one leaves it.
+      // 运行中的谈话留在列表中；闲闲的则留下。
       const conversations = `/projects/${project.id}/conversations`;
       expect((await app.inject({ method: "POST", url: `${conversations}/${conversation.id}/archive` })).statusCode).toBe(409);
       const idle = (await app.inject({ method: "POST", url: conversations })).json();
@@ -86,7 +86,7 @@ describe("daemon", () => {
       expect((await app.inject({ method: "GET", url: "/projects" })).json()).toEqual([expect.objectContaining({ id: project.id })]);
       await app.inject({ method: "POST", url: `/projects/${project.id}/conversations/${conversation.id}/turns/${response.json().turnId}/cancel` });
       expect(await activity()).toEqual([{ projectId: project.id, status: "cancelling" }]);
-      // Cancellation is visible even before the pending prompt settles.
+      // 甚至在待决的即时和解之前，取消就已可见。
       await vi.waitFor(() => expect(streamed.at(-1)).toEqual([{ projectId: project.id, status: "cancelling" }]), { timeout: 3_000 });
     } finally {
       finish();
@@ -99,7 +99,7 @@ describe("daemon", () => {
         [{ projectId: project.id, status: "cancelling" }],
         [],
       ]), { timeout: 3_000 });
-      // Closing the daemon ends streams that clients still hold open instead of waiting for them.
+      // 关闭守护进程结束客户端仍然持有的流而不是等待它们。
       await fetch(`${base}/projects/${project.id}/events`, { signal: streaming.signal });
       apps.splice(apps.indexOf(app), 1);
       const closed = app.close().then(() => "closed");
@@ -118,7 +118,7 @@ describe("daemon", () => {
       request: vi.fn<GameRuntimeAdapter["request"]>(),
       close: () => { throw first; },
     };
-    // The browser closes right after the playtests.
+    // 浏览器在播放测试后关闭。
     const browserDriver: BrowserDriver = { available: false, request: vi.fn<BrowserDriver["request"]>(), close: vi.fn(() => { throw second; }) };
     const app = createApp({ dataDirectory: await mkdtemp(path.join(tmpdir(), "ohmygame-test-")), playtestDriver, browserDriver });
     await app.ready();
@@ -137,7 +137,7 @@ describe("daemon", () => {
     const project = response.json();
     expect(project.name).toBe("First");
     expect(project.type).toBe("web-game");
-    // The folder holds only the file that names its type.
+    // 目录只持有命名其类型的文件。
     expect(await readdir(project.workspacePath)).toEqual(["ohmygame.json"]);
     expect(JSON.parse(await readFile(path.join(project.workspacePath, "ohmygame.json"), "utf8"))).toMatchObject({ type: "general" });
     expect(project.preview).toEqual({ status: "waiting" });
@@ -229,7 +229,7 @@ describe("daemon", () => {
     expect(turn.statusCode).toBe(202);
     const listed = (await app.inject({ method: "GET", url: "/projects" })).json() as { id: string; engagedAt?: string }[];
     expect(listed.find((entry) => entry.id === project.id)?.engagedAt).toEqual(expect.any(String));
-    // Its first message's session starts once it may run what the project carries.
+    // 一旦它能运行项目所携带的东西，它的第一个信息会话就开始。
     await vi.waitFor(() => expect(started).toEqual([expect.any(String)]));
     await rm(workspacePath, { recursive: true, force: true });
   });
@@ -238,7 +238,7 @@ describe("daemon", () => {
     const dataDirectory = await mkdtemp(path.join(tmpdir(), "ohmygame-first-run-later-"));
     const workspacePath = await mkdtemp(path.join(tmpdir(), "ohmygame-their-later-"));
     await writeFile(path.join(workspacePath, "index.html"), "<p>Their game</p>");
-    // Only the scheduler's wait between its looks is cut short.
+    // 只有排程器在外观之间的等待被缩短了。
     const realTimeout = globalThis.setTimeout;
     vi.spyOn(globalThis, "setTimeout").mockImplementation(((run: () => void, delay?: number) => realTimeout(run, delay === 30_000 && new Error().stack?.includes("scheduled-messages") ? 50 : delay)) as typeof setTimeout);
     const app = createApp({
@@ -320,7 +320,7 @@ describe("daemon", () => {
     expect(configured.statusCode).toBe(200);
     expect(configured.json()).toMatchObject({ startupDirectory: "apps/game", preview: { status: "stopped" } });
 
-    // A plugin's device is kept by its id, installed or not.
+    // 插件的设备由其id保存，安装与否。
     for (const previewViewport of ["mobile", "mobile-landscape", "acme/devices:handheld"]) {
       const runSettings = await app.inject({
         method: "PUT",
@@ -349,7 +349,7 @@ describe("daemon", () => {
       payload: { startupDirectory: "apps/game", startupScript: "dev", previewPath: "/", previewViewport: "Not a device", ...(type === "general" ? { webPreviewEnabled: true } : {}) },
     });
     expect(unknownDevice.statusCode).toBe(400);
-    // A gamepad map is checked before it reaches the game's pages.
+    // 游戏盘地图在到达游戏页面前会被检查。
     const inputMap = (map: unknown) => app.inject({ method: "PUT", url: `/projects/${project.id}/preview/input-map`, payload: { map } });
     expect((await inputMap({ buttons: [[0, "Space"]], axes: [[0, -1, "ArrowLeft"]], deadZone: 0.5 })).statusCode).toBe(204);
     expect((await inputMap(null)).statusCode).toBe(204);
@@ -398,7 +398,7 @@ describe("daemon", () => {
     const readProject = async () => (await app.inject({ method: "GET", url: `/projects/${project.id}` })).json();
     await vi.waitFor(async () => expect((await app.inject({ method: "GET", url: "/projects/activity" })).json().activity).toEqual([]));
     if (webPreviewEnabled) {
-      // Starting a Node server can take several seconds on a busy CI machine.
+      // 启动节点服务器可以在繁忙的 CI 机上花费几秒钟。
       await vi.waitFor(async () => expect((await readProject()).preview.status).toBe("ready"), { timeout: 15_000 });
       const url = (await readProject()).preview.url;
       expect(await (await fetch(url)).text()).toBe("General ready");
@@ -411,7 +411,7 @@ describe("daemon", () => {
     } else {
       expect(await readProject()).toMatchObject({ webPreviewEnabled: false, preview: { status: "waiting" } });
       const enabled = await app.inject({ method: "PUT", url: settingsUrl, payload: { ...settings, webPreviewEnabled: true } });
-      // The root directory/dev/Auto defaults do not change on first activation.
+      // root directory/dev/Auto 默认值在第一次激活时不会改变。
       expect(enabled.json()).toMatchObject({ webPreviewEnabled: true, preview: { status: "stopped" } });
     }
     expect((await app.inject({ method: "PUT", url: settingsUrl, payload: { ...settings, webPreviewEnabled: "true" } })).statusCode).toBe(400);
@@ -435,10 +435,10 @@ describe("daemon", () => {
     const unknown = await app.inject({ method: "POST", url: "/projects", payload: { type: "unknown" } });
 
     expect(godot.statusCode).toBe(201);
-    // The app's Godot kind starts as the Godot plugin's type, with its template and the plugin on.
+    // 该应用的 Godot 类型开始作为 Godot 插件的类型，其模板和插件都打开。
     expect(godot.json()).toMatchObject({ name: "Platformer", type: "godot-game", pluginType: { id: "ohmygame/godot:godot-game", plugin: "ohmygame/godot", preview: "web-build" } });
     const file = JSON.parse(await readFile(path.join(godot.json().workspacePath, "ohmygame.json"), "utf8"));
-    // The type's plugin is written at its installed version, which releases up to beta.5.11 require.
+    // 该型号的插件是在其安装的版本中写入的，该版本的释放量高达β.5.11要求。
     expect(file).toMatchObject({ type: "ohmygame/godot:godot-game", plugins: { "ohmygame/godot": expect.stringMatching(/^\d+\.\d+\.\d+/) } });
     expect(await readdir(godot.json().workspacePath)).toContain("project.godot");
     const pluginType = await app.inject({ method: "POST", url: "/projects", payload: { projectType: "ohmygame/godot:godot-game" } });
@@ -718,7 +718,7 @@ describe("daemon", () => {
       payload: { prompt: "Use @Game Studio", mentions: [mention] },
     });
     await vi.waitFor(() => expect(prompt).toHaveBeenCalledWith("Use [@Game Studio](plugin://game-studio@ohmygame)"));
-    // The label the picker gives a plugin whose name another one shares reaches the agent whole.
+    // 采取者标签给出了一个插件，其名称另一个股份到达智能体整体。
     const labelled = (await app.inject({ method: "POST", url: `/projects/${project.id}/conversations` })).json();
     await app.inject({
       method: "POST",
@@ -843,7 +843,7 @@ describe("daemon", () => {
       expect(detail.json().agent.status).toBe("idle");
     });
     expect((await app.inject({ method: "POST", url: `/projects/${project.id}/conversations/${conversation.id}/turns`, payload: { prompt: "Again", images: [image] } })).statusCode).toBe(202);
-    // A sent image is a reference kept on this computer, out of the game's files and every build.
+    // 一个发送的图像是这个计算机上保存的参考，出游戏的文件和每个构件。
     const files = (await app.inject({ method: "GET", url: `/projects/${project.id}/files` })).json();
     expect(files).toEqual(expect.arrayContaining([
       expect.objectContaining({ path: ".ohmygame/local/references/狗大王.png", mediaType: "image", purpose: "reference" }),
@@ -851,10 +851,10 @@ describe("daemon", () => {
     expect(files.filter((file: { path: string }) => file.path.startsWith("assets/"))).toEqual([]);
     const shown = await app.inject({ method: "GET", url: `/projects/${project.id}/files/raw?path=${encodeURIComponent(".ohmygame/local/references/狗大王.png")}` });
     expect(shown.rawPayload).toEqual(Buffer.from("image"));
-    // The Code tree shows the way to it, and nothing else of OhMyGame's folder.
+    // 代码树显示了通往它的道路， OhMyGame 目录中没有其它任何内容。
     expect((await app.inject({ method: "GET", url: `/projects/${project.id}/files?directory=.ohmygame` })).json()).toEqual([{ path: ".ohmygame/local", size: 0, directory: true }]);
     expect((await app.inject({ method: "GET", url: `/projects/${project.id}/files?directory=.ohmygame/local` })).json()).toEqual([{ path: ".ohmygame/local/references", size: 0, directory: true }]);
-    // Using it in the game takes a copy of its own, and the reference can go.
+    // 在游戏中使用它会获得自己的副本，参考文献可以去。
     const used = await app.inject({ method: "POST", url: `/projects/${project.id}/media/copy`, payload: { projectId: project.id, path: ".ohmygame/local/references/狗大王.png" } });
     expect(used.json()).toMatchObject({ path: ".ohmygame/media/imported/狗大王.png" });
     const removed = await app.inject({ method: "DELETE", url: `/projects/${project.id}/files?path=${encodeURIComponent(".ohmygame/local/references/狗大王.png")}` });
@@ -1289,7 +1289,7 @@ describe("daemon", () => {
     apps.push(app);
     const idea = (payload: object) => app.inject({ method: "POST", url: "/ideas/game", payload });
 
-    // A coding agent's model that isn't set up leaves the idea to the default model.
+    // 一个编码智能体的模型没有设置，这个想法留给默认模型。
     expect((await idea({ type: "general", locale: "en", model: { provider: "claude-code-cli", id: "opus" } })).json()).toEqual({ idea: "Make a moth racing game" });
     expect((await idea({ type: "board-game", locale: "en" })).statusCode).toBe(400);
     const chosen = await idea({ type: "web-game", locale: "zh-CN", model: { provider: model.provider, id: model.id }, avoid: "Make a maze" });
@@ -1304,10 +1304,10 @@ describe("daemon", () => {
     completeSimple.mockResolvedValueOnce({ role: "assistant", content: [{ type: "text", text: "Not JSON" }], stopReason: "stop" });
     expect((await idea({ type: "general", locale: "en" })).statusCode).toBe(502);
 
-    // Without any model, the dialog falls back to its own ideas.
+    // 没有任何模式，对话就回到了自己的思想。
     piModels = [];
     expect((await idea({ type: "general", locale: "en" })).statusCode).toBe(409);
-    // With only a coding agent, its model answers as a sealed turn.
+    // 仅凭编码智能体，其模型以密封轮次的方式回答。
     const sonnet = { provider: "claude-code-cli", id: "sonnet", name: "Sonnet", providerName: "Claude Code", reasoningLevels: [], standalone: true };
     vi.spyOn(AgentRuntimeService.prototype, "models").mockResolvedValue({ models: [sonnet], loading: [] });
     const run = vi.spyOn(AgentRuntimeService.prototype, "run").mockImplementation(async () => ({ text: '{"idea":"Make a lantern ferry game"}', stopReason: "stop" }));
@@ -1377,7 +1377,7 @@ describe("daemon", () => {
     });
     expect(reasoning.json()).toEqual({ level: "high" });
     expect(detail.json().settings.model).toEqual({ provider: second.provider, id: second.id });
-    expect(detail.json().cursor).toBeGreaterThan(0); // Model settings are broadcast to other clients.
+    expect(detail.json().cursor).toBeGreaterThan(0); // 模型设置会向其他客户端广播。
     expect(defaultDetail.json().settings).toEqual({
       model: { provider: second.provider, id: second.id },
       reasoningLevel: "high",
@@ -1545,7 +1545,7 @@ describe("daemon", () => {
     const eleven = { provider: "elevenlabs", id: "eleven_v4" }, seed = { provider: "volcengine-tts", id: "seed-audio-1.0" }, tts = { provider: "volcengine-tts", id: "seed-tts-2.0" };
 
     expect((await app.inject({ method: "PUT", url: "/audio-models/speech/default", payload: eleven })).statusCode).toBe(204);
-    // A default must make its kind.
+    // 违约必须发生。
     expect((await app.inject({ method: "PUT", url: "/audio-models/music/default", payload: eleven })).statusCode).toBe(400);
     expect((await app.inject({ method: "GET", url: "/audio-models/catalog" })).json().defaultModels).toEqual({ speech: eleven });
 
@@ -1554,7 +1554,7 @@ describe("daemon", () => {
     expect((await app.inject({ method: "PUT", url: settingsUrl, payload: { "sound-effect": eleven } })).statusCode).toBe(400);
     expect((await app.inject({ method: "PUT", url: settingsUrl, payload: { speech: seed } })).json().mediaModelDefaults).toEqual({ speech: seed });
 
-    // Without a project, a new project with no defaults of its own.
+    // 没有项目，新项目没有自己的默认。
     const run = async ({ projectId: project, ...data }: Record<string, unknown>) => {
       const job = await (await generateOnCanvas(app, "audio", { prompt: "Welcome", ...data }, typeof project === "string" ? { projectId: project } : {})).finished();
       expect(job.status, job.error).toBe("succeeded");
@@ -1567,16 +1567,16 @@ describe("daemon", () => {
     expect(await run({ model: flash, prompt: "a".repeat(40_000) })).toEqual(flash);
     expect(generate.mock.calls.at(-1)![0].prompt).toHaveLength(40_000);
     expect((await generateOnCanvas(app, "audio", { prompt: "a".repeat(40_001) }, { projectId })).response.statusCode).toBe(400);
-    // Without a kind, as for an audio node with no model, the speech default applies.
+    // 没有一种，对于没有模型的音频节点，语音默认适用。
     expect(await run({})).toEqual(eleven);
-    // Without a default for music, the automatic choice stands; a disconnected default is skipped.
+    // 没有音乐默认，自动选择就位；一个断开的默认被跳过。
     expect(await run({ kind: "music" })).toEqual(seed);
     expect((await app.inject({ method: "DELETE", url: "/settings/models/providers/elevenlabs/credential" })).statusCode).toBe(204);
     expect(await run({ kind: "speech" })).toEqual(tts);
     expect((await app.inject({ method: "DELETE", url: "/audio-models/speech/default" })).statusCode).toBe(204);
     expect((await app.inject({ method: "GET", url: "/audio-models/catalog" })).json().defaultModels).toBeUndefined();
 
-    // Off is for the agent: the person's own canvas run still generates. Automatic turns the kind back on.
+    // 关闭是给智能体的：个人自己的画布运行仍然生成。自动打开该类型。
     expect((await app.inject({ method: "PUT", url: "/media-models/music/off" })).statusCode).toBe(204);
     expect((await app.inject({ method: "GET", url: "/media-models/off" })).json()).toEqual({ usages: ["music"] });
     expect(await run({ kind: "music" })).toEqual(seed);
@@ -1639,7 +1639,7 @@ describe("daemon", () => {
     ]));
     expect(JSON.stringify(providers)).not.toContain("doubao-key");
 
-    // One key connects one provider with both models.
+    // 一个键将一个提供者与两个模型连接起来。
     expect((await app.inject({ method: "GET", url: "/audio-models/catalog" })).json()).toEqual({
       models: [
         expect.objectContaining({ provider: "volcengine-tts", id: "seed-tts-2.0", providerName: "Doubao Speech" }),
@@ -1685,7 +1685,7 @@ describe("daemon", () => {
     const providers = (await app.inject({ method: "GET", url: "/settings/providers" })).json() as Array<{ id: string; name: string }>;
     expect(providers.filter((provider) => ["volcengine-tts", "volcengine-seed-audio"].includes(provider.id)))
       .toEqual([expect.objectContaining({ id: "volcengine-tts", name: "Doubao Speech", configured: true })]);
-    // Seed Audio has no settings or preview of its own.
+    // 种子音频没有自己的设置或预览。
     expect((await app.inject({ method: "GET", url: "/settings/models/providers/volcengine-seed-audio" })).statusCode).toBe(404);
     expect((await app.inject({ method: "PUT", url: "/settings/models/providers/volcengine-seed-audio", payload: { apiKey: "other" } })).statusCode).toBe(404);
     expect((await app.inject({ method: "POST", url: "/settings/models/providers/volcengine-seed-audio/preview", payload: { prompt: "rain" } })).statusCode).toBe(404);
@@ -1729,7 +1729,7 @@ describe("daemon", () => {
     expect(preview.rawPayload).toEqual(mp3Fixture());
     expect(audioFetch).toHaveBeenCalledTimes(1);
 
-    // Seed Audio is previewed through the same provider and calls its own API.
+    // 种子音频通过同一提供者进行预览，并调用自己的 API。
     audioFetch.mockResolvedValueOnce(Response.json({ code: 0, audio: mp3Fixture(48000).toString("base64") }));
     const seed = await app.inject({
       method: "POST",
@@ -1965,8 +1965,7 @@ describe("daemon", () => {
     const sessionDirectory = path.join(dataDirectory, "projects", project.id, "session");
     await mkdir(sessionDirectory);
     const oldTimestamp = new Date(Date.now() - 10_000).toISOString();
-    // The end of a turn is written as its run is closed, which is when a message that waited for that starts the
-    // next run: its time is not before the start of that run.
+    // 轮次的结束是写着它的运行关闭，也就是等待它开始下一场运行的訊息：它的时间不是该运行开始之前。
     const endTimestamp = new Date(Date.now() + 10_000).toISOString();
     const custom = (id: string, parentId: string | null, timestamp: string, customType: string, data: object) => JSON.stringify({ type: "custom", id, parentId, timestamp, customType, data });
     await writeFile(path.join(sessionDirectory, "session.jsonl"), [
@@ -2083,7 +2082,7 @@ describe("web build export", () => {
 
     expect(built.statusCode, built.body).toBe(200);
     expect(built.headers["content-type"]).toBe("application/zip");
-    // Entry names are stored as plain text in the archive.
+    // 条目名称作为纯文本存储在归档中。
     expect(built.rawPayload.includes("assets/game.js")).toBe(true);
     expect(built.rawPayload.includes("build.mjs")).toBe(false);
   }, 20_000);
@@ -2129,7 +2128,7 @@ describe("web build export", () => {
 
   it("refuses a publish or a second build while a web build is exported", async () => {
     const app = await createBuildApp();
-    // The build waits for the test to release it, so the export stays in progress.
+    // 建造等待测试释放，因此出口仍然在进行中。
     const project = await createGame(app, `
       import { existsSync } from "node:fs";
       import { mkdir, writeFile } from "node:fs/promises";
@@ -2142,7 +2141,7 @@ describe("web build export", () => {
     while (!await stat(path.join(project.workspacePath, "started")).catch(() => undefined))
       await new Promise((resolve) => setTimeout(resolve, 20));
 
-    // Refused before the publish service is contacted, so none is needed here.
+    // 拒绝在与出版服务联系之前，所以这里不需要任何服务。
     const published = await app.inject({ method: "POST", url: `/projects/${project.id}/publish`, payload: { accessToken: "token", title: "Built" } });
     const second = await app.inject({ method: "POST", url: `/projects/${project.id}/build` });
     await writeFile(path.join(project.workspacePath, "release"), "");
@@ -2192,7 +2191,7 @@ describe("Asset Canvas projects", () => {
       expect.objectContaining({ id: "image", type: "image", data: expect.objectContaining({ prompt: "A lantern" }) }),
     ]);
 
-    // Saving the board unchanged, or only moving the view, is not editing the project.
+    // 保留棋盘不变，或只移动视图，不是编辑项目。
     const edited = (await app.inject(`/projects/${project.id}`)).json().updatedAt;
     expect(edited).toEqual(expect.any(String));
     const reordered = Object.fromEntries(Object.entries((await getCanvas(app, project.id)).board).reverse());
@@ -2201,7 +2200,7 @@ describe("Asset Canvas projects", () => {
     delete panned.editorLayout.fitView; panned.editorLayout.viewport = { x: 300, y: 200, zoom: 2 };
     expect((await saveCanvas(app, project.id, panned)).statusCode).toBe(200);
     expect((await app.inject(`/projects/${project.id}`)).json().updatedAt).toBe(edited);
-    // The view is kept on this computer, not in the project.
+    // 视图保存在这部计算机上，而不是项目中。
     expect(await readFile(boardFile, "utf8")).toBe(bytes);
     expect((await getCanvas(app, project.id)).board.editorLayout).toMatchObject({ viewport: { x: 300, y: 200, zoom: 2 } });
     expect((await getCanvas(app, project.id)).board.editorLayout).not.toHaveProperty("fitView");

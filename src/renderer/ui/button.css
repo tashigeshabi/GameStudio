@@ -15,7 +15,7 @@
     transform var(--duration-fast) var(--ease-pk);
 }
 
-/* A little squish while held. */
+/* 按住时稍微压缩。 */
 .ui-button:not(:disabled):active,
 .ui-icon-button:not(:disabled):active {
   transform: scale(0.97);
@@ -49,7 +49,7 @@
   opacity: 0.88;
 }
 
-/* Filled, no outline: a step up from the surface it sits on. */
+/* 填充，无大纲：从它坐的表面向上爬升。 */
 .ui-button-secondary {
   background: var(--color-hover);
 }
@@ -58,7 +58,7 @@
   background: var(--color-selected);
 }
 
-/* As in menus: danger text on the secondary fill. */
+/* 如菜单：次要填充处的危险文字。 */
 .ui-button-danger {
   background: var(--color-hover);
   color: var(--color-danger);
@@ -113,7 +113,7 @@
   color: var(--color-text);
 }
 
-/* as .ui-button: faded, with no hover, so an unavailable action reads as one */
+/* 以 .ui 按钮：淡出，没有悬浮，所以一个无法操作的动作读作一体 */
 .ui-icon-button:disabled {
   opacity: 0.4;
   cursor: default;

@@ -3,13 +3,13 @@ import i18next from "i18next";
 import { act } from "react";
 import { createRoot } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { historyState, useAppNavigation } from "../src/renderer/app-navigation.js";
+import { historyState, useAppNavigation } from "../src/renderer/app/app-navigation.js";
 import {
   conversationHash,
   projectHash,
   projectsHash,
   settingsHash,
-} from "../src/renderer/routes.js";
+} from "../src/renderer/app/routes.js";
 
 let root: ReturnType<typeof createRoot>;
 let container: HTMLDivElement;
@@ -187,7 +187,7 @@ describe("project return navigation", () => {
     await act(async () => {
       const changed = new Promise<void>((resolve) => window.addEventListener("hashchange", () => resolve(), { once: true }));
       window.location.hash = "#/plugins?section=agent";
-      // Chromium fires popstate before hashchange; the first read trims the section from the address.
+      // Chromium在散列变换前会点燃流行状态；第一个读取地址中的剪切部分。
       window.dispatchEvent(new PopStateEvent("popstate"));
       await changed;
     });
@@ -214,7 +214,7 @@ describe("project return navigation", () => {
     await mount(hash);
     expect(window.location.hash).toBe(hash);
     expect(navigation.route).toEqual({ page: "plugins", pluginId: "acme/maker", tab: "installed" });
-    // One opened from Mine keeps that tab too.
+    // 从我这里打开的一张也记着这个。
     await navigate("#/plugins/personal%2Fnotes?tab=mine");
     expect(window.location.hash).toBe("#/plugins/personal%2Fnotes?tab=mine");
     await navigate(hash);
@@ -236,11 +236,11 @@ describe("leaving Settings", () => {
     await mount("#/community/games");
     await navigate(projectHash("project"));
     await navigate(settingsHash("general"));
-    // Moving between sections keeps the way out.
+    // 移动到不同区间就能让路。
     await act(async () => navigation.navigate(settingsHash("appearance"), { replace: true, state: historyState() }));
     await act(async () => navigation.leaveSettings());
     expect(navigation.route).toEqual({ page: "project", projectId: "project" });
-    expect(navigation.projectReturnTo).toBe("#/community/games");    // Another project opened from Settings goes back where Settings would, not to Settings.
+    expect(navigation.projectReturnTo).toBe("#/community/games");    // 从设置打开的另一个项目会回到设置所在的位置，而不是到设置。
     await navigate(settingsHash("general"));
     await navigate(projectHash("other"));
     expect(navigation.projectReturnTo).toBe("#/community/games");

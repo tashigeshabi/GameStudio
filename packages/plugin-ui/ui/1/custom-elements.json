@@ -11,7 +11,7 @@
           "name": "OmgButton",
           "tagName": "omg-button",
           "customElement": true,
-          "description": "`<omg-button variant=\"secondary|primary|ghost|danger\" disabled busy>`: the app's button. Primary is ink; there is one per view. A busy button shows a spinner and takes no clicks.",
+          "description": "`<omg-button variant=\"secondary|primary|ghost|danger\" disabled busy>`：应用的按钮。主机为墨水；每个视图有一个。忙的按钮显示旋转器，并且不点击。",
           "superclass": {
             "name": "HTMLElement",
             "package": "global:"
@@ -19,21 +19,21 @@
           "attributes": [
             {
               "name": "busy",
-              "description": "Shows a spinner and takes no clicks.",
+              "description": "显示旋转器，并且不点击。",
               "type": {
                 "text": "boolean"
               }
             },
             {
               "name": "disabled",
-              "description": "Takes no clicks.",
+              "description": "无需点击。",
               "type": {
                 "text": "boolean"
               }
             },
             {
               "name": "variant",
-              "description": "Secondary by default.",
+              "description": "默认为二级。",
               "type": {
                 "text": "\"secondary\" | \"primary\" | \"ghost\" | \"danger\""
               }
@@ -43,7 +43,7 @@
             {
               "kind": "field",
               "name": "busy",
-              "description": "The `busy` attribute.",
+              "description": "`busy` 属性。",
               "type": {
                 "text": "boolean"
               }
@@ -51,7 +51,7 @@
             {
               "kind": "field",
               "name": "disabled",
-              "description": "The `disabled` attribute.",
+              "description": "`disabled` 属性。",
               "type": {
                 "text": "boolean"
               }
@@ -61,17 +61,17 @@
           "slots": [
             {
               "name": "",
-              "description": "The label."
+              "description": "标签。"
             }
           ],
           "cssParts": [
             {
               "name": "button",
-              "description": "The button."
+              "description": "按钮。"
             },
             {
               "name": "spinner",
-              "description": "The spinner shown while busy."
+              "description": "工作繁忙时，旋转器会显示。"
             }
           ],
           "cssProperties": []
@@ -81,7 +81,7 @@
           "name": "OmgDisclosure",
           "tagName": "omg-disclosure",
           "customElement": true,
-          "description": "`<omg-disclosure heading open disabled>`: a plain title row with a leading arrow that shows or hides content. Closing keeps the content mounted and returns focus to the button when focus was inside. Enter and Space use the button's native activation.",
+          "description": "`<omg-disclosure heading open disabled>`：带有显示或隐藏内容的首箭头的普通标题行。关闭时，将内容挂载，当焦点在内部时返回焦点到按钮中。Enter and Space 使用按钮的本地激活。",
           "superclass": {
             "name": "HTMLElement",
             "package": "global:"
@@ -89,21 +89,21 @@
           "attributes": [
             {
               "name": "disabled",
-              "description": "Disables the button, without changing the content's state.",
+              "description": "禁用按钮，而不改变内容的状态。",
               "type": {
                 "text": "boolean"
               }
             },
             {
               "name": "heading",
-              "description": "The button's label.",
+              "description": "按钮的标签。",
               "type": {
                 "text": "string"
               }
             },
             {
               "name": "open",
-              "description": "Shows the content; closed by default.",
+              "description": "显示内容；默认关闭。",
               "type": {
                 "text": "boolean"
               }
@@ -113,7 +113,7 @@
             {
               "kind": "field",
               "name": "disabled",
-              "description": "The `disabled` attribute.",
+              "description": "`disabled` 属性。",
               "type": {
                 "text": "boolean"
               }
@@ -121,7 +121,7 @@
             {
               "kind": "field",
               "name": "open",
-              "description": "The `open` attribute; setting it does not emit an event.",
+              "description": "`open` 属性；设置它不会释放一个事件。",
               "type": {
                 "text": "boolean"
               }
@@ -130,7 +130,7 @@
           "events": [
             {
               "name": "omg-toggle",
-              "description": "The person opened or closed the content; bubbles across shadow roots.",
+              "description": "人打开或关闭内容；横跨阴影根的泡泡。",
               "type": {
                 "text": "CustomEvent<{ open: boolean }>"
               }
@@ -139,25 +139,25 @@
           "slots": [
             {
               "name": "",
-              "description": "The content, retained while closed."
+              "description": "内容，在关闭时保留。"
             }
           ],
           "cssParts": [
             {
               "name": "body",
-              "description": "The content, hidden while closed."
+              "description": "内容，在闭关时隐藏。"
             },
             {
               "name": "button",
-              "description": "The toggle button."
+              "description": "切换按钮。"
             },
             {
               "name": "heading",
-              "description": "The button's label."
+              "description": "按钮的标签。"
             },
             {
               "name": "icon",
-              "description": "The expansion arrow."
+              "description": "扩张箭头。"
             }
           ],
           "cssProperties": []
@@ -167,7 +167,7 @@
           "name": "OmgCommandButton",
           "tagName": "omg-command-button",
           "customElement": true,
-          "description": "`<omg-command-button command input variant concurrent quiet>`: runs one of the plugin's commands, by its manifest id, when clicked. `input` is JSON, or set the `input` property. While it runs, the button is busy and shows the command's progress beside it, and other command buttons wait unless they are `concurrent`. A failure shows beside it unless it is `quiet`, and is its `error` attribute until the next run, so a page that draws the button again can pass it on. Events: `omg-command-start` (cancelable, before it runs), `omg-command-result` with `detail.result`, and `omg-command-error` with `detail.error`, cancelable to show the failure yourself.",
+          "description": "`<omg-command-button command input variant concurrent quiet>`：点击时运行插件的一个命令，通过它的显示的id。 `input` 是 JSON，或者设置 `input` 属性。 当它运行时，按钮繁忙，并显示命令在旁边的进展，其他命令按钮则等待，除非是 `concurrent`。 除非是 `quiet`，否则失败会显示在旁边，并且是它的 `error` 属性，直到下一次运行，因此再次绘制按钮的页面可以传递它。 事件： `omg-command-start` (可撤销，运行前)， `omg-command-result` 与 `detail.result`， `omg-command-error` 与 `detail.error`，可以取消，以显示自己失败。",
           "superclass": {
             "name": "OmgButton",
             "module": "ui/1/controls.js"
@@ -175,7 +175,7 @@
           "attributes": [
             {
               "name": "busy",
-              "description": "Shows a spinner and takes no clicks.",
+              "description": "显示旋转器，并且不点击。",
               "type": {
                 "text": "boolean"
               },
@@ -186,21 +186,21 @@
             },
             {
               "name": "command",
-              "description": "The command's id in the manifest.",
+              "description": "命令的ID在名单。",
               "type": {
                 "text": "string"
               }
             },
             {
               "name": "concurrent",
-              "description": "Runs while other command buttons run, and doesn't make them wait.",
+              "description": "运行时其他命令按钮运行，不会让他们等待。",
               "type": {
                 "text": "boolean"
               }
             },
             {
               "name": "disabled",
-              "description": "Takes no clicks.",
+              "description": "无需点击。",
               "type": {
                 "text": "boolean"
               },
@@ -211,28 +211,28 @@
             },
             {
               "name": "error",
-              "description": "The last run's failure, until the next run.",
+              "description": "最后一跑失败，直到下一跑。",
               "type": {
                 "text": "string"
               }
             },
             {
               "name": "input",
-              "description": "The command's input, as JSON.",
+              "description": "命令的输入，作为 JSON。",
               "type": {
                 "text": "string"
               }
             },
             {
               "name": "quiet",
-              "description": "Doesn't show a failure beside it.",
+              "description": "并没有显示它旁边的失败。",
               "type": {
                 "text": "boolean"
               }
             },
             {
               "name": "variant",
-              "description": "Secondary by default.",
+              "description": "默认为二级。",
               "type": {
                 "text": "\"secondary\" | \"primary\" | \"ghost\" | \"danger\""
               },
@@ -246,7 +246,7 @@
             {
               "kind": "field",
               "name": "busy",
-              "description": "The `busy` attribute.",
+              "description": "`busy` 属性。",
               "type": {
                 "text": "boolean"
               },
@@ -258,7 +258,7 @@
             {
               "kind": "field",
               "name": "disabled",
-              "description": "The `disabled` attribute.",
+              "description": "`disabled` 属性。",
               "type": {
                 "text": "boolean"
               },
@@ -270,7 +270,7 @@
             {
               "kind": "field",
               "name": "input",
-              "description": "The command's input; it takes the place of the attribute.",
+              "description": "命令的输入；它取代属性。",
               "type": {
                 "text": "unknown"
               }
@@ -278,7 +278,7 @@
             {
               "kind": "method",
               "name": "run",
-              "description": "Runs the command, as a click does; resolves to its result, or undefined when it didn't run or failed.",
+              "description": "运行命令，如单击；解决其结果，或 undefined 不运行或失败时运行。",
               "return": {
                 "type": {
                   "text": "Promise<unknown>"
@@ -289,21 +289,21 @@
           "events": [
             {
               "name": "omg-command-error",
-              "description": "The command failed; cancel it to show the failure yourself.",
+              "description": "命令失败；取消以显示失败。",
               "type": {
                 "text": "CustomEvent<{ command: string; error: string }>"
               }
             },
             {
               "name": "omg-command-result",
-              "description": "The command's result.",
+              "description": "令令果报。",
               "type": {
                 "text": "CustomEvent<{ command: string; result: unknown }>"
               }
             },
             {
               "name": "omg-command-start",
-              "description": "Before it runs; cancel it to not run.",
+              "description": "运行前；取消为不运行。",
               "type": {
                 "text": "CustomEvent<{ command: string; input: unknown }>"
               }
@@ -312,25 +312,25 @@
           "slots": [
             {
               "name": "",
-              "description": "The label."
+              "description": "标签。"
             }
           ],
           "cssParts": [
             {
               "name": "button",
-              "description": "The button."
+              "description": "按钮。"
             },
             {
               "name": "error",
-              "description": "The failure."
+              "description": "失败者。"
             },
             {
               "name": "progress",
-              "description": "The command's progress while it runs."
+              "description": "命令运行时的进展。"
             },
             {
               "name": "spinner",
-              "description": "The spinner shown while busy."
+              "description": "工作繁忙时，旋转器会显示。"
             }
           ],
           "cssProperties": []
@@ -372,7 +372,7 @@
           "name": "OmgTable",
           "tagName": "omg-table",
           "customElement": true,
-          "description": "`<omg-table label>`: a semantic table with stable keyed rows and cells. Text is always inserted as text; a Node cell is slotted without cloning so its state, listeners and plugin styles survive updates. Callers own sorting, loading and actions. Wide tables scroll inside their labelled region.",
+          "description": "`<omg-table label>`：具有稳定按键行和单元格的语义表。文本总是作为文本插入；节点单元格没有克隆，因此其状态、 听器和插件样式在更新后仍然存活。呼叫者拥有排序、 加载和动作。宽表滚动到其标签区域内。",
           "superclass": {
             "name": "HTMLElement",
             "package": "global:"
@@ -380,21 +380,21 @@
           "attributes": [
             {
               "name": "empty-label",
-              "description": "Message with no rows; defaults to No data.",
+              "description": "无行的消息；默认为无数据。",
               "type": {
                 "text": "string"
               }
             },
             {
               "name": "label",
-              "description": "Table and scroll-region accessible name.",
+              "description": "表格和滚动区域可访问名称。",
               "type": {
                 "text": "string"
               }
             },
             {
               "name": "loading",
-              "description": "Marks data busy; existing rows remain visible.",
+              "description": "标记数据繁忙；现有的行仍然可见。",
               "type": {
                 "text": "boolean"
               }
@@ -404,7 +404,7 @@
             {
               "kind": "field",
               "name": "columns",
-              "description": "Unique column keys, headings, optional width and alignment.",
+              "description": "独有的列键，标题，可选宽度和对齐性。",
               "type": {
                 "text": "Array<{ key: string; heading: string; align?: \"left\" | \"right\"; width?: string }>"
               }
@@ -412,7 +412,7 @@
             {
               "kind": "field",
               "name": "rows",
-              "description": "Unique row keys and cells by column key; Node cells belong to this table while mounted.",
+              "description": "列键和单元格按列键排列的独特性；节点单元格在挂载时属于本表。",
               "type": {
                 "text": "Array<{ key: string; cells: Record<string, string | Node> }>"
               }
@@ -423,15 +423,15 @@
           "cssParts": [
             {
               "name": "empty",
-              "description": "Empty message."
+              "description": "空消息报。"
             },
             {
               "name": "region",
-              "description": "Focusable horizontal scroll region."
+              "description": "可聚焦水平滚动区域。"
             },
             {
               "name": "table",
-              "description": "Native table."
+              "description": "原产地餐桌。"
             }
           ],
           "cssProperties": []
@@ -441,7 +441,7 @@
           "name": "OmgPagination",
           "tagName": "omg-pagination",
           "customElement": true,
-          "description": "`<omg-pagination page pages>`: controlled pagination. It requests a page; the caller updates `page` after success. Pending requests preserve focus.",
+          "description": "`<omg-pagination page pages>`：受控页。它请求一个页面；呼叫者在成功后更新 `page`。等待请求会保留焦点。",
           "superclass": {
             "name": "HTMLElement",
             "package": "global:"
@@ -449,42 +449,42 @@
           "attributes": [
             {
               "name": "disabled",
-              "description": "Ignores requests while retaining focus.",
+              "description": "保留焦点时忽略请求。",
               "type": {
                 "text": "boolean"
               }
             },
             {
               "name": "label",
-              "description": "Navigation accessible name; defaults to Pagination.",
+              "description": "导航可访问名称；默认为 Pagination。",
               "type": {
                 "text": "string"
               }
             },
             {
               "name": "next-label",
-              "description": "Next button text; defaults to Next.",
+              "description": "下一个按钮文本；默认为下一个。",
               "type": {
                 "text": "string"
               }
             },
             {
               "name": "page",
-              "description": "Current page, one-based; defaults to 1.",
+              "description": "当前页面，单基；默认为 1。",
               "type": {
                 "text": "number"
               }
             },
             {
               "name": "pages",
-              "description": "Number of pages; at least 1.",
+              "description": "页数；至少 1。",
               "type": {
                 "text": "number"
               }
             },
             {
               "name": "previous-label",
-              "description": "Previous button text; defaults to Previous.",
+              "description": "上一个按钮文本；默认为上一个。",
               "type": {
                 "text": "string"
               }
@@ -494,7 +494,7 @@
           "events": [
             {
               "name": "omg-page-change",
-              "description": "Requested page; no state changes until the caller updates page.",
+              "description": "请求页面；在调用者更新页面之前，不更改状态。",
               "type": {
                 "text": "CustomEvent<{ page: number }>"
               }
@@ -504,15 +504,15 @@
           "cssParts": [
             {
               "name": "next",
-              "description": "Next button."
+              "description": "下一个按钮。"
             },
             {
               "name": "previous",
-              "description": "Previous button."
+              "description": "上一个按钮。"
             },
             {
               "name": "status",
-              "description": "Current page and total."
+              "description": "现页及总计。"
             }
           ],
           "cssProperties": []
@@ -546,7 +546,7 @@
           "name": "OmgStatus",
           "tagName": "omg-status",
           "customElement": true,
-          "description": "`<omg-status tone=\"neutral|good|warning|bad|busy\">`: a short state, such as \"Running\", after a coloured dot, or a spinner while busy. It is a live region, so a change is read out.",
+          "description": "`<omg-status tone=\"neutral|good|warning|bad|busy\">`：在彩色点后出现\"运行\"等短态，或忙碌时出现旋转器，是活区域，所以读出变化。",
           "superclass": {
             "name": "HTMLElement",
             "package": "global:"
@@ -554,7 +554,7 @@
           "attributes": [
             {
               "name": "tone",
-              "description": "Neutral by default.",
+              "description": "默认中立。",
               "type": {
                 "text": "\"neutral\" | \"good\" | \"warning\" | \"bad\" | \"busy\""
               }
@@ -565,27 +565,27 @@
           "slots": [
             {
               "name": "",
-              "description": "The state, in a few words."
+              "description": "简要描述当前状态。"
             }
           ],
           "cssParts": [
             {
               "name": "indicator",
-              "description": "The dot."
+              "description": "圆点。"
             },
             {
               "name": "label",
-              "description": "The state."
+              "description": "当前状态。"
             },
             {
               "name": "spinner",
-              "description": "The spinner shown while busy."
+              "description": "工作繁忙时，旋转器会显示。"
             }
           ],
           "cssProperties": [
             {
               "name": "--omg-accent",
-              "description": "The plugin's brand colour, for the busy spinner."
+              "description": "插件的品牌颜色，为忙碌的旋转器。"
             }
           ]
         },
@@ -594,7 +594,7 @@
           "name": "OmgBanner",
           "tagName": "omg-banner",
           "customElement": true,
-          "description": "`<omg-banner tone=\"info|good|warning|bad\" heading>`: a message across the page, such as a failure and what to do about it. Slots: the message, and `actions`. A `bad` banner is an alert; the others are a status.",
+          "description": "`<omg-banner tone=\"info|good|warning|bad\" heading>`：一个横跨页面的讯息，如失败和对此如何处置。槽：消息，和 `actions`。A `bad` 横幅是一个提醒；其他都是状态。",
           "superclass": {
             "name": "HTMLElement",
             "package": "global:"
@@ -602,14 +602,14 @@
           "attributes": [
             {
               "name": "heading",
-              "description": "A title above the message.",
+              "description": "信息上面的题目。",
               "type": {
                 "text": "string"
               }
             },
             {
               "name": "tone",
-              "description": "Plain by default.",
+              "description": "默认的平庸。",
               "type": {
                 "text": "\"info\" | \"good\" | \"warning\" | \"bad\""
               }
@@ -620,25 +620,25 @@
           "slots": [
             {
               "name": "",
-              "description": "The message."
+              "description": "腾讯。"
             },
             {
               "name": "actions",
-              "description": "Buttons after the message."
+              "description": "消息后按键。"
             }
           ],
           "cssParts": [
             {
               "name": "actions",
-              "description": "The buttons' row; hidden when empty."
+              "description": "按钮行；空时隐藏。"
             },
             {
               "name": "heading",
-              "description": "The title."
+              "description": "题曰。"
             },
             {
               "name": "message",
-              "description": "The message."
+              "description": "腾讯。"
             }
           ],
           "cssProperties": []
@@ -648,7 +648,7 @@
           "name": "OmgLog",
           "tagName": "omg-log",
           "customElement": true,
-          "description": "`<omg-log empty=\"No lines yet.\" follow>`: lines of output in the app's monospace type, scrolling past `--omg-log-height` (280px). Its text is its content, or set `text`. With `follow`, it keeps the latest line in view unless the person scrolled up.",
+          "description": "`<omg-log empty=\"No lines yet.\" follow>`：app的单空类型中输出的行，滚动过 `--omg-log-height` (280px)。它的文本是其内容，或者设置 `text`。它与 `follow` 一起，除非个人向上滚动，否则它会保持最新的行。",
           "superclass": {
             "name": "HTMLElement",
             "package": "global:"
@@ -656,14 +656,14 @@
           "attributes": [
             {
               "name": "empty",
-              "description": "What it says with no lines.",
+              "description": "以无行所说。",
               "type": {
                 "text": "string"
               }
             },
             {
               "name": "follow",
-              "description": "Keeps the latest line in view.",
+              "description": "保持最新的线条查看。",
               "type": {
                 "text": "boolean"
               }
@@ -673,7 +673,7 @@
             {
               "kind": "field",
               "name": "text",
-              "description": "Its lines.",
+              "description": "其行脉。",
               "type": {
                 "text": "string"
               }
@@ -683,24 +683,24 @@
           "slots": [
             {
               "name": "",
-              "description": "Its lines, as text."
+              "description": "它的线条，作为文本。"
             }
           ],
           "cssParts": [
             {
               "name": "empty",
-              "description": "The text shown with no lines."
+              "description": "文本显示时无行。"
             },
             {
               "name": "log",
-              "description": "The lines; hidden with none."
+              "description": "线条；隐藏与无。"
             }
           ],
           "cssProperties": [
             {
               "name": "--omg-log-height",
               "default": "280px",
-              "description": "How tall it grows before it scrolls."
+              "description": "其卷卷前长多高。"
             }
           ]
         },
@@ -709,7 +709,7 @@
           "name": "OmgSteps",
           "tagName": "omg-steps",
           "customElement": true,
-          "description": "`<omg-steps>`: the steps of a flow, numbered in order. Each is an `<omg-step heading state=\"pending|current|done|error\" open>`; a current or failed step shows its content, and `open` shows it in any state. Slots of a step: `summary`, always shown under its heading, and its content.",
+          "description": "`<omg-steps>`：一个流的阶梯，按顺序编号。每个阶梯都是 `<omg-step heading state=\"pending|current|done|error\" open>`；一个当前或失败的阶梯显示了其内容， `open` 在任意状态下显示。Slots of a step： `summary`，总是在其标题下显示，以及其内容。",
           "superclass": {
             "name": "HTMLElement",
             "package": "global:"
@@ -720,7 +720,7 @@
           "slots": [
             {
               "name": "",
-              "description": "Its `omg-step` elements."
+              "description": "它的 `omg-step` 元素。"
             }
           ],
           "cssParts": [],
@@ -731,7 +731,7 @@
           "name": "OmgStep",
           "tagName": "omg-step",
           "customElement": true,
-          "description": "`<omg-step heading state open>`: one step of an `omg-steps` flow.",
+          "description": "`<omg-step heading state open>`： `omg-steps` 流的一步。",
           "superclass": {
             "name": "HTMLElement",
             "package": "global:"
@@ -739,28 +739,28 @@
           "attributes": [
             {
               "name": "heading",
-              "description": "What the step does.",
+              "description": "台阶的功用。",
               "type": {
                 "text": "string"
               }
             },
             {
               "name": "number",
-              "description": "Its place in the flow, which `omg-steps` sets.",
+              "description": "它在流中的位置， `omg-steps` 设置。",
               "type": {
                 "text": "string"
               }
             },
             {
               "name": "open",
-              "description": "Shows its content in any state.",
+              "description": "显示其内容在任意状态。",
               "type": {
                 "text": "boolean"
               }
             },
             {
               "name": "state",
-              "description": "Pending by default.",
+              "description": "默认待决。",
               "type": {
                 "text": "\"pending\" | \"current\" | \"done\" | \"error\""
               }
@@ -771,29 +771,29 @@
           "slots": [
             {
               "name": "",
-              "description": "What the step shows while it is current or failed."
+              "description": "步骤在当前或失败时显示什么。"
             },
             {
               "name": "summary",
-              "description": "Always shown under the heading, such as what a finished step did."
+              "description": "总是显示在标题下，比如一个完成的一步做了什么。"
             }
           ],
           "cssParts": [
             {
               "name": "body",
-              "description": "The content."
+              "description": "内容。"
             },
             {
               "name": "heading",
-              "description": "The heading."
+              "description": "标题。"
             },
             {
               "name": "marker",
-              "description": "The number, check or failure mark."
+              "description": "数字，检查或失败标记。"
             },
             {
               "name": "summary",
-              "description": "The summary; hidden when empty."
+              "description": "摘要；空时隐藏。"
             }
           ],
           "cssProperties": []
@@ -803,7 +803,7 @@
           "name": "OmgBadge",
           "tagName": "omg-badge",
           "customElement": true,
-          "description": "`<omg-badge tone>`: a short label for what something is or how it stands.",
+          "description": "`<omg-badge tone>`：一个关于什么是或是什么是站立的短标签。",
           "superclass": {
             "name": "HTMLElement",
             "package": "global:"
@@ -811,7 +811,7 @@
           "attributes": [
             {
               "name": "tone",
-              "description": "Its colour; neutral by default.",
+              "description": "它的颜色；默认中性。",
               "type": {
                 "text": "\"neutral\" | \"info\" | \"good\" | \"warning\" | \"bad\""
               }
@@ -822,7 +822,7 @@
           "slots": [
             {
               "name": "",
-              "description": "The label."
+              "description": "标签。"
             }
           ],
           "cssParts": [],
@@ -833,7 +833,7 @@
           "name": "OmgProgress",
           "tagName": "omg-progress",
           "customElement": true,
-          "description": "`<omg-progress value max label>`: how far something has got, or a moving bar while nobody knows yet.",
+          "description": "`<omg-progress value max label>`：东西有多远，或者在没有人知道的情况下移动的酒吧。",
           "superclass": {
             "name": "HTMLElement",
             "package": "global:"
@@ -841,21 +841,21 @@
           "attributes": [
             {
               "name": "label",
-              "description": "What is in progress, above the bar and for screen readers.",
+              "description": "正在做的，在酒吧上面，为屏幕阅读器。",
               "type": {
                 "text": "string"
               }
             },
             {
               "name": "max",
-              "description": "What finished means; 100 by default.",
+              "description": "完成的意味着什么；默认是100。",
               "type": {
                 "text": "number"
               }
             },
             {
               "name": "value",
-              "description": "How far it has got; without one, the bar just moves.",
+              "description": "离这里有多远，没有它，酒吧就动了。",
               "type": {
                 "text": "number"
               }
@@ -867,15 +867,15 @@
           "cssParts": [
             {
               "name": "bar",
-              "description": "The part that is done."
+              "description": "完成的部分已经完成。"
             },
             {
               "name": "label",
-              "description": "The label; hidden when empty."
+              "description": "标签；空时隐藏。"
             },
             {
               "name": "track",
-              "description": "The whole bar."
+              "description": "整个酒吧。"
             }
           ],
           "cssProperties": []
@@ -949,7 +949,7 @@
           "name": "OmgFilePicker",
           "tagName": "omg-file-picker",
           "customElement": true,
-          "description": "`<omg-file-picker label accept multiple>`: choose local files or drop them. Selection stays local; callers own validation, persistence and uploads. Accept checks filenames/MIME hints, never file contents. Invalid drops retain the prior selection. Cancelling the native chooser also retains it.",
+          "description": "`<omg-file-picker label accept multiple>`：选择本地文件或将其丢弃。选择会停留在本地；呼叫者拥有验证、 持久性和上传功能。接受检查 filenames/MIME 提示，绝不保留文件内容。无效的投放会保留先前的选择。取消本地选择者也会保留它。",
           "superclass": {
             "name": "HTMLElement",
             "package": "global:"
@@ -957,77 +957,77 @@
           "attributes": [
             {
               "name": "accept",
-              "description": "Comma-separated extensions or MIME types, including image/*.",
+              "description": "逗号分隔的扩展或 MIME 类型，包括图像/*。",
               "type": {
                 "text": "string"
               }
             },
             {
               "name": "aria-label",
-              "description": "Its name, without a label.",
+              "description": "其名，无标签。",
               "type": {
                 "text": "string"
               }
             },
             {
               "name": "choose-label",
-              "description": "Picker action; defaults to Choose files.",
+              "description": "Picker 动作；默认选择文件。",
               "type": {
                 "text": "string"
               }
             },
             {
               "name": "clear-label",
-              "description": "Clear action; defaults to Clear.",
+              "description": "清除动作；默认为清除。",
               "type": {
                 "text": "string"
               }
             },
             {
               "name": "disabled",
-              "description": "Can't be changed.",
+              "description": "不可改过。",
               "type": {
                 "text": "boolean"
               }
             },
             {
               "name": "drop-label",
-              "description": "Drop hint; defaults to or drop files here.",
+              "description": "丢弃提示；默认或丢弃文件到这里。",
               "type": {
                 "text": "string"
               }
             },
             {
               "name": "error",
-              "description": "What's wrong with its value.",
+              "description": "其值何为。",
               "type": {
                 "text": "string"
               }
             },
             {
               "name": "hint",
-              "description": "A line under it; an error takes its place.",
+              "description": "其下有一条线；错误就取代它。",
               "type": {
                 "text": "string"
               }
             },
             {
               "name": "label",
-              "description": "Shown with it.",
+              "description": "以显其身。",
               "type": {
                 "text": "string"
               }
             },
             {
               "name": "multiple",
-              "description": "Allows more than one file.",
+              "description": "允许多个文件。",
               "type": {
                 "text": "boolean"
               }
             },
             {
               "name": "rejected-label",
-              "description": "Rejection feedback; defaults to Check the file type and number of files.",
+              "description": "拒绝反馈；默认检查文件类型和文件数量。",
               "type": {
                 "text": "string"
               }
@@ -1037,7 +1037,7 @@
             {
               "kind": "method",
               "name": "clear",
-              "description": "Clears selection silently; user clearing emits change.",
+              "description": "静默清除选择；用户清除释放变化。",
               "return": {
                 "type": {
                   "text": "void"
@@ -1047,7 +1047,7 @@
             {
               "kind": "field",
               "name": "files",
-              "description": "A copy of the currently selected local files.",
+              "description": "当前选中的本地文件的副本。",
               "type": {
                 "text": "File[]"
               },
@@ -1057,21 +1057,21 @@
           "events": [
             {
               "name": "change",
-              "description": "The person changed it.",
+              "description": "那个人改变了它。",
               "type": {
                 "text": "Event"
               }
             },
             {
               "name": "input",
-              "description": "The person is changing it.",
+              "description": "这个人正在改变它。",
               "type": {
                 "text": "Event"
               }
             },
             {
               "name": "omg-reject",
-              "description": "Rejected selection; previous files remain available.",
+              "description": "拒绝选择；保留先前的文件。",
               "type": {
                 "text": "CustomEvent<{ files: File[], reason: \"accept\" | \"multiple\" }>"
               }
@@ -1081,35 +1081,35 @@
           "cssParts": [
             {
               "name": "clear",
-              "description": "Clear button."
+              "description": "解开按钮。"
             },
             {
               "name": "dropzone",
-              "description": "Clickable drop surface."
+              "description": "可点击的降水表面。"
             },
             {
               "name": "error",
-              "description": "The error; hidden when empty."
+              "description": "错误；空时隐藏。"
             },
             {
               "name": "field",
-              "description": "The label around it."
+              "description": "周围的标签。"
             },
             {
               "name": "files",
-              "description": "Selected filenames."
+              "description": "选中的文件名。"
             },
             {
               "name": "hint",
-              "description": "The hint; hidden when empty or when there is an error."
+              "description": "提示；当空或有错误时隐藏。"
             },
             {
               "name": "input",
-              "description": "Native file input."
+              "description": "原始文件输入。"
             },
             {
               "name": "label",
-              "description": "The label's text."
+              "description": "标签的文本。"
             }
           ],
           "cssProperties": []
@@ -1119,7 +1119,7 @@
           "name": "OmgSlider",
           "tagName": "omg-slider",
           "customElement": true,
-          "description": "`<omg-slider label min max step value>`: a native range with a numeric readout. The browser bounds and steps the value. Input fires while adjusting; change fires when committed. Programmatic changes are silent.",
+          "description": "`<omg-slider label min max step value>`：带数字读出的本地区域。浏览器将值限制并按级排序。调整时输入火；执行时更改火。程序更改是静态的。",
           "superclass": {
             "name": "HTMLElement",
             "package": "global:"
@@ -1127,63 +1127,63 @@
           "attributes": [
             {
               "name": "aria-label",
-              "description": "Its name, without a label.",
+              "description": "其名，无标签。",
               "type": {
                 "text": "string"
               }
             },
             {
               "name": "disabled",
-              "description": "Can't be changed.",
+              "description": "不可改过。",
               "type": {
                 "text": "boolean"
               }
             },
             {
               "name": "error",
-              "description": "What's wrong with its value.",
+              "description": "其值何为。",
               "type": {
                 "text": "string"
               }
             },
             {
               "name": "hint",
-              "description": "A line under it; an error takes its place.",
+              "description": "其下有一条线；错误就取代它。",
               "type": {
                 "text": "string"
               }
             },
             {
               "name": "label",
-              "description": "Shown with it.",
+              "description": "以显其身。",
               "type": {
                 "text": "string"
               }
             },
             {
               "name": "max",
-              "description": "Range end; defaults to 100.",
+              "description": "范围结束；默认为 100。",
               "type": {
                 "text": "number"
               }
             },
             {
               "name": "min",
-              "description": "Range start; defaults to 0.",
+              "description": "范围开始；默认为 0。",
               "type": {
                 "text": "number"
               }
             },
             {
               "name": "step",
-              "description": "Increment; defaults to 1.",
+              "description": "增量；默认为 1。",
               "type": {
                 "text": "number | \"any\""
               }
             },
             {
               "name": "value",
-              "description": "Current value; defaults to the native range midpoint.",
+              "description": "当前值；默认为本地范围的中点。",
               "type": {
                 "text": "number"
               }
@@ -1193,7 +1193,7 @@
             {
               "kind": "field",
               "name": "value",
-              "description": "Current bounded numeric value.",
+              "description": "当前边框数值。",
               "type": {
                 "text": "number"
               }
@@ -1202,14 +1202,14 @@
           "events": [
             {
               "name": "change",
-              "description": "The person changed it.",
+              "description": "那个人改变了它。",
               "type": {
                 "text": "Event"
               }
             },
             {
               "name": "input",
-              "description": "The person is changing it.",
+              "description": "这个人正在改变它。",
               "type": {
                 "text": "Event"
               }
@@ -1219,27 +1219,27 @@
           "cssParts": [
             {
               "name": "error",
-              "description": "The error; hidden when empty."
+              "description": "错误；空时隐藏。"
             },
             {
               "name": "field",
-              "description": "The label around it."
+              "description": "周围的标签。"
             },
             {
               "name": "hint",
-              "description": "The hint; hidden when empty or when there is an error."
+              "description": "提示；当空或有错误时隐藏。"
             },
             {
               "name": "input",
-              "description": "Native range control."
+              "description": "原生范围控制。"
             },
             {
               "name": "label",
-              "description": "The label's text."
+              "description": "标签的文本。"
             },
             {
               "name": "output",
-              "description": "Current numeric value."
+              "description": "当前数字值。"
             }
           ],
           "cssProperties": []
@@ -1249,7 +1249,7 @@
           "name": "OmgRadioGroup",
           "tagName": "omg-radio-group",
           "customElement": true,
-          "description": "`<omg-radio-group label value>` with `<option>` children: visible choices, optionally explained by each option's `data-description`. Native arrows and Space select; separate groups keep independent selections.",
+          "description": "`<omg-radio-group label value>` 与 `<option>` 孩子：可见选择，可选由每个选项的 `data-description` 来解释。土著箭头和空间选择；单独的组保留独立的选择。",
           "superclass": {
             "name": "HTMLElement",
             "package": "global:"
@@ -1257,42 +1257,42 @@
           "attributes": [
             {
               "name": "aria-label",
-              "description": "Its name, without a label.",
+              "description": "其名，无标签。",
               "type": {
                 "text": "string"
               }
             },
             {
               "name": "disabled",
-              "description": "Can't be changed.",
+              "description": "不可改过。",
               "type": {
                 "text": "boolean"
               }
             },
             {
               "name": "error",
-              "description": "What's wrong with its value.",
+              "description": "其值何为。",
               "type": {
                 "text": "string"
               }
             },
             {
               "name": "hint",
-              "description": "A line under it; an error takes its place.",
+              "description": "其下有一条线；错误就取代它。",
               "type": {
                 "text": "string"
               }
             },
             {
               "name": "label",
-              "description": "Shown with it.",
+              "description": "以显其身。",
               "type": {
                 "text": "string"
               }
             },
             {
               "name": "value",
-              "description": "The chosen option's value.",
+              "description": "所选选项的值。",
               "type": {
                 "text": "string"
               }
@@ -1302,7 +1302,7 @@
             {
               "kind": "field",
               "name": "value",
-              "description": "The chosen option's value.",
+              "description": "所选选项的值。",
               "type": {
                 "text": "string"
               }
@@ -1311,14 +1311,14 @@
           "events": [
             {
               "name": "change",
-              "description": "The person changed it.",
+              "description": "那个人改变了它。",
               "type": {
                 "text": "Event"
               }
             },
             {
               "name": "input",
-              "description": "The person is changing it.",
+              "description": "这个人正在改变它。",
               "type": {
                 "text": "Event"
               }
@@ -1328,27 +1328,27 @@
           "cssParts": [
             {
               "name": "error",
-              "description": "The error; hidden when empty."
+              "description": "错误；空时隐藏。"
             },
             {
               "name": "field",
-              "description": "The label around it."
+              "description": "周围的标签。"
             },
             {
               "name": "hint",
-              "description": "The hint; hidden when empty or when there is an error."
+              "description": "提示；当空或有错误时隐藏。"
             },
             {
               "name": "label",
-              "description": "The label's text."
+              "description": "标签的文本。"
             },
             {
               "name": "option",
-              "description": "One labelled choice."
+              "description": "一个标签选择。"
             },
             {
               "name": "options",
-              "description": "The radio group."
+              "description": "广电集团。"
             }
           ],
           "cssProperties": []
@@ -1358,7 +1358,7 @@
           "name": "OmgCombobox",
           "tagName": "omg-combobox",
           "customElement": true,
-          "description": "`<omg-combobox label value>` with `<option>` children: a searchable choice. Query text never changes the committed value until an enabled option is picked. Closing discards the query. Options can be replaced asynchronously; set `manual-filter` when the caller filters them remotely.",
+          "description": "`<omg-combobox label value>` 与 `<option>` 子：可搜索的选择。查询文本在选中一个启用的选项之前绝不更改承诺值。关闭会丢弃查询。选项可以同步替换；当调用者远程过滤时设置 `manual-filter`。",
           "superclass": {
             "name": "HTMLElement",
             "package": "global:"
@@ -1366,77 +1366,77 @@
           "attributes": [
             {
               "name": "aria-label",
-              "description": "Its name, without a label.",
+              "description": "其名，无标签。",
               "type": {
                 "text": "string"
               }
             },
             {
               "name": "disabled",
-              "description": "Can't be changed.",
+              "description": "不可改过。",
               "type": {
                 "text": "boolean"
               }
             },
             {
               "name": "empty-label",
-              "description": "Empty list message; defaults to No results.",
+              "description": "空列表消息；默认为无结果。",
               "type": {
                 "text": "string"
               }
             },
             {
               "name": "error",
-              "description": "What's wrong with its value.",
+              "description": "其值何为。",
               "type": {
                 "text": "string"
               }
             },
             {
               "name": "hint",
-              "description": "A line under it; an error takes its place.",
+              "description": "其下有一条线；错误就取代它。",
               "type": {
                 "text": "string"
               }
             },
             {
               "name": "label",
-              "description": "Shown with it.",
+              "description": "以显其身。",
               "type": {
                 "text": "string"
               }
             },
             {
               "name": "loading",
-              "description": "Shows loading-label; disables picking stale options.",
+              "description": "显示加载标签；禁用选择 stale 选项。",
               "type": {
                 "text": "boolean"
               }
             },
             {
               "name": "loading-label",
-              "description": "Loading message; defaults to Loading….",
+              "description": "正在加载消息；默认加载..。",
               "type": {
                 "text": "string"
               }
             },
             {
               "name": "manual-filter",
-              "description": "The caller filters options using omg-query.",
+              "description": "呼叫者使用 omg- query 过滤选项。",
               "type": {
                 "text": "boolean"
               }
             },
             {
               "name": "placeholder",
-              "description": "Text shown with no selection.",
+              "description": "文本显示时没有选择。",
               "type": {
                 "text": "string"
               }
             },
             {
               "name": "value",
-              "description": "The chosen option's value.",
+              "description": "所选选项的值。",
               "type": {
                 "text": "string"
               }
@@ -1446,7 +1446,7 @@
             {
               "kind": "field",
               "name": "query",
-              "description": "Current uncommitted search text.",
+              "description": "尚未提交的搜索文本。",
               "type": {
                 "text": "string"
               },
@@ -1455,7 +1455,7 @@
             {
               "kind": "field",
               "name": "value",
-              "description": "The chosen option's value.",
+              "description": "所选选项的值。",
               "type": {
                 "text": "string"
               }
@@ -1464,21 +1464,21 @@
           "events": [
             {
               "name": "change",
-              "description": "The person changed it.",
+              "description": "那个人改变了它。",
               "type": {
                 "text": "Event"
               }
             },
             {
               "name": "input",
-              "description": "The person is changing it.",
+              "description": "这个人正在改变它。",
               "type": {
                 "text": "Event"
               }
             },
             {
               "name": "omg-query",
-              "description": "Search text changed, or a manual-filter list opened; caller owns fetching and stale-result protection.",
+              "description": "搜索文本已更改，或打开一个手工过滤列表；呼叫者拥有获取和 stale- results 保护。",
               "type": {
                 "text": "CustomEvent<{ query: string }>"
               }
@@ -1488,35 +1488,35 @@
           "cssParts": [
             {
               "name": "error",
-              "description": "The error; hidden when empty."
+              "description": "错误；空时隐藏。"
             },
             {
               "name": "field",
-              "description": "The label around it."
+              "description": "周围的标签。"
             },
             {
               "name": "hint",
-              "description": "The hint; hidden when empty or when there is an error."
+              "description": "提示；当空或有错误时隐藏。"
             },
             {
               "name": "input",
-              "description": "Combobox input, with active-descendant keyboard navigation."
+              "description": "Combobox输入，带有主动的子孙键盘导航。"
             },
             {
               "name": "label",
-              "description": "The label's text."
+              "description": "标签的文本。"
             },
             {
               "name": "options",
-              "description": "Listbox."
+              "description": "列表框。"
             },
             {
               "name": "panel",
-              "description": "Floating list surface."
+              "description": "浮列表表面。"
             },
             {
               "name": "status",
-              "description": "Loading or empty message."
+              "description": "正在加载或空消息。"
             }
           ],
           "cssProperties": []
@@ -1526,7 +1526,7 @@
           "name": "OmgInput",
           "tagName": "omg-input",
           "customElement": true,
-          "description": "`<omg-input label value type placeholder hint error>`: one line of text.",
+          "description": "`<omg-input label value type placeholder hint error>`：一行文字。",
           "superclass": {
             "name": "HTMLElement",
             "package": "global:"
@@ -1534,84 +1534,84 @@
           "attributes": [
             {
               "name": "aria-label",
-              "description": "Its name, without a label.",
+              "description": "其名，无标签。",
               "type": {
                 "text": "string"
               }
             },
             {
               "name": "disabled",
-              "description": "Can't be changed.",
+              "description": "不可改过。",
               "type": {
                 "text": "boolean"
               }
             },
             {
               "name": "error",
-              "description": "What's wrong with its value.",
+              "description": "其值何为。",
               "type": {
                 "text": "string"
               }
             },
             {
               "name": "hint",
-              "description": "A line under it; an error takes its place.",
+              "description": "其下有一条线；错误就取代它。",
               "type": {
                 "text": "string"
               }
             },
             {
               "name": "label",
-              "description": "Shown with it.",
+              "description": "以显其身。",
               "type": {
                 "text": "string"
               }
             },
             {
               "name": "max",
-              "description": "Maximum for type=number.",
+              "description": "类型数的上限。",
               "type": {
                 "text": "number"
               }
             },
             {
               "name": "min",
-              "description": "Minimum for type=number; native validation does not clamp typed text.",
+              "description": "类型最小=数；本地验证不夹击键入文本。",
               "type": {
                 "text": "number"
               }
             },
             {
               "name": "placeholder",
-              "description": "Shown while it is empty.",
+              "description": "空时显示。",
               "type": {
                 "text": "string"
               }
             },
             {
               "name": "readonly",
-              "description": "Can be read and copied, not changed.",
+              "description": "能够读取和复制，不能更改。",
               "type": {
                 "text": "boolean"
               }
             },
             {
               "name": "step",
-              "description": "Numeric increment; native default is 1.",
+              "description": "数值递增；本地默认值为 1。",
               "type": {
                 "text": "number | \"any\""
               }
             },
             {
               "name": "type",
-              "description": "What it holds; text by default.",
+              "description": "它持有的；默认的文本。",
               "type": {
                 "text": "\"text\" | \"search\" | \"password\" | \"number\" | \"email\" | \"url\""
               }
             },
             {
               "name": "value",
-              "description": "Its text; setting it replaces what was typed.",
+              "description": "它的文本；设置它取代所打的字。",
               "type": {
                 "text": "string"
               }
@@ -1621,7 +1621,7 @@
             {
               "kind": "method",
               "name": "checkValidity",
-              "description": "Whether the native input satisfies its constraints.",
+              "description": "本地输入是否满足了它的制约。",
               "return": {
                 "type": {
                   "text": "boolean"
@@ -1631,7 +1631,7 @@
             {
               "kind": "field",
               "name": "value",
-              "description": "Its text.",
+              "description": "其文义。",
               "type": {
                 "text": "string"
               }
@@ -1640,14 +1640,14 @@
           "events": [
             {
               "name": "change",
-              "description": "The person changed it.",
+              "description": "那个人改变了它。",
               "type": {
                 "text": "Event"
               }
             },
             {
               "name": "input",
-              "description": "The person is changing it.",
+              "description": "这个人正在改变它。",
               "type": {
                 "text": "Event"
               }
@@ -1657,23 +1657,23 @@
           "cssParts": [
             {
               "name": "error",
-              "description": "The error; hidden when empty."
+              "description": "错误；空时隐藏。"
             },
             {
               "name": "field",
-              "description": "The label around it."
+              "description": "周围的标签。"
             },
             {
               "name": "hint",
-              "description": "The hint; hidden when empty or when there is an error."
+              "description": "提示；当空或有错误时隐藏。"
             },
             {
               "name": "input",
-              "description": "The native input."
+              "description": "本土输入。"
             },
             {
               "name": "label",
-              "description": "The label's text."
+              "description": "标签的文本。"
             }
           ],
           "cssProperties": []
@@ -1683,7 +1683,7 @@
           "name": "OmgTextarea",
           "tagName": "omg-textarea",
           "customElement": true,
-          "description": "`<omg-textarea label value rows placeholder hint error>`: several lines of text.",
+          "description": "`<omg-textarea label value rows placeholder hint error>`：数行文字。",
           "superclass": {
             "name": "HTMLElement",
             "package": "global:"
@@ -1691,63 +1691,63 @@
           "attributes": [
             {
               "name": "aria-label",
-              "description": "Its name, without a label.",
+              "description": "其名，无标签。",
               "type": {
                 "text": "string"
               }
             },
             {
               "name": "disabled",
-              "description": "Can't be changed.",
+              "description": "不可改过。",
               "type": {
                 "text": "boolean"
               }
             },
             {
               "name": "error",
-              "description": "What's wrong with its value.",
+              "description": "其值何为。",
               "type": {
                 "text": "string"
               }
             },
             {
               "name": "hint",
-              "description": "A line under it; an error takes its place.",
+              "description": "其下有一条线；错误就取代它。",
               "type": {
                 "text": "string"
               }
             },
             {
               "name": "label",
-              "description": "Shown with it.",
+              "description": "以显其身。",
               "type": {
                 "text": "string"
               }
             },
             {
               "name": "placeholder",
-              "description": "Shown while it is empty.",
+              "description": "空时显示。",
               "type": {
                 "text": "string"
               }
             },
             {
               "name": "readonly",
-              "description": "Can be read and copied, not changed.",
+              "description": "能够读取和复制，不能更改。",
               "type": {
                 "text": "boolean"
               }
             },
             {
               "name": "rows",
-              "description": "How many lines it shows; 3 by default.",
+              "description": "它显示多少行；默认3行。",
               "type": {
                 "text": "number"
               }
             },
             {
               "name": "value",
-              "description": "Its text; setting it replaces what was typed.",
+              "description": "它的文本；设置它取代所打的字。",
               "type": {
                 "text": "string"
               }
@@ -1757,7 +1757,7 @@
             {
               "kind": "field",
               "name": "value",
-              "description": "Its text.",
+              "description": "其文义。",
               "type": {
                 "text": "string"
               }
@@ -1766,14 +1766,14 @@
           "events": [
             {
               "name": "change",
-              "description": "The person changed it.",
+              "description": "那个人改变了它。",
               "type": {
                 "text": "Event"
               }
             },
             {
               "name": "input",
-              "description": "The person is changing it.",
+              "description": "这个人正在改变它。",
               "type": {
                 "text": "Event"
               }
@@ -1783,23 +1783,23 @@
           "cssParts": [
             {
               "name": "error",
-              "description": "The error; hidden when empty."
+              "description": "错误；空时隐藏。"
             },
             {
               "name": "field",
-              "description": "The label around it."
+              "description": "周围的标签。"
             },
             {
               "name": "hint",
-              "description": "The hint; hidden when empty or when there is an error."
+              "description": "提示；当空或有错误时隐藏。"
             },
             {
               "name": "label",
-              "description": "The label's text."
+              "description": "标签的文本。"
             },
             {
               "name": "textarea",
-              "description": "The native textarea."
+              "description": "原生文字区。"
             }
           ],
           "cssProperties": []
@@ -1809,7 +1809,7 @@
           "name": "OmgSwitch",
           "tagName": "omg-switch",
           "customElement": true,
-          "description": "`<omg-switch label checked hint>`: turns a setting on or off at once, with its label at the row's start and the switch at its end.",
+          "description": "`<omg-switch label checked hint>`：一次打开或关闭一个设置，其标签在行首，开关在端。",
           "superclass": {
             "name": "HTMLElement",
             "package": "global:"
@@ -1817,42 +1817,42 @@
           "attributes": [
             {
               "name": "aria-label",
-              "description": "Its name, without a label.",
+              "description": "其名，无标签。",
               "type": {
                 "text": "string"
               }
             },
             {
               "name": "checked",
-              "description": "It is on.",
+              "description": "开着呢。",
               "type": {
                 "text": "boolean"
               }
             },
             {
               "name": "disabled",
-              "description": "Can't be changed.",
+              "description": "不可改过。",
               "type": {
                 "text": "boolean"
               }
             },
             {
               "name": "error",
-              "description": "What's wrong with its value.",
+              "description": "其值何为。",
               "type": {
                 "text": "string"
               }
             },
             {
               "name": "hint",
-              "description": "A line under it; an error takes its place.",
+              "description": "其下有一条线；错误就取代它。",
               "type": {
                 "text": "string"
               }
             },
             {
               "name": "label",
-              "description": "Shown with it.",
+              "description": "以显其身。",
               "type": {
                 "text": "string"
               }
@@ -1862,7 +1862,7 @@
             {
               "kind": "field",
               "name": "checked",
-              "description": "It is on.",
+              "description": "开着呢。",
               "type": {
                 "text": "boolean"
               }
@@ -1871,14 +1871,14 @@
           "events": [
             {
               "name": "change",
-              "description": "The person changed it.",
+              "description": "那个人改变了它。",
               "type": {
                 "text": "Event"
               }
             },
             {
               "name": "input",
-              "description": "The person is changing it.",
+              "description": "这个人正在改变它。",
               "type": {
                 "text": "Event"
               }
@@ -1888,33 +1888,33 @@
           "cssParts": [
             {
               "name": "error",
-              "description": "The error; hidden when empty."
+              "description": "错误；空时隐藏。"
             },
             {
               "name": "field",
-              "description": "The label around it."
+              "description": "周围的标签。"
             },
             {
               "name": "hint",
-              "description": "The hint; hidden when empty or when there is an error."
+              "description": "提示；当空或有错误时隐藏。"
             },
             {
               "name": "label",
-              "description": "The label's text."
+              "description": "标签的文本。"
             },
             {
               "name": "switch",
-              "description": "The native checkbox."
+              "description": "本地复选框。"
             }
           ],
           "cssProperties": [
             {
               "name": "--omg-accent",
-              "description": "The plugin's brand colour, for the switch when on."
+              "description": "插件的品牌颜色，打开时用于开关。"
             },
             {
               "name": "--omg-on-accent",
-              "description": "The colour of the thumb when on."
+              "description": "拇指的颜色。"
             }
           ]
         },
@@ -1923,7 +1923,7 @@
           "name": "OmgCheckbox",
           "tagName": "omg-checkbox",
           "customElement": true,
-          "description": "`<omg-checkbox label checked hint>`: a choice that takes effect with the rest of a form, with the box before its label.",
+          "description": "`<omg-checkbox label checked hint>`：选择随表的其余部分生效，在标注前先用框。",
           "superclass": {
             "name": "HTMLElement",
             "package": "global:"
@@ -1931,42 +1931,42 @@
           "attributes": [
             {
               "name": "aria-label",
-              "description": "Its name, without a label.",
+              "description": "其名，无标签。",
               "type": {
                 "text": "string"
               }
             },
             {
               "name": "checked",
-              "description": "It is on.",
+              "description": "开着呢。",
               "type": {
                 "text": "boolean"
               }
             },
             {
               "name": "disabled",
-              "description": "Can't be changed.",
+              "description": "不可改过。",
               "type": {
                 "text": "boolean"
               }
             },
             {
               "name": "error",
-              "description": "What's wrong with its value.",
+              "description": "其值何为。",
               "type": {
                 "text": "string"
               }
             },
             {
               "name": "hint",
-              "description": "A line under it; an error takes its place.",
+              "description": "其下有一条线；错误就取代它。",
               "type": {
                 "text": "string"
               }
             },
             {
               "name": "label",
-              "description": "Shown with it.",
+              "description": "以显其身。",
               "type": {
                 "text": "string"
               }
@@ -1976,7 +1976,7 @@
             {
               "kind": "field",
               "name": "checked",
-              "description": "It is on.",
+              "description": "开着呢。",
               "type": {
                 "text": "boolean"
               }
@@ -1985,14 +1985,14 @@
           "events": [
             {
               "name": "change",
-              "description": "The person changed it.",
+              "description": "那个人改变了它。",
               "type": {
                 "text": "Event"
               }
             },
             {
               "name": "input",
-              "description": "The person is changing it.",
+              "description": "这个人正在改变它。",
               "type": {
                 "text": "Event"
               }
@@ -2002,33 +2002,33 @@
           "cssParts": [
             {
               "name": "checkbox",
-              "description": "The native checkbox."
+              "description": "本地复选框。"
             },
             {
               "name": "error",
-              "description": "The error; hidden when empty."
+              "description": "错误；空时隐藏。"
             },
             {
               "name": "field",
-              "description": "The label around it."
+              "description": "周围的标签。"
             },
             {
               "name": "hint",
-              "description": "The hint; hidden when empty or when there is an error."
+              "description": "提示；当空或有错误时隐藏。"
             },
             {
               "name": "label",
-              "description": "The label's text."
+              "description": "标签的文本。"
             }
           ],
           "cssProperties": [
             {
               "name": "--omg-accent",
-              "description": "The plugin's brand colour, for the box when checked."
+              "description": "插件的品牌颜色，用于选中时的框。"
             },
             {
               "name": "--omg-on-accent",
-              "description": "The colour of the check."
+              "description": "支票的颜色。"
             }
           ]
         },
@@ -2037,7 +2037,7 @@
           "name": "OmgSelect",
           "tagName": "omg-select",
           "customElement": true,
-          "description": "`<omg-select label value hint error disabled>` with `<option>` children: the app's dropdown. Its list stays inside the panel and scrolls.",
+          "description": "`<omg-select label value hint error disabled>` 与 `<option>` 孩子：应用的下架，其列表留在面板和卷轴内。",
           "superclass": {
             "name": "HTMLElement",
             "package": "global:"
@@ -2045,42 +2045,42 @@
           "attributes": [
             {
               "name": "aria-label",
-              "description": "Its name, without a label.",
+              "description": "其名，无标签。",
               "type": {
                 "text": "string"
               }
             },
             {
               "name": "disabled",
-              "description": "Can't be changed.",
+              "description": "不可改过。",
               "type": {
                 "text": "boolean"
               }
             },
             {
               "name": "error",
-              "description": "What's wrong with its value.",
+              "description": "其值何为。",
               "type": {
                 "text": "string"
               }
             },
             {
               "name": "hint",
-              "description": "A line under it; an error takes its place.",
+              "description": "其下有一条线；错误就取代它。",
               "type": {
                 "text": "string"
               }
             },
             {
               "name": "label",
-              "description": "Shown with it.",
+              "description": "以显其身。",
               "type": {
                 "text": "string"
               }
             },
             {
               "name": "value",
-              "description": "The chosen option's value.",
+              "description": "所选选项的值。",
               "type": {
                 "text": "string"
               }
@@ -2090,7 +2090,7 @@
             {
               "kind": "field",
               "name": "value",
-              "description": "The chosen option's value.",
+              "description": "所选选项的值。",
               "type": {
                 "text": "string"
               }
@@ -2099,14 +2099,14 @@
           "events": [
             {
               "name": "change",
-              "description": "The person changed it.",
+              "description": "那个人改变了它。",
               "type": {
                 "text": "Event"
               }
             },
             {
               "name": "input",
-              "description": "The person is changing it.",
+              "description": "这个人正在改变它。",
               "type": {
                 "text": "Event"
               }
@@ -2116,23 +2116,23 @@
           "cssParts": [
             {
               "name": "error",
-              "description": "The error; hidden when empty."
+              "description": "错误；空时隐藏。"
             },
             {
               "name": "field",
-              "description": "The label around it."
+              "description": "周围的标签。"
             },
             {
               "name": "hint",
-              "description": "The hint; hidden when empty or when there is an error."
+              "description": "提示；当空或有错误时隐藏。"
             },
             {
               "name": "label",
-              "description": "The label's text."
+              "description": "标签的文本。"
             },
             {
               "name": "select",
-              "description": "The native select."
+              "description": "本地人选。"
             }
           ],
           "cssProperties": []
@@ -2142,7 +2142,7 @@
           "name": "OmgSegmented",
           "tagName": "omg-segmented",
           "customElement": true,
-          "description": "`<omg-segmented label value hint error disabled>` with `<option>` children: a few choices side by side, all in view. Arrow keys move between them.",
+          "description": "`<omg-segmented label value hint error disabled>` 与 `<option>` 孩子：几个选择并排，全部在视野中，箭键在他们之间移动。",
           "superclass": {
             "name": "HTMLElement",
             "package": "global:"
@@ -2150,42 +2150,42 @@
           "attributes": [
             {
               "name": "aria-label",
-              "description": "Its name, without a label.",
+              "description": "其名，无标签。",
               "type": {
                 "text": "string"
               }
             },
             {
               "name": "disabled",
-              "description": "Can't be changed.",
+              "description": "不可改过。",
               "type": {
                 "text": "boolean"
               }
             },
             {
               "name": "error",
-              "description": "What's wrong with its value.",
+              "description": "其值何为。",
               "type": {
                 "text": "string"
               }
             },
             {
               "name": "hint",
-              "description": "A line under it; an error takes its place.",
+              "description": "其下有一条线；错误就取代它。",
               "type": {
                 "text": "string"
               }
             },
             {
               "name": "label",
-              "description": "Shown with it.",
+              "description": "以显其身。",
               "type": {
                 "text": "string"
               }
             },
             {
               "name": "value",
-              "description": "The chosen option's value.",
+              "description": "所选选项的值。",
               "type": {
                 "text": "string"
               }
@@ -2195,7 +2195,7 @@
             {
               "kind": "field",
               "name": "value",
-              "description": "The chosen option's value.",
+              "description": "所选选项的值。",
               "type": {
                 "text": "string"
               }
@@ -2204,14 +2204,14 @@
           "events": [
             {
               "name": "change",
-              "description": "The person changed it.",
+              "description": "那个人改变了它。",
               "type": {
                 "text": "Event"
               }
             },
             {
               "name": "input",
-              "description": "The person is changing it.",
+              "description": "这个人正在改变它。",
               "type": {
                 "text": "Event"
               }
@@ -2221,27 +2221,27 @@
           "cssParts": [
             {
               "name": "error",
-              "description": "The error; hidden when empty."
+              "description": "错误；空时隐藏。"
             },
             {
               "name": "field",
-              "description": "The label around it."
+              "description": "周围的标签。"
             },
             {
               "name": "hint",
-              "description": "The hint; hidden when empty or when there is an error."
+              "description": "提示；当空或有错误时隐藏。"
             },
             {
               "name": "label",
-              "description": "The label's text."
+              "description": "标签的文本。"
             },
             {
               "name": "segment",
-              "description": "One choice."
+              "description": "一个选择。"
             },
             {
               "name": "segments",
-              "description": "The row of choices."
+              "description": "选择的一行。"
             }
           ],
           "cssProperties": []
@@ -2339,7 +2339,7 @@
           "name": "OmgPage",
           "tagName": "omg-page",
           "customElement": true,
-          "description": "`<omg-page heading description wide>`: the page's column, centred and at most 720px wide, or the panel's whole width when `wide`. Slots: `brand` (a logo before the heading), `actions`, and the page's sections.",
+          "description": "`<omg-page heading description wide>`：页面的栏，以圆形和最多720px宽，或面板在 `wide` 时的全宽。槽： `brand` (标题前的标志)， `actions`，以及页面的章节。",
           "superclass": {
             "name": "HTMLElement",
             "package": "global:"
@@ -2347,21 +2347,21 @@
           "attributes": [
             {
               "name": "description",
-              "description": "A line under the title.",
+              "description": "标题下的一行。",
               "type": {
                 "text": "string"
               }
             },
             {
               "name": "heading",
-              "description": "The page's title.",
+              "description": "页面标题。",
               "type": {
                 "text": "string"
               }
             },
             {
               "name": "wide",
-              "description": "Fills the panel's width, for a page with a sidebar or a grid.",
+              "description": "填充面板的宽度，用于页的边栏或网格。",
               "type": {
                 "text": "boolean"
               }
@@ -2372,33 +2372,33 @@
           "slots": [
             {
               "name": "",
-              "description": "The page's sections."
+              "description": "页面的章节。"
             },
             {
               "name": "actions",
-              "description": "Buttons beside the heading."
+              "description": "头边的按钮。"
             },
             {
               "name": "brand",
-              "description": "A logo before the heading."
+              "description": "标题前的标志。"
             }
           ],
           "cssParts": [
             {
               "name": "body",
-              "description": "The column of sections."
+              "description": "各节之列。"
             },
             {
               "name": "description",
-              "description": "The line under the title."
+              "description": "标题下的线条。"
             },
             {
               "name": "header",
-              "description": "The row of the brand, titles and actions; hidden when empty."
+              "description": "品牌的行，标题和动作；空时隐藏。"
             },
             {
               "name": "heading",
-              "description": "The title."
+              "description": "题曰。"
             }
           ],
           "cssProperties": []
@@ -2408,7 +2408,7 @@
           "name": "OmgSection",
           "tagName": "omg-section",
           "customElement": true,
-          "description": "`<omg-section heading description>`: a titled group of content. Slots: `actions` beside the heading, and the section's content.",
+          "description": "`<omg-section heading description>`：标题组内容。槽： `actions` 旁边的标题，以及该部分的内容。",
           "superclass": {
             "name": "HTMLElement",
             "package": "global:"
@@ -2416,14 +2416,14 @@
           "attributes": [
             {
               "name": "description",
-              "description": "A line under the title.",
+              "description": "标题下的一行。",
               "type": {
                 "text": "string"
               }
             },
             {
               "name": "heading",
-              "description": "The section's title, which names it.",
+              "description": "节之名，何以命名。",
               "type": {
                 "text": "string"
               }
@@ -2434,33 +2434,33 @@
           "slots": [
             {
               "name": "",
-              "description": "The section's content."
+              "description": "部分内容。"
             },
             {
               "name": "actions",
-              "description": "Buttons beside the heading."
+              "description": "头边的按钮。"
             }
           ],
           "cssParts": [
             {
               "name": "body",
-              "description": "The column of content."
+              "description": "内容专栏。"
             },
             {
               "name": "description",
-              "description": "The line under the title."
+              "description": "标题下的线条。"
             },
             {
               "name": "header",
-              "description": "The titles and actions; hidden when empty."
+              "description": "标题和动作；空时隐藏。"
             },
             {
               "name": "heading",
-              "description": "The title."
+              "description": "题曰。"
             },
             {
               "name": "section",
-              "description": "The section."
+              "description": "一节。"
             }
           ],
           "cssProperties": []
@@ -2470,7 +2470,7 @@
           "name": "OmgStack",
           "tagName": "omg-stack",
           "customElement": true,
-          "description": "`<omg-stack direction=\"row|column\" gap=\"1|2|3|4|6\" align justify wrap>`: lays its children out in a row or a column, spaced by the app's steps.",
+          "description": "`<omg-stack direction=\"row|column\" gap=\"1|2|3|4|6\" align justify wrap>`：将其子孙排成一行或一列，按应用的步法进行间隔。",
           "superclass": {
             "name": "HTMLElement",
             "package": "global:"
@@ -2478,35 +2478,35 @@
           "attributes": [
             {
               "name": "align",
-              "description": "How children line up across it.",
+              "description": "孩子们如何排队过它。",
               "type": {
                 "text": "\"start\" | \"center\" | \"end\" | \"stretch\" | \"baseline\""
               }
             },
             {
               "name": "direction",
-              "description": "Column by default.",
+              "description": "默认列。",
               "type": {
                 "text": "\"column\" | \"row\""
               }
             },
             {
               "name": "gap",
-              "description": "A space token; 4 for columns, 2 for rows by default.",
+              "description": "空格符；4 列，2 行默认。",
               "type": {
                 "text": "\"0\" | \"1\" | \"2\" | \"3\" | \"4\" | \"6\""
               }
             },
             {
               "name": "justify",
-              "description": "How children are spread along it.",
+              "description": "孩子们是如何沿着它传播的。",
               "type": {
                 "text": "\"start\" | \"center\" | \"end\" | \"between\""
               }
             },
             {
               "name": "wrap",
-              "description": "Lets a row wrap.",
+              "description": "让我们来一排包装。",
               "type": {
                 "text": "boolean"
               }
@@ -2517,7 +2517,7 @@
           "slots": [
             {
               "name": "",
-              "description": "The children."
+              "description": "孩子们。"
             }
           ],
           "cssParts": [],
@@ -2528,7 +2528,7 @@
           "name": "OmgEmpty",
           "tagName": "omg-empty",
           "customElement": true,
-          "description": "`<omg-empty heading description>`: what a page shows when it has nothing yet. Slots: `icon`, and actions as its content.",
+          "description": "`<omg-empty heading description>`：一个页面在还没有信息时显示什么。槽： `icon`，动作作为内容。",
           "superclass": {
             "name": "HTMLElement",
             "package": "global:"
@@ -2536,14 +2536,14 @@
           "attributes": [
             {
               "name": "description",
-              "description": "What to do about it.",
+              "description": "如何是道。师曰。",
               "type": {
                 "text": "string"
               }
             },
             {
               "name": "heading",
-              "description": "What is missing.",
+              "description": "少了点什么。",
               "type": {
                 "text": "string"
               }
@@ -2554,29 +2554,29 @@
           "slots": [
             {
               "name": "",
-              "description": "Actions."
+              "description": "行动。"
             },
             {
               "name": "icon",
-              "description": "An icon above the heading."
+              "description": "标题上方的图标。"
             }
           ],
           "cssParts": [
             {
               "name": "actions",
-              "description": "The actions' row; hidden when empty."
+              "description": "动作行；空时隐藏。"
             },
             {
               "name": "description",
-              "description": "The description."
+              "description": "说明。"
             },
             {
               "name": "heading",
-              "description": "The heading."
+              "description": "标题。"
             },
             {
               "name": "icon",
-              "description": "The icon's place; hidden when empty."
+              "description": "图标位置；空时隐藏。"
             }
           ],
           "cssProperties": []
@@ -2586,7 +2586,7 @@
           "name": "OmgGrid",
           "tagName": "omg-grid",
           "customElement": true,
-          "description": "`<omg-grid min columns gap>`: lays its children out in equal columns, as many as fit at `min` pixels wide each, or exactly `columns`.",
+          "description": "`<omg-grid min columns gap>`：将孩子放在相等的柱子上，每根宽 `min` 像素时，只要足够多，或者准确的 `columns`。",
           "superclass": {
             "name": "HTMLElement",
             "package": "global:"
@@ -2594,21 +2594,21 @@
           "attributes": [
             {
               "name": "columns",
-              "description": "A fixed number of columns, in place of as many as fit.",
+              "description": "固定的栏数，以适当数目代替。",
               "type": {
                 "text": "number"
               }
             },
             {
               "name": "gap",
-              "description": "A space token; 3 by default.",
+              "description": "空间符；默认3。",
               "type": {
                 "text": "\"0\" | \"1\" | \"2\" | \"3\" | \"4\" | \"6\""
               }
             },
             {
               "name": "min",
-              "description": "The narrowest a column gets, in pixels; 240 by default.",
+              "description": "列最窄处，以像素计；默认为240。",
               "type": {
                 "text": "number"
               }
@@ -2619,13 +2619,13 @@
           "slots": [
             {
               "name": "",
-              "description": "The children."
+              "description": "孩子们。"
             }
           ],
           "cssParts": [
             {
               "name": "grid",
-              "description": "The grid."
+              "description": "电网。"
             }
           ],
           "cssProperties": []
@@ -2635,7 +2635,7 @@
           "name": "OmgSplit",
           "tagName": "omg-split",
           "customElement": true,
-          "description": "`<omg-split side side-width>`: a sidebar beside the main content, which go one above the other when there isn't room for both.",
+          "description": "`<omg-split side side-width>`：主内容旁的侧边栏，当两者没有空间时，则一个上方的栏。",
           "superclass": {
             "name": "HTMLElement",
             "package": "global:"
@@ -2643,14 +2643,14 @@
           "attributes": [
             {
               "name": "side",
-              "description": "Which side the sidebar is on; the start by default.",
+              "description": "边栏的哪一边；默认起始。",
               "type": {
                 "text": "\"start\" | \"end\""
               }
             },
             {
               "name": "side-width",
-              "description": "The sidebar's width in pixels; 240 by default.",
+              "description": "侧边栏的宽度以像素表示；默认为240。",
               "type": {
                 "text": "number"
               }
@@ -2661,25 +2661,25 @@
           "slots": [
             {
               "name": "",
-              "description": "The main content."
+              "description": "主要内容。"
             },
             {
               "name": "sidebar",
-              "description": "The sidebar."
+              "description": "侧栏。"
             }
           ],
           "cssParts": [
             {
               "name": "main",
-              "description": "The main content's place."
+              "description": "主要内容位置。"
             },
             {
               "name": "sidebar",
-              "description": "The sidebar's place."
+              "description": "侧栏之所。"
             },
             {
               "name": "split",
-              "description": "The two places together."
+              "description": "两地合一。"
             }
           ],
           "cssProperties": []
@@ -2689,7 +2689,7 @@
           "name": "OmgCard",
           "tagName": "omg-card",
           "customElement": true,
-          "description": "`<omg-card heading description>`: a raised surface that groups its content.",
+          "description": "`<omg-card heading description>`：一个高架表面，将它的内容组合在一起。",
           "superclass": {
             "name": "HTMLElement",
             "package": "global:"
@@ -2697,14 +2697,14 @@
           "attributes": [
             {
               "name": "description",
-              "description": "A line under the title.",
+              "description": "标题下的一行。",
               "type": {
                 "text": "string"
               }
             },
             {
               "name": "heading",
-              "description": "The card's title.",
+              "description": "牌头题。",
               "type": {
                 "text": "string"
               }
@@ -2715,29 +2715,29 @@
           "slots": [
             {
               "name": "",
-              "description": "The content."
+              "description": "内容。"
             },
             {
               "name": "actions",
-              "description": "Buttons beside the heading."
+              "description": "头边的按钮。"
             }
           ],
           "cssParts": [
             {
               "name": "body",
-              "description": "The content."
+              "description": "内容。"
             },
             {
               "name": "description",
-              "description": "The line under the title."
+              "description": "标题下的线条。"
             },
             {
               "name": "header",
-              "description": "The row of the titles and actions; hidden when empty."
+              "description": "标题和动作的行；空时隐藏。"
             },
             {
               "name": "heading",
-              "description": "The title."
+              "description": "题曰。"
             }
           ],
           "cssProperties": []
@@ -2747,7 +2747,7 @@
           "name": "OmgList",
           "tagName": "omg-list",
           "customElement": true,
-          "description": "`<omg-list>`: rows of `omg-list-item`, with a hairline between them.",
+          "description": "`<omg-list>`：排 `omg-list-item`，两侧之间设有发线。",
           "superclass": {
             "name": "HTMLElement",
             "package": "global:"
@@ -2758,7 +2758,7 @@
           "slots": [
             {
               "name": "",
-              "description": "The `omg-list-item` children."
+              "description": "`omg-list-item` 儿童。"
             }
           ],
           "cssParts": [],
@@ -2769,7 +2769,7 @@
           "name": "OmgListItem",
           "tagName": "omg-list-item",
           "customElement": true,
-          "description": "`<omg-list-item heading description>`: a row: an icon, a title and a line under it, then a value and buttons at its end.",
+          "description": "`<omg-list-item heading description>`：一行：图标，标题和下面的行，然后在它的结尾处显示值和按钮。",
           "superclass": {
             "name": "HTMLElement",
             "package": "global:"
@@ -2777,14 +2777,14 @@
           "attributes": [
             {
               "name": "description",
-              "description": "A line under the title.",
+              "description": "标题下的一行。",
               "type": {
                 "text": "string"
               }
             },
             {
               "name": "heading",
-              "description": "The row's title.",
+              "description": "列冠名号。",
               "type": {
                 "text": "string"
               }
@@ -2795,37 +2795,37 @@
           "slots": [
             {
               "name": "",
-              "description": "The row's value, at its end."
+              "description": "行之值，在其终。"
             },
             {
               "name": "actions",
-              "description": "Buttons at its end, after the value."
+              "description": "扣子在它的末尾，在数值之后。"
             },
             {
               "name": "leading",
-              "description": "An icon or picture before the title; an `omg-image` is drawn as a 40px thumbnail."
+              "description": "标题前的图标或图片； `omg-image` 绘制为 40px 缩略图。"
             }
           ],
           "cssParts": [
             {
               "name": "actions",
-              "description": "The buttons' place; hidden when empty."
+              "description": "按钮的位置；空时隐藏。"
             },
             {
               "name": "description",
-              "description": "The line under the title."
+              "description": "标题下的线条。"
             },
             {
               "name": "heading",
-              "description": "The title."
+              "description": "题曰。"
             },
             {
               "name": "leading",
-              "description": "The leading place; hidden when empty."
+              "description": "领先位置；空时隐藏。"
             },
             {
               "name": "value",
-              "description": "The value's place; hidden when empty."
+              "description": "值所在；空时隐藏。"
             }
           ],
           "cssProperties": []
@@ -2835,7 +2835,7 @@
           "name": "OmgDivider",
           "tagName": "omg-divider",
           "customElement": true,
-          "description": "`<omg-divider label>`: a hairline between groups, with an optional label on it.",
+          "description": "`<omg-divider label>`：各组间一条发线，上面有可选的标签。",
           "superclass": {
             "name": "HTMLElement",
             "package": "global:"
@@ -2843,7 +2843,7 @@
           "attributes": [
             {
               "name": "label",
-              "description": "Text on the line.",
+              "description": "文字上线。",
               "type": {
                 "text": "string"
               }
@@ -2855,7 +2855,7 @@
           "cssParts": [
             {
               "name": "label",
-              "description": "The label; hidden when empty."
+              "description": "标签；空时隐藏。"
             }
           ],
           "cssProperties": []
@@ -2865,7 +2865,7 @@
           "name": "OmgPath",
           "tagName": "omg-path",
           "customElement": true,
-          "description": "`<omg-path path>`: a read-only path with a subdued directory and a prominent filename. Narrow rows truncate the start, keeping the filename in view. The full path remains selectable and available through the native title.",
+          "description": "`<omg-path path>`：仅读路径，带有一个已下划线目录和显著文件名。缩略线将起始点切换，使文件名保持可见。完整路径仍然可以选择，并且可以通过本地标题可用。",
           "superclass": {
             "name": "HTMLElement",
             "package": "global:"
@@ -2873,7 +2873,7 @@
           "attributes": [
             {
               "name": "path",
-              "description": "File or directory path, displayed as text; never opened or resolved.",
+              "description": "文件或目录路径，显示为文本；从未打开或解析。",
               "type": {
                 "text": "string"
               }
@@ -2885,15 +2885,15 @@
           "cssParts": [
             {
               "name": "directory",
-              "description": "The directory prefix."
+              "description": "目录前缀。"
             },
             {
               "name": "name",
-              "description": "The filename or last directory name."
+              "description": "文件名或最后目录名称。"
             },
             {
               "name": "path",
-              "description": "The full path, clipped at the start when needed."
+              "description": "整个路径，在需要的时候在开始时被剪辑。"
             }
           ],
           "cssProperties": []
@@ -2999,7 +2999,7 @@
           "name": "OmgImage",
           "tagName": "omg-image",
           "customElement": true,
-          "description": "`<omg-image src file alt ratio fit pixelated checker>`: a picture, on a raised surface until it loads and with a mark when it can't. With `ratio` it fills a frame of that shape; without, it is drawn at its own size, at most as wide as its place.",
+          "description": "`<omg-image src file alt ratio fit pixelated checker>`：一张图片，在升起的表面直到加载，在无法加载时还带有标记。用 `ratio`，它可以填充这个形状的框；没有，它被画成自己的尺寸，最多可以和它的位置一样宽。",
           "superclass": {
             "name": "HTMLElement",
             "package": "global:"
@@ -3007,49 +3007,49 @@
           "attributes": [
             {
               "name": "alt",
-              "description": "What it shows, for people who can't see it; leave it empty for a decoration.",
+              "description": "所显示的，对于看不到它的人；留空去装饰。",
               "type": {
                 "text": "string"
               }
             },
             {
               "name": "checker",
-              "description": "Draws a checkerboard behind it, to show where it is transparent.",
+              "description": "在其后面绘制一个跳棋，以显示其透明之处。",
               "type": {
                 "text": "boolean"
               }
             },
             {
               "name": "file",
-              "description": "A picture in the project, by its path there, in place of `src`; the plugin needs the `project.files` capability. Set it again to show the file as it is now.",
+              "description": "项目中的图片，以路径代替 `src`；插件需要 `project.files` 能力。重新设置以显示文件的当前状态。",
               "type": {
                 "text": "string"
               }
             },
             {
               "name": "fit",
-              "description": "How the picture fills a frame of another shape: whole, or cropped to fill it. Whole by default.",
+              "description": "图片如何填充另一个形状的框：完整，或者裁剪以填充。默认情况下，完整。",
               "type": {
                 "text": "\"contain\" | \"cover\""
               }
             },
             {
               "name": "pixelated",
-              "description": "Scales pixel art without smoothing it.",
+              "description": "缩放像素艺术而不使其平滑。",
               "type": {
                 "text": "boolean"
               }
             },
             {
               "name": "ratio",
-              "description": "The frame's shape, such as `16/9` or `1`; the picture's own by default.",
+              "description": "帧的形状，如 `16/9` 或 `1`；默认情况下，图片是自己的。",
               "type": {
                 "text": "string"
               }
             },
             {
               "name": "src",
-              "description": "The picture's address: a file in the plugin's package, or a `data:` or `blob:` URL.",
+              "description": "图片地址：插件包中的文件，或 `data:` 或 `blob:` URL。",
               "type": {
                 "text": "string"
               }
@@ -3059,7 +3059,7 @@
             {
               "kind": "field",
               "name": "complete",
-              "description": "It has loaded, or failed to.",
+              "description": "图片已加载完毕或没有待加载的图片。",
               "type": {
                 "text": "boolean"
               },
@@ -3068,7 +3068,7 @@
             {
               "kind": "field",
               "name": "naturalHeight",
-              "description": "The picture's own height in pixels; 0 until it loads.",
+              "description": "图片原始高度（像素），加载前为 0。",
               "type": {
                 "text": "number"
               },
@@ -3077,7 +3077,7 @@
             {
               "kind": "field",
               "name": "naturalWidth",
-              "description": "The picture's own width in pixels; 0 until it loads.",
+              "description": "图片原始宽度（像素），加载前为 0。",
               "type": {
                 "text": "number"
               },
@@ -3087,14 +3087,14 @@
           "events": [
             {
               "name": "error",
-              "description": "The picture couldn't load.",
+              "description": "照片无法装填。",
               "type": {
                 "text": "Event"
               }
             },
             {
               "name": "load",
-              "description": "The picture loaded.",
+              "description": "照片上膛了。",
               "type": {
                 "text": "Event"
               }
@@ -3104,21 +3104,21 @@
           "cssParts": [
             {
               "name": "broken",
-              "description": "The mark shown when it couldn't load."
+              "description": "无法加载时显示的标记。"
             },
             {
               "name": "frame",
-              "description": "The surface the picture is drawn on."
+              "description": "绘制图像的表面。"
             },
             {
               "name": "image",
-              "description": "The picture."
+              "description": "图片。"
             }
           ],
           "cssProperties": [
             {
               "name": "--omg-image-radius",
-              "description": "The frame's corners; the app's large radius by default."
+              "description": "帧角；默认情况下，该应用的大半径。"
             }
           ]
         },
@@ -3127,7 +3127,7 @@
           "name": "OmgTile",
           "tagName": "omg-tile",
           "customElement": true,
-          "description": "`<omg-tile heading description badge src file ratio selected disabled>`: a picture with its name and a line under it, such as an asset in a grid. It is a button: a click on it is the person picking it, and `selected` marks the one picked.",
+          "description": "`<omg-tile heading description badge src file ratio selected disabled>`：一张图片，上面有它的名字和一条线，例如网格中的素材。它是一个按钮：点击它就是选中它的人， `selected` 标记选中的人。",
           "superclass": {
             "name": "HTMLElement",
             "package": "global:"
@@ -3135,84 +3135,84 @@
           "attributes": [
             {
               "name": "alt",
-              "description": "What the picture shows, when the name doesn't say; empty by default.",
+              "description": "图片显示的，当名称不表示；默认为空。",
               "type": {
                 "text": "string"
               }
             },
             {
               "name": "badge",
-              "description": "A few words over the picture's corner, such as a duration.",
+              "description": "几字过照角，如续篇。",
               "type": {
                 "text": "string"
               }
             },
             {
               "name": "checker",
-              "description": "As for `omg-image`.",
+              "description": "至于 `omg-image`，则\"。",
               "type": {
                 "text": "boolean"
               }
             },
             {
               "name": "description",
-              "description": "A line under the name, such as its size or kind.",
+              "description": "名下一行，如其大小或种类。",
               "type": {
                 "text": "string"
               }
             },
             {
               "name": "disabled",
-              "description": "It can't be picked.",
+              "description": "不可拣取。",
               "type": {
                 "text": "boolean"
               }
             },
             {
               "name": "file",
-              "description": "A picture in the project, as for `omg-image`.",
+              "description": "照片显示在 `omg-image` 项目上。",
               "type": {
                 "text": "string"
               }
             },
             {
               "name": "fit",
-              "description": "As for `omg-image`; cropped to fill by default.",
+              "description": "至于 `omg-image`；默认情况下被裁剪以填充。",
               "type": {
                 "text": "\"contain\" | \"cover\""
               }
             },
             {
               "name": "heading",
-              "description": "Its name, on one line.",
+              "description": "其名，一线之。",
               "type": {
                 "text": "string"
               }
             },
             {
               "name": "pixelated",
-              "description": "As for `omg-image`.",
+              "description": "至于 `omg-image`，则\"。",
               "type": {
                 "text": "boolean"
               }
             },
             {
               "name": "ratio",
-              "description": "The picture's shape, as for `omg-image`; `4/3` by default.",
+              "description": "图片的形状，如 `omg-image`； `4/3` 默认。",
               "type": {
                 "text": "string"
               }
             },
             {
               "name": "selected",
-              "description": "It is the one picked.",
+              "description": "选的那一个。",
               "type": {
                 "text": "boolean"
               }
             },
             {
               "name": "src",
-              "description": "The picture, as for `omg-image`.",
+              "description": "照片，还有 `omg-image`。",
               "type": {
                 "text": "string"
               }
@@ -3222,7 +3222,7 @@
             {
               "kind": "field",
               "name": "disabled",
-              "description": "The `disabled` attribute.",
+              "description": "`disabled` 属性。",
               "type": {
                 "text": "boolean"
               }
@@ -3230,7 +3230,7 @@
             {
               "kind": "field",
               "name": "selected",
-              "description": "The `selected` attribute.",
+              "description": "`selected` 属性。",
               "type": {
                 "text": "boolean"
               }
@@ -3240,33 +3240,33 @@
           "slots": [
             {
               "name": "media",
-              "description": "Drawn in place of the picture, such as a video or a canvas."
+              "description": "画成图片的替代，如视频或画布。"
             }
           ],
           "cssParts": [
             {
               "name": "badge",
-              "description": "The badge; hidden when empty."
+              "description": "徽章；空时隐藏。"
             },
             {
               "name": "description",
-              "description": "The line under the name; hidden when empty."
+              "description": "名称下的行；空时隐藏。"
             },
             {
               "name": "heading",
-              "description": "The name."
+              "description": "这个名字。"
             },
             {
               "name": "image",
-              "description": "The `omg-image`, when there's no `media`."
+              "description": "`omg-image`，当没有 `media` 时。"
             },
             {
               "name": "preview",
-              "description": "The picture's frame."
+              "description": "图片的框。"
             },
             {
               "name": "tile",
-              "description": "The button."
+              "description": "按钮。"
             }
           ],
           "cssProperties": []
@@ -3276,7 +3276,7 @@
           "name": "OmgImagePreview",
           "tagName": "omg-image-preview",
           "customElement": true,
-          "description": "`<omg-image-preview src file alt>`: an image button that opens the whole picture in a modal. Reuses omg-image loading and omg-dialog focus/closing. It never changes a selection or uploads a file.",
+          "description": "`<omg-image-preview src file alt>`：一个图像按钮，在模式中打开整个图片。Reuses omg-image 加载和omg-dialog focus/closing. 它从不修改选择或上传文件。",
           "superclass": {
             "name": "HTMLElement",
             "package": "global:"
@@ -3284,70 +3284,70 @@
           "attributes": [
             {
               "name": "alt",
-              "description": "Image description and default preview title.",
+              "description": "图像描述和默认预览标题。",
               "type": {
                 "text": "string"
               }
             },
             {
               "name": "checker",
-              "description": "Show transparency in both views.",
+              "description": "显示两种视图的透明度。",
               "type": {
                 "text": "boolean"
               }
             },
             {
               "name": "close-label",
-              "description": "Close button name; defaults to Close.",
+              "description": "关闭按钮名称；默认关闭。",
               "type": {
                 "text": "string"
               }
             },
             {
               "name": "file",
-              "description": "A project image; requires project.files and takes precedence over src.",
+              "description": "项目图像；需要 project.files 并优先于 src。",
               "type": {
                 "text": "string"
               }
             },
             {
               "name": "fit",
-              "description": "Thumbnail fit; contain by default. The modal always shows the whole image.",
+              "description": "缩略图符合；默认情况下包含。模式总是显示整个图像。",
               "type": {
                 "text": "\"contain\" | \"cover\""
               }
             },
             {
               "name": "label",
-              "description": "Trigger's accessible name; defaults to alt or Preview image.",
+              "description": "触发器的可访问名称；默认为alt或预览图像。",
               "type": {
                 "text": "string"
               }
             },
             {
               "name": "open",
-              "description": "Show the preview modal.",
+              "description": "显示预览模式。",
               "type": {
                 "text": "boolean"
               }
             },
             {
               "name": "pixelated",
-              "description": "Preserve pixel-art edges in both views.",
+              "description": "在两种视图中保留像素艺术边缘。",
               "type": {
                 "text": "boolean"
               }
             },
             {
               "name": "ratio",
-              "description": "Thumbnail aspect ratio; image's own by default.",
+              "description": "缩略图宽比；默认图像为自有。",
               "type": {
                 "text": "string"
               }
             },
             {
               "name": "src",
-              "description": "Same sources as omg-image.",
+              "description": "和OMG-影像相同的来源。",
               "type": {
                 "text": "string"
               }
@@ -3357,7 +3357,7 @@
             {
               "kind": "field",
               "name": "open",
-              "description": "Preview visibility.",
+              "description": "预览可见度。",
               "type": {
                 "text": "boolean"
               }
@@ -3366,7 +3366,7 @@
           "events": [
             {
               "name": "omg-close",
-              "description": "Cancelable close request, forwarded from omg-dialog.",
+              "description": "可取消的近距离请求，由 omg- dialog 转发。",
               "type": {
                 "text": "CustomEvent<{ reason: \"escape\" | \"backdrop\" | \"button\" }>"
               }
@@ -3376,19 +3376,19 @@
           "cssParts": [
             {
               "name": "dialog",
-              "description": "The omg-dialog holding the full image."
+              "description": "omg-dialog 持有完整的图像。"
             },
             {
               "name": "image",
-              "description": "The full omg-image, loaded only while open."
+              "description": "完整的 omg- image，只在打开时加载。"
             },
             {
               "name": "thumbnail",
-              "description": "The omg-image in the page."
+              "description": "页面中的omg-image。"
             },
             {
               "name": "trigger",
-              "description": "Image button."
+              "description": "图像按钮。"
             }
           ],
           "cssProperties": []
@@ -3430,7 +3430,7 @@
           "name": "OmgTabs",
           "tagName": "omg-tabs",
           "customElement": true,
-          "description": "`<omg-tabs value aria-label>`: shows one of its `omg-tab` children, with a row of their headings above. Arrow keys, Home and End move between tabs. A page listens for `omg-tab-change`, since `change` would also come up from the controls inside a tab.",
+          "description": "`<omg-tabs value aria-label>`：显示其中的一个 `omg-tab` 子，上面有其标题的行。箭头键、 主键和尾端在标签之间移动。一个页面会监听 `omg-tab-change`，因为 `change` 也会从标签内的控件中出现。",
           "superclass": {
             "name": "HTMLElement",
             "package": "global:"
@@ -3438,14 +3438,14 @@
           "attributes": [
             {
               "name": "aria-label",
-              "description": "What the tabs choose between, for screen readers.",
+              "description": "标签选择的，用于屏幕阅读器。",
               "type": {
                 "text": "string"
               }
             },
             {
               "name": "value",
-              "description": "The `name` of the open tab; the first that isn't disabled without one.",
+              "description": "打开标签的 `name`；第一个没有一个不禁用。",
               "type": {
                 "text": "string"
               }
@@ -3455,7 +3455,7 @@
             {
               "kind": "field",
               "name": "value",
-              "description": "The open tab's name.",
+              "description": "开盘名。",
               "type": {
                 "text": "string"
               }
@@ -3464,7 +3464,7 @@
           "events": [
             {
               "name": "omg-tab-change",
-              "description": "The person opened a tab.",
+              "description": "这个人开了个标签。",
               "type": {
                 "text": "CustomEvent<{ value: string }>"
               }
@@ -3473,17 +3473,17 @@
           "slots": [
             {
               "name": "",
-              "description": "The `omg-tab` children."
+              "description": "`omg-tab` 儿童。"
             }
           ],
           "cssParts": [
             {
               "name": "list",
-              "description": "The row of headings."
+              "description": "标题一行。"
             },
             {
               "name": "tab",
-              "description": "A heading's button."
+              "description": "一个方向的按钮。"
             }
           ],
           "cssProperties": []
@@ -3493,7 +3493,7 @@
           "name": "OmgTab",
           "tagName": "omg-tab",
           "customElement": true,
-          "description": "`<omg-tab name heading disabled>`: one view of an `omg-tabs`.",
+          "description": "`<omg-tab name heading disabled>`：一个 `omg-tabs` 的视图。",
           "superclass": {
             "name": "HTMLElement",
             "package": "global:"
@@ -3501,21 +3501,21 @@
           "attributes": [
             {
               "name": "disabled",
-              "description": "It can't be opened.",
+              "description": "不可开。",
               "type": {
                 "text": "boolean"
               }
             },
             {
               "name": "heading",
-              "description": "The text of its heading, and its name for screen readers.",
+              "description": "其标题的文本，以及屏幕阅读器的名称。",
               "type": {
                 "text": "string"
               }
             },
             {
               "name": "name",
-              "description": "What `value` on the `omg-tabs` calls it; unique among its tabs.",
+              "description": "`omg-tabs` 上的 `value` 称它是什么；在其标签中独一无二。",
               "type": {
                 "text": "string"
               }
@@ -3526,7 +3526,7 @@
           "slots": [
             {
               "name": "",
-              "description": "The view."
+              "description": "风景。"
             }
           ],
           "cssParts": [],
@@ -3561,7 +3561,7 @@
           "name": "OmgPopover",
           "tagName": "omg-popover",
           "customElement": true,
-          "description": "`<omg-popover label>`: a non-modal panel with a labelled trigger.",
+          "description": "`<omg-popover label>`：带有标签触发器的非模式面板。",
           "superclass": {
             "name": "HTMLElement",
             "package": "global:"
@@ -3569,28 +3569,28 @@
           "attributes": [
             {
               "name": "disabled",
-              "description": "Disables the trigger and closes the panel.",
+              "description": "关闭触发器并关闭面板。",
               "type": {
                 "text": "boolean"
               }
             },
             {
               "name": "label",
-              "description": "Trigger and panel accessible name.",
+              "description": "触发和面板可访问名称。",
               "type": {
                 "text": "string"
               }
             },
             {
               "name": "open",
-              "description": "Shows the panel.",
+              "description": "显示面板。",
               "type": {
                 "text": "boolean"
               }
             },
             {
               "name": "placement",
-              "description": "Preferred placement, bottom-start by default.",
+              "description": "首选位置，默认从下开始。",
               "type": {
                 "text": "\"bottom-start\" | \"bottom-end\" | \"top-start\" | \"top\" | \"bottom\""
               }
@@ -3600,7 +3600,7 @@
             {
               "kind": "field",
               "name": "open",
-              "description": "Showing state; programmatic changes are silent.",
+              "description": "显示状态；程序更改无声。",
               "type": {
                 "text": "boolean"
               }
@@ -3609,7 +3609,7 @@
           "events": [
             {
               "name": "omg-toggle",
-              "description": "User opened or dismissed the panel.",
+              "description": "用户打开或解除面板。",
               "type": {
                 "text": "CustomEvent<{ open: boolean }>"
               }
@@ -3618,25 +3618,25 @@
           "slots": [
             {
               "name": "",
-              "description": "Panel content, retained while closed."
+              "description": "面板内容，在关闭时保留。"
             },
             {
               "name": "trigger",
-              "description": "Optional text or decorative icon inside the trigger; no interactive children."
+              "description": "可选文本或装饰性图标在触发器内；没有交互子。"
             }
           ],
           "cssParts": [
             {
               "name": "button",
-              "description": "Trigger button."
+              "description": "触发按钮。"
             },
             {
               "name": "label",
-              "description": "Default trigger label."
+              "description": "默认触发标签。"
             },
             {
               "name": "panel",
-              "description": "Floating panel."
+              "description": "浮动面板。"
             }
           ],
           "cssProperties": []
@@ -3646,7 +3646,7 @@
           "name": "OmgMenu",
           "tagName": "omg-menu",
           "customElement": true,
-          "description": "`<omg-menu label>`: an action menu. Arrow keys, Home/End and typeahead move through enabled actions. Enter/Space selects, Esc returns to the trigger.",
+          "description": "`<omg-menu label>`：一个动作菜单。箭头键， Home/End 和打字头通过启用动作移动。 Enter/Space 选择，Esc 返回触发器。",
           "superclass": {
             "name": "HTMLElement",
             "package": "global:"
@@ -3654,28 +3654,28 @@
           "attributes": [
             {
               "name": "disabled",
-              "description": "Disables the trigger and closes the panel.",
+              "description": "关闭触发器并关闭面板。",
               "type": {
                 "text": "boolean"
               }
             },
             {
               "name": "label",
-              "description": "Trigger and panel accessible name.",
+              "description": "触发和面板可访问名称。",
               "type": {
                 "text": "string"
               }
             },
             {
               "name": "open",
-              "description": "Shows the panel.",
+              "description": "显示面板。",
               "type": {
                 "text": "boolean"
               }
             },
             {
               "name": "placement",
-              "description": "Preferred placement, bottom-start by default.",
+              "description": "首选位置，默认从下开始。",
               "type": {
                 "text": "\"bottom-start\" | \"bottom-end\" | \"top-start\" | \"top\" | \"bottom\""
               }
@@ -3685,7 +3685,7 @@
             {
               "kind": "field",
               "name": "items",
-              "description": "Actions; values must be unique. Setting items preserves the focused action by value when possible.",
+              "description": "动作；值必须是独一无二的。设置项目时，将保留重点突出的动作。",
               "type": {
                 "text": "Array<{ value: string; label: string; description?: string; disabled?: boolean; danger?: boolean; checked?: boolean }>"
               }
@@ -3693,7 +3693,7 @@
             {
               "kind": "field",
               "name": "open",
-              "description": "Showing state; programmatic changes are silent.",
+              "description": "显示状态；程序更改无声。",
               "type": {
                 "text": "boolean"
               }
@@ -3702,14 +3702,14 @@
           "events": [
             {
               "name": "omg-select",
-              "description": "Selected action, after closing the menu.",
+              "description": "关闭菜单后选中的动作。",
               "type": {
                 "text": "CustomEvent<{ value: string }>"
               }
             },
             {
               "name": "omg-toggle",
-              "description": "User opened or dismissed the panel.",
+              "description": "用户打开或解除面板。",
               "type": {
                 "text": "CustomEvent<{ open: boolean }>"
               }
@@ -3718,21 +3718,21 @@
           "slots": [
             {
               "name": "trigger",
-              "description": "Optional text or decorative icon inside the trigger; no interactive children."
+              "description": "可选文本或装饰性图标在触发器内；没有交互子。"
             }
           ],
           "cssParts": [
             {
               "name": "button",
-              "description": "Trigger button."
+              "description": "触发按钮。"
             },
             {
               "name": "label",
-              "description": "Default trigger label."
+              "description": "默认触发标签。"
             },
             {
               "name": "panel",
-              "description": "Floating panel."
+              "description": "浮动面板。"
             }
           ],
           "cssProperties": []
@@ -3742,7 +3742,7 @@
           "name": "OmgTooltip",
           "tagName": "omg-tooltip",
           "customElement": true,
-          "description": "`<omg-tooltip content>` around a focusable control: a brief non-interactive hint immediately on hover or focus. Activation and Esc dismiss it. The text is also attached as aria-description to the actual focused control, across custom-element shadow roots, preserving any existing description.",
+          "description": "`<omg-tooltip content>` 围绕可聚焦控制：短暂的非交互提示立即显示在悬浮或焦点上。激活和 Esc 将其删除。文本还作为 aria- 描述，包含实际的焦点控制，覆盖自定义元素阴影根，保留任何已有的描述。",
           "superclass": {
             "name": "HTMLElement",
             "package": "global:"
@@ -3750,14 +3750,14 @@
           "attributes": [
             {
               "name": "content",
-              "description": "Plain text hint; never essential instructions.",
+              "description": "纯文本提示；永远不要必需的提示。",
               "type": {
                 "text": "string"
               }
             },
             {
               "name": "placement",
-              "description": "Preferred placement; top by default.",
+              "description": "首选位置；默认上方。",
               "type": {
                 "text": "\"top\" | \"bottom\" | \"top-start\" | \"bottom-start\" | \"bottom-end\""
               }
@@ -3768,13 +3768,13 @@
           "slots": [
             {
               "name": "",
-              "description": "One focusable control."
+              "description": "一个可聚焦的控制。"
             }
           ],
           "cssParts": [
             {
               "name": "tooltip",
-              "description": "Floating hint."
+              "description": "浮动提示。"
             }
           ],
           "cssProperties": []
@@ -3784,7 +3784,7 @@
           "name": "OmgDialog",
           "tagName": "omg-dialog",
           "customElement": true,
-          "description": "`<omg-dialog heading open>`: custom modal content inside the plugin iframe. Native dialog owns focus trapping and Escape; content remains mounted. Programmatic open changes are silent. Simple host confirmations still use ui.confirm.",
+          "description": "`<omg-dialog heading open>`：插件 iframe 内自定义模式内容。本地对话框拥有焦点陷阱和逃逸；内容仍然挂载。程序打开的更改是静默的。简单的主机确认仍然使用 ui.confirm。",
           "superclass": {
             "name": "HTMLElement",
             "package": "global:"
@@ -3792,28 +3792,28 @@
           "attributes": [
             {
               "name": "close-label",
-              "description": "Close button name; defaults to Close.",
+              "description": "关闭按钮名称；默认关闭。",
               "type": {
                 "text": "string"
               }
             },
             {
               "name": "description",
-              "description": "Optional description below the title.",
+              "description": "标题下可选说明。",
               "type": {
                 "text": "string"
               }
             },
             {
               "name": "heading",
-              "description": "Dialog title and accessible name.",
+              "description": "对话框标题和可访问名称。",
               "type": {
                 "text": "string"
               }
             },
             {
               "name": "open",
-              "description": "Shows the modal.",
+              "description": "显示模式。",
               "type": {
                 "text": "boolean"
               }
@@ -3823,7 +3823,7 @@
             {
               "kind": "field",
               "name": "open",
-              "description": "Modal visibility.",
+              "description": "模具显性。",
               "type": {
                 "text": "boolean"
               }
@@ -3832,7 +3832,7 @@
           "events": [
             {
               "name": "omg-close",
-              "description": "Cancelable user close request; preventDefault keeps the dialog open.",
+              "description": "可取消用户近距离请求； preventDefault 保持对话框打开。",
               "type": {
                 "text": "CustomEvent<{ reason: \"escape\" | \"backdrop\" | \"button\" }>"
               }
@@ -3841,37 +3841,37 @@
           "slots": [
             {
               "name": "",
-              "description": "Modal content, retained while closed."
+              "description": "模块内容，关闭时保留。"
             },
             {
               "name": "footer",
-              "description": "Action buttons, aligned at the end."
+              "description": "动作按钮，在尾端对齐。"
             }
           ],
           "cssParts": [
             {
               "name": "body",
-              "description": "Scrollable content area."
+              "description": "可滚动内容区域。"
             },
             {
               "name": "close",
-              "description": "Close button."
+              "description": "关闭按钮。"
             },
             {
               "name": "description",
-              "description": "Optional description."
+              "description": "可选说明。"
             },
             {
               "name": "footer",
-              "description": "Action area, hidden when empty."
+              "description": "动作区域，空时隐藏。"
             },
             {
               "name": "heading",
-              "description": "Title."
+              "description": "标题。"
             },
             {
               "name": "panel",
-              "description": "Native modal; set max-width for custom sizing."
+              "description": "本地模式；为自定义大小设置最大宽度。"
             }
           ],
           "cssProperties": []

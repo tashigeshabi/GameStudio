@@ -2,8 +2,8 @@
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { PluginAddDialog } from "../src/renderer/plugin-add-dialog.js";
-import type { MarketPlugin, PluginAddPreview } from "../src/shared/plugins.js";
+import { PluginAddDialog } from "../src/renderer/features/plugin/plugin-add-dialog.js";
+import type { MarketPlugin, PluginAddPreview } from "../src/shared/plugins/plugins.js";
 
 const preview: PluginAddPreview = {
   source: { type: "market", id: "acme/maker", version: "1.0.0" },
@@ -68,7 +68,7 @@ describe("PluginAddDialog", () => {
       await type(repository(), "https://github.com/acme/maker");
       await submit();
     };
-    /** The desktop updater, last found in `status`. */
+    /** 桌面更新器，上次在 `status` 中找到。 */
     const updater = (status: string) => ({ updates: { onState: () => () => {}, state: async () => ({ currentVersion: "1.0.0", status: { type: status } }) } });
     afterEach(() => {
       delete (window as { ohMyGameDesktop?: unknown }).ohMyGameDesktop;
@@ -80,7 +80,7 @@ describe("PluginAddDialog", () => {
       await refuse("needs-app-update");
       expect(dialog().textContent).toContain("needs a newer version");
       expect(dialog().textContent).not.toContain("Refused in English.");
-      await act(async () => button("Update OhMyGame").click());
+      await act(async () => button("Update GameStudio").click());
       expect(window.location.hash).toContain("about");
       expect(onClose).toHaveBeenCalled();
     });
@@ -88,23 +88,23 @@ describe("PluginAddDialog", () => {
     it("says the version it needs isn't out yet when the app is already the newest", async () => {
       (window as { ohMyGameDesktop?: unknown }).ohMyGameDesktop = updater("up-to-date");
       await refuse("needs-app-update");
-      expect(dialog().textContent).toContain("needs a version of OhMyGame that isn't out yet");
-      expect(button("Update OhMyGame")).toBeUndefined();
+      expect(dialog().textContent).toContain("needs a version of GameStudio that isn't out yet");
+      expect(button("Update GameStudio")).toBeUndefined();
     });
 
     it("only says so where it can't, or when updating the app wouldn't help", async () => {
       await refuse("needs-app-update");
       expect(dialog().textContent).toContain("needs a newer version");
-      expect(button("Update OhMyGame")).toBeUndefined();
+      expect(button("Update GameStudio")).toBeUndefined();
 
       (window as { ohMyGameDesktop?: unknown }).ohMyGameDesktop = updater("available");
       await refuse("needs-plugin-update");
       expect(dialog().textContent).toContain("Its author needs to update it");
-      expect(button("Update OhMyGame")).toBeUndefined();
+      expect(button("Update GameStudio")).toBeUndefined();
 
       await refuse(undefined, "Nothing there.");
       expect(dialog().textContent).toContain("Nothing there.");
-      expect(button("Update OhMyGame")).toBeUndefined();
+      expect(button("Update GameStudio")).toBeUndefined();
     });
   });
 
@@ -142,7 +142,7 @@ describe("PluginAddDialog", () => {
     expect(text).toContain("on in every project it suits once you add it");
     expect(text).toContain("Version 1.0.0 is already installed, with these same contents");
     expect(text).toContain("This replaces version 0.9.0");
-    // The same version again isn't an update.
+    // 同一版本又不是更新版。
     expect(document.querySelector(".ui-dialog-title")?.textContent).toBe("Add Maker?");
   });
 
@@ -304,7 +304,7 @@ describe("PluginAddDialog", () => {
       const link = dialog().querySelector<HTMLAnchorElement>('a[href="https://github.com/acme/maker"]')!;
       expect(link.textContent).toContain("acme/maker");
       expect(dialog().textContent).toContain("Source verified");
-      // From Discover, it passed the index's checks; not a review by people.
+      // 从"发现"中，它通过了指数的检查；而不是由人们进行的审查。
       expect(dialog().textContent).toContain("automated checks");
       expect(dialog().textContent).not.toContain("doesn't review");
     });

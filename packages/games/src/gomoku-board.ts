@@ -12,7 +12,7 @@ export interface GomokuState {
   winningLine: GomokuPoint[];
   blackWins: number;
   whiteWins: number;
-  /** The colour that ran out of time and lost, when the match ended that way. */
+  /** 颜色耗尽了时间，却输了，当比赛结束的方式。 */
   forfeit?: 1 | 2;
   [key: string]: unknown;
 }

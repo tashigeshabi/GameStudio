@@ -21,11 +21,11 @@ import { createApp } from "../src/daemon/app.js";
 import {
   exportProjectArchive,
   importProjectArchive,
-} from "../src/daemon/project-archive.js";
-import { ProjectManager } from "../src/daemon/projects.js";
-import { writeWorkspaceNotice } from "../src/daemon/workspace-notice.js";
-import { PROJECT_ARCHIVE_CONTENT_TYPE } from "../src/shared/project-archive.js";
-import { STORY_GUIDES } from "../src/daemon/story-guides.js";
+} from "../src/daemon/modules/project/project-archive.js";
+import { ProjectManager } from "../src/daemon/modules/project/project.service.js";
+import { writeWorkspaceNotice } from "../src/daemon/modules/project/workspace-notice.js";
+import { PROJECT_ARCHIVE_CONTENT_TYPE } from "../src/shared/project/project-archive.js";
+import { STORY_GUIDES } from "../src/daemon/modules/project/story-guides.js";
 
 const directories: string[] = [];
 const apps: ReturnType<typeof createApp>[] = [];
@@ -85,13 +85,13 @@ describe("project archive export", () => {
       });
       await writeFile(path.join(project.workspacePath, file), contents);
     }
-    // Creating symbolic links needs extra privileges on Windows.
+    // 创建符号链接需要 Windows 的额外权限。
     if (process.platform !== "win32") {
       await symlink(
         path.join(project.workspacePath, "index.html"),
         path.join(project.workspacePath, "link.html"),
       );
-      // Not even the automatic cover, which goes along otherwise.
+      // 连自动封面都不行，否则就完了。
       await mkdir(path.join(project.workspacePath, ".ohmygame/local/thumbnails"), { recursive: true });
       await symlink(
         path.join(project.workspacePath, "index.html"),
@@ -100,7 +100,7 @@ describe("project archive export", () => {
     }
 
     await projects.setCover(project.id, webp("cover"));
-    // The archive says what the project's settings are now, whatever the folder's copy says.
+    // 档案馆说项目设置是现在的，无论目录的复制品是怎么说。
     await writeFile(path.join(project.workspacePath, ".ohmygame/settings.json"), "{}");
 
     const archive = await readArchive(await exportProjectArchive(project));
@@ -121,7 +121,7 @@ describe("project archive export", () => {
       "src/main.js",
     ]);
     expect(archive[".ohmygame/cover.webp"]).toEqual(webp("cover"));
-    // The type is in ohmygame.json; the settings tell a Web game from other General projects.
+    // 该类型位于 ohmygame.json；设置从其他通用项目中告诉一个Web游戏。
     expect(JSON.parse(archive["ohmygame.json"]!.toString())).toMatchObject({ type: "general" });
     expect(JSON.parse(archive[".ohmygame/settings.json"]!.toString())).toEqual({
       version: 1,
@@ -133,7 +133,7 @@ describe("project archive export", () => {
     });
   });
 
-  // Windows does not apply POSIX permission bits, so the file stays readable there.
+  // Windows 不应用 POSIX 权限位，因此文件可以保留在那里。
   it.skipIf(process.platform === "win32")(
     "rejects an unreadable file before returning a download",
     async () => {
@@ -198,7 +198,7 @@ describe("project archive export", () => {
     expect(response.headers["content-type"]).toBe("application/zip");
     const archive = await readArchive(response.rawPayload);
     expect(archive["main.gd"]?.toString()).toBe("extends Node");
-    // The automatic cover is this computer's, but goes along so the imported project has one.
+    // 自动封面是电脑的但继续走所以进口项目有一个。
     expect(archive[".ohmygame/local/cover-auto.webp"]).toEqual(webp("automatic"));
     expect(
       JSON.parse(archive[".ohmygame/settings.json"]!.toString()),
@@ -250,7 +250,7 @@ describe("project archive export", () => {
       expect((await app.inject({ method: "GET", url: `/projects/${copy.id}/logo` })).rawPayload).toEqual(webp("logo"));
     }
 
-    // An archive that names a logo without holding one falls back to the icon.
+    // 一个不持有标志的标志命名的档案会掉到图标上。
     const { ".ohmygame/logo.webp": _logo, ...withoutLogo } = archive;
     const missing = (await app.inject({
       method: "POST",
@@ -420,11 +420,11 @@ describe("project archive import", () => {
     });
     expect(imported.previewViewport ?? "fit").toBe(previewViewport);
     expect(imported.id).not.toBe(original.id);
-    // An imported project doesn't run until the person plays it or sends a message.
+    // 导入的项目要等到被执行人播放或发送消息后才能运行。
     expect(original.origin).toBeUndefined();
     expect(imported.origin).toBe("imported");
     expect(imported.engagedAt).toBeUndefined();
-    // A thumbnail or Scene view asks in the background, which neither starts nor counts as the person starting it.
+    // 缩略图或场景视图在后台询问，既不是开始，也不是算作开始者。
     const background = await target.inject({ method: "POST", url: `/projects/${imported.id}/preview?reuse=1&background=1` });
     expect(background.statusCode).toBe(409);
     expect(background.json()).toMatchObject({ code: "PROJECT_NOT_STARTED" });
@@ -520,7 +520,7 @@ describe("project archive import", () => {
         ),
       ),
     ).toEqual([job]);
-    // An archive from before keeps OhMyGame's files in `.data/`; they move into `.ohmygame/`.
+    // 保存 OhMyGame 的文件在 `.data/` 中之前的归档；它们会移动到 `.ohmygame/` 中。
     expect(await listFiles(project.workspacePath)).toEqual([
       ".ohmygame/.gitignore",
       ".ohmygame/asset-previews/hero.jpg",
@@ -567,7 +567,7 @@ describe("project archive import", () => {
     expect(
       await readFile(path.join(project.workspacePath, "README.md"), "utf8"),
     ).toBe("My story");
-    // The guide OhMyGame wrote stops describing the Story editor.
+    // 指南 OhMyGame 写了停止描述"故事"编辑器。
     expect(await readFile(path.join(project.workspacePath, "AGENTS.md"), "utf8")).toBe(STORY_GUIDES["AGENTS.md"]);
   });
 
@@ -585,12 +585,12 @@ describe("project archive import", () => {
         "ohmygame-project.json": manifest({ name: "Game", type: "web-game" }),
         [placeholder]: "evil",
       });
-      // Change equal-length local/central entry names without yazl's path guard.
+      // 更改等长的 local/central 条目名称，而不使用 Yazl 的路径守护。
       const unsafe = Buffer.from(
         archive.toString("latin1").replaceAll(placeholder, name),
         "latin1",
       );
-      // yauzl refuses these names itself; the shared checks back it up.
+      // 雅兹尔拒绝这些名字本身；共享支票支持。
       await expect(importProjectArchive(projects, unsafe)).rejects.toThrow();
       await expectNothingImported(projects, dataDirectory);
     },
@@ -748,7 +748,7 @@ describe("project archive import", () => {
   it("imports any ZIP file as a project, the one folder it holds as the workspace", async () => {
     const projects = new ProjectManager(await temporaryDirectory());
     const recognized: string[] = [];
-    // Finder zips a folder with its resource files beside it; the folder names the project.
+    // Finder 将一个目录与旁边的资源文件拉近；目录为项目命名。
     const zipped = await importProjectArchive(projects, await zipArchive({
       "Moon Garden/index.html": "<title>Moon</title>",
       "Moon Garden/src/main.js": "",
@@ -760,7 +760,7 @@ describe("project archive import", () => {
     expect(zipped).toMatchObject({ name: "Moon Garden", type: "web-game" });
     expect((await listFiles(zipped.workspacePath)).filter((file) => !file.startsWith(".ohmygame/"))).toEqual(["index.html", "ohmygame.json", "src/main.js"]);
     expect(await listFiles(zipped.workspacePath)).not.toContain(".ohmygame/local/state.json");
-    // Files at the root are the workspace, named after the archive; a plugin's type may claim them.
+    // 根上的文件是工作区，以归档命名；一个插件的类型可能要求它们。
     const loose = await importProjectArchive(projects, await zipArchive({ "project.godot": "", "main.gd": "" }), {
       name: "Platformer",
       recognize: async (workspace) => {
@@ -770,7 +770,7 @@ describe("project archive import", () => {
     });
     expect(loose).toMatchObject({ name: "Platformer", type: "general", pluginType: { id: "acme/engine:level" } });
     expect(recognized).toHaveLength(2);
-    // A folder that names its type is that type, and isn't asked about.
+    // 命名其类型的目录是该类型，没有被问及。
     const general = await importProjectArchive(projects, await zipArchive({ "Game/ohmygame.json": JSON.stringify({ type: "general" }) }), {
       recognize: async (workspace) => { recognized.push(workspace); },
     });
@@ -796,13 +796,13 @@ describe("project archive import", () => {
     const dataDirectory = await temporaryDirectory();
     const projects = new ProjectManager(dataDirectory);
     const settings = JSON.stringify({ version: 1, name: "Typed game", kind: "web-game" });
-    // An Interactive Story folder is a web game now; ohmygame.json is rewritten to say so.
+    // 一个交互式故事目录现在是网页游戏； ohmygame.json 被重写为这样表示。
     const story = await importProjectArchive(projects, await zipArchive({
       "ohmygame.json": JSON.stringify({ type: "interactive-story", plugins: { "acme/notes": false }, future: 7 }), ".ohmygame/settings.json": JSON.stringify({ version: 1, name: "Typed game" }), "graph.json": "{}",
     }));
     expect(story).toMatchObject({ name: "Typed game", type: "web-game" });
     expect(JSON.parse(await readFile(path.join(story.workspacePath, "ohmygame.json"), "utf8"))).toMatchObject({ type: "general", plugins: { "acme/notes": false }, future: 7 });
-    // A plugin's type runs outside OhMyGame until the app reads how its plugin previews it.
+    // 一个插件的类型运行在 OhMyGame 之外，直到应用读取其插件如何预览。
     const plugin = await importProjectArchive(projects, await zipArchive({
       "ohmygame.json": JSON.stringify({ type: "acme/engine:level", plugins: { "acme/engine": "1.0.0" } }), ".ohmygame/settings.json": settings,
     }));
@@ -859,7 +859,7 @@ describe("project archive import", () => {
     ).createImportStaging();
     await writeFile(path.join(staging, "upload.zip"), "partial");
     const projects = new ProjectManager(dataDirectory);
-    // Startup does not wait for the removal.
+    // 启动不会等待删除。
     await projects.load();
     const imported = await importProjectArchive(
       projects,

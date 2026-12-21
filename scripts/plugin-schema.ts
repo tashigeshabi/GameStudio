@@ -1,17 +1,15 @@
-// Writes the published JSON Schemas, for plugin format 2 and for a project's
-// `ohmygame.json`, from their TypeBox sources. With --check, fails when a
-// committed file is out of date.
+// 写入已发布的 JSON Schemas，用于插件格式2 和项目 `ohmygame.json`，从其 TypeBox 来源写入。使用 --check，当一个已承诺的文件过时时失败。
 import { readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import {
   PLUGIN_MANIFEST_SCHEMA_URL,
   PluginManifestV2Schema,
-} from "../src/shared/plugin-manifest.js";
+} from "../src/shared/plugins/plugin-manifest.js";
 import {
   PROJECT_FILE_SCHEMA_URL,
   ProjectFileSchema,
-} from "../src/shared/project-file.js";
+} from "../src/shared/project/project-file.js";
 
 const SCHEMAS = path.join(path.dirname(fileURLToPath(import.meta.url)), "../schemas");
 

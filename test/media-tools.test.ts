@@ -5,8 +5,7 @@ import path from "node:path";
 import sharp from "sharp";
 import { describe, expect, it, vi } from "vitest";
 
-// Stands in for FFmpeg in-process, so tests that check what it is given run
-// on every platform. Any other command, including the installed FFmpeg, runs.
+// 准备在 FFmpeg 进程内运行，因此测试检查每个平台上给出的运行内容。任何其他命令，包括安装的 FFmpeg，都会运行。
 const FAKE_FFMPEG = "fake-ffmpeg";
 const fakeFfmpeg = vi.hoisted(() => ({ run: undefined as undefined | ((args: string[]) => Promise<void>) }));
 vi.mock("node:child_process", async (original) => {
@@ -46,8 +45,8 @@ import {
   composeVideo,
   extractVideoStrip,
   withMediaTask,
-} from "../src/daemon/media-tools.js";
-import { MAX_MEDIA_FRAMES } from "../src/shared/media-tools.js";
+} from "../src/daemon/modules/media/media-tools.js";
+import { MAX_MEDIA_FRAMES } from "../src/shared/media/media-tools.js";
 
 async function fixturePath(name: string): Promise<string> {
   const directory = await mkdtemp(path.join(tmpdir(), "ohmygame-media-tools-"));
@@ -147,7 +146,7 @@ describe("media tools", () => {
     await sharp(Buffer.from([255, 0, 0, 255, 0, 0, 255, 255]), { raw: { width: 1, height: 2, channels: 4, pageHeight: 1 } }).gif({ delay: [100, 100], loop: 0 }).toFile(inputPath);
     const frames = await extractGifFrames({ inputPath });
     expect(frames).toHaveLength(2);
-    // The GIF is not held open afterwards, so Windows can delete or move it.
+    // GIF 在之后没有被保持开放，因此 Windows 可以删除或移动。
     expect(sharp.cache().files.current).toBe(0);
     expect([...(await sharp(frames[1]!.bytes).raw().toBuffer()).subarray(0, 4)]).toEqual([0, 0, 255, 255]);
     const png = await fixturePath("not-a-gif.png");
@@ -316,7 +315,7 @@ describe("media tools", () => {
     })
       .png()
       .toFile(secondPath);
-    // Reports the size of every frame FFmpeg would read.
+    // 报告 FFmpeg 每个框架的大小。
     const output = await withFakeFfmpeg(async (args) => {
       const input = args[args.indexOf("-i") + 1]!;
       const directory = path.dirname(input);
@@ -350,7 +349,7 @@ describe("media tools", () => {
     expect(gif.mediaType).toBe("image/gif");
     expect((await sharp(gif.bytes, { animated: true }).metadata()).pages).toBe(2);
     const secondFrame = await sharp(gif.bytes, { page: 1, pages: 1 }).ensureAlpha().raw().toBuffer();
-    expect(secondFrame[3]).toBe(0); // A transparent source background stays transparent.
+    expect(secondFrame[3]).toBe(0); // 透明的源背景保持透明。
   });
 
   it("exports only selected video frames with their original indices", async () => {
@@ -412,7 +411,7 @@ describe("media tools", () => {
     const frames = await extractGifFrames({ inputPath });
     expect(metadata.width).toBe(6);
     expect(metadata.pageHeight).toBe(5);
-    // Each source region remains opaque; only the extra right column is padded.
+    // 每个源区域仍然不透明；只有额外的右栏被加成。
     for (const [index, frame] of frames.entries()) {
       const { data } = await sharp(frame.bytes).extract({ left: 0, top: 0, width: index === 1 ? 6 : 5, height: 5 }).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
       expect([...data].filter((_, index) => index % 4 === 3).every((alpha) => alpha === 255)).toBe(true);

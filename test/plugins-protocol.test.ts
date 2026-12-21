@@ -6,7 +6,7 @@ import {
   parsePluginMentions,
   serializePluginMentions,
   splitPluginMentions,
-} from "../src/shared/plugins.js";
+} from "../src/shared/plugins/plugins.js";
 
 describe("plugin protocol", () => {
   it("accepts package images and rejects anything else", () => {

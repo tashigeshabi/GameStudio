@@ -1,7 +1,5 @@
 /**
- * Codex's features that give a thread tools or run the person's own code:
- * shell, code mode, subagents, plugins and apps, browser and computer use,
- * image viewing, worktrees and hooks. Codex ignores names it doesn't know.
+ * Codex 的特性给出线索工具或运行人物自己的代码：shell，代码模式，子代理，插件和应用，浏览器和计算机使用，图像查看，工作树和钩子。 Codex 忽略了它不知道的名字。
  */
 const TOOL_FEATURES = [
   "shell_tool", "unified_exec", "shell_snapshot", "multi_agent", "code_mode", "code_mode_host", "plugins", "apps",
@@ -13,10 +11,7 @@ const TOOL_FEATURES = [
 ];
 
 /**
- * Codex settings for a thread that may use none of Codex's own tools: none of
- * its tool features, web search or MCP servers, and no project AGENTS.md. Only
- * the dynamic tools the thread is started with remain.
- * `$CODEX_HOME/AGENTS.md` still applies; no setting leaves it out.
+ * Codex 设置一个可能不使用 Codex 自身工具的线程：它没有工具特性，网络搜索或 MCP 服务器，没有项目 AGENTS.md。只有该线程开始的动态工具是剩余工具。 `$CODEX_HOME/AGENTS.md` 仍然适用；没有设置它。
  */
 export function sealedCodexConfig(
   configured: Record<string, unknown> | undefined,
@@ -25,7 +20,7 @@ export function sealedCodexConfig(
   const config: Record<string, unknown> = {
     ...Object.fromEntries(TOOL_FEATURES.map((name) => [`features.${name}`, false])),
     "features.image_generation": imageGeneration,
-    // A table in newer Codex, where a plain false is not read.
+    // 较新的 Codex 中的一个表格，其中不读取一个平原 false。
     "features.multi_agent_v2.enabled": false,
     "agents_md.max_total": 0,
     "skills.include_instructions": false,

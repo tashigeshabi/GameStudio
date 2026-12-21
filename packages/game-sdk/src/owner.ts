@@ -1,9 +1,7 @@
 /**
- * A player's part of an owner round. Each page runs its own player and sets their state;
- * the service passes every player's state on once a tick, changes shared data one request
- * at a time, and passes messages on. The page shows its own state at once and everyone
- * else's as it arrives, so nothing it shows is ever taken back except a shared change it
- * lost to another player. docs/multiplayer.md describes the exchange.
+ * 玩家是主人公圆的一环。
+ * 每页运行自己的玩家并设定状态；服务一次通过每个玩家的状态，一次更改共享数据一个请求，并传递消息。
+ * 该页面立即显示自己的状态，其他人也随其到来，因此除了一个共同的更改，它输给了另一个玩家之外，它所显示的都从未被收回。 docs/multiplayer.md 描述了交换。
  */
 import {
   isOwnerFrame,
@@ -17,17 +15,16 @@ import {
 } from "./multiplayer-protocol.js";
 import { TickPacer, type TickClock } from "./pacing.js";
 
-/** How long a shared request waits for the service before it counts as refused. */
+/** 共享请求等待服务多久，才会算作被拒绝。 */
 export const OWNER_SHARED_TIMEOUT_MS = 5000;
 /**
- * How far a page that comes back to a round numbers its state past the version the service
- * last had: copies sent straight to other pages may have gone further than that one.
+ * 复出到圆形编号的页面，其状态经过服务上一个版本有多远：直接发送到其他页面的复制本可能比那个更远。
  */
 const SEQ_RESUME_GAP = 100;
-/** States sent straight to other pages go out at most this often; the newest one wins. */
+/** 国家直接发送到其他页面最多时会这样；最新的一个获胜。 */
 export const OWNER_DIRECT_INTERVAL_MS = 33;
 
-/** A player's whole state sent straight from their page to another. */
+/** 一个玩家的整个状态从他们的页面直接发送到另一个。 */
 export interface OwnerDirectState {
   round: number;
   seq: number;
@@ -36,19 +33,19 @@ export interface OwnerDirectState {
 
 export interface OwnerHooks {
   send(type: "owner.state" | "owner.shared", value: unknown): void;
-  /** Sends this page's whole state straight to the players it reaches directly, if any. */
+  /** 将本页面的全状态直接发送到它直接接触到的玩家，如果有的话。 */
   sendDirect?(packet: OwnerDirectState): void;
-  /** The round changed: show it. */
+  /** 圆变：显示。 */
   show(): void;
   playerId(): string | undefined;
   tickMs(): number;
-  /** Where the service's tick falls, so this page's state reaches it just before. */
+  /** 服务滴答的落点，所以这页的状态刚刚到达它。 */
   clock: TickClock;
 }
 
-/** What an owner round shows the game, as snapshot.state.game. */
+/** 主人公回合的比赛显示的是 snapshot.state.game。 */
 export interface OwnerGame extends Record<string, unknown> {
-  /** Every player's state: this page's own as it last set it, everyone else's as the service last passed it on. */
+  /** 每个玩家的状态：这页是自己自己设定的，其他人也是最后一个传入的服务。 */
   players: Record<string, Record<string, unknown>>;
   shared: Record<string, unknown>;
 }
@@ -58,16 +55,16 @@ export class OwnerSession {
   private readonly others = new Map<string, Record<string, unknown>>();
   private shared = new Map<string, unknown>();
   private own: Record<string, unknown> = {};
-  /** The state the service holds for this page, so only changed keys are sent. */
+  /** 服务持有此页面的状态，因此只发送更改的键。 */
   private sent: Record<string, unknown> = {};
   private readonly pacer: TickPacer;
   private readonly waiting = new Map<string, { done: (ok: boolean) => void; timer: ReturnType<typeof setTimeout> }>();
   private requests = 0;
-  /** This page's state version: each setState counts one. */
+  /** 本页的状态版本：每 setState 个数为1个。 */
   private seq = 0;
-  /** The newest version of each other player's state this page shows. */
+  /** 最新版本的对方玩家状态本页显示。 */
   private readonly versions = new Map<string, number>();
-  /** Players who left this round, whose late direct states are dropped. */
+  /** 离开这轮比赛的玩家，其后期直接状态被放弃。 */
   private readonly departed = new Set<string>();
   private directAt = 0;
   private directTimer?: ReturnType<typeof setTimeout>;
@@ -76,7 +73,7 @@ export class OwnerSession {
     this.pacer = new TickPacer(hooks.clock, hooks.tickMs, () => this.flush());
   }
 
-  /** Whether a round is running and this page has it. */
+  /** 是否正在运行一回合，而此页面有它。 */
   get active(): boolean {
     return this.round !== undefined;
   }
@@ -88,7 +85,7 @@ export class OwnerSession {
     return { players, shared: Object.fromEntries(this.shared) };
   }
 
-  /** A round started, or this page arrived or came back during one. */
+  /** 一轮开始，或者这页到达或返回一次。 */
   sync(value: unknown): void {
     if (!isOwnerSync(value)) return;
     const me = this.hooks.playerId();
@@ -104,21 +101,19 @@ export class OwnerSession {
     this.sent = isRecord(held) ? { ...held } : {};
     const heldSeq = me === undefined ? undefined : value.seqs?.[me];
     if (heldSeq !== undefined) this.seq = Math.max(this.seq, heldSeq + SEQ_RESUME_GAP);
-    // A new round starts empty; back in the same round, the page carries on with its own state.
+    // 新回合开始为空；回到同一轮，页面继续其状态。
     if (newRound) this.own = { ...this.sent };
     this.flush();
     this.hooks.show();
   }
 
-  /** Other players' states that changed this tick. */
+  /** 其他玩家更改此勾选的状态。 */
   frame(value: unknown): void {
     if (!isOwnerFrame(value) || value.round !== this.round) return;
     const me = this.hooks.playerId();
     for (const [id, patch] of Object.entries(value.players ?? {})) {
       if (id === me || !isRecord(patch)) continue;
-      // A newer state already came straight from the player's page. A patch builds on the
-      // service's previous frame, which this page's version is at least as new as, so a
-      // newer patch still applies on top of a direct state.
+      // 一个新的状态已经直接来自玩家的页面。补丁基于服务之前的帧，这页的版本至少是新版本，因此一个更新的补丁仍然在直接状态之上应用。
       const seq = isSequence(patch.seq) ? patch.seq : undefined;
       if (seq !== undefined && seq <= (this.versions.get(id) ?? -1)) continue;
       const next = { ...this.others.get(id), ...(isRecord(patch.set) ? patch.set : undefined) };
@@ -132,12 +127,12 @@ export class OwnerSession {
         this.versions.delete(id);
         this.departed.add(id);
       }
-    // The service sends frames on its tick.
+    // 服务发送其勾选框。
     this.hooks.clock.arrived();
     this.hooks.show();
   }
 
-  /** A player's whole state straight from their page, shown if it is newer than what this page has. */
+  /** 玩家的整个状态直接从他们的页面，显示是否比这页更新。 */
   direct(from: string, value: unknown): void {
     if (!isRecord(value) || value.round !== this.round || !isSequence(value.seq) || !isOwnerState(value.state)) return;
     if (from === this.hooks.playerId() || this.departed.has(from) || value.seq <= (this.versions.get(from) ?? -1)) return;
@@ -166,9 +161,7 @@ export class OwnerSession {
   }
 
   /**
-   * Sets this player's state, which shows at once. It goes to the service at most once a
-   * tick, timed to reach it just before its tick, with only the top-level keys that changed,
-   * and keeps going while the page keeps changing it.
+   * 设置此玩家的状态，该状态一次显示。它最多一次到达服务，时间在它被选中之前到达它，只有顶级键会更改，并在页面不断更改时继续运行。
    */
   setState(state: Record<string, unknown>): void {
     if (!isOwnerState(state)) throw new Error("A player's state must be a small plain object of JSON data.");
@@ -179,7 +172,7 @@ export class OwnerSession {
     this.hooks.show();
   }
 
-  /** Asks the service to change shared data; resolves whether it did. */
+  /** 询问服务更改共享数据；确定是否更改。 */
   updateShared(changes: OwnerSharedChange[]): Promise<boolean> {
     if (!this.active) return Promise.resolve(false);
     const requestId = `${Date.now().toString(36)}-${(this.requests++).toString(36)}`;
@@ -212,9 +205,7 @@ export class OwnerSession {
   }
 
   /**
-   * Sends the whole state straight to the players reached directly, without waiting for
-   * the service's tick, at most every OWNER_DIRECT_INTERVAL_MS; a change within that goes
-   * out at its end.
+   * 将全州直接送到直接到达的玩家，而无需等待服务的勾选，最多每 OWNER_DIRECT_INTERVAL_MS；其中的改变在其结尾处展开。
    */
   private sendDirect(): void {
     if (!this.hooks.sendDirect || !this.active || this.directTimer) return;
@@ -229,7 +220,7 @@ export class OwnerSession {
     else this.directTimer = setTimeout(send, wait);
   }
 
-  /** Sends the keys of this page's state that changed since the service last had it; whether there were any. */
+  /** 发送自服务上一个版本以来更改的页面状态的键；是否有此功能。 */
   private flush(): boolean {
     if (!this.active) return false;
     const patch: OwnerPatch = {};

@@ -1,9 +1,6 @@
 /**
- * Rules a player's browser runs for the room: the game's own rules from defineGame or
- * defineRealtimeGame, which the game service never runs. The service keeps the room —
- * seats, phase, sequence, reconnection and the saved state — and asks the hosting player
- * to apply the rules; it accepts only the game's part of the answer. docs/multiplayer.md
- * describes the exchange.
+ * 规则玩家的浏览器运行到房间：游戏自 defineGame 或 defineRealtimeGame 的规则，游戏服务从未运行过。
+ * 服务保留房间——座位，阶段，顺序，重联和保存状态——并要求主机玩家应用规则；它只接受游戏的部分答案。 docs/multiplayer.md 描述了交换。
  */
 import {
   isRecord,
@@ -14,42 +11,42 @@ import {
 } from "./multiplayer-protocol.js";
 import { nextTurn, type GameAdapter } from "./rules.js";
 
-/** The adapterId of deployments whose rules run on a player's browser. */
+/** 其规则运行在玩家浏览器上的部署的 adapterId。 */
 export const HOST_ADAPTER_ID = "host";
-/** The largest message a hosting player may send, in bytes of its JSON. */
+/** 主机播放器可能发送的最大消息，以它的 JSON 字节表示。 */
 export const HOST_MESSAGE_MAX_BYTES = 128 * 1024;
-/** How long the service waits for the hosting player before another player hosts. */
+/** 服务在另一玩家主机之前等待托管玩家的时间有多长。 */
 export const HOST_REPLY_MS = 5000;
 
-/** What the service asks the hosting player to apply to state. */
+/** 服务要求主机玩家向状态申请什么。 */
 export type HostRequest = {
   requestId: string;
-  /** The room's state, unfiltered. */
+  /** 室之州，未有过滤。 */
   state: MultiplayerGameState;
   now: number;
 } & (
   | { kind: "command"; playerId: string; command: TurnCommand }
   | { kind: "join" | "leave"; playerId: string }
-  /** A round starts; finished is the round before, when there is one. */
+  /** 圆开始；完成是前面的圆，当有一个。 */
   | { kind: "round"; finished?: MultiplayerGameState }
   | { kind: "timeout" }
 );
-/** Views per seat for rules with playerView, keyed by player ID; "" is a spectator's. */
+/** 每个座位对规则的视图为 playerView，由玩家 ID 键入；""是一个旁观者的。 */
 export type HostViews = Record<string, Record<string, unknown>>;
 export interface HostReply {
   requestId: string;
   state?: MultiplayerGameState;
   views?: HostViews;
-  /** Why the rules refused a command. */
+  /** 为什么规则拒绝命令？ */
   error?: string;
 }
 
-/** Whether rules from defineGame or defineRealtimeGame show players different things. */
+/** defineGame 或 defineRealtimeGame 的规则是显示玩家不同的事物。 */
 export function hasPlayerView(rules: unknown): boolean {
   return isRecord(rules) && typeof rules.playerView === "function";
 }
 
-/** What each seat, and a spectator, may see of state. */
+/** 每个座位，一个旁观者，都能看到什么状态。 */
 export function hostViews(adapter: GameAdapter, state: MultiplayerGameState): HostViews {
   const views: HostViews = {};
   for (const id of [...state.players.map((player) => player.playerId), ""]) {
@@ -59,7 +56,7 @@ export function hostViews(adapter: GameAdapter, state: MultiplayerGameState): Ho
   return views;
 }
 
-/** Applies one request with the rules, as the service would if it ran them. */
+/** 适用一个要求与规则，服务如果运行它们。 */
 export function runHostRequest(adapter: GameAdapter, request: HostRequest, playerView: boolean): HostReply {
   const { requestId, state, now } = request;
   try {
@@ -106,11 +103,9 @@ export function runHostRequest(adapter: GameAdapter, request: HostRequest, playe
 const HOST_PHASES = new Set(["lobby", "playing", "finished"]);
 
 /**
- * The room state after a hosting player's answer. The service keeps what it owns: seats and
- * their connections, the owner, and any phase it set itself while the player worked, such as
- * closing the room. From the player it takes the game, positions, whose turn it is, the
- * deadline and winners among the seats. base is the state the request carried; a realtime
- * tick has none, and changes the phase only while a round is playing.
+ * 房间在主机玩家回答后进行状态。
+ * 服务保留了它拥有的东西：座位及其连接，主人，以及它自己设定的玩家在工作期间的任何阶段，例如关闭房间。
+ * 从玩家开始，它采取游戏，位置，轮次，在座席中截止和获胜。基数是所携带的请求状态；一个实时勾选没有，仅在一回合比赛时更改阶段。
  */
 export function mergeHostState(
   host: MultiplayerGameState,
@@ -140,19 +135,17 @@ export function mergeHostState(
   return next;
 }
 
-/** One player's input as the hosting player keeps it. */
+/** 一个玩家的输入，因为主机玩家保留它。 */
 interface HeldInput {
   input: RealtimeInput;
   at: number;
 }
 
-/** The most ticks the loop makes up at once after its timer was held back. */
+/** 最多勾选的循环在计时器被扣后立即补足。 */
 const MAX_CATCH_UP_TICKS = 5;
 
 /**
- * Calls tick every ms. In a browser the timer runs in a worker: browsers slow a hidden
- * page's own timers to about once a second, which would slow the whole room while the
- * hosting player looks at another tab or window. Falls back to the page's timer.
+ * 拨打每毫秒。在浏览器中，计时器运行在工人中：浏览器将隐藏的页面的计时器慢到大约每秒一次，这样会拖慢整个房间，而主机则查看另一个标签或窗口。倒回到页面的计时器上。
  */
 export function startTicker(ms: number, tick: () => void): () => void {
   if (typeof document !== "undefined" && typeof Worker === "function" && typeof Blob === "function" && typeof URL.createObjectURL === "function") {
@@ -184,17 +177,15 @@ function startPageTicker(ms: number, tick: () => void): () => void {
 }
 
 /**
- * The realtime loop a hosting player's browser runs: every tick it steps the rules with the
- * players' latest inputs and the actions since the last tick, and sends the new state. The
- * hosting player's own input goes straight to the loop, and show lets their game draw each
- * tick at once instead of after a trip through the service.
+ * 实时循环一个主机玩家浏览器运行：每勾选一次，它会用玩家最新的输入和自上次勾选以来的动作来步入规则，并发送新状态。
+ * 主机玩家自己的输入直接进入循环，显示让他们的游戏一次抽取每个勾选，而不是在经过服务后进行。
  */
 export class HostLoop {
   private state?: MultiplayerGameState;
   private readonly inputs = new Map<string, HeldInput>();
   private actions: { playerId: string; action: RealtimeAction }[] = [];
   private stopTicker?: () => void;
-  /** When the next tick is due. */
+  /** 下一时下钩应。 */
   private due = 0;
 
   constructor(
@@ -205,7 +196,7 @@ export class HostLoop {
     private readonly show?: (state: MultiplayerGameState) => void,
   ) {}
 
-  /** The phase of the loop's state, which runs ahead of the service's while a round plays. */
+  /** 循环状态的阶段，在一回合比赛时，先于服务状态进行。 */
   get phase(): MultiplayerGameState["phase"] | undefined {
     return this.state?.phase;
   }
@@ -215,7 +206,7 @@ export class HostLoop {
     this.stopTicker ??= startTicker(this.tickMs, () => this.tick());
     if (state.phase === "playing") this.show?.(state);
   }
-  /** The room changed without this player's rules, for example a seat was taken. */
+  /** 房间没有这个玩家的规则而改变，例如一个座位被取走。 */
   sync(state: MultiplayerGameState): void {
     if (!this.state) return;
     this.state = this.state.phase === "playing" && state.phase === "playing" ? mergeHostState(this.state, state) : state;
@@ -242,11 +233,10 @@ export class HostLoop {
     const start = this.state;
     if (!start || start.phase !== "playing" || !this.adapter.step) return;
     const now = Date.now();
-    // An input counts until the player has missed five ticks, as on the service.
+    // 输入数在玩家错过5个勾点之前，如同服务一样。
     const lifetime = Math.max(250, 5 * this.tickMs);
     for (const [id, held] of this.inputs) if (now - held.at > lifetime) this.inputs.delete(id);
-    // A timer fires a little early or late; a tick is due within half a tick of its time.
-    // A held-back timer makes up missed ticks, up to a few, so the round keeps its pace.
+    // 计时器的点火时间稍早或迟到；一滴时间不到半滴。一个扣时器会弥补缺时的滴，最多几滴，所以圆能保持速度。
     let state = start;
     let ticks = 0;
     while (now >= this.due - this.tickMs / 2 && ticks < MAX_CATCH_UP_TICKS && state.phase === "playing") {

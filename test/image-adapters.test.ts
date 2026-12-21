@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { createImageProtocolAdapters } from "../src/daemon/image-adapters.js";
+import { createImageProtocolAdapters } from "../src/daemon/modules/media/image-adapters.js";
 
 describe("image protocol adapters", () => {
   it("calls the OpenRouter Image API and decodes its result", async () => {

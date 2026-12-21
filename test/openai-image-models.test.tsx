@@ -3,17 +3,17 @@ import path from "node:path";
 import { act } from "react";
 import { createRoot } from "react-dom/client";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import type { OpenAIImageConnectionSettings } from "../src/shared/contracts.js";
+import type { OpenAIImageConnectionSettings } from "../src/shared/contracts/contracts.js";
 
 const api = { get: vi.fn(), save: vi.fn(), discover: vi.fn(), remove: vi.fn() };
-vi.doMock(path.resolve("src/renderer/api.ts"), () => ({
+vi.doMock(path.resolve("src/renderer/api/api.ts"), () => ({
   getOpenAIImageSettings: api.get,
   saveOpenAIImageSettings: api.save,
   discoverOpenAIImageModels: api.discover,
   removeOpenAIImageSettings: api.remove,
 }));
 const { OpenAIImageModels } =
-  await import("../src/renderer/openai-image-models.js");
+  await import("../src/renderer/features/model/openai-image-models.js");
 const initial: OpenAIImageConnectionSettings = {
   mode: "connection",
   baseUrl: "https://api.openai.com/v1",

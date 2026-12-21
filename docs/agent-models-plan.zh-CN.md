@@ -88,7 +88,7 @@
   - 多条消息的历史压成一段对话记录，作为这一回合的文字发出；图片随这一回合一起发。
   - 账号用默认 profile。CLI 没登录或额度用完时，用 [agent errors](agent-errors.md) 里现有的说法报错。
 - 模型目录：可以封闭的 CLI 模型标记 `standalone: true`。内置的三个都标；ACP 的只在声明了 `sealed` 时标。
-- 插件 manifest 加 `contributes.agents[].sealed: { args?: string[]; env?: Record<string, string> }`，在 `src/shared/plugin-manifest.ts` 里校验，在 `plugin-agents.ts` 里转成 definition 的 `acp.sealed`。
+- 插件 manifest 加 `contributes.agents[].sealed: { args?: string[]; env?: Record<string, string> }`，在 `src/shared/plugins/plugin-manifest.ts` 里校验，在 `plugin-agents.ts` 里转成 definition 的 `acp.sealed`。
 
 **测试**：
 - `test/agent-runtime-drivers.test.ts`：每个 driver 封闭时的参数和配置，以及封闭时不加载 Skills、用户配置和 MCP。
@@ -104,7 +104,7 @@
 
 **做什么**
 
-- 新增 `src/daemon/text-models.ts`（`TextModels`），负责三件事：
+- 新增 `src/daemon/modules/model/text-models.ts`（`TextModels`），负责三件事：
   - `list(workspace?)`：Pi 中可见的模型，加上标了 `standalone` 的 CLI 模型；
   - `default(workspace?)`：按决策 5 的顺序选出默认模型；
   - `answer(model, request)`：Pi 模型走 `completeSimple` / `streamSimple`，CLI 模型走 `agentRuntimes.run`。推理等级用 `nativeEffort` 对应到 CLI 的强度。

@@ -322,7 +322,7 @@ that can run [sealed](coding-agents.md#sealed-turns) (the built-in CLIs, and
 plugin agents with a `sealed` launch). Without an explicit model they use the
 project's own default language model when it sets one, else the
 chat default chosen in **Settings → Agents** (a coding agent's model included),
-else the app's default language model, else the first of them (`src/daemon/text-models.ts`). Someone with only a coding
+else the app's default language model, else the first of them (`src/daemon/modules/model/text-models.ts`). Someone with only a coding
 agent, and no provider, can use all of them.
 
 Changing defaults affects newly created nodes and requests without an explicit model. Existing nodes keep their saved choices. Both Canvas generations and project AI tools use this rule, and generation history records the resolved model so retries keep the original selection.

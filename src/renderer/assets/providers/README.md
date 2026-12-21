@@ -1,6 +1,6 @@
 # Provider logos
 
-Register every provider logo in `src/renderer/provider-icons.ts` and render it
+Register every provider logo in `src/renderer/features/model/provider-icons.ts` and render it
 through the shared `ProviderMark` component. Cloud and personal connections to
 the same provider should reuse the same icon.
 

@@ -4,18 +4,18 @@ import {
   isBuiltInAgentRuntimeId,
   type AgentRuntimeId,
   type BuiltInAgentRuntimeId,
-} from "../../shared/agent-runtimes.js";
-import { SKILL_COVER_FILE } from "../../shared/skills.js";
-import { skillMentionRanges } from "../../shared/skill-mentions.js";
+} from "../../shared/agent/agent-runtimes.js";
+import { SKILL_COVER_FILE } from "../../shared/agent/skills.js";
+import { skillMentionRanges } from "../../shared/agent/skill-mentions.js";
 
 const STAGED_SKILLS: Record<BuiltInAgentRuntimeId, string> = {
-  // Claude Code reads Skills from a plugin of the session's own.
+  // Claude 代码从会话本身的插件读取技能。
   "claude-code-cli": path.join("claude-plugin", "skills"),
   "codex-cli": "codex-skills",
   "opencode-cli": "opencode-skills",
 };
 
-/** Where a session's Skills are staged inside its private folder, the only app data its agent may read. */
+/** 如果一个会话的技巧在它的私人目录内进行，那么它智能体可以读取的唯一的应用数据。 */
 export function stagedSkillsRoot(
   runtime: AgentRuntimeId,
   privateDirectory: string,
@@ -27,10 +27,7 @@ export function stagedSkillsRoot(
 }
 
 /**
- * Copies Skill folders into a folder of the session's own, where a CLI is
- * told to look. Symbolic links are excluded so staging cannot copy credential
- * files from outside the Skill or expose the plugin's installation. Names keep the first
- * Skill that has them, as Pi does.
+ * 复制 Skill 目录到会话本身的目录中，命令 CLI 查看。符号链接被排除，因此中转不能复制 Skill 外部的证书文件，也不能曝光插件的安装。名字保留第一个拥有它们的 Skill，如 Pi 一样。
  */
 export async function stageSkills(
   directories: readonly string[],
@@ -65,7 +62,7 @@ export async function stageSkills(
   return staged;
 }
 
-/** The Skill folders inside a folder of Skills, such as OhMyGame's own in the Pi agent folder. */
+/** 技能目录内有技能目录，如 Pi 智能体目录中的 OhMyGame 本身。 */
 export async function skillFolders(root: string): Promise<string[]> {
   try {
     const entries = await readdir(root, { withFileTypes: true });
@@ -78,14 +75,13 @@ export async function skillFolders(root: string): Promise<string[]> {
 }
 
 /**
- * The Skills a message names as `$name`, anywhere and any number, in the order
- * they first appear. Only names the agent has count, so `$5` stays text.
+ * 技能消息名称为 `$name`，随处可见，任何数字，按其首次出现的顺序排列。只有智能体用户名有计算，所以 `$5` 保留文本。
  */
 export function invokedSkills(text: string, available: Iterable<string>): string[] {
   return [...new Set(skillMentionRanges(text, available).map((range) => range.name))];
 }
 
-/** Asks an agent that loads Skills itself, with its Skill tool, to load the named ones. */
+/** 要求一个智能体员自己加载技能，并使用其技能工具，来加载命名的。 */
 export function skillInstruction(names: readonly string[]): string {
   return `Load and follow these Skills before you answer: ${names.join(", ")}.`;
 }

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import type { ThreadItem, Turn } from "../src/shared/contracts.js";
-import { collectArtifacts, mergeCompletedCompactionTurns, projectTurnDisplay, turnDisplayClock } from "../src/renderer/turn-display.js";
+import type { ThreadItem, Turn } from "../src/shared/contracts/contracts.js";
+import { collectArtifacts, mergeCompletedCompactionTurns, projectTurnDisplay, turnDisplayClock } from "../src/renderer/features/agent/turn-display.js";
 
 describe("mergeCompletedCompactionTurns", () => {
   const compaction: Turn = {

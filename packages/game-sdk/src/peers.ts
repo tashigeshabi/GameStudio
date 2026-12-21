@@ -1,50 +1,42 @@
 /**
- * Owner rooms' pages connected straight to each other over WebRTC. Each page still sends
- * everything through the service, which keeps the room, syncs late arrivals and reaches
- * players a direct connection cannot; where one opens, states and messages also go
- * straight to that player, without the trip to the service or the wait for its tick.
- *
- * Every two players get one connection, set up through the service (p2p.signal): the
- * player with the lower ID offers, the other answers, and both send their network
- * candidates as they find them. A connection carries two channels: states, unordered and
- * never resent, since a newer one follows; and messages, ordered and reliable. One that
- * does not open in time is given up and offered again later.
- *
- * Direct connections reveal each player's network address to the others, so a game turns
- * them on (createMultiplayerClient's p2p option). They open where both players have IPv6,
- * or at least one sits behind a NAT that keeps a port per socket; symmetric NATs on both
- * sides, common on mobile IPv4 and office networks, stay on the service.
+ * 拥有室的页面通过 WebRTC 直接连接到彼此。
+ * 每页仍然通过服务发送所有信息，服务会保持房间，同步延迟到达，并到达玩家无法直接连接；在打开时，状态和消息也会直接发送给该玩家，而无需前往服务或等待其勾选。
+ * 每两名玩家获得一个连接，通过服务（p2p.signal）设置：拥有较低 ID 报价的玩家，其他答案，在找到时都会发送他们的网络候选人。
+ * 联系有两个渠道：状态、无秩序和永不怨恨，因为较新的渠道随之而来；信息、命令和可靠。
+ * 未能及时开放的，在稍后放弃，再次提出。
+ * 直接连接向其他人透露每个玩家的网络地址，所以一个游戏会打开它们（createMultiplayerClient 的p2p选项）。
+ * 它们打开时，双方玩家都有 IPv6，或者至少有一人坐在每套座保持一个端口的 NAT 后面；两侧对称的 NATs，在移动 IPv4 和办公网络上常见，留在服务上。
  */
 import { isRecord } from "./multiplayer-protocol.js";
 
 export type PeerStatus = "connecting" | "open" | "failed";
 
-/** Public STUN servers, which tell a page its public address; both answer from mainland China. */
+/** 公共 STUN 服务器，该服务器告诉一页其公开地址；两者均来自中国大陆。 */
 export const DEFAULT_ICE_SERVERS: RTCIceServer[] = [{ urls: ["stun:stun.cloudflare.com:3478", "stun:stun.l.google.com:19302"] }];
-/** Rooms with more players connect none: every page would hold a connection to each other one. */
+/** 玩家较多的房间没有连接到任何：每个页面都会互相连接。 */
 export const P2P_MAX_PLAYERS = 8;
-/** How long a connection may take to open before it is given up. */
+/** 连接在放弃之前需要多长时间才能打开。 */
 export const P2P_CONNECT_TIMEOUT_MS = 15_000;
-/** How long after giving up the offering page tries again. */
+/** 放弃了献礼版之后多久又尝试了一次。 */
 export const P2P_RETRY_MS = 60_000;
-/** Candidates found within this long go out in one signal, to keep the messages to the service few. */
+/** 这么长的时间里找到的候选人在一个信号中出去给服务处留几个消息。 */
 const CANDIDATE_BATCH_MS = 200;
-/** A state channel this far behind skips states rather than queue them: a newer one follows. */
+/** 远远落后的状态频道跳过状态而不是排队：一个更新的频道跟着。 */
 const STATE_BUFFER_LIMIT = 64 * 1024;
 
 export interface PeerOptions {
   iceServers?: RTCIceServer[];
-  /** @internal A stand-in for RTCPeerConnection, for tests. */
+  /** @internal RTCPeerConnection 的替身，用于测试。 */
   peerConnection?: new (configuration: RTCConfiguration) => RTCPeerConnection;
 }
 
 export interface PeerHooks {
-  /** Sends connection setup to another player through the service. */
+  /** 通过服务向另一个玩家发送连接设置。 */
   signal(to: string, data: Record<string, unknown>): void;
   playerId(): string | undefined;
-  /** A state packet straight from a player. */
+  /** 直接从玩家那里得到的状态包。 */
   state(from: string, packet: unknown): void;
-  /** A message packet straight from a player. */
+  /** 直接从玩家那里得到的信息包。 */
   message(from: string, packet: unknown): void;
 }
 
@@ -53,17 +45,17 @@ interface Peer {
   states: RTCDataChannel;
   messages: RTCDataChannel;
   status: PeerStatus;
-  /** Candidates found and not yet sent. */
+  /** 找到候选人，尚未发送。 */
   outgoing: RTCIceCandidateInit[];
   batch?: ReturnType<typeof setTimeout>;
-  /** Candidates that arrived before the other side's description. */
+  /** 候选人在对方描述之前就已经到场了。 */
   incoming: RTCIceCandidateInit[];
   timeout: ReturnType<typeof setTimeout>;
 }
 
 export class PeerMesh {
   private readonly peers = new Map<string, Peer>();
-  /** Players whose connection was given up, and when the offering page may try again. */
+  /** 玩家的连接被放弃，当献祭页面可能再次尝试。 */
   private readonly failed = new Map<string, number>();
   private wanted = new Set<string>();
   private readonly factory?: new (configuration: RTCConfiguration) => RTCPeerConnection;
@@ -77,12 +69,12 @@ export class PeerMesh {
     this.iceServers = options.iceServers ?? DEFAULT_ICE_SERVERS;
   }
 
-  /** Whether this browser can connect directly at all. */
+  /** 此浏览器是否可以直接连接。 */
   get available(): boolean {
     return this.factory !== undefined;
   }
 
-  /** Each other player this page has tried to reach directly, and how that went. */
+  /** 对方的玩家本页试图直接接触，以及如何进行。 */
   status(): Record<string, PeerStatus> {
     const status: Record<string, PeerStatus> = {};
     for (const id of this.failed.keys()) status[id] = "failed";
@@ -90,13 +82,13 @@ export class PeerMesh {
     return status;
   }
 
-  /** Whether a state or message would reach anyone directly now. */
+  /** 国家或信息现在是否直接到达任何人手中。 */
   get open(): boolean {
     for (const peer of this.peers.values()) if (peer.status === "open") return true;
     return false;
   }
 
-  /** The players in the room now: connects to new ones, drops those gone. */
+  /** 现在房间里的玩家：连接到新来的，丢掉那些不见了。 */
   update(players: readonly string[]): void {
     const me = this.hooks.playerId();
     if (!this.available || me === undefined) return;
@@ -109,16 +101,16 @@ export class PeerMesh {
       if (me < id && !this.peers.has(id) && (this.failed.get(id) ?? 0) <= now) void this.offer(id);
   }
 
-  /** Connection setup another player sent through the service. */
+  /** 连接设置通过服务发送的另外一个玩家。 */
   async receive(from: string, data: unknown): Promise<void> {
     const me = this.hooks.playerId();
     if (!this.available || me === undefined || from === me || !isRecord(data)) return;
     try {
       const description = isRecord(data.description) ? data.description : undefined;
       if (description?.type === "offer" && typeof description.sdp === "string") {
-        // The lower ID offers; an offer the other way is a mistake, not a second connection.
+        // 下 ID 的报价；另一种方式的报价是错误的，而不是第二次连接。
         if (me < from || (!this.wanted.has(from) && this.peers.size >= P2P_MAX_PLAYERS - 1)) return;
-        // A new offer replaces the connection before it, as when the other page tries again.
+        // 一个新的报价取代了它面前的连接，就像另一个页面再次尝试时一样。
         this.drop(from);
         this.failed.delete(from);
         const peer = this.create(from);
@@ -144,12 +136,12 @@ export class PeerMesh {
     }
   }
 
-  /** Sends a state packet to every player reached directly. */
+  /** 向每个直接接触到的玩家发送状态包。 */
   sendState(packet: unknown): void {
     this.send("states", packet);
   }
 
-  /** Sends a message packet to every player reached directly. */
+  /** 向每个直接接触到的玩家发送消息包。 */
   sendMessage(packet: unknown): void {
     this.send("messages", packet);
   }
@@ -169,7 +161,7 @@ export class PeerMesh {
       try {
         target.send((text ??= JSON.stringify(packet)));
       } catch {
-        /* The channel closed between the check and the send; the connection's own events end it. */
+        /* 频道在检查和发送之间关闭；连接本身的事件结束。 */
       }
     }
   }
@@ -187,7 +179,7 @@ export class PeerMesh {
 
   private create(id: string): Peer {
     const pc = new this.factory!({ iceServers: this.iceServers });
-    // Both sides make the same two channels, so neither waits to be told of the other's.
+    // 双方制作相同的两条渠道，因此两条渠道都不愿等待对方的消息。
     const states = pc.createDataChannel("states", { negotiated: true, id: 0, ordered: false, maxRetransmits: 0 });
     const messages = pc.createDataChannel("messages", { negotiated: true, id: 1 });
     const peer: Peer = {
@@ -243,12 +235,12 @@ export class PeerMesh {
       try {
         await peer.pc.addIceCandidate(candidate);
       } catch {
-        /* One candidate the browser cannot use does not end the connection. */
+        /* 浏览器无法使用的一个候选选项不会结束连接。 */
       }
     }
   }
 
-  /** Gives up a connection; the offering page tries again after P2P_RETRY_MS. */
+  /** 放弃连接；提供页面在 P2P_RETRY_MS 之后再次尝试。 */
   private fail(id: string): void {
     this.drop(id);
     if (this.wanted.has(id)) this.failed.set(id, Date.now() + P2P_RETRY_MS);

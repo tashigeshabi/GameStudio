@@ -2,12 +2,12 @@ import { mkdir, mkdtemp, readFile, rm, symlink, writeFile } from "node:fs/promis
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { startStaticPreview } from "../src/daemon/preview-static.js";
-import { PluginIndex } from "../src/daemon/plugin-index.js";
-import { PluginPageStorage } from "../src/daemon/plugin-page-storage.js";
-import { startPluginUiServer } from "../src/daemon/plugin-ui-server.js";
-import { PAGE_TOKENS } from "../src/renderer/plugin-frame.js";
-import { pageFilePaths, pluginFrameNavigationAllowed, pluginUiRefusal, readPluginUiRequest } from "../src/shared/plugin-ui-protocol.js";
+import { startStaticPreview } from "../src/daemon/modules/preview/preview-static.js";
+import { PluginIndex } from "../src/daemon/modules/plugin/plugin-index.js";
+import { PluginPageStorage } from "../src/daemon/modules/plugin/plugin-page-storage.js";
+import { startPluginUiServer } from "../src/daemon/modules/plugin/plugin-ui-server.js";
+import { PAGE_TOKENS } from "../src/renderer/features/plugin/plugin-frame.js";
+import { pageFilePaths, pluginFrameNavigationAllowed, pluginUiRefusal, readPluginUiRequest } from "../src/shared/plugins/plugin-ui-protocol.js";
 
 const cleanups: (() => Promise<void>)[] = [];
 
@@ -75,7 +75,7 @@ describe("static preview directory URLs", () => {
       );
       const indexed = path.join(root, "index-escape");
       await mkdir(indexed);
-      // Windows junctions exercise index containment without symlink privileges.
+      // Windows 交叉路口在不设对映链接权限的情况下进行索引封存。
       await symlink(
         process.platform === "win32"
           ? outside
@@ -233,7 +233,7 @@ describe("static preview byte ranges", () => {
     const outside = await fetch(url, { headers: { range: "bytes=10-" } });
     expect(outside.status).toBe(416);
     expect(outside.headers.get("content-range")).toBe("bytes */10");
-    // Several ranges at once are not needed by media; the whole file answers them.
+    // 媒体不需要同时使用若干范围；整个文件都回答它们。
     const several = await fetch(url, { headers: { range: "bytes=0-1,4-5" } });
     expect(several.status).toBe(200);
     expect(await several.text()).toBe("0123456789");
@@ -276,11 +276,11 @@ describe("plugin pages", () => {
     const root = await pluginPackage();
     const added = await index.add(root);
     expect(added.ok ? [] : added.issues).toEqual([]);
-    // The index refuses links; one added after install is still never served.
+    // 索引拒绝链接；安装后添加的链接仍然没有被服务。
     const outside = path.join(await directory(), "secret.txt");
     await writeFile(outside, "secret");
     await symlink(outside, path.join(root, "ui/linked.txt"));
-    // So is a linked folder partway along a path.
+    // 一条路径的链接目录部分也是这样。
     await symlink(path.join(root, "native"), path.join(root, "ui/alias"));
     const sdk = await directory();
     await writeFile(path.join(sdk, "index.js"), "export function connect() {}");
@@ -297,16 +297,16 @@ describe("plugin pages", () => {
     const response = await fetch(page);
     expect(await response.text()).toBe("<p>panel</p>");
     const csp = response.headers.get("content-security-policy")!;
-    // The bridge, styles and the stable components, which need no opt-in.
+    // 桥，样式和稳定部件，不需要选入。
     expect(csp).toContain(`script-src ${server.url}/acme/panel/1.0.0/ ${server.url}/_ohmygame/plugin-ui.js ${server.url}/_ohmygame/ui/1/;`);
     expect(csp).toContain(`style-src ${server.url}/acme/panel/1.0.0/ ${server.url}/_ohmygame/plugin-ui.css 'unsafe-inline'`);
-    // A page reads its own files, such as presets that come with it, and nothing else.
+    // 一个页面读取自己的文件，比如随它而来的预设，其他的都不用。
     expect(csp).toContain(`connect-src ${server.url}/acme/panel/1.0.0/;`);
     expect(csp).toContain("frame-ancestors http://localhost:5173");
     expect(csp).not.toContain("unsafe-eval");
-    // Pages have an opaque origin, so their module scripts need CORS.
+    // 页面来源不透明，因此其模块脚本需要 CORS。
     expect(response.headers.get("access-control-allow-origin")).toBe("*");
-    // A page's fetch with headers of its own asks first, and may read; nothing may write.
+    // 页面的获取会先用它自己的问号头，然后可以读；没有写。
     const ask = (method: string, origin = "null") => fetch(`${server.url}/acme/panel/1.0.0/assets/icon.svg`, { method: "OPTIONS", headers: { origin, "access-control-request-method": method, "access-control-request-headers": "cache-control" } });
     const asked = await ask("GET");
     expect(asked.status).toBe(204);
@@ -358,15 +358,15 @@ describe("plugin pages", () => {
 
     const token = server.modulesToken("p1 acme/panel 1.0.0", "acme/panel", resolve);
     expect(token).toMatch(/^[A-Za-z0-9_-]{24}$/);
-    // One for each key, which a panel listed again gets again.
+    // 每把钥匙一个，再有一个板子。
     expect(server.modulesToken("p1 acme/panel 1.0.0", "acme/panel", resolve)).toBe(token);
     expect(server.modulesToken("p2 acme/panel 1.0.0", "acme/panel", resolve)).not.toBe(token);
     const page = `${server.panelUrl("acme/panel", "1.0.0", "main")}?modules=${token}`;
     const csp = (await fetch(page)).headers.get("content-security-policy")!;
     expect(csp).toContain(`script-src ${server.url}/acme/panel/1.0.0/ ${server.url}/_modules/${token}/ ${server.url}/_ohmygame/plugin-ui.js`);
-    // It fetches only its own plugin's files: modules are imported, never read as data.
+    // 它只获取它自己的插件文件：模块是导入的，从不读取为数据。
     expect(csp).toContain(`connect-src ${server.url}/acme/panel/1.0.0/;`);
-    // A page with no token, someone else's, or one made up, imports nothing.
+    // 一张没有标志的页，别人的，或者一个编造的，进口什么。
     const other = await pluginPackage({ id: "acme/other" });
     expect((await index.add(other)).ok).toBe(true);
     for (const url of [
@@ -380,10 +380,10 @@ describe("plugin pages", () => {
     expect(module.status).toBe(200);
     expect(module.headers.get("content-type")).toContain("javascript");
     expect(module.headers.get("cache-control")).toBe("no-store");
-    // The project's files are the person's, so only a sandboxed page may read them.
+    // 项目的档案是人物的，所以只有沙盒页可以读取。
     expect(module.headers.get("access-control-allow-origin")).toBe("null");
     expect((await fetch(`${server.url}/_modules/${token}/r2/fx/burst/spark.mjs`)).status).toBe(200);
-    // One import brings many modules, so where they are is checked once a second at most, even at once.
+    // 一个导入会带来许多模块，所以最多一次检查，即使是一次检查。
     resolve.mockClear();
     await Promise.all([1, 2, 3].map(() => fetch(`${server.url}/_modules/${token}/r1/fx/burst/index.js`)));
     expect(resolve.mock.calls.length).toBeLessThanOrEqual(1);
@@ -396,8 +396,7 @@ describe("plugin pages", () => {
       "/_modules/AAAAAAAAAAAAAAAAAAAAAAAA/r1/fx/burst/index.js",
     ])
       expect((await fetch(`${server.url}${refused}`)).status, refused).toBe(404);
-    // Once the project no longer lets the plugin read it, or that can't be checked, the token serves
-    // nothing; the page still loads, and imports again once it may, without loading again.
+    // 一旦项目不再让插件阅读，或者无法检查，则该符件就无济于事；页面仍然加载，并可能再次导入，而无需再次加载。
     const later = Date.now();
     try {
       for (const [step, state] of [[1, false], [2, "fails"], [3, true]] as const) {
@@ -423,26 +422,26 @@ describe("plugin pages", () => {
     const server = await startPluginUiServer({ index, sdkDirectory: sdk });
     cleanups.push(() => server.close());
     const csp = (await fetch(server.panelUrl("acme/panel", "1.0.0", "main")!)).headers.get("content-security-policy")!;
-    // The policy's source for components covers the file the server sends.
+    // 策略的组件源覆盖服务器发送的文件。
     const source = `${server.url}/_ohmygame/ui/1/`;
     expect(csp).toContain(`script-src ${server.url}/acme/panel/1.0.0/ ${server.url}/_ohmygame/plugin-ui.js ${source};`);
     expect((await fetch(`${source}index.js`)).status).toBe(200);
   });
 
   it("styles pages with the app's tokens and defaults", async () => {
-    /** The custom properties a rule declares, comments removed and spaces collapsed. */
+    /** 自定义属性为规则声明、删除注释和空格崩溃。 */
     const declared = (css: string, selector: string) => {
       const start = css.indexOf(`${selector} {`);
       expect(start, selector).toBeGreaterThanOrEqual(0);
       const body = css.slice(start, css.indexOf("\n}", start)).replace(/\/\*[\s\S]*?\*\//g, "");
       return new Map([...body.matchAll(/(--[a-z0-9-]+)\s*:\s*([^;]+);/g)].map(([, name, value]) => [name!, value!.replace(/\s+/g, " ").trim()]));
     };
-    // Windows checkouts may have CRLF line endings.
+    // Windows 的退票可能具有 CRLF 行的结局。
     const read = async (file: string) => (await readFile(file, "utf8")).replace(/\r\n/g, "\n");
     const app = await read("src/renderer/ui/tokens.css");
     const page = await read("packages/plugin-ui/plugin-ui.css");
     const tokens = new Set<string>(PAGE_TOKENS);
-    // Until the app sends its theme, a page has the app's own defaults.
+    // 在应用发送主题之前，一个页面有应用自己的默认。
     for (const [appSelector, pageSelector] of [
       [':root,\n[data-appearance]', ":root"],
       ['[data-appearance="light"]', ':root[data-appearance="light"]'],
@@ -450,10 +449,10 @@ describe("plugin pages", () => {
       const expected = [...declared(app, appSelector)].filter(([name]) => tokens.has(name));
       expect(Object.fromEntries(declared(page, pageSelector)), pageSelector).toEqual(Object.fromEntries(expected));
     }
-    // Every token the styles read is one the app sends.
+    // 所读的每个符号都是应用发送的。
     const used = new Set([...page.matchAll(/var\((--[a-z0-9-]+)/g)].map(([, name]) => name!));
     expect([...used].filter((name) => !tokens.has(name) && name !== "--omg-accent")).toEqual([]);
-    // The panel's surface shows through the page.
+    // 面板的表面通过页面显示。
     expect(declared(page, ":root").size).toBeGreaterThan(0);
     expect(page).toMatch(/:root \{[^}]*background: transparent;/);
   });
@@ -484,7 +483,7 @@ describe("plugin pages", () => {
     expect(readPluginUiRequest({ id: 5, method: "storage.set", params: { key: "a", value: "x".repeat(300_000) } }).ok).toBe(false);
     expect(pluginUiRefusal("composer.fill", {})).toContain("composer capability");
     expect(pluginUiRefusal("composer.fill", { composer: true })).toBeUndefined();
-    // Text, files or both go in the composer; the person sends them.
+    // 文字，文件或两者都进入作曲者；由人发送。
     const fill = (params: unknown) => readPluginUiRequest({ id: 14, method: "composer.fill", params }).ok;
     expect(fill({ text: "Fix the boss fight" })).toBe(true);
     expect(fill({ attachments: [{ name: "feedback.md", data: "Too hard", type: "text/markdown" }] })).toBe(true);
@@ -495,18 +494,18 @@ describe("plugin pages", () => {
     expect(fill({ attachments: [{ name: "a.md", data: 5 }] })).toBe(false);
     expect(fill({ attachments: [{ name: "a.md", data: "x", type: "not a type" }] })).toBe(false);
     expect(fill({ attachments: Array.from({ length: 11 }, (_, index) => ({ name: `${index}.md`, data: "x" })) })).toBe(false);
-    // What a page reads about its project needs its own capability.
+    // 有关其项目的网页需要自己的能力。
     expect(pluginUiRefusal("history.list", {})).toContain("project.history capability");
     expect(pluginUiRefusal("history.list", { "project.history": true })).toBeUndefined();
     expect(pluginUiRefusal("usage.get", { "project.history": true })).toContain("project.usage capability");
     expect(pluginUiRefusal("usage.get", { "project.usage": true })).toBeUndefined();
     expect(readPluginUiRequest({ id: 15, method: "history.list", params: { limit: 100 } }).ok).toBe(true);
     expect(readPluginUiRequest({ id: 16, method: "history.list", params: { limit: 101 } }).ok).toBe(false);
-    // Pages don't hear about hidden files, which they can't use, besides OhMyGame's media.
+    // 除了 OhMyGame 的媒体之外，页面没有听到隐藏文件，它们不能使用。
     expect(pageFilePaths(["src/main.ts", ".env", ".private/key.txt", "assets/.cache/x.png", ".ohmygame/media/generated/hero.png", ".ohmygame/media/.tmp/x.png", ".ohmygame/assets.json"]))
       .toEqual(["src/main.ts", ".ohmygame/media/generated/hero.png"]);
     expect(pluginUiRefusal("project.info", {})).toBeUndefined();
-    // net.fetch reaches HTTPS hosts on the default port, for a page listing some.
+    // net.fetch 在默认端口到达 HTTPS 主机，用于列出一些内容的页面。
     expect(pluginUiRefusal("net.fetch", {})).toContain("net capability");
     expect(pluginUiRefusal("net.fetch", { net: ["api.example.com"] })).toBeUndefined();
     const fetchAsk = (params: unknown) => readPluginUiRequest({ id: 17, method: "net.fetch", params }).ok;
@@ -516,7 +515,7 @@ describe("plugin pages", () => {
     expect(fetchAsk({ url: "https://api.example.com:444/" })).toBe(false);
     expect(fetchAsk({ url: "https://api.example.com/", method: "TRACE" })).toBe(false);
     expect(fetchAsk({ url: "https://api.example.com/", body: 5 })).toBe(false);
-    // A frame showing a plugin page stays within that plugin version's files.
+    // 显示插件页面的框保留在该插件版本的文件内。
     const ui = "http://127.0.0.1:9000";
     const from = `${ui}/acme/panel/1.0.0/ui/panel.html`;
     expect(pluginFrameNavigationAllowed(from, `${ui}/acme/panel/1.0.0/ui/other.html`, ui)).toBe(true);
@@ -524,7 +523,7 @@ describe("plugin pages", () => {
     expect(pluginFrameNavigationAllowed(from, `${ui}/acme/panel/1.0.1/ui/panel.html`, ui)).toBe(false);
     expect(pluginFrameNavigationAllowed(from, "https://example.com/?data=x", ui)).toBe(false);
     expect(pluginFrameNavigationAllowed(from, "about:blank", ui)).toBe(false);
-    // And a plugin a project carries within its own project.
+    // 和一个插件一个项目携带在自己的项目。
     expect(pluginFrameNavigationAllowed(`${ui}/_copy/p1/acme/stats/ui/index.html`, `${ui}/_copy/p1/acme/stats/ui/other.html`, ui)).toBe(true);
     expect(pluginFrameNavigationAllowed(`${ui}/_copy/p1/acme/stats/ui/index.html`, `${ui}/_copy/p2/acme/stats/ui/index.html`, ui)).toBe(false);
     expect(pluginFrameNavigationAllowed("http://127.0.0.1:5173/game", "https://example.com", ui)).toBe(true);

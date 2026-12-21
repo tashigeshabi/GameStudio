@@ -1,4 +1,4 @@
-import { webPreviewSettingsChanged } from "../src/shared/project-runtime.js";
+import { webPreviewSettingsChanged } from "../src/shared/project/project-runtime.js";
 import {
   mkdir,
   mkdtemp,
@@ -11,17 +11,17 @@ import {
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { PreviewManager } from "../src/daemon/preview.js";
-import { previewWorkspaceStatus, ProjectManager } from "../src/daemon/projects.js";
+import { PreviewManager } from "../src/daemon/modules/preview/preview.js";
+import { previewWorkspaceStatus, ProjectManager } from "../src/daemon/modules/project/project.service.js";
 import {
   previewScriptArguments,
   previewDependencyDirectory,
-} from "../src/daemon/preview-launch.js";
-import { createPreviewProxy } from "../src/daemon/preview-proxy.js";
+} from "../src/daemon/modules/preview/preview-launch.js";
+import { createPreviewProxy } from "../src/daemon/modules/preview/preview-proxy.js";
 import { createServer } from "node:http";
-import { previewPageUrl } from "../src/shared/preview-page.js";
-import type { ProjectState } from "../src/shared/contracts.js";
-import { RuntimeEventBus } from "../src/shared/events.js";
+import { previewPageUrl } from "../src/shared/preview/preview-page.js";
+import type { ProjectState } from "../src/shared/contracts/contracts.js";
+import { RuntimeEventBus } from "../src/shared/contracts/events.js";
 
 const cleanups: (() => Promise<unknown>)[] = [];
 afterEach(async () => {
@@ -253,16 +253,16 @@ describe("preview policy and lifecycle", () => {
     project.origin = "imported";
     const preview = manager();
     preview.acquire(project, "editor:first");
-    // Awaits the whole start, so a project that may run is ready by the next line.
+    // 等待整个开始，所以一个可能运行的项目在下一行就绪。
     await preview.automatic(project);
     expect(project.preview.status).toBe("stopped");
     expect(project.preview.url).toBeUndefined();
-    // Play is the person asking, so it runs.
+    // 玩就是问的人，所以它运行。
     const url = await preview.ensureStarted(project);
     expect((await fetch(url)).status).toBe(200);
     await preview.stopAll();
 
-    // Once they have, it starts by itself as a project made here does.
+    // 一旦他们有了，它就从这里做的项目开始。
     project.engagedAt = new Date().toISOString();
     project.preview = { status: "stopped" };
     const later = manager();
@@ -319,7 +319,7 @@ describe("preview policy and lifecycle", () => {
     second.project.id = "second";
     kept.project.id = "kept";
     kept.project.previewIdleMinutes = 0;
-    // Without a test timeout, so only the limit stops anything.
+    // 没有测试暂停，所以只有极限停止任何东西。
     const preview = manager({ leaseTimeoutMs: 100_000 });
     for (const { project } of [first, second, kept]) {
       await preview.ensureStarted(project);
@@ -334,9 +334,9 @@ describe("preview policy and lifecycle", () => {
     await preview.collectIdle(Date.now() + 1);
     expect(first.project.preview).toMatchObject({ status: "stopped", stopReason: "idle" });
     expect(second.project.preview.status).toBe("ready");
-    // "Keep running" doesn't count toward the limit.
+    // "继续跑"不算在极限。
     expect(kept.project.preview.status).toBe("ready");
-    // Nor does a preview an agent's playtest is opening, before its page connects.
+    // 智能体播放测试也没有打开预览，在其页面连接之前。
     preview.touch(first.project, "playtest:opening");
     await preview.ensureStarted(first.project);
     await new Promise((resolve) => setTimeout(resolve, 5));
@@ -357,7 +357,7 @@ describe("preview policy and lifecycle", () => {
       await preview.ensureStarted(project);
       preview.acquire(project, `editor:${project.id}`);
     }
-    // Stops of A and B wait, so collectors overlap as with a slow shutdown.
+    // A和B的停机等待，所以收藏器重叠为缓慢的停机。
     const gates = new Map(["a", "b"].map((id) => {
       let open!: () => void;
       const opened = new Promise<void>((resolve) => { open = resolve; });
@@ -377,7 +377,7 @@ describe("preview policy and lifecycle", () => {
     gates.get("a")!.open();
     gates.delete("a");
     await vi.waitFor(() => expect(a.project.preview.status).toBe("stopped"));
-    // A is opened and left again, so it is now the one left last.
+    // A是打开的，左侧是，所以现在它是最后的。
     await preview.ensureStarted(a.project);
     preview.acquire(a.project, "editor:a");
     await pause();
@@ -389,7 +389,7 @@ describe("preview policy and lifecycle", () => {
       expect(b.project.preview.status).toBe("stopped");
       expect(c.project.preview.status).toBe("stopped");
     });
-    // Time for an overlapping collector to act on what it saw earlier.
+    // 时间来让一个重叠的收藏家行动起来，像它早些时候看到的一样。
     await new Promise((resolve) => setTimeout(resolve, 50));
     expect(a.project.preview.status).toBe("ready");
   });
@@ -407,16 +407,16 @@ describe("preview policy and lifecycle", () => {
     const holding = [controller, other].map(({ signal }) => preview.holdWhile(first.project, "playtest:opening", () => started, signal));
     preview.acquire(second.project, "editor:second");
     preview.release(second.project, "editor:second");
-    // Past the lease term, so only renewal keeps the first one out of the count.
+    // 租期过后，所以只有续约才能将第一个保留在计数之外。
     await new Promise((resolve) => setTimeout(resolve, 150));
     await preview.collectIdle();
     expect(first.project.preview.status).toBe("ready");
     expect(second.project.preview.status).toBe("ready");
-    // Another call opening the same preview still holds it.
+    // 打开同样预览的另外一个电话仍然保留着它。
     controller.abort();
     await preview.collectIdle();
     expect(second.project.preview.status).toBe("ready");
-    // With every call cancelled, it counts as unused at once and was left last.
+    // 每次电话都取消了，它一次算不上是未用，最后被留下。
     other.abort();
     await vi.waitFor(() => expect(second.project.preview.status).toBe("stopped"));
     expect(first.project.preview.status).toBe("ready");
@@ -441,7 +441,7 @@ describe("preview policy and lifecycle", () => {
     preview.acquire(second.project, "editor:second");
     preview.release(second.project, "editor:second");
     await pause();
-    // Collect while the first is starting again, before it is ready.
+    // 趁第一次开始之前，在准备就绪之前，收集。
     let collecting: Promise<void> | undefined;
     const unsubscribe = events.subscribe(first.project.id, (event) => {
       if (event.type === "preview.updated" && event.data.preview.status === "starting")
@@ -488,7 +488,7 @@ describe("preview policy and lifecycle", () => {
     const { directory, project } = await fixture();
     await rm(path.join(directory, "index.html"));
     await mkdir(path.join(directory, ".git"));
-    // Design writes its canvas as soon as a new project opens.
+    // 设计一打开新项目就写画布。
     await mkdir(path.join(directory, "canvas", "boards"), { recursive: true });
     await mkdir(path.join(directory, "canvas", "schemas"), { recursive: true });
     await writeFile(path.join(directory, "canvas", "index.json"), "{}");
@@ -510,7 +510,7 @@ describe("preview policy and lifecycle", () => {
     preview.acquire(project, "editor:imported", true);
     await vi.waitFor(() => expect(project.preview.status).toBe("waiting"));
     expect(project.preview.error).toContain("no package.json dev script");
-    // The Game panel says so in the person's language and offers ways to play it instead.
+    // 游戏板用人物的语言来表达，并提供了代之以播放的方法。
     expect(project.preview.issue).toBe("no-web-project");
   });
 
@@ -580,7 +580,7 @@ describe("preview policy and lifecycle", () => {
 
   it("runs arbitrary local server commands without Node dependencies and cancels their process tree", async () => {
     const { directory, project } = await fixture();
-    // Windows runs custom commands through cmd.exe, which only understands double quotes.
+    // Windows 通过 cmd.exe 运行自定义命令，它只理解双引号。
     const executable =
       process.platform === "win32"
         ? `"${process.execPath}"`
@@ -599,7 +599,7 @@ describe("preview policy and lifecycle", () => {
       await readFile(path.join(directory, "command.pid"), "utf8"),
     );
     await preview.stop(project);
-    // The shell's close event can precede the OS reaping its descendants.
+    // 贝壳的近事可以在 OS 收获其后代之前发生。
     await vi.waitFor(() => expect(() => process.kill(pid, 0)).toThrow(), { timeout: 2_000 });
     project.previewCommand = `${executable} -e "setInterval(()=>{},1000)"`;
     const pending = preview.start(project);
@@ -625,8 +625,7 @@ it("bounds dependency installation and leaves cancelled installs retryable", asy
     "import {writeFileSync} from 'node:fs';writeFileSync('installer.pid',String(process.pid));console.log('Installing fixture');setInterval(()=>{},1000);",
   );
   const preview = manager({ installTimeoutMs: 2_000 });
-  // Package-manager startup is real I/O; advance the installation deadline
-  // only once its child is running, so slow CI does not race the fixture.
+  // 包管理启动是真实的 I/O；只有当孩子运行时才会提前安装最后期限，因此慢 CI 不会与固定器比赛。
   const realTimeout = setTimeout;
   vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
   const pending = preview.start(project);
@@ -644,7 +643,7 @@ it("bounds dependency installation and leaves cancelled installs retryable", asy
     await new Promise<void>(resolve => realTimeout(resolve, 0));
     expect(project.preview.status).toBe("starting");
     vi.advanceTimersByTime(1);
-    // Process termination uses real OS events and its own bounded wait.
+    // 过程终止使用真实的 OS 事件和它自己的限定等待。
     vi.useRealTimers();
     await rejected;
     expect(project.preview.status).toBe("error");

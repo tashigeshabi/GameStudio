@@ -1,5 +1,5 @@
 declare module "npm-packlist" {
-  /** The parts of an Arborist node npm-packlist reads. */
+  /** 阿尔博里斯特节点 npm - packlist的部件读取。 */
   interface PacklistNode {
     path: string;
     target: PacklistNode;

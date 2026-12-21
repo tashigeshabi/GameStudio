@@ -1,0 +1,51 @@
+.ue-card {
+  width: 314px;
+  padding: 20px;
+  background: var(--color-surface-raised);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-surface);
+  color: var(--color-text);
+  font-size: var(--text-lg);
+}
+.ue-card.ue-step-01 { width: 394px; }
+.ue-card header, .ue-card label, .ue-line { display:flex; gap:12px; align-items:center; }
+.ue-card header { font-weight:var(--weight-semibold); margin-bottom:18px; }
+.ue-card header b {
+  color:var(--color-accent);
+  background:var(--color-accent-soft);
+  border-radius:var(--radius-md);
+  padding:5px 10px;
+  font-size:var(--text-md);
+}
+.ue-fields { display:grid; gap:12px; overflow-wrap:anywhere; }
+.ue-card label { justify-content:space-between; }
+.ue-card :is(input,textarea,select) {
+  background:var(--color-surface);
+  color:var(--color-text);
+  border:1px solid var(--color-border);
+  border-radius:var(--radius-md);
+  padding:10px;
+  font:inherit;
+  min-width:0;
+}
+.ue-card textarea { resize:none; width:100%; line-height:1.6; }
+.ue-card input { width:110px; text-align:center; }
+.ue-card select { flex:1; }
+.ue-card :is(small,details) { color:var(--color-text-secondary); font-size:var(--text-md); }
+.ue-card summary { cursor:pointer; }
+.ue-card [role="alert"] { color:var(--color-danger); }
+.ue-card button { min-height:36px; }
+.ue-card.ue-step-05 { border-color:var(--color-accent); }
+
+.react-flow__node-text:has(.ue-card) {
+  width: max-content !important;
+  height: max-content !important;
+}
+.canvas-node.canvas-text-node:has(.ue-card) {
+  width: max-content;
+  height: max-content;
+}
+.ue-fields { overflow-wrap: anywhere; }
+.ue-card :is(button,textarea,input,select) { font-size:var(--text-lg); }
+.ue-card header { font-size:var(--text-xl); }

@@ -3,7 +3,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createApp } from "../src/daemon/app.js";
-import { GameTuning, GameTuningError, parseGameTuning } from "../src/daemon/game-tuning.js";
+import { GameTuning, GameTuningError, parseGameTuning } from "../src/daemon/modules/project/game-tuning.js";
 
 const cleanups: string[] = [];
 afterEach(async () => {
@@ -89,7 +89,7 @@ describe("drafts", () => {
     await tuning.setDraft(target, { "player.jump": 600, "world.double": true });
     await writeFile(path.join(workspacePath, "tuning.json"), JSON.stringify({ schemaVersion: 1, values: [{ id: "player.jump", label: "Jump", value: 200, min: 100, max: 500 }] }));
     await tuning.refresh(target);
-    // The draft is limited to the new range and the removed value is gone.
+    // 草稿仅限于新范围，去除的值已消失。
     expect(push).toHaveBeenLastCalledWith(target, { "player.jump": 500 });
     expect(publish.mock.lastCall?.[1].draft).toEqual({ "player.jump": 500 });
   });
@@ -200,12 +200,12 @@ describe("the routes", () => {
     await writeFile(path.join(project.workspacePath, "tuning.json"), JSON.stringify(FILE));
     const inject = (method: "GET" | "PUT" | "POST", url: string, payload?: object) => app.inject({ method, url: `/projects/${project.id}${url}`, ...(payload ? { payload } : {}) });
     const file = async () => JSON.parse(await readFile(path.join(project.workspacePath, "tuning.json"), "utf8")).values[0].value;
-    // Restoring remounts open editors and reloads the game, which saving mustn't.
+    // 恢复重挂载打开的编辑器并重新加载游戏，但不能保存。
     const version = (await inject("GET", "/tuning")).headers["x-workspace-version"];
 
     expect((await inject("PUT", "/tuning/draft", { values: { "player.jump": 600 } })).json().draft).toEqual({ "player.jump": 600 });
     const [save, read, draft] = await Promise.all([
-      // However the path is spelled, the save mustn't wait for itself.
+      // 不论路被拼写，拯救不能等待自己。
       inject("POST", "/%74uning/save"),
       inject("GET", "/tuning"),
       inject("PUT", "/tuning/draft", { values: { "player.jump": 610 } }),

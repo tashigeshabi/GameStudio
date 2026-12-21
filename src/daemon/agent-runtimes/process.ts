@@ -5,7 +5,7 @@ import { trackAgentProcess } from "./process-recovery.js";
 import {
   registerProjectProcess,
   terminateProjectProcess,
-} from "../process-lifecycle.js";
+} from "../utils/process-lifecycle.js";
 
 export interface AgentProcessOptions {
   binaryPath: string;
@@ -13,7 +13,7 @@ export interface AgentProcessOptions {
   cwd: string;
   env: Record<string, string>;
   processDirectory?: string;
-  /** Called for each line the CLI writes to stdout. */
+  /** CLI 写到的每行都叫 stdout。 */
   onLine?: (line: string) => void;
   onExit?: (
     code: number | null,
@@ -24,14 +24,14 @@ export interface AgentProcessOptions {
 
 const STDERR_TAIL = 8_000;
 let spawnProcess: typeof spawn = spawn;
-/** Every CLI process the daemon has running, so shutting down can wait for all of them to stop. */
+/** CLI 进程守护进程运行，所以关闭可以等待所有它们停止。 */
 const live = new Set<AgentProcess>();
 
 export async function stopAgentProcesses(): Promise<void> {
   await Promise.allSettled([...live].map((child) => child.stop()));
 }
 
-/** Tests replace the spawner with a fake CLI. */
+/** 测试用假 CLI 取代产卵器。 */
 export function setAgentProcessSpawner(
   spawner: typeof spawn | undefined,
 ): void {
@@ -39,10 +39,7 @@ export function setAgentProcessSpawner(
 }
 
 /**
- * A CLI process the daemon owns. It runs in its own process group so a stop
- * ends everything it started, and the desktop app reclaims the group if the
- * daemon dies first. Its stdin stays open for the protocols that keep
- * talking; the absolute binary path is run, never one found in the workspace.
+ * CLI 处理守护进程。它运行在自己的进程组中，所以停止结束它开始的所有事务，如果守护进程先死，桌面应用会重新恢复该组。它的 stdin 将保留给继续说话的协议；绝对的二进制路径运行，工作区中从未找到过任何一条。
  */
 export class AgentProcess {
   readonly child: ChildProcess;
@@ -72,7 +69,7 @@ export class AgentProcess {
         .createInterface({ input: this.child.stdout, crlfDelay: Infinity })
         .on("line", options.onLine);
     }
-    // A write to a CLI that has gone away is reported through its exit, not as an unhandled error.
+    // 给一个已经离开的 CLI 的书信通过它的退出来报告，而不是作为一个未处理的错误。
     this.child.stdin?.on("error", () => {});
     this.#exited = new Promise((resolve) => {
       let reported = false;
@@ -110,9 +107,7 @@ export class AgentProcess {
   }
 
   /**
-   * Answers a request of the CLI's, which goes nowhere once the CLI can't read
-   * it, such as a tool that settles after its turn was interrupted: its exit
-   * reports it going away.
+   * 回答 CLI 的要求，一旦 CLI 读不出来，它就无处可去，例如，一个工具在轮次中断后就解决了：它的退出报告它会消失。
    */
   answer(message: unknown): void {
     if (!this.running || !this.child.stdin || this.child.stdin.destroyed) return;
@@ -135,7 +130,7 @@ export class AgentProcess {
   }
 }
 
-/** A failure message from a CLI's last words, without its whole log. */
+/** CLI 的遗言中发出的失败消息，而不包含其全部日志。 */
 export function processFailure(
   name: string,
   code: number | null,

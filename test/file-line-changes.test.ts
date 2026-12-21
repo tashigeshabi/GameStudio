@@ -5,7 +5,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import {
   createTrackedWriteTool,
   fileChangeMetadata,
-} from "../src/daemon/file-line-changes.js";
+} from "../src/daemon/modules/history/file-line-changes.js";
 
 const roots: string[] = [];
 afterEach(async () => {

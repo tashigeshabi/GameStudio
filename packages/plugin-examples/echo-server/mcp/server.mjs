@@ -1,6 +1,4 @@
-// A local MCP server over stdio: one JSON-RPC message per line. OhMyGame
-// starts it when an agent first needs one of its tools, and lists to agents
-// only the tools the manifest names.
+// 一个本地的 MCP 服务器在 stdio 之上：每行一个 JSON - RPC 消息。 OhMyGame 当智能体首先需要其工具之一时启动，并且只向智能体列出显示名称的工具。
 import { createInterface } from "node:readline";
 
 const tools = [
@@ -24,7 +22,7 @@ function answer(method, params) {
 for await (const line of createInterface({ input: process.stdin })) {
   if (!line.trim()) continue;
   const { id, method, params } = JSON.parse(line);
-  // A notification has no id and gets no answer.
+  // 通知没有身份证明，也没有得到答复。
   if (id === undefined) continue;
   try {
     send({ id, result: answer(method, params) });

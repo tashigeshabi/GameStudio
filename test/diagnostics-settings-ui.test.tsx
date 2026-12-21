@@ -5,14 +5,14 @@ import { createRoot } from "react-dom/client";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 
 const exportDiagnostics = vi.fn();
-vi.doMock(path.resolve("src/renderer/auth.tsx"), () => ({
+vi.doMock(path.resolve("src/renderer/features/auth/auth.tsx"), () => ({
   useAuth: () => ({ state: { status: "signed-out" }, openSignIn: vi.fn() }),
 }));
-vi.doMock(path.resolve("src/renderer/api.ts"), async (importOriginal) => ({
+vi.doMock(path.resolve("src/renderer/api/api.ts"), async (importOriginal) => ({
   ...(await importOriginal<object>()),
   exportDiagnostics,
 }));
-const { SettingsPage } = await import("../src/renderer/settings-page.js");
+const { SettingsPage } = await import("../src/renderer/pages/settings/settings-page.js");
 
 let container: HTMLDivElement;
 let root: ReturnType<typeof createRoot>;

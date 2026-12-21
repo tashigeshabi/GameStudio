@@ -1,15 +1,14 @@
-// `ohmygame-plugin`: checks a plugin package the way OhMyGame checks one it
-// adds, with the app's own code, before anyone installs it.
+// `ohmygame-plugin`：检查一个插件包，即 OhMyGame 检查它添加的方式，在任何人安装之前，用应用自己的代码。
 import { spawnSync } from "node:child_process";
 import { copyFile, mkdtemp, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
-import { checkFolder, checkPlugin, type PluginCheckFinding, type PluginCheckOptions, type PluginComponentContract } from "../../../src/daemon/plugin-check.js";
-import { indexPluginPackage } from "../../../src/daemon/plugin-index.js";
-import { unpackPlugin } from "../../../src/daemon/plugin-pack.js";
-import { PLUGIN_HOST_API_VERSION } from "../../../src/shared/plugin-manifest.js";
+import { checkFolder, checkPlugin, type PluginCheckFinding, type PluginCheckOptions, type PluginComponentContract } from "../../../src/daemon/modules/plugin/plugin-check.js";
+import { indexPluginPackage } from "../../../src/daemon/modules/plugin/plugin-index.js";
+import { unpackPlugin } from "../../../src/daemon/modules/plugin/plugin-pack.js";
+import { PLUGIN_HOST_API_VERSION } from "../../../src/shared/plugins/plugin-manifest.js";
 
 const USAGE = `Usage: ohmygame-plugin <command> [folder]
 
@@ -24,7 +23,7 @@ Options:
   -h, --help`;
 
 const here = path.dirname(fileURLToPath(import.meta.url));
-/** The page components' contracts ship beside the CLI, as the app serves them. */
+/** 页面组件的合同船在 CLI 旁边，因为应用服务他们。 */
 const options: PluginCheckOptions = {
   components: async (major) => JSON.parse(await readFile(path.join(here, "ui", major, "custom-elements.json"), "utf8")) as PluginComponentContract,
 };
@@ -36,20 +35,20 @@ function report(findings: PluginCheckFinding[]): number {
   return errors;
 }
 
-/** Runs `npm pack` in the folder and returns the archive it made in `into`. */
+/** 在目录中运行 `npm pack`，并返回它在 `into` 中所做的归档。 */
 function npmPack(folder: string, into: string): string {
   const windows = process.platform === "win32";
-  // cmd.exe splits an unquoted path with spaces, as under C:\Users\Jane Doe.
+  // cmd.exe 将一个未引用的路径与空格分割，如 C：\Users\ Jane Doe 下。
   const result = spawnSync("npm", ["pack", "--json", "--pack-destination", windows ? `"${into}"` : into], {
     cwd: folder,
     encoding: "utf8",
-    // npm is npm.cmd on Windows, which only a shell runs; the arguments are ours.
+    // 在 Windows 上，npm 对应 npm.cmd，须由 shell 运行。参数均由本程序提供。
     shell: windows,
     stdio: ["inherit", "pipe", "inherit"],
   });
   if (result.error) throw new Error(`Could not run npm: ${result.error.message}. pack needs npm.`);
   if (result.status !== 0) throw new Error("npm pack failed");
-  // Scripts such as prepack may print before npm's JSON, which starts a line.
+  // 预包等脚本可能打印在 npm 的 JSON 之前，该笔记会启动一行。
   const start = result.stdout.search(/^\[/m);
   const packed = start < 0 ? undefined : (JSON.parse(result.stdout.slice(start)) as { filename?: unknown }[])[0]?.filename;
   if (typeof packed !== "string") throw new Error("npm pack didn't say what it made");

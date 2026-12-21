@@ -10,6 +10,9 @@ try {
     }
     $visualStudio = & $vswhere -latest -products '*' -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath
     if (-not $visualStudio) {
+        $visualStudio = & $vswhere -latest -prerelease -products '*' -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath
+    }
+    if (-not $visualStudio) {
         throw 'Visual Studio Build Tools with the C++ workload are required to build the Windows installer.'
     }
     $developerShell = Join-Path $visualStudio 'Common7\Tools\VsDevCmd.bat'

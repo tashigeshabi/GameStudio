@@ -1,9 +1,8 @@
-// Controls: buttons, command buttons, and collapsible content.
+// 控制：按钮，命令按钮，以及可折叠的内容。
 import { connect } from "../../plugin-ui.js";
 import { OmgElement, css, define, text } from "./base.js";
 
-// Listens for the app's port from the start: the app sends it once, when the
-// page loads, and a page may use these components without connecting itself.
+// 开始聆听应用的端口：当页面加载时，应用发送一次，一个页面可能会使用这些组件而不连接自己。
 const connection = connect();
 
 const BUTTON = css(`
@@ -26,18 +25,15 @@ const BUTTON = css(`
 `);
 
 /**
- * `<omg-button variant="secondary|primary|ghost|danger" disabled busy>`: the
- * app's button. Primary is ink; there is one per view. A busy button shows a
- * spinner and takes no clicks.
- *
- * @attr {"secondary" | "primary" | "ghost" | "danger"} variant - Secondary by default.
- * @attr {boolean} disabled - Takes no clicks.
- * @attr {boolean} busy - Shows a spinner and takes no clicks.
- * @prop {boolean} disabled - The `disabled` attribute.
- * @prop {boolean} busy - The `busy` attribute.
- * @slot - The label.
- * @part button - The button.
- * @part spinner - The spinner shown while busy.
+ * `<omg-button variant="secondary|primary|ghost|danger" disabled busy>`：应用的按钮。主机为墨水；每个视图有一个。忙的按钮显示旋转器，并且不点击。
+ * @attr {"secondary" | "primary" | "ghost" | "danger"} variant - 默认为二级。
+ * @attr {boolean} disabled - 无需点击。
+ * @attr {boolean} busy - 显示旋转器，并且不点击。
+ * @prop {boolean} disabled - `disabled` 属性。
+ * @prop {boolean} busy - `busy` 属性。
+ * @slot - 标签。
+ * @part button - 按钮。
+ * @part spinner - 工作繁忙时，旋转器会显示。
  */
 class OmgButton extends OmgElement {
   static observedAttributes = ["variant", "disabled", "busy"];
@@ -47,7 +43,7 @@ class OmgButton extends OmgElement {
 
   constructor() {
     super();
-    // Neither a disabled nor a busy button reports a click.
+    // 禁用或忙碌的按钮都未报告点击。
     this.addEventListener(
       "click",
       (event) => {
@@ -76,7 +72,7 @@ class OmgButton extends OmgElement {
     this.toggleAttribute("busy", Boolean(value));
   }
 
-  /** Whether the button takes no clicks now; a command button adds its own reasons. */
+  /** 按钮是否现在不点击；命令按钮是否添加了它自己的理由。 */
   blocked() {
     return false;
   }
@@ -89,29 +85,25 @@ class OmgButton extends OmgElement {
     const button = this.part("button");
     button.disabled = this.disabled || (!this.busy && this.blocked());
     button.setAttribute("aria-busy", String(this.busy));
-    // A busy button keeps its focus, so it stays enabled but inert.
+    // 一个忙碌的按钮保持其焦点，所以它保持了启用但惰性。
     button.setAttribute("aria-disabled", String(this.#inactive()));
     this.part("spinner").hidden = !this.busy;
   }
 }
 
 /**
- * `<omg-disclosure heading open disabled>`: a plain title row with a leading
- * arrow that shows or hides content. Closing keeps the content mounted and
- * returns focus to the button when focus was inside. Enter and Space use the
- * button's native activation.
- *
- * @attr {string} heading - The button's label.
- * @attr {boolean} open - Shows the content; closed by default.
- * @attr {boolean} disabled - Disables the button, without changing the content's state.
- * @prop {boolean} open - The `open` attribute; setting it does not emit an event.
- * @prop {boolean} disabled - The `disabled` attribute.
- * @fires {{ open: boolean }} omg-toggle - The person opened or closed the content; bubbles across shadow roots.
- * @slot - The content, retained while closed.
- * @part button - The toggle button.
- * @part heading - The button's label.
- * @part icon - The expansion arrow.
- * @part body - The content, hidden while closed.
+ * `<omg-disclosure heading open disabled>`：带有显示或隐藏内容的首箭头的普通标题行。关闭时，将内容挂载，当焦点在内部时返回焦点到按钮中。Enter and Space 使用按钮的本地激活。
+ * @attr {string} heading - 按钮的标签。
+ * @attr {boolean} open - 显示内容；默认关闭。
+ * @attr {boolean} disabled - 禁用按钮，而不改变内容的状态。
+ * @prop {boolean} open - `open` 属性；设置它不会释放一个事件。
+ * @prop {boolean} disabled - `disabled` 属性。
+ * @fires {{ open: boolean }} omg-toggle - 人打开或关闭内容；横跨阴影根的泡泡。
+ * @slot - 内容，在关闭时保留。
+ * @part button - 切换按钮。
+ * @part heading - 按钮的标签。
+ * @part icon - 扩张箭头。
+ * @part body - 内容，在闭关时隐藏。
  */
 class OmgDisclosure extends OmgElement {
   static observedAttributes = ["heading", "open", "disabled"];
@@ -178,36 +170,28 @@ class OmgDisclosure extends OmgElement {
   }
 }
 
-/** Commands running now from command buttons that wait for one another. */
+/** 命令从互相等待的命令按钮中运行。 */
 const running = new Set();
 const changes = new EventTarget();
 const changed = () => changes.dispatchEvent(new Event("change"));
 
 /**
- * `<omg-command-button command input variant concurrent quiet>`: runs one of
- * the plugin's commands, by its manifest id, when clicked. `input` is JSON,
- * or set the `input` property. While it runs, the button is busy and shows
- * the command's progress beside it, and other command buttons wait unless
- * they are `concurrent`. A failure shows beside it unless it is `quiet`,
- * and is its `error` attribute until the next run, so a page that draws the
- * button again can pass it on.
- *
- * Events: `omg-command-start` (cancelable, before it runs),
- * `omg-command-result` with `detail.result`, and `omg-command-error` with
- * `detail.error`, cancelable to show the failure yourself.
- *
- * @attr {string} command - The command's id in the manifest.
- * @attr {string} input - The command's input, as JSON.
- * @attr {boolean} concurrent - Runs while other command buttons run, and doesn't make them wait.
- * @attr {boolean} quiet - Doesn't show a failure beside it.
- * @attr {string} error - The last run's failure, until the next run.
- * @prop {unknown} input - The command's input; it takes the place of the attribute.
- * @method {Promise<unknown>} run - Runs the command, as a click does; resolves to its result, or undefined when it didn't run or failed.
- * @fires {{ command: string; input: unknown }} omg-command-start - Before it runs; cancel it to not run.
- * @fires {{ command: string; result: unknown }} omg-command-result - The command's result.
- * @fires {{ command: string; error: string }} omg-command-error - The command failed; cancel it to show the failure yourself.
- * @part progress - The command's progress while it runs.
- * @part error - The failure.
+ * `<omg-command-button command input variant concurrent quiet>`：点击时运行插件的一个命令，通过它的显示的id。 `input` 是 JSON，或者设置 `input` 属性。
+ * 当它运行时，按钮繁忙，并显示命令在旁边的进展，其他命令按钮则等待，除非是 `concurrent`。
+ * 除非是 `quiet`，否则失败会显示在旁边，并且是它的 `error` 属性，直到下一次运行，因此再次绘制按钮的页面可以传递它。
+ * 事件： `omg-command-start` (可撤销，运行前)， `omg-command-result` 与 `detail.result`， `omg-command-error` 与 `detail.error`，可以取消，以显示自己失败。
+ * @attr {string} command - 命令的ID在名单。
+ * @attr {string} input - 命令的输入，作为 JSON。
+ * @attr {boolean} concurrent - 运行时其他命令按钮运行，不会让他们等待。
+ * @attr {boolean} quiet - 并没有显示它旁边的失败。
+ * @attr {string} error - 最后一跑失败，直到下一跑。
+ * @prop {unknown} input - 命令的输入；它取代属性。
+ * @method {Promise<unknown>} run - 运行命令，如单击；解决其结果，或 undefined 不运行或失败时运行。
+ * @fires {{ command: string; input: unknown }} omg-command-start - 运行前；取消为不运行。
+ * @fires {{ command: string; result: unknown }} omg-command-result - 令令果报。
+ * @fires {{ command: string; error: string }} omg-command-error - 命令失败；取消以显示失败。
+ * @part progress - 命令运行时的进展。
+ * @part error - 失败者。
  */
 class OmgCommandButton extends OmgButton {
   static observedAttributes = [...OmgButton.observedAttributes, "command", "input", "concurrent", "quiet", "error"];
@@ -229,7 +213,7 @@ class OmgCommandButton extends OmgButton {
 
   constructor() {
     super();
-    // Only the button runs the command, not its progress or error beside it.
+    // 只有按钮运行命令，而不是它旁边的进度或错误。
     this.part("button").addEventListener("click", () => void this.run());
   }
 
@@ -256,7 +240,7 @@ class OmgCommandButton extends OmgButton {
     return !this.hasAttribute("concurrent") && !this.#running && [...running].some((button) => button !== this);
   }
 
-  /** Runs the command, as a click does; resolves to its result, or undefined when it didn't run or failed. */
+  /** 运行命令，如单击；解决其结果，或 undefined 不运行或失败时运行。 */
   async run() {
     const command = this.getAttribute("command");
     if (!command || this.#running || this.disabled || this.busy || this.blocked()) return undefined;
@@ -269,7 +253,7 @@ class OmgCommandButton extends OmgButton {
     }
     const start = new CustomEvent("omg-command-start", { bubbles: true, composed: true, cancelable: true, detail: { command, input } });
     if (!this.dispatchEvent(start)) return undefined;
-    // Taken before anything waits, so a second click can't start another run.
+    // 等事发生之前拍的所以一击就不能再跑了。
     this.#running = true;
     if (!this.hasAttribute("concurrent")) running.add(this);
     this.busy = true;
@@ -302,7 +286,7 @@ class OmgCommandButton extends OmgButton {
     text(this.part("error"), this.getAttribute("error"));
   }
 
-  /** Reports a failure of the run of `command`, whatever the attribute says now. */
+  /** 报告 `command` 运行失败，不管属性现在怎么说。 */
   #fail(command, error) {
     const event = new CustomEvent("omg-command-error", { bubbles: true, composed: true, cancelable: true, detail: { command, error: error.message } });
     if (this.dispatchEvent(event) && !this.hasAttribute("quiet")) this.setAttribute("error", error.message);

@@ -7,8 +7,8 @@ import { PassThrough } from "node:stream";
 import readline from "node:readline";
 import { Type } from "typebox";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import type { ApprovalRequestDetails } from "../src/shared/agent-runtimes.js";
-import type { NativeActivity } from "../src/shared/contracts.js";
+import type { ApprovalRequestDetails } from "../src/shared/agent/agent-runtimes.js";
+import type { NativeActivity } from "../src/shared/contracts/contracts.js";
 import { ClaudeCodeDriver } from "../src/daemon/agent-runtimes/claude-code.js";
 import { CodexDriver } from "../src/daemon/agent-runtimes/codex.js";
 import { NativeActivityStore } from "../src/daemon/agent-runtimes/native-activity.js";
@@ -26,7 +26,7 @@ import type {
 import { setAgentProcessSpawner } from "../src/daemon/agent-runtimes/process.js";
 import { stagedSkillsRoot } from "../src/daemon/agent-runtimes/skills.js";
 import { ToolBridge } from "../src/daemon/agent-runtimes/tool-bridge.js";
-import { conversationItems } from "../src/daemon/agent.js";
+import { conversationItems } from "../src/daemon/modules/agent/agent.js";
 import {
   NativeCodingSession,
   NativeSessionExpiredError, latestNativeSession } from "../src/daemon/agent-runtimes/native-session.js";
@@ -47,7 +47,7 @@ interface FakeCli {
   exit(code: number): void;
 }
 
-/** Replaces the spawner with an in-process CLI that sees what the adapter writes and answers it. */
+/** 将产卵器替换为进程 CLI，它能看到适配器写作并回答它。 */
 function fakeCli(
   handle: (
     message: Record<string, unknown>,
@@ -178,7 +178,7 @@ async function context(
     privateDirectory,
     instructions: "Project instructions",
     bridge: new ToolBridge([echo] as never),
-    // Codex's usual mode; Claude Code and OpenCode tests choose theirs where it matters.
+    // Codex 的常用模式； Claude 代码和 OpenCode 测试选择它们的重要位置。
     permissionMode: ":workspace",
     skillDirectories: [],
     model: "sonnet",
@@ -217,7 +217,7 @@ describe("Claude Code adapter", () => {
     ).rejects.toBeInstanceOf(NativeSessionExpiredError);
   });
 
-  /** One Claude Code control request of a turn, and what OhMyGame answered it. */
+  /** 一个 Claude 代码控制请求轮次，什么 OhMyGame 回答了。 */
   async function claudeRequest(
     request: Record<string, unknown>,
     readOnly: boolean,
@@ -298,11 +298,11 @@ describe("Claude Code adapter", () => {
         expect((await claudeRequest(hook(tool, { [key]: target }), true)).answer).toEqual(
           refused("planning turn"),
         );
-      // Claude Code's plan mode writes its own plan file, outside the project.
+      // Claude Code的计划模式会写自己的计划文件，在项目之外。
       expect((await claudeRequest(hook(tool, { [key]: "/home/me/.claude/plans/boss.md" }), true)).answer).toEqual({});
       expect((await claudeRequest(hook(tool, { [key]: "/tmp/workspace/a.txt" }), false)).answer).toEqual({});
     }
-    // Claude Code judges commands itself; reads it allows run, and what it would ask about is refused.
+    // Claude 法典法官自己指挥；阅读它允许跑步，它会问什么就被拒绝。
     expect(
       (await claudeRequest(hook("Bash", { command: "ls -la" }), true)).answer,
     ).toEqual({});
@@ -358,7 +358,7 @@ describe("Claude Code adapter", () => {
     });
     const denied = await claudeRequest(request, false, () => "deny");
     expect(denied.answer).toMatchObject({ behavior: "deny" });
-    // When Claude Code withholds always allowing, the person can only allow once.
+    // Claude 代码拒绝允许时，该人只能允许一次。
     const once = await claudeRequest(
       { ...request, suppress_always_allow_rule: true },
       false,
@@ -394,7 +394,7 @@ describe("Claude Code adapter", () => {
           },
         },
       });
-      // An older CLI reports only the window that limits it now.
+      // 一个老 CLI 只报告现在限制它的窗口。
       cli.send({
         type: "rate_limit_event",
         rate_limit_info: {
@@ -460,7 +460,7 @@ describe("Claude Code adapter", () => {
     expect(sent).toEqual([
       [{ type: "text", text: `Load and follow these Skills before you answer: ohmygame:${name}, project-skill.\n\nwork` }],
       [{ type: "text", text: "work" }],
-      // Claude Code starts a project's Skill from a `/name` opening the last block, and only one.
+      // Claude 代码从 `/name` 打开最后一个块开始一个项目的"技能"，并且只有一个。
       [
         { type: "text", text: `Load and follow these Skills before you answer: ohmygame:${name}.\nRead and follow these Skill files: /game/.claude/skills/brainstorm/SKILL.md.\n\nUse $brainstorm, then` },
         { type: "image", source: { type: "base64", media_type: "image/png", data: "aGVsbG8=" } },
@@ -514,17 +514,17 @@ describe("Claude Code adapter", () => {
     clis.forEach((cli, index) => {
       const args = cli.args;
       expect(args[args.indexOf("--permission-mode") + 1]).toBe(chosen[index]);
-      // Planning leaves bypassPermissions and returns, which Claude Code allows only when enabled at launch.
+      // 规划离开 bypassPermissions 和返回， Claude 代码只有在发射时允许使用。
       expect(args.includes("--allow-dangerously-skip-permissions")).toBe(
         chosen[index] === "bypassPermissions",
       );
-      // OhMyGame adds no sandbox or permission settings of its own.
+      // OhMyGame 添加了它自己的沙盒或权限设置。
       expect(args).not.toContain("--settings");
-      // The staged Skills are a working directory, so reading them is not a request outside the project.
+      // 舞台技能是一个工作目录，所以阅读它们不是项目外的要求。
       const plugin = args[args.indexOf("--plugin-dir") + 1];
       expect(args[args.indexOf("--add-dir") + 1]).toBe(plugin);
     });
-    // Each session plans in Claude Code's plan mode and returns to its own.
+    // 每场会话都以 Claude 代码的计划模式进行规划，并回归自己的计划模式。
     expect(modes).toEqual([
       "plan",
       "default",
@@ -557,7 +557,7 @@ describe("Claude Code adapter", () => {
         await context({ sealed, permissionMode: "bypassPermissions", skillDirectories: [skill] }),
       );
       cleanup.push(() => driver.dispose());
-      // Started ahead, it is ready before the turn, which then runs in the same process.
+      // 开始前，它已经做好了准备，然后在同一个过程中进行。
       if (sealed.ephemeral) {
         await driver.warm();
         expect(received.at(-1)).toBe("initialize");
@@ -579,11 +579,11 @@ describe("Claude Code adapter", () => {
       expect(value("--permission-mode")).toBe("default");
       expect(args).not.toContain("--plugin-dir");
       expect(args).not.toContain("--allow-dangerously-skip-permissions");
-      // Only an ephemeral turn leaves no session behind.
+      // 转瞬即逝，没有留下任何时间。
       expect(args.includes("--no-session-persistence")).toBe(index === 0);
     }
     expect(clis).toHaveLength(2);
-    // Whatever Claude Code would still ask about is refused without asking.
+    // Claude 代码会问的都拒绝了，没有要求。
     const sealed = { sealed: {}, permissionMode: "bypassPermissions" } as const;
     expect((await claudeRequest(hook("Bash", { command: "ls" }), false, () => "allow", sealed)).answer).toEqual({
       hookSpecificOutput: expect.objectContaining({ permissionDecision: "deny" }),
@@ -636,8 +636,7 @@ describe("Claude Code adapter", () => {
           new AbortController().signal,
         ),
       ).toEqual({ status: "completed" });
-    // Started for planning in default mode; Claude Code refuses auto for each
-    // work turn and stays in default mode, and the turns go on.
+    // 开始在默认模式下进行规划； Claude 代码拒绝每个工作回合的自动，并停留在默认模式下，转动继续。
     expect(modes).toEqual(["auto", "auto"]);
   });
 
@@ -712,7 +711,7 @@ describe("Claude Code adapter", () => {
       );
       const tool = recorded.calls.filter((call) => call.includes(":t1"));
       expect(tool.at(-1)).toBe("toolResult:t1:false");
-      // An early start for a call not yet reported is ignored by the recorder; the replay counts.
+      // 尚未报告的呼叫的早期开始被记录器忽略；重播计数。
       expect(tool.lastIndexOf("toolStarted:t1")).toBeGreaterThan(
         tool.findIndex((call) => call.startsWith("toolCall:t1")),
       );
@@ -1042,7 +1041,7 @@ describe("Claude Code adapter", () => {
               name: "ToolSearch",
               input: { query: "select:x" },
             },
-            // The plan Claude Code proposes is shown as the turn's plan, not as a tool.
+            // Claude 代码计划提案显示为轮次计划，而非工具。
             {
               type: "tool_use",
               id: "toolu_4",
@@ -1052,7 +1051,7 @@ describe("Claude Code adapter", () => {
           ],
         },
       });
-      // OhMyGame's own tool needs no permission and runs in the daemon.
+      // OhMyGame 自己的工具不需要权限，在守护进程内运行。
       expect(
         await ask(cli, {
           subtype: "can_use_tool",
@@ -1083,7 +1082,7 @@ describe("Claude Code adapter", () => {
           result: { content: [{ type: "text", text: "echo x" }] },
         },
       });
-      // Claude Code runs an MCP tool beside others only if it is marked read-only.
+      // Claude 代码只在只标为只读的情况下，在其它工具旁边运行一个 MCP 工具。
       const listed = await ask(cli, {
         subtype: "mcp_message",
         server_name: "ohmygame",
@@ -1137,7 +1136,7 @@ describe("Claude Code adapter", () => {
         message: {
           id: "m2",
           content: [{ type: "text", text: "Done" }],
-          // The last request; the result below adds up both of the turn's requests.
+          // 最后一项请求；以下结果将两个回合的请求合并。
           usage: {
             input_tokens: 4,
             output_tokens: 5,
@@ -1195,14 +1194,14 @@ describe("Claude Code adapter", () => {
     expect(args).not.toContain("--setting-sources");
     expect(args).not.toContain("--strict-mcp-config");
     expect(args).toContain("--session-id");
-    // Claude Code's own permission rules and sandbox settings apply, not OhMyGame's.
+    // Claude 代码的自身许可规则和沙盒设置适用，而不是 OhMyGame 's。
     expect(args).not.toContain("--settings");
-    // Work that reports after the turn's result would have no turn to land in.
+    // 报告轮次后的工作不会落地。
     expect(clis[0]!.env).toMatchObject({
       CLAUDE_CODE_DISABLE_BACKGROUND_TASKS: "1",
       CLAUDE_CODE_DISABLE_CRON: "1",
     });
-    // The turn's total, under the one model the agent reports.
+    // 轮次是总的，在一个模型下智能体报告。
     expect(recorded.spent).toEqual(["14:9:186:0:sonnet"]);
     expect(recorded.sessionId()).toBe("claude-session-1");
     expect(recorded.calls).toEqual([
@@ -1216,7 +1215,7 @@ describe("Claude Code adapter", () => {
       "textDone:m2:0:Done",
       "usage:4:5:200000:100",
     ]);
-    // The record keeps the tool's own result, with its artifact, rather than MCP's text.
+    // 记录保存了工具本身的成绩，带有其文物，而不是 MCP 的文本。
     expect(recorded.results.get("toolu_1")?.result.details).toEqual({
       artifact: { type: "image", path: "art.png", mediaType: "image/png" },
     });
@@ -1264,7 +1263,7 @@ describe("Claude Code adapter", () => {
       ]),
     );
     expect(clis[0]!.args).not.toContain("--strict-mcp-config");
-    // The person's own configuration may connect Claude Code to OhMyGame from outside.
+    // 该人自己的配置可能从外部将 Claude 代码与 OhMyGame 连接。
     expect(clis[0]!.args).toEqual(
       expect.arrayContaining(["--disallowedTools", "mcp__ohmygame-studio"]),
     );
@@ -1298,7 +1297,7 @@ describe("Claude Code adapter", () => {
   });
 });
 
-/** The filesystem of each permission profile Codex is started with. */
+/** 每个权限配置文件 Codex 的文件系统都是以此开头的。 */
 describe("Codex adapter", () => {
   const generatedPng = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jRZkAAAAASUVORK5CYII=";
 
@@ -1362,7 +1361,7 @@ describe("Codex adapter", () => {
       const state = latestNativeSession(manager.getBranch(), "codex-cli");
       if (ending === "forced") expect(state).toBeUndefined();
       else expect(state).toMatchObject({ sessionId: "thread-1", ...(stops ? { interrupted: true } : {}) });
-      // Reopening must preserve the marker as well as continuing in memory.
+      // 重新打开必须保存标记，同时在记忆中继续。
       await session.dispose();
       const reopened = createSession();
       cleanup.push(() => reopened.dispose());
@@ -1416,7 +1415,7 @@ describe("Codex adapter", () => {
     await vi.waitFor(() => expect(secondRpc).toBeDefined());
     const cli = clis[0]!;
     const notify = (method: string, params: Record<string, unknown>) => cli.send({ method, params });
-    // These arrive before the RPC response can identify the new turn.
+    // 这些在 RPC 响应能够识别新轮次之前到达。
     for (const ids of [
       { threadId: "thread-1", turnId: "turn-1" },
       { threadId: "another-thread", turnId: "turn-2" },
@@ -1442,7 +1441,7 @@ describe("Codex adapter", () => {
     expect(recorded.calls).toEqual(["text:current:current text"]);
     expect(recorded.asked).toEqual([]);
     expect(call).not.toHaveBeenCalled();
-    // An old terminal event after identification must not finish the new turn either.
+    // 识别后旧的终端事件也不得完成新轮次。
     notify("turn/completed", { threadId: "thread-1", turn: { id: "turn-1", status: "interrupted" } });
     notify("turn/completed", { threadId: "thread-1", turn: { id: "turn-2", status: "completed" } });
     expect(await next).toEqual({ status: "completed" });
@@ -1673,7 +1672,7 @@ describe("Codex adapter", () => {
             message.method === "thread/start"
               ? {
                   thread: { id: "probe" },
-                  // An older CLI starts the thread without the named profile.
+                  // 一个较老的 CLI 在不命名的配置文件的情况下启动线程。
                   ...(failure
                     ? {}
                     : { activePermissionProfile: { id: params.permissions } }),
@@ -1683,7 +1682,7 @@ describe("Codex adapter", () => {
                 : {},
         });
       });
-      // Version and sign-in do not use the app-server transport under test.
+      // 版本和登录不使用测试中的应用服务器运输。
       vi.spyOn(discovery, "probeVersion").mockResolvedValue("0.164.0");
       vi.spyOn(discovery, "probeAuth").mockResolvedValue({
         status: "signed-in",
@@ -1789,7 +1788,7 @@ describe("Codex adapter", () => {
         );
     });
     const driverContext = await context();
-    // A planning turn offers only the read-only tools; echo_tool stands for a media tool here.
+    // 一个规划轮次只提供只读工具； echo_tool 代表这里的媒体工具。
     driverContext.bridge.setActive([]);
     const driver = new CodexDriver(driverContext);
     cleanup.push(() => driver.dispose());
@@ -1825,7 +1824,7 @@ describe("Codex adapter", () => {
         return;
       const params = message.params as Record<string, unknown>;
       const routing = { threadId: "thread-1", turnId: `turn-${String(message.id)}` };
-      // Resuming reports the thread's total so far, before any turn runs.
+      // 恢复报告线条的总数到目前为止，在任何轮次运行之前。
       if (message.method === "thread/resume") cli.send(usage(1000, 300));
       cli.send({
         id: message.id,
@@ -1840,10 +1839,10 @@ describe("Codex adapter", () => {
       });
       if (message.method === "turn/start")
         setTimeout(() => {
-          // The first report repeats the resumed total, so nothing is spent yet.
+          // 第一次报告重复了恢复的总数，因此，还没有花费任何资金。
           cli.send(usage(1000, 300, routing.turnId));
           cli.send(usage(1200, 50, routing.turnId));
-          // A repeated report, as when a usage limit is hit, spends nothing more.
+          // 重复报告，如使用限制被击中，就没有什么花费了。
           cli.send(usage(1200, 50, routing.turnId));
           cli.send({
             method: "turn/completed",
@@ -1927,12 +1926,12 @@ describe("Codex adapter", () => {
             new AbortController().signal,
           ),
         ).toEqual({ status: "completed" });
-      // Start, first turn, resume, then the planning turn's read-only profile.
+      // 开始，第一个轮次，恢复，然后规划轮次的只读配置。
       expect(profiles).toEqual([profile, profile, profile, ":read-only", profile, profile, profile]);
       expect(transitions).toBe(1);
       expect(modes).toEqual(["default", "plan", "default"]);
       expect(policies).toEqual([approvalPolicy]);
-      // Only the plan tool is overridden in these threads.
+      // 只有计划工具在这些线条中被压倒。
       expect(config).toEqual({ "tools.update_plan.enabled": false });
     }
   });
@@ -2111,7 +2110,7 @@ describe("Codex adapter", () => {
     );
     const codexServer = { key: `test-${directory}`, directory };
     const first = new CodexDriver(await context({ codexServer }));
-    // The second conversation has no tools: a call routed to it would fail.
+    // 第二段对话没有工具：一个通向它的电话会失败。
     const second = new CodexDriver(
       await context({ codexServer, bridge: new ToolBridge([]) }),
     );
@@ -2127,15 +2126,15 @@ describe("Codex adapter", () => {
       two.sink,
       new AbortController().signal,
     );
-    // Preparing the shared app server took over two seconds on a Windows runner, past the default wait.
+    // 准备共享应用服务器在 Windows 跑车上花费了2秒，过了默认等待。
     await vi.waitFor(() => expect(turns).toHaveLength(2), { timeout: 10_000 });
     expect(clis).toHaveLength(1);
     const cli = clis[0]!;
-    // Threads are numbered in the order the conversations asked for them.
+    // 线索按要求的对话顺序编号。
     const firstThread = one.sessionId()!;
     const secondThread = two.sessionId()!;
     expect(new Set([firstThread, secondThread]).size).toBe(2);
-    // A tool call on the first thread runs with the first conversation's bridge.
+    // 第一次对话的桥将第一个线程与第一个对话的桥连接起来。
     cli.send({
       id: 900,
       method: "item/tool/call",
@@ -2172,7 +2171,7 @@ describe("Codex adapter", () => {
       },
     });
     expect(await firstTurn).toEqual({ status: "completed" });
-    // A shared server may acknowledge a turn after its conversation was closed.
+    // 共享服务器在对话结束后可以确认转机。
     delayStart = true;
     const controller = new AbortController();
     const lateTurn = first.runTurn({ text: "stop before acknowledgement", images: [], readOnly: false }, one.sink, controller.signal);
@@ -2214,15 +2213,15 @@ describe("Codex adapter", () => {
       return recorded.sessionId();
     };
     const first = await turn();
-    // With nobody using it, the server waits, without the thread it no longer needs.
+    // 没有人使用它，服务器就等待，没有线程它不再需要。
     expect(clis[0]!.exited).toBeFalsy();
     await vi.waitFor(() => expect(unsubscribed).toEqual([first]));
-    // The next turn starts on it, and after a while unused it stops and its folder goes.
+    // 下一个回合开始于它，过了一段时间后它就停止了，它的目录也随之消失。
     const second = await turn();
     expect(clis).toHaveLength(1);
     await vi.waitFor(() => expect(unsubscribed).toEqual([first, second]));
     await vi.waitFor(() => expect(clis[0]!.exited).toBe(true), { timeout: 6_000 });
-    // The folder goes only after the process has stopped, and the idle timer awaits nobody; the next conversation waits for it.
+    // 目录只在进程停止后才会开始，闲置的计时器等待无人；接下来的对话等待。
     await vi.waitFor(() => expect(stat(directory)).rejects.toThrow(), { timeout: 5_000 });
   });
 
@@ -2530,7 +2529,7 @@ describe("Codex adapter", () => {
         ...turn,
         item: { type: "agentMessage", id: "msg-1", text: "Working" },
       });
-      // The plan Codex proposes in its plan mode is shown as the turn's plan.
+      // Codex 计划在其计划模式中提出的计划被显示为轮次计划。
       notify(cli, "item/completed", {
         ...turn,
         item: { type: "plan", id: "plan-1", text: "# Plan" },
@@ -2569,7 +2568,7 @@ describe("Codex adapter", () => {
           command: "/bin/zsh -lc 'touch /tmp/workspace/a'",
         },
       });
-      // Codex asks when its sandbox would stop the command; the person decides.
+      // Codex 询问它的沙盒何时会停止命令；由个人决定。
       expect(
         await fromServer(cli, "item/commandExecution/requestApproval", {
           ...turn,
@@ -2602,7 +2601,7 @@ describe("Codex adapter", () => {
         turn: { id: "turn-1", status: "completed" },
       });
     });
-    // Fast mode rides along with one of the two runs.
+    // 快模式与两跑之一同时运行。
     const driverContext = await context({ model: "gpt-5.6-sol", ...(enabled ? { fastMode: true } : {}) }, toolName);
     driverContext.bridge.setActive(enabled ? [toolName] : []);
     const driver = new CodexDriver(driverContext);
@@ -2627,7 +2626,7 @@ describe("Codex adapter", () => {
       approvalPolicy: "on-request",
       permissions: ":workspace",
       developerInstructions: "Project instructions",
-      // The person's own Codex configuration applies unchanged.
+      // 该人自己的 Codex 配置应用不变。
       config: {},
     });
     expect(thread.dynamicTools).toEqual([
@@ -2636,7 +2635,7 @@ describe("Codex adapter", () => {
     const turn = requests.find(
       (request) => request.method === "turn/start",
     )!.params;
-    // Fast mode sets the tier for the turn only; off leaves Codex's own setting.
+    // 快模式设定了仅轮次的阶梯；关闭 Codex 的自设。
     expect(turn.serviceTierForTurn).toBe(enabled ? "priority" : undefined);
     expect(turn).toMatchObject({
       threadId: "thread-1",
@@ -2646,7 +2645,7 @@ describe("Codex adapter", () => {
         { type: "image", url: "data:image/png;base64,AAAA" },
       ],
     });
-    // The first report of a thread counts its latest request.
+    // 线索的第一次报告记下了它最近的要求。
     expect(recorded.spent).toEqual(["10:5:20:0"]);
     expect(recorded.sessionId()).toBe("thread-1");
     expect(recorded.calls).toEqual([
@@ -2724,7 +2723,7 @@ describe("OpenCode adapter", () => {
     });
     const sent: Array<{ method: string; route: string; body: unknown }> = [];
     let events: ServerResponse | undefined;
-    // A session made before keeps OhMyGame's former ask-everything rule until a turn replaces it.
+    // 在一个回合替换前，在一个会话中保留了 OhMyGame 以前的询问规则。
     let sessionPermissions: unknown = [
       { action: "*", resource: "*", effect: "ask" },
     ];
@@ -2906,7 +2905,7 @@ describe("OpenCode adapter", () => {
         );
       if (route === "/api/model") {
         modelReads++;
-        // Before the provider registers, its models are merged into opencode.
+        // 在提供者注册之前，其模型被合并为开放代码。
         if (modelReads >= 3) catalogReady = true;
         return reply([
           {
@@ -3135,7 +3134,7 @@ describe("OpenCode adapter", () => {
         message: expect.stringContaining("planning turn"),
       },
     });
-    // Planning never stops to ask; OpenCode's plan agent decides what runs without asking.
+    // 计划从不停止询问； OpenCode 的计划智能体在不询问的情况下决定运行的是什么。
     expect(f.sent).toContainEqual({
       method: "POST",
       route: "/api/session/ses_1/permission/per_2/reply",
@@ -3145,7 +3144,7 @@ describe("OpenCode adapter", () => {
       },
     });
     expect(recorded.asked).toEqual([]);
-    // Reasoning is reported apart from output but counts as output spent.
+    // 理由除产出外，还报告为已支出的产出。
     expect(recorded.spent).toEqual(["30:10:10:0"]);
     expect(recorded.sessionId()).toBe("opencode-v2:ses_1");
     expect(recorded.calls).toEqual([
@@ -3168,7 +3167,7 @@ describe("OpenCode adapter", () => {
     ]);
     const config = JSON.parse(f.clis[0]!.env.OPENCODE_CONFIG_CONTENT!);
     expect(config).toMatchObject({ snapshots: false, share: "disabled" });
-    // The person's own OpenCode permission rules stay in charge.
+    // 此人自己的 OpenCode 许可规则继续负责。
     expect(config).not.toHaveProperty("permissions");
     expect(config).not.toHaveProperty("agents");
     expect(await readFile(config.instructions[0], "utf8")).toBe(
@@ -3195,7 +3194,7 @@ describe("OpenCode adapter", () => {
     expect(
       f.sent.some((r) => r.route === "/api/session" && r.method === "POST"),
     ).toBe(false);
-    // Only this session's staged Skills are added to OpenCode's own rules.
+    // 只有本会场的舞台技能被加入到 OpenCode 自己的规则中。
     const skills = stagedSkillsRoot("opencode-cli", f.ctx.privateDirectory);
     expect(f.sessionPermissions()).toEqual([
       { action: "external_directory", resource: skills, effect: "allow" },
@@ -3228,7 +3227,7 @@ describe("OpenCode adapter", () => {
         allowed ? expect.arrayContaining([allowAll]) : expect.not.arrayContaining([allowAll]),
       );
     }
-    // A turn changes the session's rules only when its mode needs different ones.
+    // 轮次只有在其模式需要不同规则时才会改变会话规则。
     expect(f.sent.filter((r) => r.method === "PATCH")).toHaveLength(3);
   });
 
@@ -3247,24 +3246,24 @@ describe("OpenCode adapter", () => {
     const config = JSON.parse(env.OPENCODE_CONFIG_CONTENT!);
     const agent = config.agent["ohmygame-sealed"];
     expect(agent).toMatchObject({ mode: "primary", prompt: "Project instructions" });
-    // Its own tools are denied by name: a "*" rule would drop OhMyGame's MCP tools too.
+    // 其自己的工具被命名为否定：一个"*"规则也会将 OhMyGame 的 MCP 工具也丢掉。
     expect(agent.permission).toMatchObject({ bash: "deny", shell: "deny", read: "deny", edit: "deny", webfetch: "deny", task: "deny" });
     expect(Object.keys(agent.permission)).not.toContain("*");
     expect(Object.keys(agent.permission).some((name) => name.startsWith("ohmygame"))).toBe(false);
     expect(config).not.toHaveProperty("instructions");
     expect(f.sent.find((r) => r.route.endsWith("/agent") && r.method === "POST")?.body).toEqual({ agent: "ohmygame-sealed" });
-    // Nothing is asked and nothing allowed beyond the bridge.
+    // 桥外没有问题，也没有事可做。
     expect(recorded.asked).toEqual([]);
-    // An ephemeral turn leaves no session behind.
+    // 瞬间转动，没有留下任何会话。
     await f.driver.dispose();
     expect(f.sent.filter((r) => r.method === "DELETE").map((r) => r.route)).toEqual(["/api/session/ses_1"]);
-    // A session it continues, rather than made, is not its to delete.
+    // 继续而不是继续开会，不是要删除的会议。
     const resumed = await openCodeFixture({ sealed: { ephemeral: true }, resume: "opencode-v2:ses_1" });
     resumed.onPrompt(() => resumed.emit("session.execution.succeeded"));
     await resumed.driver.runTurn({ text: "go", images: [], readOnly: false }, recordingSink().sink, new AbortController().signal);
     await resumed.driver.dispose();
     expect(resumed.sent.filter((r) => r.method === "DELETE")).toEqual([]);
-    // The person's other MCP servers are denied for the session; OhMyGame's stays.
+    // 该人的其他 MCP 服务器被拒绝用于会话； OhMyGame 's stay。
     expect(f.sessionPermissions()).toEqual([
       { action: "chrome devtools_*", resource: "*", effect: "deny" },
       { action: "chrome_devtools_*", resource: "*", effect: "deny" },
@@ -3342,16 +3341,16 @@ describe("ACP adapter", () => {
   const PLUGIN_AGENT = "agent.acme.gem.gemini" as const;
   afterEach(() => setPluginAgentDefinitions([]));
 
-  /** A fake agent speaking the Agent Client Protocol; `prompt` plays each turn. */
+  /** 一个会说 Agent 客户协议的假智能体； `prompt` 在每个回合播放。 */
   function acpAgent(
     options: {
       loadSession?: boolean;
       authRequired?: boolean;
-      /** The agent has no plan mode. */
+      /** 智能体没有计划模式。 */
       noPlanMode?: boolean;
-      /** Every model and thinking level pair, as Antigravity lists them in `models`. */
+      /** 每个模型和思维水平对，如Antigravity在 `models` 中列出。 */
       modelVariants?: string[];
-      /** What setting a config option answers. */
+      /** 设置配置选项的答案。 */
       setConfig?: (params: Record<string, unknown>) => unknown;
       prompt?: (turn: {
         message: Record<string, unknown>;
@@ -3435,12 +3434,12 @@ describe("ACP adapter", () => {
             ],
           });
         case "session/load":
-          // Loading replays history, which the conversation already shows.
+          // 加载重放历史，对话已经显示。
           update({
             sessionUpdate: "agent_message_chunk",
             content: { type: "text", text: "old reply" },
           });
-          // A session last used for planning comes back in its plan mode.
+          // 最后一次用于规划的会话会回到其计划模式中。
           return reply({
             modes: {
               currentModeId: "plan",
@@ -3478,7 +3477,7 @@ describe("ACP adapter", () => {
 
   const permissionOptions = [
     { optionId: "yes", name: "Allow", kind: "allow_once" },
-    // A label naming a folder called ohmygame grants nothing by itself.
+    // 一个名为Ohmygame的目录的标签本身就没有任何意义。
     { optionId: "always", name: "Always allow edits in ohmygame/", kind: "allow_always" },
     { optionId: "no", name: "Reject", kind: "reject_once" },
   ];
@@ -3507,7 +3506,7 @@ describe("ACP adapter", () => {
       ["smart", "Smart", ["low", "high"]],
     ]);
     expect(probed.models[0]).toMatchObject({ provider: PLUGIN_AGENT, providerName: "Gemini" });
-    // Pairs of model and level say which levels each model has; one listed alone has none.
+    // 模型和级别对称表示每个模型的级别；单列出一个就没有任何级别。
     acpAgent({ modelVariants: ["fast-low", "fast-high", "smart"] });
     const paired = await discovery.probeModels("/bin/gemini", PLUGIN_AGENT, {}, directory);
     expect(paired.models.map((model) => [model.id, model.nativeReasoningLevels])).toEqual([
@@ -3535,7 +3534,7 @@ describe("ACP adapter", () => {
     let stall = false;
     const { clis, received } = acpAgent({
       prompt: ({ update, reply }) => {
-        // An agent that never finishes, nor answers its cancellation.
+        // 智能体从不完成，也不回答取消。
         if (stall) return;
         update({ sessionUpdate: "agent_message_chunk", content: { type: "text", text: "Hel" } });
         update({ sessionUpdate: "agent_message_chunk", content: { type: "text", text: "lo" } });
@@ -3572,32 +3571,31 @@ describe("ACP adapter", () => {
     });
     expect(result).toEqual({ text: "Hello", stopReason: "stop" });
     expect(streamed).toEqual(["Hel", "Hello"]);
-    // The answer doesn't wait for its agent to stop, and one more starts, with its session, for the next answer with these settings.
-    // Either may start first.
+    // 答案不会等待智能体停止，而还有一个开始，和它的会话，来等待这些设置的下一个答案。要么先开始。
     await vi.waitFor(() => expect(clis).toHaveLength(before + 2));
     for (const cli of clis.slice(before)) {
       expect(cli.args).toEqual(["--acp", "--no-tools"]);
       expect(cli.env.GEM_TOOLS).toBe("none");
     }
-    // It works in an empty folder of its own, not in a project.
+    // 它在自己的空目录中工作，而不是在项目中工作。
     const session = received.filter((message) => message.method === "session/new").at(-1)!;
     expect(String((session.params as { cwd: string }).cwd)).toContain(directory);
     expect(JSON.stringify(received.filter((message) => message.method === "session/prompt").at(-1))).toContain("Answer briefly.");
     await vi.waitFor(() => expect(clis.slice(before).filter((cli) => cli.exited)).toHaveLength(1));
     const warm = clis.slice(before).find((cli) => !cli.exited)!;
     await vi.waitFor(() => expect(sessions()).toBe(sessionsBefore + 2));
-    // Stopping ends the turn even when the agent ignores it, and stops its process.
+    // 停止结束转动，即使智能体忽略它，并停止它的过程。
     stall = true;
     const controller = new AbortController();
     const stopped = service.run({ runtime: sealedAgent, model: "smart", instructions: "Answer briefly.", prompt: "hi", signal: controller.signal });
     await vi.waitFor(() => expect(received.filter((message) => message.method === "session/prompt")).toHaveLength(2));
-    // It ran on the agent started ahead, which another replaces, and its first prompt still carries the instructions.
+    // 它运行在智能体开始前，另一替换，和它的第一提示仍然带有指示。
     expect(JSON.stringify(received.filter((message) => message.method === "session/prompt").at(-1))).toContain("Answer briefly.");
     controller.abort();
     await expect(stopped).resolves.toMatchObject({ stopReason: "aborted" });
     expect(warm.exited).toBe(true);
     expect(clis).toHaveLength(before + 3);
-    // A kept session's ID comes back from an agent started ahead too.
+    // 保持会话的 ID 也从前方开始。
     stall = false;
     const kept = { runtime: sealedAgent, model: "smart", instructions: "Answer briefly.", prompt: "hi", keepSession: true } as const;
     await expect(service.run(kept)).resolves.toMatchObject({ nativeSession: "s1" });
@@ -3611,7 +3609,7 @@ describe("ACP adapter", () => {
     const { received } = acpAgent({
       prompt: async ({ update, ask, reply }) => {
         expect(handlers!.active()).toBe(true);
-        // OhMyGame's tools stop with the turn, not with the agent's process.
+        // OhMyGame 的工具随轮次而停止，而不是智能体的过程。
         expect(handlers!.callSignal!()).toBe(turnSignal);
         update({ sessionUpdate: "agent_thought_chunk", content: { type: "text", text: "Thinking" } });
         update({ sessionUpdate: "agent_message_chunk", content: { type: "text", text: "Hello" } });
@@ -3631,19 +3629,19 @@ describe("ACP adapter", () => {
           status: "completed",
           content: [{ type: "content", content: { type: "text", text: "ok" } }],
         });
-        // An OhMyGame tool, titled with its arguments as some agents do.
+        // OhMyGame 工具，其标题与一些智能体一样。
         update({ sessionUpdate: "tool_call", toolCallId: "t2", title: '{"value":"hi"}', kind: "other", status: "in_progress" });
         handlers!.observe(
           { name: "echo_tool", args: { value: "hi" }, callId: "echo_tool:7" },
           { result: { content: [{ type: "text", text: "echo hi" }] }, isError: false },
         );
         update({ sessionUpdate: "tool_call_update", toolCallId: "t2", status: "completed" });
-        // One named the way MCP clients prefix tools needs no permission.
+        // 一个命名了 MCP 客户端前缀工具不需要权限的方式。
         update({ sessionUpdate: "tool_call", toolCallId: "t3", title: "mcp__ohmygame__echo_tool", kind: "other" });
         expect(await ask({ toolCall: { toolCallId: "t3" }, options: permissionOptions })).toEqual({
           outcome: { outcome: "selected", optionId: "yes" },
         });
-        // Antigravity names the call itself; the card shows from when the tool starts.
+        // 反重力命名调用本身；卡片显示从工具启动时开始。
         const run = { sessionUpdate: "tool_call", toolCallId: "t4", name: "mcp_ohmygame_echo_tool", title: "Run mcp_ohmygame_echo_tool", kind: "other", status: "pending", rawInput: { toolSummary: "Echo" } };
         update(run);
         expect(await ask({ toolCall: run, options: permissionOptions })).toEqual({
@@ -3656,7 +3654,7 @@ describe("ACP adapter", () => {
           { result: { content: [{ type: "text", text: "echo yo" }] }, isError: false },
         );
         update({ ...run, sessionUpdate: "tool_call_update", status: "completed", content: [{ type: "content", content: { type: "text", text: "echo yo" } }] });
-        // An agent may report the call only once it is running; it still gets one card.
+        // 智能体只有在运行时才能报告；仍然获得一张卡片。
         const late = { name: "echo_tool", args: { value: "late" }, callId: "echo_tool:9" };
         handlers!.onStart!(late);
         update({ sessionUpdate: "tool_call", toolCallId: "t5", title: "echo", kind: "other", status: "in_progress", rawInput: { value: "late" } });
@@ -3749,7 +3747,7 @@ describe("ACP adapter", () => {
 
   it("leaves out a thinking level the chosen model doesn't offer", async () => {
     const { received } = acpAgent({
-      // The chosen model has no thinking levels, so its options list none.
+      // 所选模型没有思维水平，所以其选项列表没有。
       setConfig: (params) =>
         params.configId === "model"
           ? { configOptions: [{ id: "model", name: "Model", category: "model", type: "select", currentValue: params.value, options: [{ value: "fast", name: "Fast" }, { value: "smart", name: "Smart" }] }] }
@@ -3770,7 +3768,7 @@ describe("ACP adapter", () => {
     const { received } = acpAgent({
       prompt: async ({ ask, reply }) => {
         answers.push(await ask({ toolCall: { toolCallId: "w", title: "Write file", kind: "edit" }, options: permissionOptions }));
-        // OhMyGame's own tools still run while planning.
+        // OhMyGame 的自有工具在规划时仍然运行。
         answers.push(await ask({ toolCall: { toolCallId: "o", title: "Run mcp_ohmygame_echo_tool", kind: "other" }, options: permissionOptions }));
         reply({ stopReason: "end_turn" });
       },
@@ -3787,7 +3785,7 @@ describe("ACP adapter", () => {
       { sessionId: "s1", modeId: "plan" },
       { sessionId: "s1", modeId: "default" },
     ]);
-    // Planning refuses; Allow all allows without asking.
+    // 规划拒绝；允许所有允许而不询问。
     expect(answers).toEqual([
       { outcome: { outcome: "selected", optionId: "no" } },
       { outcome: { outcome: "selected", optionId: "yes" } },
@@ -3795,10 +3793,10 @@ describe("ACP adapter", () => {
       { outcome: { outcome: "selected", optionId: "yes" } },
     ]);
     expect(recording.asked).toEqual([]);
-    // Only a new session's first prompt carries the instructions.
+    // 只有新会话的第一个提示才有指示。
     const prompts = received.filter((message) => message.method === "session/prompt");
     expect(JSON.stringify(prompts[1]!.params)).not.toContain("Project instructions");
-    // The plan mode says what planning is; the prompt doesn't.
+    // 计划模式说什么是规划；提示不说。
     expect(JSON.stringify(prompts[0]!.params)).not.toContain("planning turn");
   });
 
@@ -3807,7 +3805,7 @@ describe("ACP adapter", () => {
     acpAgent({
       prompt: async ({ ask, reply }) => {
         answers.push(await ask({ toolCall: { toolCallId: "w", title: "Write file", kind: "edit" }, options: permissionOptions }));
-        // A call of its own named like one of OhMyGame's tools is still refused.
+        // 自己命名的呼唤，如 OhMyGame 的工具之一，仍然被拒绝。
         answers.push(await ask({ toolCall: { toolCallId: "s", title: "mcp__ohmygame__echo_tool", kind: "edit" }, options: permissionOptions }));
         answers.push(await ask({ toolCall: { toolCallId: "b", title: "mcp__ohmygame__echo_tool", kind: "other" }, options: permissionOptions }));
         reply({ stopReason: "end_turn" });
@@ -3868,16 +3866,16 @@ describe("ACP adapter", () => {
       modeId: "default",
     });
     expect(recording.calls.filter((call) => call.startsWith("text:"))).toEqual(["text:text-0:new reply"]);
-    // The instructions may have changed since the session last heard them, so they come again, as a replacement.
+    // 指示自上次会议听到后可能有所改变，因此它们又作为替补而来。
     expect(JSON.stringify(received.find((message) => message.method === "session/prompt"))).toContain(
       "Project instructions",
     );
     expect(JSON.stringify(received.find((message) => message.method === "session/prompt"))).toContain(
       "These instructions replace any OhMyGame instructions given earlier in this session.",
     );
-    // This process staged the Skills in its own folder, so the continued session hears where.
+    // 这个过程在自己的目录中设置了技能，所以继续的会话会听到在哪里。
     expect(JSON.stringify(received.find((message) => message.method === "session/prompt"))).toContain(
-      // As JSON writes it, with Windows backslashes escaped.
+      // JSON 写道，用 Windows 反鞭逃脱。
       JSON.stringify(path.join(resumed.privateDirectory, "skills", path.basename(skill), "SKILL.md")).slice(1, -1),
     );
 
@@ -3892,7 +3890,7 @@ describe("ACP adapter", () => {
   });
 
   it("stops at once while the agent is still starting its session", async () => {
-    // This agent never answers session/new.
+    // 这个智能体从不回答 session/new.
     const stuck = fakeCli((message, cli) => {
       if (message.method === "initialize")
         cli.send({ jsonrpc: "2.0", id: message.id, result: { protocolVersion: 1, agentCapabilities: {} } });
@@ -3970,7 +3968,7 @@ describe("native user input", () => {
     recorded.sink.requestUserInput = input;
     const run = driver.runTurn({ text: "work", images: [], readOnly: false }, recorded.sink, new AbortController().signal);
     await vi.waitFor(() => expect(clis[0]).toBeDefined());
-    // A request may arrive with turn/start's reply; the adapter waits for turn identification.
+    // 请求可能随 turn/start 的答复而到达；适配器等待轮次识别。
     const cli = clis[0]!;
     cli.send({ id: "ask-1", method: "item/tool/requestUserInput", params: {
       threadId: "input-thread", turnId: "input-turn", itemId: "item-1", isBlocking: false,
@@ -4022,7 +4020,7 @@ describe("native user input", () => {
     const item = { type: "agentMessage", id: "question", delivery: "async", phase: "final_answer",
       text: [title, ...options].join("\n- "), questions: [{ title, options }, { title: "备注", options: null }] };
     const completed = (message: object) => cli.send({ method: "item/completed", params: { threadId, turnId, item: message } });
-    // Some streams only send the completed item. Repeated events must not create extra cards.
+    // 有些流只发送已完成的项目。重复的事件不能创建额外的卡片。
     if (action === "answer") {
       cli.send({ method: "item/started", params: { threadId, turnId, item } });
       cli.send({ method: "item/agentMessage/delta", params: { threadId, turnId, itemId: item.id, delta: title } });
@@ -4070,7 +4068,7 @@ describe("native user input", () => {
       expect(steers).toHaveLength(0);
     }
     await expect(run).resolves.toEqual({ status: "completed" });
-    // A card that closes without an answer leaves the message Codex sent.
+    // 关闭后无答的卡片会留下发送的 Codex 信息。
     const shown = recorded.calls.filter((call) => /^textDone:(question|second):/.test(call));
     expect(shown).toEqual(action === "answer" ? [] : action === "skip" ? [`textDone:question:${item.text}`]
       : [`textDone:question:${item.text}`, `textDone:second:${item.text}`]);
@@ -4096,7 +4094,7 @@ describe("native user input", () => {
     await vi.waitFor(() => expect(clis[0]).toBeDefined());
     const cli = clis[0]!;
     const questions = [{ question: "Which sections?", header: "Sections", multiSelect: true, options: [{ label: "A,B", description: "Together" }, { label: "C", description: "Last" }] }];
-    // Read-only planning must still reach a question, not a permission denial.
+    // 仅读规划仍必须触及一个问题，而不是拒绝许可。
     cli.send({ type: "control_request", request_id: "question-1", request: { subtype: "can_use_tool", tool_name: "AskUserQuestion", input: { questions }, tool_use_id: "call-1" } });
     await vi.waitFor(() => expect(recorded.sink.requestUserInput).toHaveBeenCalledOnce());
     answer({ cancelled: false, answers: [{ questionId: "0", value: "A,B, C", values: ["A,B", "C"], label: "A,B, C", custom: false }] });
@@ -4125,7 +4123,7 @@ it("rejects malformed or secret native questions rather than truncating or silen
 });
 
 describe("Codex tasks", () => {
-  /** A fake app server whose turn-1 is held open until the test ends it; answers to its own requests are collected. */
+  /** 一个假的应用服务器，其轮次-1被保持开放，直到测试结束；对自身请求的答案被收集。 */
   function codexServer(handle?: (message: Record<string, any>, cli: FakeCli) => boolean | void) {
     const answers = new Map<unknown, Record<string, any>>();
     const requests: Array<{ method: string; params: Record<string, any> }> = [];
@@ -4168,7 +4166,7 @@ describe("Codex tasks", () => {
     server.notify("item/started", { ...root, item: { type: "subAgentActivity", id: "spawn-1", kind: "started", agentThreadId: "child-1", agentPath: "/root/painter" } });
     server.notify("item/completed", { ...root, item: { type: "subAgentActivity", id: "spawn-1", kind: "started", agentThreadId: "child-1", agentPath: "/root/painter" } });
     server.notify("turn/started", { threadId: "child-1", turn: { id: "child-turn-1", rootTurnId: "turn-1", status: "inProgress" } });
-    // Its tool calls show in the turn it works for, OhMyGame's included.
+    // 它的工具调用显示在它工作的轮次处，包括 OhMyGame 's。
     server.notify("item/started", { ...child, item: { type: "commandExecution", id: "cmd-1", command: "ls", status: "inProgress" } });
     server.notify("item/completed", { ...child, item: { type: "commandExecution", id: "cmd-1", command: "ls", status: "completed", exitCode: 0, aggregatedOutput: "art.png" } });
     server.ask("child-tool", "item/tool/call", { ...child, callId: "call-1", tool: "echo_tool", arguments: { value: "sky" } });
@@ -4189,7 +4187,7 @@ describe("Codex tasks", () => {
       id: "subagent:child-1", kind: "subagent", title: "painter", status: "running", output: "Painted the sky.\n", canCancel: true,
     })]);
 
-    // With its parent's turn over, OhMyGame's tools have no turn to show in; its approvals wait in Codex tasks.
+    // 由于其母翻转， OhMyGame 的工具没有转向显示；它的批准在 Codex 任务中等待。
     server.ask("late-tool", "item/tool/call", { ...child, callId: "call-2", tool: "echo_tool", arguments: { value: "sea" } });
     await vi.waitFor(() => expect(server.answers.get("late-tool")?.result).toMatchObject({ success: false }));
     expect(JSON.stringify(server.answers.get("late-tool"))).toContain("OhMyGame tools work only while one runs");
@@ -4245,14 +4243,14 @@ describe("Codex tasks", () => {
       expect.objectContaining({ id: "terminal:thread-1:server", kind: "terminal", title: "npm run dev", output: "ready on :5173\n", status: "running", canCancel: true }),
       expect.objectContaining({ id: "terminal:thread-1:build", canCancel: false }),
     ]));
-    // The terminal list identifies a process the item did not.
+    // 终端列表识别了项目没有的流程。
     await vi.waitFor(() => expect(driver.nativeActivity()?.tasks.find(({ id }) => id === "terminal:thread-1:build")?.canCancel).toBe(true));
-    // A command that ends reports it on its ended turn.
+    // 命令结束报告它的末端轮次。
     server.notify("item/completed", { ...root, item: { type: "commandExecution", id: "build", status: "failed", exitCode: 1, processId: "42" } });
     expect(driver.nativeActivity()?.tasks.find(({ id }) => id === "terminal:thread-1:build")?.status).toBe("failed");
     await driver.cancelNativeTask("terminal:thread-1:server");
     expect(server.requests.find(({ method }) => method === "thread/backgroundTerminals/terminate")?.params).toEqual({ threadId: "thread-1", processId: "41" });
-    // Codex may not report the end of a command it stopped; the list tells.
+    // Codex 可能不会报告它停止的命令的结束；列表告诉了。
     live = [];
     await vi.waitFor(() => expect(driver.nativeActivity()?.tasks.find(({ id }) => id === "terminal:thread-1:server")?.status).toBe("cancelled"), { timeout: 5_000 });
     expect(driver.hasBackgroundWork()).toBe(false);
@@ -4284,7 +4282,7 @@ describe("Codex tasks", () => {
   it.each(["running", "ended"] as const)(
     "takes over a turn Codex began by itself while a message was being prepared (%s)",
     async (mode) => {
-      // Like Codex, a turn/start while a turn runs adds the message to that turn.
+      // 和 Codex 一样，一个 turn/start 在轮次时会将消息添加到那个轮次中。
       let own: "running" | "ended" | undefined;
       let release!: () => void;
       let snapshots = 0;
@@ -4294,7 +4292,7 @@ describe("Codex tasks", () => {
         const steered = own === "running";
         own = undefined;
         cli.send({ id: message.id, result: { turn: { id } } });
-        // The turn it joined ends once its approval is answered.
+        // 一旦得到批准，轮次结束。
         if (steered) return true;
         cli.send({ method: "item/completed", params: { threadId: "thread-1", turnId: id, item: { type: "agentMessage", id: `reply-${snapshots}`, text: `reply ${snapshots}` } } });
         cli.send({ method: "turn/completed", params: { threadId: "thread-1", turn: { id, status: "completed" } } });
@@ -4321,7 +4319,7 @@ describe("Codex tasks", () => {
       const ids = { threadId: "thread-1", turnId: "own" };
       server.notify("turn/started", { threadId: "thread-1", turn: { id: "own" } });
       server.notify("item/completed", { ...ids, item: { type: "agentMessage", id: "own-msg", text: "The build finished." } });
-      // Codex settles a turn's requests before it ends it.
+      // Codex 在结束它之前解决了轮次请求。
       if (mode === "running") server.ask("own-approval", "item/commandExecution/requestApproval", { ...ids, itemId: "cmd", command: "npm test" });
       else server.notify("turn/completed", { threadId: "thread-1", turn: { id: "own", status: "completed" } });
       own = mode;
@@ -4336,7 +4334,7 @@ describe("Codex tasks", () => {
         entry.type === "message" && entry.message.role === "assistant"
           ? (entry.message.content as Array<{ type: string; text?: string }>).filter((part) => part.type === "text").map((part) => part.text)
           : []);
-      // Codex's own work shows first in the message's turn, and no empty turn of its own follows.
+      // Codex 自己的作品在消息的轮次时首先显示，没有自己的空转轮次之后出现。
       expect(texts).toEqual(["reply 1", "The build finished.", "reply 2", "reply 3"]);
       expect(started).toEqual([]);
       expect(manager.getBranch().some((entry) => entry.type === "custom" && entry.customType === "ohmygame-agent-turn")).toBe(false);

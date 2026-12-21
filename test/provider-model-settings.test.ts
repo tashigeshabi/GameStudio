@@ -6,8 +6,8 @@ import { promisify } from "node:util";
 import { ModelRuntime } from "@earendil-works/pi-coding-agent";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createApp } from "../src/daemon/app.js";
-import { normalizeCustomProviderModel, ProviderModelSettingsStore } from "../src/daemon/provider-model-settings.js";
-import { ModelCatalogRefresh } from "../src/daemon/model-catalog-refresh.js";
+import { normalizeCustomProviderModel, ProviderModelSettingsStore } from "../src/daemon/modules/model/provider-model-settings.js";
+import { ModelCatalogRefresh } from "../src/daemon/modules/model/model-catalog-refresh.js";
 
 const directories: string[] = [];
 const apps: Array<ReturnType<typeof createApp>> = [];
@@ -58,7 +58,7 @@ describe("Pi catalog refresh", () => {
     expect(first.json().loadingProviders).toContain("openai");
     expect(first.json().models.some((model: { id: string }) => model.id === "catalog-new")).toBe(false);
     await vi.waitFor(() => expect(request).toHaveBeenCalledOnce());
-    // Concurrent readers share the pending refresh instead of issuing more network requests.
+    // 同时期读者共享待更新，而不是发布更多网络请求。
     await app.inject({ method: "GET", url: "/settings/models/providers/openai/models" });
     expect(request).toHaveBeenCalledOnce();
     release();
@@ -196,8 +196,7 @@ const model = { id: "custom/test", name: "Custom test", api: "openai-completions
 describe("provider model settings", () => {
   it("isolates inherited provider credentials while allowing explicit test credentials", async () => {
     const { directory } = await fixture();
-    // A fresh process exercises the setup with inherited credentials before Pi
-    // creates its availability snapshot, without changing this worker's environment.
+    // 一个新流程在 Pi 创建可用性快照之前，用继承的证书来进行设置，而不会改变这个工人的环境。
     const script = `
       import assert from "node:assert/strict";
       import { ModelRuntime } from "@earendil-works/pi-coding-agent";
@@ -356,7 +355,7 @@ describe("model preferences preservation", () => {
   it("turns a kind off for the agent until a default model or automatic turns it back on", async () => {
     const { directory } = await fixture();
     const file = path.join(directory, "model-visibility.json");
-    // A newer version's kind is kept on disk and skipped here.
+    // 新的版本类型保存在磁盘上，并跳过这里。
     await writeFile(file, JSON.stringify({ version: 1, hidden: {}, defaultMusicModel: { provider: "eleven", id: "music" }, mediaGenerationOff: ["future"] }));
     const settings = new ProviderModelSettingsStore(directory, directory);
     await settings.load();

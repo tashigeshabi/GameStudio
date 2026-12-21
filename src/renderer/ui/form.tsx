@@ -15,7 +15,7 @@ import { t } from "../i18n.js";
 import { Popover } from "./overlay.js";
 import "./form.css";
 
-/** A label, the control, and an optional hint or error under it. */
+/** 标签，控件，以及下面的可选提示或错误。 */
 export function Field({
   label,
   hint,
@@ -86,7 +86,7 @@ export function Input({
   );
 }
 
-/** A search box with a clear button once it has text. */
+/** 文本一经有清晰按钮的搜索框。 */
 export function SearchInput({
   value,
   onChange,
@@ -102,7 +102,7 @@ export function SearchInput({
   size?: "sm" | "md";
   label?: string;
   id?: string;
-  /** Take the focus when the dialog it's in opens. */
+  /** 打开对话框时注意焦点。 */
   initialFocus?: boolean;
 }) {
   return (
@@ -311,7 +311,7 @@ function OptionList<T extends string>({
   active,
   setActive,
 }: {
-  /** Prefix for the list's and options' ids, for `aria-activedescendant`. */
+  /** 列表和选项的标识的前缀，用于 `aria-activedescendant`。 */
   id: string;
   options: readonly SelectOption<T>[];
   value?: T;
@@ -319,8 +319,7 @@ function OptionList<T extends string>({
   active: number;
   setActive: (index: number) => void;
 }) {
-  // Keep the highlighted option visible inside the scrolling popover, unless
-  // the pointer chose it: scrolling under the pointer would make the list jump.
+  // 将突出显示的选项保留在滚动弹出器内可见，除非指针选择：在指针下滚动会让列表跳转。
   const hovered = useRef(false);
   useEffect(() => {
     if (hovered.current) {
@@ -377,14 +376,14 @@ function useListKeys(
   onEnter: (index: number) => void,
 ) {
   const [active, setActive] = useState(-1);
-  // The next enabled option in that direction, or `from` when there is none.
+  // 下一个启用的选项位于该方向，或 `from` 时为无。
   const step = (from: number, direction: 1 | -1) => {
     for (let index = from + direction; index >= 0 && index < options.length; index += direction)
       if (!options[index]?.disabled) return index;
     return from;
   };
   const onKeyDown = (event: React.KeyboardEvent) => {
-    // Enter while an input method is composing confirms the text, not an option.
+    // 输入方法编组时输入确认文本，而不是选项。
     if (event.nativeEvent.isComposing || event.keyCode === 229) return;
     if (event.key === "ArrowDown") {
       event.preventDefault();
@@ -402,7 +401,7 @@ function useListKeys(
   return { active, setActive, onKeyDown };
 }
 
-/** A button that opens a list of options. */
+/** 打开选项列表的按钮。 */
 export function Select<T extends string>({
   value,
   options,
@@ -433,7 +432,7 @@ export function Select<T extends string>({
   const keys = useListKeys(options, (index) => pick(options[index]!.value));
   const current = options.find((option) => option.value === value);
   const listId = useId();
-  // Opening starts on the saved option, as a native select does.
+  // 打开时会像本地选择一样从保存的选项开始。
   const show = () => {
     keys.setActive(options.findIndex((option) => option.value === value));
     setOpen(true);
@@ -494,7 +493,7 @@ export function Select<T extends string>({
   );
 }
 
-/** A text box that filters a list of options as you type. */
+/** 文本框，可以过滤您输入的选项列表。 */
 export function Combobox<T extends string>({
   value,
   options,
@@ -586,7 +585,7 @@ export function Combobox<T extends string>({
   );
 }
 
-/** Toggleable filter pills; `multiple` allows several at once. */
+/** 可切换的滤波药丸； `multiple` 允许一次数个。 */
 export function FilterChips<T extends string>({
   label,
   options,

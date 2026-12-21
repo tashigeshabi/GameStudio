@@ -82,10 +82,10 @@
 
 **做了什么**
 
-- `src/daemon/skill-library.ts`（`SkillLibrary`）：从 GitHub 地址（分支或 tag 可以带斜杠，可以指向仓库里的文件夹或 `/blob/…/SKILL.md`）、本机文件夹或 ZIP 安装；列出、删除、在两个 scope 之间移动；项目开关；列出和打开 Skill 的文件。
-- 找 Skill 和复制的逻辑从 `packageSkills` 拆出 `copySkills`（`src/daemon/plugin-conversion.ts`），打包行为不变。只装一部分时，会带上它们链接到的 Skill（`../other/…`）。
+- `src/daemon/modules/skills/skill-library.ts`（`SkillLibrary`）：从 GitHub 地址（分支或 tag 可以带斜杠，可以指向仓库里的文件夹或 `/blob/…/SKILL.md`）、本机文件夹或 ZIP 安装；列出、删除、在两个 scope 之间移动；项目开关；列出和打开 Skill 的文件。
+- 找 Skill 和复制的逻辑从 `packageSkills` 拆出 `copySkills`（`src/daemon/modules/plugin/plugin-conversion.ts`），打包行为不变。只装一部分时，会带上它们链接到的 Skill（`../other/…`）。
 - `app.ts` 的 `projectPluginSkills`：插件的 Skill，加上项目没关掉的全局 Skill；Claude Code 和插件提供的 Agent 再加上项目的 `.agents/skills`。安装和移动时的临时文件夹不进项目导出。
-- `src/daemon/skill-routes.ts`：`/skills` 系列路由，见 [skills.md](skills.md#routes)。
+- `src/daemon/modules/skills/skill-routes.ts`：`/skills` 系列路由，见 [skills.md](skills.md#routes)。
 - `ohmygame.json` 加 `skills`，`schemas/project-1.json` 重新生成。
 - `<data>/skill-library/sources.json`（`version: 1`）记录来源；新版本或损坏的文件不覆盖。
 
@@ -97,12 +97,12 @@
 
 **做什么**
 
-- 导航：`src/renderer/routes.ts` 的 `SidebarPage` 加 `skills`，地址 `#/skills`（PR 4 之前只有已安装的列表，不显示页签；PR 4 加 `?tab=discover`）和 `#/skills/<scope>/<name>?project=`；`src/renderer/app-sidebar.tsx` 的 `SECTIONS` 在「插件」前加一项。
-- 新文件 `src/renderer/skills.tsx`（页面）和 `src/renderer/skill-detail.tsx`（详情），`src/renderer/api.ts` 加 `/skills` 的调用。
+- 导航：`src/renderer/app/routes.ts` 的 `SidebarPage` 加 `skills`，地址 `#/skills`（PR 4 之前只有已安装的列表，不显示页签；PR 4 加 `?tab=discover`）和 `#/skills/<scope>/<name>?project=`；`src/renderer/layouts/app-sidebar.tsx` 的 `SECTIONS` 在「插件」前加一项。
+- 新文件 `src/renderer/pages/skills/skills.tsx`（页面）和 `src/renderer/pages/skills/skill-detail.tsx`（详情），`src/renderer/api/api.ts` 加 `/skills` 的调用。
 - **已安装**：按「所有项目 / 每个项目」分组，插件带的 Skill 折叠在最下面（2026-12-03 改：默认收起，避免和自己装的混在一起）。每行有小图标、名称、描述、来源；「⋯」菜单：改范围、在文件夹中显示、删除（「试试」在详情页）。来自插件的 Skill 从 `/plugin-store/plugins` 的 Skill 列表来，每个插件一行，点开跳到插件页。
 - daemon 补充：`GET /skills?projects=all`（所有项目各自的 Skill）、`POST /skills/inspect` 和 `/skills/archive/inspect`（安装前先读来源，供选择）、`GET /skills/:scope/:name/folder`（桌面版「在文件夹中显示」）。
 - **详情**：左边大预览加缩略图条（封面和 README 里的媒体），下面「介绍 / 文件」两个页签；右边名称、描述、安装范围按钮、信息行（来源、更新时间、大小、包含脚本）、标签。
-  - README 用 `src/renderer/markdown-content.tsx` 渲染，图片、视频、音频指向 `/skills/:scope/:name/file`；`.glb` 用 `src/renderer/model-preview.tsx`；外链图片不加载，只显示链接。
+  - README 用 `src/renderer/components/markdown-content.tsx` 渲染，图片、视频、音频指向 `/skills/:scope/:name/file`；`.glb` 用 `src/renderer/features/model/model-preview.tsx`；外链图片不加载，只显示链接。
   - 「文件」页签：左边文件树，右边预览（Markdown 渲染、代码原样、媒体播放）。
 - **添加**菜单：从 GitHub 添加、从这台电脑添加（文件夹或 ZIP）。添加时选范围：从项目里打开默认「这个项目」，否则默认「所有项目」。有同名的问「替换吗」。一个来源有多个 Skill 时，列出来让人选。
 - 「在项目中试用」：打开项目，把 `$<name> ` 放进输入框。
@@ -116,7 +116,7 @@
 
 ### PR 2b · `feat/project-plugins-sheet`：重做项目里的插件面板
 
-维护者 2026-12-02 提出：现在项目里的插件面板（`src/renderer/project-plugins-sheet.tsx`）做得不够好，和 Skills 一起重做。
+维护者 2026-12-02 提出：现在项目里的插件面板（`src/renderer/features/project/project-plugins-sheet.tsx`）做得不够好，和 Skills 一起重做。
 
 **做什么**
 
@@ -138,7 +138,7 @@
 **做什么**
 
 - 结构：`skills/<name>/` 放单个 Skill，`collections/<name>/<skill>/` 放合集（合集根目录的 `README.md` 和 `cover.*` 是合集页）；`categories.json` 给每个 Skill 定分类：玩法类型、美术风格、资产制作、引擎与框架、手感与系统、关卡与数值、剧情与世界观、测试、发布。
-- CI 检查：SKILL.md 有 `name`、`description`，名称和文件夹一致；单个 Skill 不超过 20 MB；媒体只能是 `src/shared/media-files.ts` 里的格式；README 里的本地链接都存在；没有符号链接。
+- CI 检查：SKILL.md 有 `name`、`description`，名称和文件夹一致；单个 Skill 不超过 20 MB；媒体只能是 `src/shared/media/media-files.ts` 里的格式；README 里的本地链接都存在；没有符号链接。
 - 发布：合并到 main 后，每个 Skill 打一个 zip，生成签名索引 `skills/v1/index.json`（名称、描述、分类、合集、封面、大小、sha256、内容哈希版本），传到 Skills 自己的镜像 `skills.ohmygame.ai`（R2 桶 `ohmygame-skills`），用 Skills 自己的签名 key `ohmygame-skills-1`。参考 `ohmygame-plugins` 的 `src/build-index.ts`、`signing.ts` 和 `.github/workflows/index.yml`。
 - 先放 7 个迁移来的 Skill，每个补 `README.md` 和封面（图片可以用 Codex 生成，见维护者的说明）。
 
@@ -179,7 +179,7 @@
 
 三个入口，同一个做法：在项目的对话里发一条带「存成技能」标签的消息，由 Agent 把技能写进这个项目的 `.agents/skills/<name>/`。不加新的 daemon 接口：项目里的技能本来就能装、能列、能在技能页改成「所有项目」。
 
-- **标签**：`PromptContext` 加一种 `skill-request`。对话里只显示标签（「存成技能」或「存成风格技能」），Agent 读英文的写法说明：文件夹和名称规则、`SKILL.md` 的 `name` 和 `description`、要用的文件放 `assets/`、给人看的 `README.md`、封面 `cover.*`、不写密钥和绝对路径、写完告诉用户名称和 `$<name>`，以及现在只在这个项目里。说明放在 `src/shared/skill-request.ts`。
+- **标签**：`PromptContext` 加一种 `skill-request`。对话里只显示标签（「存成技能」或「存成风格技能」），Agent 读英文的写法说明：文件夹和名称规则、`SKILL.md` 的 `name` 和 `description`、要用的文件放 `assets/`、给人看的 `README.md`、封面 `cover.*`、不写密钥和绝对路径、写完告诉用户名称和 `$<name>`，以及现在只在这个项目里。说明放在 `src/shared/agent/skill-request.ts`。
 - **对话**：`/` 菜单加「存成技能」，选了在输入框上方挂上标签，可以再补一句要点，没写也能直接发。Agent 把这次对话里有效的做法存下来；对话还是空的，就按用户这条消息的描述做一个。
 - **画布**：选中图片后，右键菜单里有「存成风格技能」。挂上风格标签并打开对话；画布本来就会带上选中的节点。Agent 读图，写出配色（十六进制）、线条、明暗、比例、质感等，把图片复制进 `assets/` 作为参考图，挑一张做封面；`.ohmygame/assets.json` 里记着的 prompt 和模型也写进去。README 直接引用 `assets/` 里的图，不再另复制一份到 `preview/`。
 - **技能页**：「添加」菜单加「用 AI 做一个」。从项目里打开时直接用这个项目；否则先选项目（和「试用」同一个选择器）。打开新对话，挂上标签，用户描述要做什么。

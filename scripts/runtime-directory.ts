@@ -1,11 +1,11 @@
 import { spawn } from "node:child_process";
 import { rename, rm } from "node:fs/promises";
 import { setTimeout as sleep } from "node:timers/promises";
-import { downloadRelease, PluginReleaseError } from "../src/daemon/plugin-releases.js";
+import { downloadRelease, PluginReleaseError } from "../src/daemon/modules/plugin/plugin-releases.js";
 
-// Shared by the scripts that prepare pinned third-party content under .runtime/.
+// 由编写标注第三方内容的脚本在。 runtime/. 下共享。
 
-/** Swaps a freshly prepared directory into place, restoring the old one on failure. */
+/** 将新准备的目录换到原位，恢复旧目录的失败时的功能。 */
 export async function replaceDirectory(source: string, destination: string): Promise<void> {
   const backup = `${destination}.previous`;
   await rm(backup, { recursive: true, force: true });
@@ -41,7 +41,7 @@ export function git(args: string[]): Promise<string> {
 
 const DOWNLOAD_ATTEMPTS = 4;
 
-/** Each CI job downloads the same archives, and the host refuses some of them under load. */
+/** 每份 CI 任务下载相同的档案，主机拒绝其中一部分负载。 */
 export async function downloadWithRetry(
   url: string,
   file: string,

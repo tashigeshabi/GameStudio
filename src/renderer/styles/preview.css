@@ -55,7 +55,7 @@
   justify-self: end;
 }
 
-/* Like a browser's toolbar: where the preview is, then how it is shown. */
+/* 类似浏览器的工具栏：预览在哪里，然后如何显示。 */
 .viewer-publish:has(> .preview-controls) {
   flex: 1;
 }
@@ -71,7 +71,7 @@
   font-family: var(--font-sans);
 }
 
-/* Holds a plugin filter's definition; draws nothing itself. */
+/* 持有插件过滤器的定义；自己不画任何东西。 */
 .preview-filter-definition {
   position: absolute;
   width: 0;
@@ -118,7 +118,7 @@
   color: var(--color-text);
 }
 
-/* In a narrow area only the chevron shows; the path still names the picker. */
+/* 在狭义的区域内，只有chevron显示；路径仍然给拾取者取名。 */
 @container dock-area (max-width: 560px) {
   .preview-location {
     width: auto;
@@ -278,7 +278,7 @@
 }
 
 .community-profile-note { margin: 20px 0 0; color: var(--color-text-tertiary); font-size: var(--text-xs); line-height: 1.6; }
-/* Editing and unpublishing a community game: the Dialog anatomy in ui/overlay.css. */
+/* 编辑和未出版社区游戏： ui/overlay.css. 中的对话框解剖 */
 .community-edit-dialog { --dialog-inset: calc(var(--space-4) + var(--space-1)); width: min(460px, calc(100vw - 32px)); max-height: calc(100dvh - 48px); padding: 0; overflow-y: auto; border: 0; border-radius: var(--radius-lg); background: var(--color-surface); box-shadow: var(--shadow-float); color: var(--color-text); font: inherit; }
 .community-edit-dialog header { display: flex; align-items: center; justify-content: space-between; padding: var(--dialog-inset) var(--space-4) var(--space-2) var(--dialog-inset); }
 .community-edit-dialog h2 { margin: 0; font-size: var(--text-lg); font-weight: var(--weight-semibold); }
@@ -337,7 +337,7 @@
   aspect-ratio: 667 / 375;
 }
 
-/* A plugin's device, at its own size. */
+/* 一个插件的装置，以它自己的大小。 */
 .viewer-stage-device .preview-frame-wrap {
   width: min(var(--preview-device-width), 100%);
   height: auto;
@@ -352,7 +352,7 @@
   background: var(--color-stage);
 }
 
-/* The desktop game's last frame, shown while a menu or dialog hides the game. */
+/* 桌面游戏的最后一个帧，在菜单或对话框隐藏游戏时显示。 */
 .preview-frame[data-native-game-preview] {
   position: relative;
 }
@@ -380,7 +380,7 @@
   filter: blur(3px);
 }
 
-/* Over the game's blurred cover while it plays in its own window. */
+/* 游戏在自己窗口玩的时候，盖子模糊。 */
 .preview-player-state > .ui-empty {
   position: absolute;
   inset: 0;
@@ -426,7 +426,7 @@
   display: none;
 }
 
-/* The open file's path and actions, in the code panel's toolbar. */
+/* 打开文件的路径和行动，在代码面板的工具栏中。 */
 .viewer-publish:has(> .code-toolbar) {
   flex: 1;
 }

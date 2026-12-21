@@ -1,5 +1,5 @@
 import path from "node:path";
-import type { ApprovalDecision, ApprovalRequestDetails } from "../../shared/agent-runtimes.js";
+import type { ApprovalDecision, ApprovalRequestDetails } from "../../shared/agent/agent-runtimes.js";
 import {
   PLANNING_DENIAL,
   record,
@@ -18,18 +18,16 @@ import { AgentRuntimeCompatibilityError } from "./compatibility.js";
 import { stageSkills } from "./skills.js";
 import { BRIDGE_SERVER_NAME } from "./tool-bridge.js";
 
-// The Agent Client Protocol, version 1: https://agentclientprotocol.com
-// OhMyGame is the client. It offers no file system or terminal of its own, so
-// an agent uses its own tools, and asks before using them as its rules say.
+// Agent 客户端协议，版本1： https://agentclientprotocol.com OhMyGame 是客户端，它没有提供自己的文件系统或终端，因此智能体使用自己的工具，在使用工具之前询问，作为规则的表述。
 
 const PROTOCOL_VERSION = 1;
-/** The error an agent returns when it needs signing in first. */
+/** 当智能体员需要先签名时，其返回的错误。 */
 const AUTH_REQUIRED = -32000;
 const ACP_CLIENT = { name: "ohmygame", title: "OhMyGame", version: "1" };
-/** The one model of an agent that offers no choice of model. */
+/** 智能体中唯一一个无法选择模型的模型。 */
 export const ACP_DEFAULT_MODEL = "default";
 
-/** How a plugin agent starts. */
+/** 插件智能体如何启动。 */
 export interface AcpAgent {
   name: string;
   args: readonly string[];
@@ -38,7 +36,7 @@ export interface AcpAgent {
 
 export class AcpSignedOutError extends Error {}
 
-/** A connection to an agent that speaks ACP on its stdio. */
+/** 和在它的sdio上说 ACP 的智能体有关。 */
 export class AcpConnection extends JsonRpcProcess {
   constructor(
     binaryPath: string,
@@ -50,7 +48,7 @@ export class AcpConnection extends JsonRpcProcess {
     super(binaryPath, agent.args, cwd, env, agent.name, handlers);
   }
 
-  /** Agrees on the protocol; returns the agent's capabilities. */
+  /** 同意协议；返回智能体的能力。 */
   async initialize(timeoutMs?: number): Promise<Record<string, unknown>> {
     const result = await this.request(
       "initialize",
@@ -73,22 +71,22 @@ export class AcpConnection extends JsonRpcProcess {
   }
 }
 
-/** A session-level choice: a config option, or the older modes and models fields. */
+/** 会话级别选择：一个配置选项，或旧模式和模型字段。 */
 interface Choice {
-  /** The config option's id; absent for a mode or model set with its own method. */
+  /** 配置选项的 id；缺少一个带有自己方法的模式或模型。 */
   configId?: string;
   current?: string;
   values: Array<{ value: string; name: string }>;
 }
 
-/** What a session lets OhMyGame choose. */
+/** OhMyGame 选择什么会话。 */
 export interface AcpChoices {
   model?: Choice;
   thought?: Choice;
   mode?: Choice;
 }
 
-/** Reads the model, reasoning and mode choices from a session's answer or update. */
+/** 从会话的答案或更新中读取模型，推理和模式选择。 */
 export function acpChoices(session: Record<string, unknown>): AcpChoices {
   const choices: AcpChoices = {};
   const options = Array.isArray(session.configOptions)
@@ -154,7 +152,7 @@ function selectValues(raw: unknown): Choice["values"] {
   return raw.flatMap((entry) => {
     const item = record(entry);
     if (!item) return [];
-    // Grouped options list their own options.
+    // 分组选项列出自己的选项。
     if (Array.isArray(item.options)) return selectValues(item.options);
     return typeof item.value === "string"
       ? [
@@ -167,7 +165,7 @@ function selectValues(raw: unknown): Choice["values"] {
   });
 }
 
-/** A mode that only reads, for planning turns. */
+/** 一种只读，用于规划轮次的模式。 */
 function planningMode(mode: Choice | undefined): string | undefined {
   return mode?.values.find((value) =>
     /^(?:plan|read-?only)$/i.test(value.value) ||
@@ -175,7 +173,7 @@ function planningMode(mode: Choice | undefined): string | undefined {
   )?.value;
 }
 
-/** The mode working turns use: the session's own, or, for a session loaded while planning, the first other mode. */
+/** 工作模式轮次使用：会话本身，或者，对于在规划时加载的会话，第一个其他模式。 */
 function workingMode(mode: Choice | undefined): string | undefined {
   const plan = planningMode(mode);
   if (mode?.current && mode.current !== plan) return mode.current;
@@ -183,10 +181,7 @@ function workingMode(mode: Choice | undefined): string | undefined {
 }
 
 /**
- * A session's choices after a full list of config options, which replaces the
- * earlier list: a model without thinking levels drops the old model's
- * `thought_level`, which the agent would refuse. Modes and models set with
- * their own methods stay.
+ * 配置选项完整列表后，一组会话的选择，替换了先前的列表：一个没有思维水平的模型会降低旧模型的 `thought_level`，而智能体会拒绝它。模式和模型会用自己的方法设置。
  */
 function updateChoices(
   previous: AcpChoices,
@@ -197,9 +192,7 @@ function updateChoices(
 }
 
 /**
- * The thinking levels each model offers. The config option lists only the
- * current model's; an agent that also names every model and level pair in
- * `models` (Antigravity's `gemini-4-carbon-high`) says which each model has.
+ * 思维级别每一个模型都提供。配置选项只列出当前模型的；一个智能体，也命名 `models` (Antigravity's `gemini-4-carbon-high` ) 中的每个模型和级别对，表示每个模型的哪个。
  */
 function levelsByModel(
   models: Choice["values"],
@@ -219,7 +212,7 @@ function levelsByModel(
       levels.filter((level) => variants.has(`${model.value}-${level}`)),
     ]),
   );
-  // Without any pair listed, every model offers the current one's levels.
+  // 没有列出任何对子，每个模型都提供当前水平。
   if (![...offered.values()].some((found) => found.length))
     return new Map(models.map((model) => [model.value, levels]));
   for (const [model, found] of offered)
@@ -227,7 +220,7 @@ function levelsByModel(
   return offered;
 }
 
-/** The models an agent offers, from a session started only to read them. */
+/** 智能体提供的模型，从一个会议开始只读它们。 */
 export async function probeAcpModels(
   binaryPath: string,
   agent: AcpAgent,
@@ -283,7 +276,7 @@ interface AcpCall {
   locations: Array<{ path: string }>;
   content: unknown[];
   announced: boolean;
-  /** One of OhMyGame's own tools, which the bridge reports instead. */
+  /** OhMyGame 自己的工具之一，桥报为它。 */
   bridged: boolean;
   finished: boolean;
 }
@@ -293,9 +286,9 @@ interface AcpTurn {
   signal: AbortSignal;
   readOnly: boolean;
   calls: Map<string, AcpCall>;
-  /** OhMyGame's tool calls this turn shows, each from when it starts. */
+  /** OhMyGame 的工具称此回合显示，每一个从开始开始。 */
   bridgeCards: Set<string>;
-  /** Text and reasoning blocks restart after each tool call. */
+  /** 文本和推理块在每次工具调用后重新启动。 */
   segment: number;
   open: Set<string>;
 }
@@ -305,33 +298,29 @@ interface AcpState {
   sessionId: string;
   capabilities: Record<string, unknown>;
   choices: AcpChoices;
-  /** The mode a working turn uses, which a planning turn leaves for a while. */
+  /** 工作轮次使用的模式，规划轮次会暂时离开。 */
   workingMode?: string;
   lifetime: AbortController;
   /**
-   * OhMyGame's instructions go with a process's first prompt: as they are to
-   * a new session, and as a replacement to a loaded one, since they may have
-   * changed since it last heard them (the other agents get them per process).
+   * OhMyGame 的指令与进程的第一个提示：因为它们是新的会话，并且是加载的会话的替代，因为自上次听到它们后它们可能已经改变（其他智能体器得到它们每个过程）。
    */
   instruct: "new" | "again" | false;
-  /** Each process stages the Skills afresh, so a continued session hears where they are now. */
+  /** 每个过程都重新开始技能课程，因此继续学习会了解目前的情况。 */
   listSkills: boolean;
-  /** Whether a turn has heard the session's ID; the agent may start before any turn. */
+  /** 转动是否已经听到会话的 ID；智能体可以在任何转动之前开始。 */
   reported: boolean;
 }
 
-// Tools whose kind says little are matched to OhMyGame's own before they are shown.
+// 类型中很少表示的工具在显示前会匹配到 OhMyGame 的。
 const UNCLEAR_KINDS = new Set([undefined, "other", "think"]);
 
 /**
- * Runs a conversation with an agent a plugin adds, over the Agent Client
- * Protocol. One process and one ACP session serve the conversation; a later
- * process loads the session again when the agent can.
+ * 在 Agent 客户端协议上运行一个插件添加的智能体的对话。一个进程和一个 ACP 会话为对话服务；一个后期进程在代理服务器可以时再次加载会话。
  */
 export class AcpDriver implements NativeDriver {
   #state?: AcpState;
   #starting?: Promise<AcpState>;
-  /** The process a start is still setting up, so stopping need not wait for it. */
+  /** 开始的过程还在建立之中，所以停止不需要等待。 */
   #connecting?: AcpConnection;
   #turn?: AcpTurn;
   #loading = false;
@@ -395,7 +384,7 @@ export class AcpDriver implements NativeDriver {
             error: `${this.agent.name} refused to continue this request`,
           };
         default:
-          // end_turn, or a limit of the agent's own: what it wrote stands.
+          // end_turn，或智能体自己的限制：它写的东西站立。
           return signal.aborted
             ? { status: "aborted", resumable: true }
             : { status: "completed" };
@@ -413,7 +402,7 @@ export class AcpDriver implements NativeDriver {
     }
   }
 
-  /** Starts the agent and its session; the session's first prompt still carries the instructions. */
+  /** 启动智能体及其会话；会话的第一个提示仍然带有指令。 */
   async warm(): Promise<void> {
     await this.#ready();
   }
@@ -424,12 +413,12 @@ export class AcpDriver implements NativeDriver {
     try {
       state.connection.notify("session/cancel", { sessionId: state.sessionId });
     } catch {
-      // A stopped agent has nothing left to cancel.
+      // 被停止的智能体没有东西可以取消。
     }
   }
 
   async dispose(): Promise<void> {
-    // A start waiting on the agent ends now; stopping its process fails what it waits for.
+    // 开始等待智能体结束；停止它的进程失败它等待的。
     await this.#connecting?.stop();
     const state = this.#state ?? (await this.#starting?.catch(() => undefined));
     this.#state = undefined;
@@ -472,13 +461,12 @@ export class AcpDriver implements NativeDriver {
       const mcp = record(capabilities.mcpCapabilities);
       const mcpServers: unknown[] = [];
       if (mcp?.http === true && context.httpBridge) {
-        // The agent connects once per session, so the token lasts as long as
-        // this process; it still answers only while a turn of this conversation runs.
+        // 智能体每会话连接一次，所以符号只要这个过程就持续；它仍然只在这个对话的转折运行时回答。
         const bridge = await context.httpBridge({
           signal: lifetime.signal,
           listAll: true,
           active: () => !!this.#turn && !this.#turn.signal.aborted,
-          // A tool stops with the turn that called it, not with the process.
+          // 一个工具随着轮次而停止，它叫它，而不是随着过程而停止。
           callSignal: () => this.#turn?.signal,
           onStart: (call) => this.#bridgeStarted(call),
           observe: (call, outcome) => this.#bridged(call, outcome),
@@ -505,7 +493,7 @@ export class AcpDriver implements NativeDriver {
           throw new NativeSessionExpiredError(
             `${agent.name} cannot continue an earlier session`,
           );
-        // Loading replays the session's history, which the conversation already shows.
+        // 加载重播会话历史，而对话已经显示。
         this.#loading = true;
         try {
           session = await connection.request(method, {
@@ -571,7 +559,7 @@ export class AcpDriver implements NativeDriver {
     );
   }
 
-  /** Sets a session choice the agent offers; one it does not offer is left as the agent has it. */
+  /** 设置智能体要约的会话选择；它不提供会话选择会像智能体要约一样被留下。 */
   async #choose(
     state: AcpState,
     key: keyof AcpChoices,
@@ -599,7 +587,7 @@ export class AcpDriver implements NativeDriver {
     if (updated) updated.current = value;
   }
 
-  /** Planning turns use the agent's planning mode when it has one; other turns return to the working mode. */
+  /** 规划在有一种时会转动使用智能体的规划模式；其他则会返回工作模式。 */
   async #setMode(state: AcpState, readOnly: boolean): Promise<void> {
     const plan = planningMode(state.choices.mode);
     const target = readOnly ? plan : state.workingMode;
@@ -641,7 +629,7 @@ export class AcpDriver implements NativeDriver {
           .map((name) => `- ${path.join(root, name, "SKILL.md")}`)
           .join("\n")}`,
       });
-    // An agent with a plan mode plans in it; one without hears that it is planning.
+    // 一个有计划模式的智能体还有一个不知道计划。
     if (input.readOnly && !planningMode(state.choices.mode))
       prompt.push({ type: "text", text: `${PLANNING_DENIAL} Propose a plan in your reply; the user carries it out in a later turn.` });
     prompt.push({ type: "text", text: input.text });
@@ -711,7 +699,7 @@ export class AcpDriver implements NativeDriver {
     turn.open.clear();
   }
 
-  /** Records what an update says about a tool call; `show` announces it when it is clear what it is. */
+  /** 记录更新对工具呼叫的描述； `show` 在明确内容后宣布。 */
   #merge(turn: AcpTurn, update: Record<string, unknown>): AcpCall | undefined {
     const id = update.toolCallId;
     if (typeof id !== "string") return undefined;
@@ -729,7 +717,7 @@ export class AcpDriver implements NativeDriver {
       turn.calls.set(id, call);
     }
     if (typeof update.title === "string") call.title = update.title;
-    // Not in ACP, but Antigravity names the tool here too.
+    // 不是在 ACP，但反重力命名工具在这里。
     if (typeof update.name === "string") call.name = update.name;
     if (typeof update.kind === "string") call.kind = update.kind;
     if (typeof update.status === "string") call.status = update.status;
@@ -776,13 +764,12 @@ export class AcpDriver implements NativeDriver {
       turn.sink.toolUpdate(call.id, toolResult(call));
   }
 
-  /** One of OhMyGame's tools started: its card shows while it runs, since media can take minutes. */
+  /** OhMyGame 的一个工具开始：在运行时它的卡片显示，因为媒体可以花几分钟。 */
   #bridgeStarted(call: { name: string; args: unknown; callId: string }): void {
     const turn = this.#turn;
     if (!turn || turn.signal.aborted) return;
     const args = record(call.args) ?? {};
-    // An agent may report the same call in its own words, before or while it
-    // runs; this card replaces that one.
+    // 智能体可以在运行前或运行时用自己的单词报告同一电话；此卡取代该卡。
     for (const pending of turn.calls.values())
       if (!pending.announced && !pending.bridged && sameInput(pending, args)) {
         pending.bridged = true;
@@ -797,7 +784,7 @@ export class AcpDriver implements NativeDriver {
     turn.sink.toolStarted(id);
   }
 
-  /** One of OhMyGame's tools ran: its card shows what the tool returned. */
+  /** OhMyGame 的一个工具运行：它的卡显示工具返回的内容。 */
   #bridged(
     call: { name: string; args: unknown; callId: string },
     outcome: { result: NativeToolResult; isError: boolean },
@@ -849,13 +836,10 @@ export class AcpDriver implements NativeDriver {
     const allow = pick("allow_once", "allow_always");
     const reject = pick("reject_once", "reject_always");
     const call = this.#merge(turn, record(params.toolCall) ?? {});
-    // OhMyGame's own tools need no permission; the daemon runs them. A
-    // sealed turn trusts the title only for a call no tool of the agent's
-    // own could be, since an agent names its calls itself.
+    // OhMyGame 自己的工具不需要允许；守护进程运行它们。封存的轮次只信任一个调用，无法使用智能体工具，因为智能体给它自己取名。
     if (call?.bridged && (!this.context.sealed || !call.kind || call.kind === "other"))
       return select(allow);
-    // Planning never stops to ask: what the agent would ask about is not reading.
-    // A sealed turn grants nothing beyond the bridge's tools.
+    // 计划从不停止问：智能体会问什么是不读。密封的轮次让任何东西都无法超越桥的工具。
     if (turn.readOnly || this.context.sealed) return select(reject);
     if (this.context.permissionMode === "allow") return select(allow);
     if (call) this.#announce(turn, call);
@@ -876,8 +860,7 @@ export class AcpDriver implements NativeDriver {
 }
 
 /**
- * OhMyGame's tool an agent names in a tool call's title, as agents prefix MCP
- * tools. A verb may come first, as in Antigravity's `Run mcp_ohmygame_canvas_read`.
+ * OhMyGame 's 工具是工具调用标题中的智能体名称，作为智能体前缀 MCP 工具。动词可能最先出现，如Antigravity的 `Run mcp_ohmygame_canvas_read` 中。
  */
 export function bridgedToolName(
   title: string,
@@ -922,7 +905,7 @@ function canonical(value: unknown): string {
   );
 }
 
-/** A tool card in Pi's names where the kind says which, so it looks the same whoever ran it. */
+/** Pi 名中的工具卡，类型说出什么，所以它看起来和运行它的人是一样的。 */
 function shownTool(call: AcpCall): {
   name: string;
   args: Record<string, unknown>;
@@ -1003,7 +986,7 @@ function approvalDetails(
     ...(call?.title ? { title: call.title } : {}),
     ...(command ? { command } : {}),
     ...(file ? { path: file } : {}),
-    // The agent's own "always" option, saved in its own settings.
+    // 智能体自己的"总是"选项，保存在自己的设置中。
     ...(always ? { always: { scope: "saved" as const, rules: [always.name] } } : {}),
   };
 }

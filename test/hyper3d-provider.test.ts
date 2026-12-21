@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
-import { Hyper3DProvider } from "../src/daemon/hyper3d-provider.js";
-import { model3DModel } from "../src/shared/custom-models.js";
-import { MODEL_3D_PRESETS } from "../src/shared/model3d-presets.js";
+import { Hyper3DProvider } from "../src/daemon/providers/hyper3d-provider.js";
+import { model3DModel } from "../src/shared/media/custom-models.js";
+import { MODEL_3D_PRESETS } from "../src/shared/media/model3d-presets.js";
 
 const image = { mediaType: "image/png" as const, data: "aW1hZ2U=" };
 const definition = MODEL_3D_PRESETS.hyper3d[0]!;

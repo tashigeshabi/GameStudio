@@ -1,9 +1,9 @@
 import type { ModelRuntime } from "@earendil-works/pi-coding-agent";
-import type { CustomProviderDetails } from "../src/shared/contracts.js";
+import type { CustomProviderDetails } from "../src/shared/contracts/contracts.js";
 import { describe, expect, it, vi } from "vitest";
-import { ProviderImages } from "../src/daemon/provider-images.js";
-import { defaultImageSettings, normalizeModelUsages } from "../src/shared/custom-models.js";
-import { seedreamRequestOptions } from "../src/daemon/seedream-models.js";
+import { ProviderImages } from "../src/daemon/modules/model/provider-images.js";
+import { defaultImageSettings, normalizeModelUsages } from "../src/shared/media/custom-models.js";
+import { seedreamRequestOptions } from "../src/daemon/providers/volcengine/seedream-models.js";
 
 describe("ProviderImages", () => {
   it.each([false, true])("gates Seedream explicit and automatic selection after cutover: %s", async (committed) => {
@@ -67,7 +67,7 @@ describe("ProviderImages", () => {
     }));
     const images = new ProviderImages(async () => { throw new Error("Runtime unavailable"); }, request, () => "volc-key");
 
-    // Seedream 5.0 offers 2K and 4K only.
+    // 种子梦5.0只提供2K和4K。
     await expect(images.generate({
       prompt: "A game icon",
       imageModel: { provider: "volcengine-ark", id: "doubao-seedream-5-0-260128" },
@@ -294,7 +294,7 @@ describe("ProviderImages", () => {
       models: [model("relay-image", "endpoint"), model("webp-image")], hiddenModelIds: [] };
     expect(provider.models[0]?.usages?.image?.outputFormat).toBe("endpoint");
     expect(provider.models[1]?.usages?.image).not.toHaveProperty("outputFormat");
-    // Other protocols never send output_format, so the choice isn't kept for them.
+    // 其他协议从不发送 output_format，所以选择权不是为他们保留。
     expect(normalizeModelUsages({ image: { ...defaultImageSettings("gemini-generate-content"), outputFormat: "endpoint" } })?.image).not.toHaveProperty("outputFormat");
     expect(() => normalizeModelUsages({ image: { ...defaultImageSettings("openai-images"), outputFormat: "jpeg" } })).toThrow("Choose an image format");
     const modelRuntime = { ...runtime(), getProvider: (id: string) => id === provider.id ? provider : undefined, hasConfiguredAuth: (id: string) => id === provider.id } as unknown as ModelRuntime;

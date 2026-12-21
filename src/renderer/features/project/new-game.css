@@ -1,0 +1,245 @@
+/* 开始一个项目：Home 上的类型卡和它们打开的新游戏对话框。 */
+
+/*
+ * 某型的图片填充卡片右侧，被其边缘切断，从左侧溶解成细粒（dissolve.svg），因此左侧的文字保持平原表面的光泽和暗色。
+ */
+.new-game-art {
+  position: relative;
+  display: block;
+  overflow: hidden;
+}
+
+.new-game-art img {
+  position: absolute;
+  top: 0;
+  right: 0;
+  display: block;
+  width: 66%;
+  height: 100%;
+  object-fit: cover;
+  mask-image: url("../../assets/project-types/dissolve.svg");
+  mask-size: 100% 100%;
+  transition: transform var(--duration-base) var(--ease-out);
+}
+
+/* 牌：左侧的字，右侧的后面的图片。 */
+.new-game-card {
+  position: relative;
+  container: new-game-card / inline-size;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  min-width: 0;
+  aspect-ratio: 2.2 / 1;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color var(--duration-fast);
+}
+
+.new-game-card:hover {
+  border-color: var(--color-border-strong);
+}
+
+.new-game-card:hover .new-game-art img {
+  transform: scale(1.03);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .new-game-card:hover .new-game-art img {
+    transform: none;
+  }
+}
+
+.new-game-card:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.new-game-card > .new-game-art {
+  position: absolute;
+  inset: 0;
+}
+
+.new-game-card-copy {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+  max-width: 56%;
+  padding: var(--space-3) var(--space-4);
+}
+
+/* 该类型自有小图标，在名称之上。 */
+.new-game-glyph {
+  display: inline-flex;
+  margin-bottom: var(--space-1);
+  color: var(--color-text-secondary);
+}
+
+.new-game-card-name {
+  font-size: var(--text-lg);
+  font-weight: var(--weight-semibold);
+}
+
+/* 其行线即使较短，也会保持，因此在一行中排成一行的图标和名称。 */
+.new-game-card-hint {
+  display: -webkit-box;
+  min-height: 2lh;
+  overflow: hidden;
+  color: var(--color-text-secondary);
+  font-size: var(--text-sm);
+  line-height: 1.45;
+  text-wrap: pretty;
+  line-clamp: 2;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+/*
+ * 狭义的，名字保留一行，描述二，然后是一；最窄的描述去，图片告诉其余部分。
+ */
+@container new-game-card (max-width: 300px) {
+  /* 字取更狭卡，画略少。 */
+  .new-game-card-copy {
+    max-width: 76%;
+    padding: var(--space-2) var(--space-3);
+  }
+
+  .new-game-art img {
+    width: 58%;
+  }
+
+  .new-game-card-name {
+    overflow: hidden;
+    font-size: var(--text-md);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+}
+
+@container new-game-card (max-width: 240px) {
+  .new-game-card-hint {
+    min-height: 1lh;
+    line-clamp: 1;
+    -webkit-line-clamp: 1;
+  }
+}
+
+@container new-game-card (max-width: 210px) {
+  .new-game-card-hint {
+    display: none;
+  }
+}
+
+/* 对话框：该类型图片作为它的横幅，一个类型切换器，然后是提示框。 */
+.new-game-dialog .ui-dialog-media {
+  position: relative;
+  height: calc(var(--space-6) * 6);
+}
+
+/* 旗子的图案也从脚下细细地，名字坐在那里。 */
+.new-game-dialog .ui-dialog-media .new-game-art {
+  position: absolute;
+  inset: 0;
+  mask-image: linear-gradient(to top, transparent, black 55%);
+}
+
+.new-game-dialog .ui-dialog-media .new-game-art img {
+  width: 70%;
+}
+
+/* 类型名称和线条坐落在横幅脚上，带有近扣。 */
+.new-game-dialog .ui-dialog-head {
+  position: relative;
+  margin-top: calc(var(--space-6) * -3);
+}
+
+.new-game-dialog .ui-dialog-title {
+  font-size: var(--text-xl);
+}
+
+.new-game-dialog .ui-dialog-close {
+  color: inherit;
+}
+
+.new-game-dialog .ui-dialog-body {
+  padding-top: var(--space-4);
+}
+
+.new-game-dialog .ui-dialog-footer {
+  justify-content: flex-start;
+}
+
+.new-game-types {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  margin-bottom: var(--space-3);
+}
+
+.new-game-type {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: var(--space-1) var(--space-2);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
+  background: none;
+  color: var(--color-text-secondary);
+  font: inherit;
+  font-size: var(--text-sm);
+  cursor: pointer;
+}
+
+.new-game-type:hover:not(:disabled) {
+  background: var(--color-hover);
+  color: var(--color-text);
+}
+
+.new-game-type[aria-checked="true"] {
+  border-color: var(--color-border-strong);
+  background: var(--color-selected);
+  color: var(--color-text);
+}
+
+.new-game-type:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.new-game-type:disabled {
+  cursor: default;
+  opacity: 0.6;
+}
+
+.new-game-type .new-game-glyph {
+  margin: 0;
+  color: inherit;
+}
+
+/* 对话框中的提示框：在加载时的随机想法，以及连接模型的一行。 */
+.creator-idea-button[aria-busy="true"] {
+  cursor: progress;
+}
+
+.creator-connect-model {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-bottom: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-md);
+  background: var(--color-hover);
+  color: var(--color-text-secondary);
+  font-size: var(--text-sm);
+}

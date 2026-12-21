@@ -3,7 +3,7 @@ import { expect, it } from "vitest";
 import {
   daemonLoggerOptions,
   logFailedRequests,
-} from "../src/daemon/request-log.js";
+} from "../src/daemon/middleware/request-log.js";
 
 it("leaves the computer name out of daemon log lines", async () => {
   const lines: string[] = [];

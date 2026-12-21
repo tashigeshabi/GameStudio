@@ -1,6 +1,4 @@
-// Signing players in with their OhMyGame account. The account service issues a short-lived
-// token for this game only, through OAuth's authorization code flow with PKCE; the game never
-// sees the player's OhMyGame session. docs/game-sign-in.md describes the service's side.
+// 使用他们的 OhMyGame 账户签名玩家。账户服务只为本游戏发行了短寿命的代号，通过 OAuth 的授权代码流与 PKCE；游戏从未看到玩家的 OhMyGame 会话。 docs/game-sign-in.md 描述了服务侧面。
 import {
   isOhMyGamePlayer,
   type GameAccountConfig,
@@ -10,32 +8,27 @@ import { OhMyGameError } from "./errors.js";
 import type { IdentityProvider } from "./identity.js";
 import { isRecord } from "./multiplayer-protocol.js";
 
-/** The player's OhMyGame account in this game: game.auth from init. */
+/** 本游戏中玩家的 OhMyGame 账户： game.auth 来自init。 */
 export interface GameAuth extends IdentityProvider {
-  /** Whether players can sign in: true in games published to OhMyGame, false in local builds. */
+  /** 玩家是否可以在： true 中签名，发布到 OhMyGame 的游戏中， false 在当地架构中。 */
   readonly available: boolean;
-  /** The signed-in player, or undefined while they play as a guest. */
+  /** 签入的玩家，或作为嘉宾玩时的 undefined。 */
   readonly player: OhMyGamePlayer | undefined;
   /**
-   * Signs the player in and resolves with them. Inside an OhMyGame page that already has the
-   * player, this needs no window. Otherwise it opens OhMyGame sign-in in a popup; where the
-   * popup is blocked, as on many phones, the page goes to sign-in and comes back, and init()
-   * finishes signing in. Throws unsupported in a local build and cancelled when the player
-   * closes the window.
+   * 将玩家签入并与其解决。
+   * 在已有玩家的 OhMyGame 页内，此功能不需要窗口。
+   * 否则它会在弹出中打开 OhMyGame 的登录；弹出被封堵的地方，如在许多电话上，页面会去登录并返回，init()完成签名。
+   * 将不支持的投放到本地建筑中，当玩家关闭窗口时取消。
    */
   signIn(): Promise<OhMyGamePlayer>;
-  /** A current game token for game services, renewed when it is about to expire; undefined for a guest. */
+  /** 游戏服务的一个当前游戏代号，在即将到期时续订； undefined 给客人。 */
   getToken(): Promise<string | undefined>;
   /**
-   * Signs the player out of this game in this browser, in every tab, and they play as a
-   * guest again. An embedding OhMyGame page no longer hands the game its player until the
-   * player signs in again. It does not sign them out of OhMyGame.
+   * 将玩家从游戏中签出在这个浏览器中，在每一个标签中，他们都会再次作为客人玩。嵌入的 OhMyGame 页面不再将游戏交给它的玩家，直到玩家再次签名。它不会把它们签出 OhMyGame。
    */
   signOut(): Promise<void>;
   /**
-   * Calls listener with the player whenever they change: signed in, signed out, signed in
-   * or out in another tab, renamed, or signed out because their session ended. Returns a
-   * function that stops it.
+   * 玩家登录、退出、改名、会话过期或在其他标签页改变登录状态时，调用 listener 并传入当前玩家。返回可取消监听的函数。
    */
   onAuthChange(listener: (player: OhMyGamePlayer | undefined) => void): () => void;
 }
@@ -52,28 +45,27 @@ interface SignInMessage {
   source: unknown;
 }
 
-/** @internal The browser features sign-in uses; tests pass stand-ins. */
+/** @internal 浏览器的特性是登录使用；测试通过站台。 */
 export interface AccountEnvironment {
   fetch: typeof fetch;
   storage?: Storage;
   location: { href: string; origin: string; assign(url: string): void };
-  /** Replaces the address without loading it, to remove the sign-in response. */
+  /** 替换地址而不加载，以删除登录响应。 */
   replaceUrl(url: string): void;
-  /** Opens sign-in in a popup; null when the browser blocks it. */
+  /** 在弹出时打开签名；当浏览器屏蔽时打开 null。 */
   openPopup(url: string): Popup | null;
-  /** The page that opened this one, when this page is the sign-in popup. */
+  /** 当此页面是登录弹出时，打开此页面的页面。 */
   opener: MessageTarget | null;
-  /** The embedding page, when the game runs in a frame. */
+  /** 嵌入页，当游戏在一个框架运行时。 */
   parent: MessageTarget | null;
   close(): void;
   listen(listener: (message: SignInMessage) => void): () => void;
-  /** Calls listener with the key another tab of this origin changed in storage; null when it cleared it. */
+  /** 调用此来源的另一标签的收听器在存储中更改； null 清除后。 */
   watchStorage?(listener: (key: string | null) => void): () => void;
   crypto: Crypto;
   now(): number;
   /**
-   * Runs one task at a time across this browser's tabs, as navigator.locks does. Without
-   * it a renewal runs in this tab alone.
+   * 一次通过此浏览器的标签运行一个任务，如 navigator.locks 那样。没有它，更新将在此标签中运行。
    */
   exclusive?<T>(name: string, task: () => Promise<T>): Promise<T>;
 }
@@ -116,7 +108,7 @@ export function browserAccountEnvironment(): AccountEnvironment | undefined {
 
 interface Session {
   accessToken: string;
-  /** Absent for a session an OhMyGame page handed over; it is asked again when this one expires. */
+  /** 无法进行一个交接的 OhMyGame 页；当此页到期时再次被询问。 */
   refreshToken?: string;
   expiresAt: number;
   player: OhMyGamePlayer;
@@ -132,11 +124,11 @@ interface Pending {
 const SIGN_IN_MESSAGE = "ohmygame:sign-in";
 const HOST_REQUEST = "ohmygame:account-request";
 const HOST_RESPONSE = "ohmygame:account";
-/** A token this close to expiring is renewed before use. */
+/** 使用前将更新一个接近到期的标志。 */
 const RENEW_BEFORE_MS = 30_000;
-/** How long a sign-in may take before its response is ignored. */
+/** 签到后，需要多长时间才能忽略其答复。 */
 const PENDING_MS = 10 * 60_000;
-/** How long the game waits for an embedding OhMyGame page to answer. */
+/** 游戏等待嵌入 OhMyGame 页面的回答时间有多长。 */
 const HOST_WAIT_MS = 1500;
 
 function base64url(bytes: Uint8Array): string {
@@ -145,7 +137,7 @@ function base64url(bytes: Uint8Array): string {
   return btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 }
 
-/** The token endpoint's answer, or undefined when it is not one. */
+/** 符号端点的答案，或者不是一个时的 undefined。 */
 function readSession(value: unknown, now: number): Session | undefined {
   if (
     !isRecord(value) ||
@@ -175,7 +167,7 @@ function isStoredSession(value: unknown): value is Session {
   );
 }
 
-/** @internal game.auth: the account sign-in a published game offers its players. */
+/** @internal game.auth：在已发布的游戏中登記的账号可以提供玩家。 */
 export class OhMyGameAccount implements GameAuth {
   private session?: Session;
   private renewing?: Promise<Session | undefined>;
@@ -184,7 +176,7 @@ export class OhMyGameAccount implements GameAuth {
   private readonly key: string;
   private readonly hostOrigins: string[];
   private readonly listeners = new Set<(player: OhMyGamePlayer | undefined) => void>();
-  /** Counts sign-outs, so a renewal or an embedding page's answer that started before one is dropped. */
+  /** 数出退出，所以在投放前开始更新或嵌入页面的答案。 */
   private epoch = 0;
   private locallySignedOut = false;
 
@@ -196,7 +188,7 @@ export class OhMyGameAccount implements GameAuth {
     this.key = `ohmygame:account:${issuer ?? ""}`;
     this.hostOrigins = config ? config.hostOrigins ?? [new URL(config.issuer).origin] : [];
     this.session = this.load();
-    // One browser is one player: a sign-in, sign-out or renewal in another tab applies here.
+    // 一个浏览器是玩家：在另一个标签中一个登录、退出或续签在此适用。
     env?.watchStorage?.((key) => {
       if (key === null || key === this.key || key === `${this.key}:signed-out`) {
         if (this.signedOut() || !this.load() || this.load()?.player.id !== this.session?.player.id) {
@@ -216,9 +208,7 @@ export class OhMyGameAccount implements GameAuth {
   }
 
   /**
-   * Finishes a sign-in that left this page, and asks an embedding OhMyGame page for its
-   * player. Returns "popup" when this page is the sign-in popup handing its result back;
-   * the popup then closes, and the game should not start in it.
+   * 完成离开此页面的签名，并请求为它的玩家嵌入 OhMyGame 页面。当此页面是签名的弹出返回结果时返回“ 弹出 ”；弹出后关闭，游戏不应在其中启动。
    */
   async start(): Promise<"popup" | undefined> {
     if (!this.available) return undefined;
@@ -234,8 +224,7 @@ export class OhMyGameAccount implements GameAuth {
     const session = this.session;
     if (!session) return undefined;
     if (session.expiresAt - this.env!.now() > RENEW_BEFORE_MS) return session.accessToken;
-    // Two tabs renewing with one refresh token would look like a stolen token and end the
-    // sign-in, so tabs renew one at a time; the second then finds the first one's session.
+    // 有两个标签，加上一个刷新符牌，看起来像一个被偷的符牌，并结束登录，所以标签一次更新一个；第二个则找到第一个会话。
     const epoch = this.epoch;
     const renew = () => this.renew(session, epoch);
     this.renewing ??= (this.env!.exclusive ? this.env!.exclusive(`${this.key}:renew`, renew) : renew()).finally(() => {
@@ -304,13 +293,12 @@ export class OhMyGameAccount implements GameAuth {
     this.savePending(pending);
     const popup = env.openPopup(authorize.href);
     if (!popup) {
-      // A page in a frame can't sign in in place: the sign-in page refuses to be framed, and
-      // the frame would be left on it. The player allows the popup and tries again.
+      // 框中的一页无法在位签名：登录页拒绝被设定框，框会留在那里，玩家允许弹出并再次尝试。
       if (env.parent) {
         this.savePending(undefined);
         throw new OhMyGameError("cancelled", "The sign-in window was blocked. Allow pop-ups for this game and try again.");
       }
-      // A blocked popup signs in on this page instead; init() completes it when the page returns.
+      // 页面中被屏蔽的弹出标记代替；init () 返回时完成。
       this.savePending({ ...pending, popup: false });
       env.location.assign(authorize.href);
       return new Promise<OhMyGamePlayer>(() => {});
@@ -320,13 +308,13 @@ export class OhMyGameAccount implements GameAuth {
       const timer = setInterval(() => {
         if (!popup.closed) return;
         finish();
-        // A sign-in page that cut the popup off from this page finishes there and saves the player.
+        // 将弹出从此页面中剪掉的登录页面完成该页面并保存玩家。
         const saved = this.load();
         if (saved && saved.accessToken !== before) resolve(undefined);
         else reject(new OhMyGameError("cancelled", "Sign-in was closed before it finished."));
       }, 500);
       const stop = env.listen(({ data, origin, source }) => {
-        // Only this game's own page, opened by this call, can answer it.
+        // 只有本游戏自己的页面，通过这个调用打开，才能回答。
         if (origin !== env.location.origin || source !== popup || !isRecord(data) || data.type !== SIGN_IN_MESSAGE || data.state !== pending.state)
           return;
         finish();
@@ -346,16 +334,14 @@ export class OhMyGameAccount implements GameAuth {
     return (await this.exchange(code, pending, epoch)).player;
   }
 
-  /** Handles the account service's return to this page, when this sign-in started here. */
+  /** 处理账户服务回到本页，当这个登录开始在这里。 */
   private async finishRedirect(): Promise<"popup" | undefined> {
     const env = this.env!;
     const url = new URL(env.location.href);
     const state = url.searchParams.get("state");
     const code = url.searchParams.get("code") ?? undefined;
     const pending = this.loadPending();
-    // A game in a frame, as on its website page, keeps its storage apart from this popup's,
-    // so the popup finds no sign-in of its own, or an abandoned one. It hands the result to
-    // the game that opened it, which checks the state and holds the verifier.
+    // 框中的游戏，如其网页中，将其存储器与弹出器分开，因此弹出器没有找到自己的登录符，也没有找到一个废弃的，它将结果交给打开的游戏，游戏检查状态并持有验证符。
     if (state && pending?.state !== state && env.opener && (code || url.searchParams.has("error"))) {
       env.opener.postMessage({ type: SIGN_IN_MESSAGE, state, code }, env.location.origin);
       env.close();
@@ -364,7 +350,7 @@ export class OhMyGameAccount implements GameAuth {
     if (!state || !pending || pending.state !== state) return undefined;
     if (pending.popup) {
       if (env.opener) env.opener.postMessage({ type: SIGN_IN_MESSAGE, state, code }, env.location.origin);
-      // Without the opener, the popup signs in itself; the game finds the player saved when it closes.
+      // 没有打开器，弹出符号本身；游戏发现玩家关闭时保存。
       else if (code) await this.exchange(code, pending).catch(() => undefined);
       env.close();
       return "popup";
@@ -396,28 +382,28 @@ export class OhMyGameAccount implements GameAuth {
   }
 
   private async renew(session: Session, epoch: number): Promise<Session | undefined> {
-    // A queued lock waiter must not spend a token after a sign-out.
+    // 排队的锁服务员在签出后不得花费一个符号。
     if (epoch !== this.epoch || this.signedOut()) return undefined;
-    // Another tab of this game may have renewed already; its rotated token replaces ours.
+    // 此游戏的另一标签可能已经更新；它旋转的符号取代了我们的符牌。
     const stored = this.load();
     if (stored && stored.expiresAt - this.env!.now() > RENEW_BEFORE_MS) {
       this.reload();
       return stored;
     }
-    // A token another tab rotated in is the live one; ours was spent.
+    // 另一个旋转的符号是活的；我们的是用光的。
     const latest = stored ?? session;
     if (!latest.refreshToken) {
       this.save(undefined);
       return (this.hostAnswer = this.askHost());
     }
     const renewed = await this.token({ grant_type: "refresh_token", refresh_token: latest.refreshToken });
-    // A sign-out while the renewal was on its way wins.
+    // 续约在途中的签出就赢了。
     if (epoch !== this.epoch || this.signedOut()) return undefined;
     this.save(renewed);
     return renewed;
   }
 
-  /** The token endpoint's session; undefined when it refuses the grant, so the player is signed out. */
+  /** 符號终点的会话； undefined 当它拒绝给予时，所以玩家被签出。 */
   private async token(body: Record<string, string>): Promise<Session | undefined> {
     let response: Response;
     try {
@@ -437,7 +423,7 @@ export class OhMyGameAccount implements GameAuth {
     return session;
   }
 
-  /** Asks the embedding page for its signed-in player; only OhMyGame's own pages are believed. */
+  /** 询问嵌入页面的签名玩家；仅相信 OhMyGame 的自有页面。 */
   private askHost(): Promise<Session | undefined> {
     const env = this.env!;
     const parent = env.parent;
@@ -479,11 +465,11 @@ export class OhMyGameAccount implements GameAuth {
       if (session) this.env?.storage?.setItem(this.key, JSON.stringify(session));
       else this.env?.storage?.removeItem(this.key);
     } catch {
-      /* Without storage the player stays signed in until the page closes. */
+      /* 不存储玩家在页面关闭前会一直保留签名。 */
     }
     this.changed(before);
   }
-  /** Takes the session another tab or a popup saved. */
+  /** 使用已保存的会话标签或弹出。 */
   private reload(): void {
     const before = this.session?.player;
     this.session = this.load();
@@ -497,12 +483,12 @@ export class OhMyGameAccount implements GameAuth {
       try {
         listener(after);
       } catch (cause) {
-        // One listener's mistake must not keep the others from hearing.
+        // 一者听者误，不得使别者不闻。
         console.error(cause);
       }
     }
   }
-  /** Whether the player signed out here, so an embedding page is not asked for them. */
+  /** 玩家是否在这里签名，因此不要求嵌入页面。 */
   private signedOut(): boolean {
     try {
       return this.locallySignedOut || this.env?.storage?.getItem(`${this.key}:signed-out`) === "1";
@@ -516,7 +502,7 @@ export class OhMyGameAccount implements GameAuth {
       if (value) this.env?.storage?.setItem(`${this.key}:signed-out`, "1");
       else this.env?.storage?.removeItem(`${this.key}:signed-out`);
     } catch {
-      /* Without storage a reload asks the embedding page again. */
+      /* 不存储则重装再次询问嵌入页面。 */
     }
   }
   private loadPending(): Pending | undefined {
@@ -533,7 +519,7 @@ export class OhMyGameAccount implements GameAuth {
       )
         return value as unknown as Pending;
     } catch {
-      /* A broken record is no sign-in in progress. */
+      /* 破纪录不是在进行中。 */
     }
     return undefined;
   }
@@ -542,7 +528,7 @@ export class OhMyGameAccount implements GameAuth {
       if (pending) this.env?.storage?.setItem(`${this.key}:pending`, JSON.stringify(pending));
       else this.env?.storage?.removeItem(`${this.key}:pending`);
     } catch {
-      /* Sign-in in a popup still works; a page redirect cannot finish without storage. */
+      /* 在弹出中签名仍然有效；页面重定向无法完成，无法不存储。 */
     }
   }
 }

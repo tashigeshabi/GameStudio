@@ -1,8 +1,8 @@
 /*
- * The app's shared styles, in the order they cascade: a later file wins a tie,
- * so keep the order when moving rules. Each file holds one area; additions.css
- * collects rules added later, to move beside their area when next touched.
- * Values come from ui/tokens.css; see docs/design.md.
+ * 应用的共享样式，顺序为：
+ * 后期文件赢得平局，因此在移动规则时保持顺序。
+ * 每个文件都有一个区域； additions.css 收集后期添加的规则，以便在下次触碰时移动到其区域。
+ * 值来自 ui/tokens.css；见 docs/design.md.
  */
 @import "./styles/shell.css";
 @import "./styles/settings.css";

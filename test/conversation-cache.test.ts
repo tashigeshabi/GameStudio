@@ -12,12 +12,12 @@ vi.mock("node:fs", async (original) => {
     return fs.createReadStream(file, options);
   } };
 });
-import { ConversationManager } from "../src/daemon/conversations.js";
-import { ConversationCache } from "../src/daemon/conversation-cache.js";
-import { ConversationImageStore } from "../src/daemon/conversation-images.js";
-import { conversationItems } from "../src/daemon/agent.js";
-import { RuntimeEventBus } from "../src/shared/events.js";
-import type { ProjectState, ThreadItem } from "../src/shared/contracts.js";
+import { ConversationManager } from "../src/daemon/modules/chat/conversations.js";
+import { ConversationCache } from "../src/daemon/modules/chat/conversation-cache.js";
+import { ConversationImageStore } from "../src/daemon/modules/chat/conversation-images.js";
+import { conversationItems } from "../src/daemon/modules/agent/agent.js";
+import { RuntimeEventBus } from "../src/shared/contracts/events.js";
+import type { ProjectState, ThreadItem } from "../src/shared/contracts/contracts.js";
 
 const directories: string[] = [];
 afterEach(async () => { await Promise.all(directories.splice(0).map((directory) => rm(directory, { recursive: true, force: true }))); });
@@ -44,7 +44,7 @@ describe("conversation UI cache", () => {
     const entry = { type: "custom", id: "large", parentId: session.getLeafId(), timestamp: new Date().toISOString(),
       customType: "large-record", data: { text: "" } };
     const prefix = `${JSON.stringify(entry).split('"text":"')[0]}"text":"`;
-    // Put the first three-byte character across the reader's 64 KiB boundary.
+    // 将首个三字节字符横跨读者64 KiB 边界。
     const padding = (65535 - (original.length + Buffer.byteLength(prefix)) % 65536 + 65536) % 65536;
     entry.data.text = `${"a".repeat(padding)}${"影游🚀".repeat(120_000)}`;
     await appendFile(stored.sessionPath, `${JSON.stringify(entry)}\r\n`);

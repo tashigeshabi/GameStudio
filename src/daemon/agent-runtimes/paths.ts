@@ -1,7 +1,7 @@
 import path from "node:path";
 import { realpathSync } from "node:fs";
 
-/** Resolve links even when the final file has not been created yet. */
+/** 即使最终文件尚未创建，也解析链接。 */
 export function canonicalPath(value: string): string {
   const absolute = path.resolve(value);
   let current = absolute;

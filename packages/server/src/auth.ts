@@ -8,30 +8,28 @@ import type { MultiplayerManifestConfig } from "@ohmygame/game-sdk/protocol";
 export interface MultiplayerIdentity {
   userId: string;
   kind: "account" | "guest";
-  /** An account's display name, from its game token. */
+  /** 账户的显示名称，从其游戏代号。 */
   name?: string;
 }
-/** How long a guest token is valid. */
+/** 客符何许时有效。 */
 export const GUEST_TOKEN_MS = 24 * 60 * 60 * 1000;
-/** How long after a guest token expires it may still be renewed as the same guest. */
+/** 客人的标志到期后多久，仍可续作同一位客人。 */
 export const GUEST_RENEWAL_MS = 30 * 24 * 60 * 60 * 1000;
 export interface MultiplayerAuthOptions {
   guestSecret: string;
   /**
-   * The OhMyGame account service that signs game tokens, such as https://api.ohmygame.ai.
-   * Without it the service accepts guests only. See docs/game-sign-in.md.
+   * 那个..。 OhMyGame 用于签名游戏符号的账户服务，例如 https://api.ohmygame.ai. 没有它，服务只接收客人。 docs/game-sign-in.md.
    */
   accountIssuer?: string;
-  /** Signing keys for tests; defaults to the issuer's /v1/game-auth/jwks.json. */
+  /** 签名测试键；默认为发行 / v1/game-auth/jwks.json. */
   accountKeys?: JWTVerifyGetKey;
   /**
-   * Local development only: the key of this service's own test account service, whose
-   * tokens sign in test players to every local game. See local-accounts.ts.
+   * 本地开发：本服务自身测试账户服务的关键，其标志在测试玩家中签注到每个本地游戏。See local-accounts.ts。
    */
   localAccountKey?: KeyObject;
 }
 
-/** The audience of a local test account token: any game on the local service. */
+/** 本地测试账号代号的观众：任何本地服务上的游戏。 */
 export const LOCAL_ACCOUNT_AUDIENCE = "ohmygame:game:local";
 
 export class MultiplayerAuth {
@@ -51,9 +49,7 @@ export class MultiplayerAuth {
     }
   }
   /**
-   * A new guest, or the same guest again when previous is one of this service's guest
-   * tokens that expired no more than GUEST_RENEWAL_MS ago, so a returning guest keeps
-   * their saves and scores.
+   * 新的嘉宾，或之前的同名嘉宾是本服务中一个在 GUEST_RENEWAL_MS 前未过期的嘉宾代号，所以返来嘉宾保留他们的储蓄和分数。
    */
   issueGuest(previous?: string): { token: string; expiresAt: number } {
     const now = Date.now();
@@ -68,7 +64,7 @@ export class MultiplayerAuth {
       expiresAt,
     };
   }
-  /** The player a token names for this deployment: a guest, or an account signed in to this game. */
+  /** 玩家为这个部署的代号：客人，或本游戏的账户签名。 */
   async authenticate(
     token: string | undefined,
     config: Pick<MultiplayerManifestConfig, "authPolicy" | "gameId">,
@@ -90,7 +86,7 @@ export class MultiplayerAuth {
     if (local) return local;
     if (!this.issuer || !this.keys)
       throw new Error("OhMyGame accounts are not configured on the multiplayer service.");
-    // A game token is signed by the account service for one game; the deployment's gameId is that game.
+    // 游戏代号由账户服务署为一款游戏签名；部署的 gameId 就是该游戏。
     try {
       const { payload } = await jwtVerify(token, this.keys, {
         issuer: this.issuer,
@@ -109,14 +105,13 @@ export class MultiplayerAuth {
     }
   }
   /**
-   * The player ID of the guest a token names, while that guest could still be renewed:
-   * their data stays that long, so a player signing in after a while away keeps it.
+   * 嘉宾的玩家 ID 有一个符号名称，而该嘉宾仍然可以续约：他们的数据会停留那么长时间，所以玩家在一段时间后会签入，保留下来。
    */
   renewableGuest(token: string): string | undefined {
     const claims = this.readGuest(token);
     return claims && claims.expiresAt + GUEST_RENEWAL_MS > Date.now() ? `guest:${claims.id}` : undefined;
   }
-  /** A test player from this service's local account service, when the token is one. */
+  /** 测试玩家来自此服务的本地账户服务，当符是一。 */
   private async localAccount(token: string): Promise<MultiplayerIdentity | undefined> {
     try {
       const { payload } = await jwtVerify(token, this.options.localAccountKey!, {
@@ -134,7 +129,7 @@ export class MultiplayerAuth {
       return undefined;
     }
   }
-  /** A guest token's claims when this service signed it, expired or not. */
+  /** 客服签了字后，是否过期，即为客服的债权。 */
   private readGuest(token: string): { id: string; expiresAt: number } | undefined {
     if (token.length > 10_000 || !token.startsWith("guest.")) return undefined;
     const [, payload, signature, extra] = token.split(".");

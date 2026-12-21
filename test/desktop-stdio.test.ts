@@ -1,6 +1,6 @@
 import { EventEmitter } from "node:events";
 import { expect, it } from "vitest";
-import { ignoreBrokenStdio } from "../src/desktop/stdio.js";
+import { ignoreBrokenStdio } from "../src/desktop/ipc/stdio.js";
 
 function streamError(code: string): NodeJS.ErrnoException {
   return Object.assign(new Error(`write ${code}`), { code });

@@ -33,7 +33,7 @@ it("shows controls' titles as the app's own tips, holding the title aside only w
   });
   const tip = () => document.querySelector('[role="tooltip"]');
   await point("pointerover", save!);
-  // The browser's own tooltip can't show: the title is held aside.
+  // 浏览器自己的工具提示无法显示：标题被搁置。
   expect(save!.getAttribute("title")).toBe("");
   expect(tip()).toBeNull();
   await act(async () => { vi.advanceTimersByTime(450); });
@@ -42,11 +42,11 @@ it("shows controls' titles as the app's own tips, holding the title aside only w
   await point("pointerout", save!, document.body);
   expect(tip()).toBeNull();
   expect(save!.getAttribute("title")).toBe("Save the board");
-  // Running along a toolbar, the next tip shows at once.
+  // 沿着工具栏运行，下一提示会同时显示。
   await point("pointerover", undo!);
   await act(async () => { vi.advanceTimersByTime(0); });
   expect(tip()?.textContent).toBe("Undo\n⌘Z");
-  // Pressing the control hides its tip until the pointer leaves it.
+  // 按控件隐藏其尖端，直到指针离开。
   await point("pointerdown", undo!);
   expect(tip()).toBeNull();
   await point("pointerover", undo!);
@@ -57,7 +57,7 @@ it("shows controls' titles as the app's own tips, holding the title aside only w
   await act(async () => { vi.advanceTimersByTime(0); });
   expect(tip()?.textContent).toBe("Pan the canvas");
   await point("pointerout", pan!, document.body);
-  // A button whose menu is open shows no tip over it.
+  // 菜单打开的按钮没有显示任何提示。
   await point("pointerover", add!);
   await act(async () => { vi.advanceTimersByTime(450); });
   expect(tip()).toBeNull();
@@ -81,7 +81,7 @@ it("follows a title the page changes or removes while its tip shows, and hides w
   await show({ title: "Stop the game" });
   expect(tip()?.textContent).toBe("Stop the game");
   expect(run.getAttribute("title")).toBe("");
-  // Removed by the page while held: it stays removed once the tip goes.
+  // 被页面删除时被保留：一旦提示消失，它就被删除。
   await show({});
   expect(tip()).toBeNull();
   expect(run.hasAttribute("title")).toBe(false);
@@ -91,7 +91,7 @@ it("follows a title the page changes or removes while its tip shows, and hides w
   await act(async () => { vi.advanceTimersByTime(1000); });
   await hover();
   expect(tip()?.textContent).toBe("Options");
-  // Opened from the keyboard, the control's menu covers what its tip would say.
+  // 从键盘上打开，控制器的菜单包含了它的提示会说什么。
   await show({ title: "Options", expanded: true });
   expect(tip()).toBeNull();
   expect(run.getAttribute("title")).toBe("Options");
@@ -116,7 +116,7 @@ it("keeps a title-named control's name while its tip shows, and leaves frames' t
   await point("pointerout", close!);
   expect(close!.hasAttribute("aria-label")).toBe(false);
   expect(close!.getAttribute("title")).toBe("Close");
-  // A control named some other way keeps its own name.
+  // 一个叫别的方法的控件保留着自己的名字。
   await point("pointerover", run!);
   expect(run!.getAttribute("aria-label")).toBe("Run");
   await point("pointerout", run!);

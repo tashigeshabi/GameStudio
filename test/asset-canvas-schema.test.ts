@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { Check, Errors } from "typebox/value";
-import { ASSET_CANVAS_SCHEMA } from "../src/shared/asset-canvas-schema.js";
+import { ASSET_CANVAS_SCHEMA } from "../src/shared/canvas/asset-canvas-schema.js";
 
 const canvas = (node: object) => ({
   version: 2,
@@ -12,7 +12,7 @@ const canvas = (node: object) => ({
 describe("Asset Canvas schema diagnostics", () => {
   it.each([
     [{ name: "Legacy group" }, true],
-    // Pixel density groups open migrated, so a saved group no longer has one.
+    // 像素密度组打开迁移，所以一个被保存的组不再有。
     [{ name: "Classic pixels", pixelStyle: "classic" }, false],
   ] as const)("validates group metadata %j", (data, accepted) => {
     expect(Check(ASSET_CANVAS_SCHEMA, canvas({ id: "group", type: "group", data }))).toBe(accepted);

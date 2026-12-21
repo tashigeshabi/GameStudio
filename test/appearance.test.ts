@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import { afterEach, expect, it, vi } from "vitest";
-import { applyAppearance, readPalette, readPluginTheme, setPalette, setPluginTheme, syncPluginTheme } from "../src/renderer/appearance.js";
-import type { PluginTheme } from "../src/shared/plugins.js";
+import { applyAppearance, readPalette, readPluginTheme, setPalette, setPluginTheme, syncPluginTheme } from "../src/renderer/app/appearance.js";
+import type { PluginTheme } from "../src/shared/plugins/plugins.js";
 
 afterEach(() => {
   delete window.ohMyGameDesktop;
@@ -41,23 +41,23 @@ it("puts a plugin's theme over the neutral greys for the appearances it covers, 
   const rule = rules()[0]!;
   expect(rule.style.getPropertyValue("--gray-0")).toBe("#001020");
   expect(rule.style.getPropertyValue("--hue-doc")).toBe("#88aaff");
-  // Only theme tokens: the roles built on them stay the app's.
+  // 仅限主题标志：其上建立的角色仍保留应用。
   expect(rule.style.getPropertyValue("--color-app")).toBe("");
 
-  // Updated with its plugin.
+  // 已更新其插件。
   const brighter = { ...ocean, dark: { "--gray-0": "#002040" } };
   await syncPluginTheme(async () => [brighter]);
   expect(readPluginTheme()).toEqual(brighter);
   expect(rules()[0]!.style.getPropertyValue("--gray-0")).toBe("#002040");
   await syncPluginTheme(async () => { throw new Error("offline"); });
   expect(readPluginTheme()).toEqual(brighter);
-  // Offered by nothing for now, as in safe mode: it stops showing, stays chosen and comes back.
+  // 暂时无所作为，如安全模式：它停止显示，保持选择，然后回来。
   await syncPluginTheme(async () => []);
   expect(readPluginTheme()).toEqual(brighter);
   expect(rules()).toEqual([]);
   await syncPluginTheme(async () => [brighter]);
   expect(rules()[0]!.style.getPropertyValue("--gray-0")).toBe("#002040");
-  // Another plugin ending leaves it chosen; its own plugin ending doesn't.
+  // 另一个插件结束它选择的离开；它自己的插件结束没有。
   await syncPluginTheme(async () => [], "acme/other");
   expect(readPluginTheme()).toEqual(brighter);
   await syncPluginTheme(async () => [], "acme/ocean");
@@ -70,7 +70,7 @@ it("puts a plugin's theme over the neutral greys for the appearances it covers, 
   expect(document.getElementById("ohmygame-plugin-theme")).toBeNull();
   expect(document.documentElement.dataset.palette).toBe("contrast");
 
-  // A palette chosen while the plugin's themes load stays.
+  // 在插件主题加载时选择调色板。
   setPluginTheme(ocean);
   const slow = syncPluginTheme(async () => { setPalette("warm"); return [brighter]; });
   await slow;

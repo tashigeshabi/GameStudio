@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { forgetLastProject, launchProject, readGeneralPreferences, rememberLastProject, sendsMessage, setGeneralPreference } from "../src/renderer/general-preferences.js";
+import { forgetLastProject, launchProject, readGeneralPreferences, rememberLastProject, sendsMessage, setGeneralPreference } from "../src/renderer/pages/settings/general-preferences.js";
 
 afterEach(() => {
   localStorage.clear();

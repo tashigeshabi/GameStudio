@@ -8,7 +8,7 @@ import type {
   ModelAuthEvent,
   ModelAuthPrompt,
   ProviderSummary,
-} from "../src/shared/contracts.js";
+} from "../src/shared/contracts/contracts.js";
 
 let onEvent: ((event: ModelAuthEvent) => void) | undefined;
 const api = {
@@ -32,11 +32,11 @@ const api = {
     },
   ),
 };
-vi.doMock(path.resolve("src/renderer/api.ts"), async () => ({
-  ...(await vi.importActual(path.resolve("src/renderer/api.ts"))),
+vi.doMock(path.resolve("src/renderer/api/api.ts"), async () => ({
+  ...(await vi.importActual(path.resolve("src/renderer/api/api.ts"))),
   ...api,
 }));
-const { ModelsSettings } = await import("../src/renderer/models-settings.js");
+const { ModelsSettings } = await import("../src/renderer/pages/settings/models-settings.js");
 const initialLanguage = i18next.language;
 
 let host: HTMLDivElement;

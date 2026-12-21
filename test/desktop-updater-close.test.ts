@@ -8,7 +8,7 @@ vi.mock("electron", () => ({
   autoUpdater: { on: vi.fn() },
 }));
 vi.mock("electron-updater", () => ({ default: { autoUpdater: { on: (name: string, fn: (...args: any[]) => void) => updater.listeners.set(name, fn), quitAndInstall: updater.quitAndInstall } } }));
-import { DesktopUpdater } from "../src/desktop/updater.js";
+import { DesktopUpdater } from "../src/desktop/updater/updater.js";
 
 it("keeps a downloaded update ready when saving cancels installation, then allows retry", async () => {
   const save = vi.fn().mockRejectedValueOnce(new Error("Unsaved conflict")).mockResolvedValue(undefined);

@@ -3,12 +3,12 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createApp } from "../src/daemon/app.js";
-import type { ImageGenerator } from "../src/daemon/openai-image.js";
-import { PluginGeneration, PluginGenerationError, type PluginGenerationOptions } from "../src/daemon/plugin-generation.js";
-import { ToolRunError } from "../src/daemon/tools.js";
-import type { ProjectState, ToolRun } from "../src/shared/contracts.js";
-import { readPluginGenerationRequest } from "../src/shared/plugin-generation.js";
-import { pluginUiRefusal, readPluginUiRequest } from "../src/shared/plugin-ui-protocol.js";
+import type { ImageGenerator } from "../src/daemon/providers/openai/openai-image.js";
+import { PluginGeneration, PluginGenerationError, type PluginGenerationOptions } from "../src/daemon/modules/plugin/plugin-generation.js";
+import { ToolRunError } from "../src/daemon/services/tools.js";
+import type { ProjectState, ToolRun } from "../src/shared/contracts/contracts.js";
+import { readPluginGenerationRequest } from "../src/shared/plugins/plugin-generation.js";
+import { pluginUiRefusal, readPluginUiRequest } from "../src/shared/plugins/plugin-ui-protocol.js";
 
 const read = (value: unknown) => {
   const result = readPluginGenerationRequest(value);
@@ -102,7 +102,7 @@ describe("plugin generation", () => {
     const second = generation.generate("acme/fx", "p", read({ media: "image", prompt: "x" }), new AbortController().signal);
     await expect(generation.generate("acme/fx", "p", read({ media: "image", prompt: "x" }), new AbortController().signal))
       .rejects.toMatchObject({ statusCode: 429, message: expect.stringContaining("at once") });
-    // Another plugin isn't held back by this one.
+    // 另一个插件被这个插件挡住了。
     const other = generation.generate("acme/other", "p", read({ media: "image", prompt: "x" }), new AbortController().signal);
     stop.abort();
     await expect(first).rejects.toEqual(new PluginGenerationError("Cancelled", 409));
@@ -159,7 +159,7 @@ describe("plugin generation routes", () => {
   it("makes an image for a page that asks for media, gives it back without keeping it, and writes it in the log", async () => {
     const { app, base, generate } = await setup({ media: true });
     expect((await app.inject({ method: "GET", url: `${base}?media=image` })).json()).toEqual({ models: [] });
-    // It writes nothing in the project, so it never waits for the workspace or fails for an old version of it.
+    // 它在项目中写不出来，所以它从来不等待工作区，也不等待旧版的失败。
     const made = await app.inject({ method: "POST", url: `${base}/generate`, headers: { "x-workspace-version": "stale" }, payload: { media: "image", prompt: "A spark" } });
     expect(made.statusCode, made.body).toBe(200);
     expect(generate).toHaveBeenCalledTimes(1);

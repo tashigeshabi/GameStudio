@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import { ReactFlowProvider } from "@xyflow/react";
-import { AudioNode } from "../src/renderer/asset-canvas-nodes.js";
-import type { AssetCanvasFlowData } from "../src/renderer/asset-canvas-flow.js";
+import { AudioNode } from "../src/renderer/features/canvas/asset-canvas-nodes.js";
+import type { AssetCanvasFlowData } from "../src/renderer/features/canvas/asset-canvas-flow.js";
 import { act, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
@@ -9,11 +9,11 @@ import {
   CanvasAudioControls,
   CanvasAudioQuickControls,
   audioSettingsIssue,
-} from "../src/renderer/canvas-audio-controls.js";
-import { VoiceSample } from "../src/renderer/doubao-voices.js";
-import { VOLCENGINE_SEED_AUDIO_MODELS } from "../src/daemon/volcengine-seed-audio-provider.js";
-import { VOLCENGINE_TTS_MODELS } from "../src/daemon/volcengine-tts-provider.js";
-import type { AudioModel, AudioSettings } from "../src/shared/audio.js";
+} from "../src/renderer/features/canvas/canvas-audio-controls.js";
+import { VoiceSample } from "../src/renderer/features/model/doubao-voices.js";
+import { VOLCENGINE_SEED_AUDIO_MODELS } from "../src/daemon/providers/volcengine/volcengine-seed-audio-provider.js";
+import { VOLCENGINE_TTS_MODELS } from "../src/daemon/providers/volcengine/volcengine-tts-provider.js";
+import type { AudioModel, AudioSettings } from "../src/shared/media/audio.js";
 
 const elevenSpeech: AudioModel = { provider: "elevenlabs", providerName: "ElevenLabs", id: "eleven_flash_v2_5", name: "Eleven Flash v2.5", protocol: "elevenlabs-v1", capabilities: { formats: ["mp3"], sampleRatesByFormat: { mp3: [44_100] }, produces: ["speech"], readsText: true, requiresVoice: true, supportsSpeaker: true, speedRange: [-30, 20] } };
 const elevenEffect: AudioModel = { provider: "elevenlabs", providerName: "ElevenLabs", id: "eleven_text_to_sound_v3", name: "Eleven Sound Effects v3", protocol: "elevenlabs-v1", capabilities: { formats: ["mp3"], sampleRatesByFormat: { mp3: [44_100] }, produces: ["sound-effect"] } };
@@ -220,7 +220,7 @@ it("shows a voice sample loading until it plays, lets a press cancel it, and say
   await act(async () => button().click());
   expect(button().dataset.state).toBe("idle");
 
-  // A press while it loads stops it, and the aborted start isn't a failure.
+  // 加载时的媒体会阻止它，中止的开始不是失败。
   await act(async () => button().click());
   await act(async () => button().click());
   await act(async () => plays[1]!.reject(new DOMException("aborted", "AbortError")));

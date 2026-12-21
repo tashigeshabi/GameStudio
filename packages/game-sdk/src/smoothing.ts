@@ -1,44 +1,33 @@
 /**
- * Drawing other players between the updates a room sends. Positions arrive a few times a
- * second (once a tick, or once a tick for an owner room's player states); drawing each one
- * as it arrives makes others jump. A Smoother keeps the recent updates of each thing, keyed
- * by any string such as a playerId, and gives the value to draw at the current time.
+ * 在房间两次状态更新之间平滑绘制其他玩家，避免收到坐标后直接跳到新位置。Smoother 用字符串（如 playerId）索引各对象的近期状态，并计算当前应绘制的值。
  *
- * - "interpolate" (the default) draws `delayMs` in the past, between the two updates around
- *   that time, so motion follows exactly the path the updates describe. It runs dry when an
- *   update is late, and then carries on along the last movement for at most `maxExtrapolateMs`.
- * - "extrapolate" draws ahead of the newest update along its movement, at most
- *   `maxExtrapolateMs`, easing toward that point. Shows others sooner, but overshoots a
- *   player who stops or turns, and eases back.
- * - "damped" eases toward the newest update. Never overshoots; trails moving things by
- *   about `smoothMs`.
+ * - "interpolate"（默认）在 `delayMs` 毫秒前的相邻两次更新之间插值。若更新延迟，则沿最后的移动方向外推，最多 `maxExtrapolateMs` 毫秒。
+ * - "extrapolate" 沿最近一次移动方向向前预测，最多 `maxExtrapolateMs` 毫秒，再平滑移向预测位置。延迟较低，但玩家停止或转向时会越过目标再回调。
+ * - "damped" 平滑接近最新位置，不会越过目标，对移动物体约有 `smoothMs` 毫秒的延迟。
  *
- * Only numeric fields are smoothed; give the fields to smooth in each update, such as
- * { x, y }. Smoothing runs on the page only and costs the service nothing.
+ * 仅对数值字段做平滑处理，每次更新都应提供对应字段，如 { x, y }。计算只在页面端进行，不增加服务端开销。
  */
 
 export type SmoothingMode = "interpolate" | "extrapolate" | "damped";
 
 export interface SmoothingOptions {
-  /** How to draw between updates. Default "interpolate". */
+  /** 如何在更新之间绘制。默认“ 插件 ”。 */
   mode?: SmoothingMode;
   /**
-   * The time between updates in milliseconds, such as the room's tick: client.tickMs.
-   * The defaults below derive from it. Default 50.
+   * 以毫秒计的更新间隔时间，如房间的勾选： client.tickMs。下面的默认值来自它。默认 50。
    */
   intervalMs?: number;
-  /** "interpolate": how far in the past to draw. Default intervalMs: one update behind. */
+  /** "插图"：过去画多远。默认 intervalMs：一个更新后面。 */
   delayMs?: number;
-  /** "extrapolate" and "damped": the easing time constant in milliseconds. Default 50. */
+  /** "extrapolate"和"damped"：宽放时间常数以毫秒计。Default 50。 */
   smoothMs?: number;
-  /** The furthest to carry movement past the newest update. Default intervalMs. */
+  /** 移动最远经过最新更新。默认 intervalMs。 */
   maxExtrapolateMs?: number;
   /**
-   * A jump larger than this, in the fields' own units, is a teleport, such as a respawn: it
-   * is drawn at once instead of glided across. Default Infinity (never).
+   * 跳跃大于此，在字段的单位中，是 teleport，如重生：它被立即绘制，而不是滑过。默认无限（永远不）。
    */
   snapDistance?: number;
-  /** Fields that are angles in radians, eased the short way round. */
+  /** 弧度为角的球场，可以缓解短路的圆形。 */
   angles?: readonly string[];
 }
 
@@ -53,7 +42,7 @@ interface Track {
   shownAt?: number;
 }
 
-/** The most updates kept per key: interpolation needs the two around its time. */
+/** 每个键保存的更新最多：插值需要两者在前后的时间。 */
 const SAMPLES_KEPT = 8;
 
 const now = () => (typeof performance === "undefined" ? Date.now() : performance.now());
@@ -78,9 +67,7 @@ export class Smoother {
   }
 
   /**
-   * Records an update for `key`, such as { x, y } from a snapshot, received at `at`
-   * (performance.now() by default). An update equal to the last one is still recorded, so a
-   * player who stopped is drawn stopped.
+   * 默认从 `at` ( performance.now ( )) 收到的快照中记录 `key` 的更新，如 { x，y}。更新值与上一个相同，仍然被记录，因此停止的玩家会被绘制。
    */
   push(key: string, values: Readonly<Values>, at: number = now()): void {
     const fields: Values = {};
@@ -101,7 +88,7 @@ export class Smoother {
     if (track.samples.length > SAMPLES_KEPT) track.samples.shift();
   }
 
-  /** The values to draw for `key` at `time` (performance.now() by default), or undefined before its first update. */
+  /** `key` 在 `time` ( performance.now ()默认情况下)，或 undefined 在第一次更新前要绘制的值。 */
   get(key: string, time: number = now()): Values | undefined {
     const track = this.tracks.get(key);
     const last = track?.samples.at(-1);
@@ -116,12 +103,12 @@ export class Smoother {
     return values;
   }
 
-  /** Forgets `key`, such as a player who left. */
+  /** 忘记 `key`，例如离开的玩家。 */
   delete(key: string): void {
     this.tracks.delete(key);
   }
 
-  /** Forgets every key not in `keys`, such as the players no longer in the snapshot. */
+  /** 忘记了 `keys` 中不包含的每个键，比如玩家不再出现在快照中。 */
   retain(keys: Iterable<string>): void {
     const kept = new Set(keys);
     for (const key of this.tracks.keys()) if (!kept.has(key)) this.tracks.delete(key);
@@ -138,11 +125,11 @@ export class Smoother {
         return mix(before.values, after.values, span > 0 ? (time - before.at) / span : 1);
       }
     }
-    // Past the newest update: an update is late, so carry on along the last movement.
+    // 最新消息传到最近：更新时间已晚，。
     return this.ahead(samples, time);
   }
 
-  /** The newest update moved along its last movement to `time`, at most maxExtrapolateMs past it. */
+  /** 最新更新随着其最后的移动移动到 `time`，最多超过 maxExtrapolateMs。 */
   private ahead(samples: Sample[], time: number): Values {
     const last = samples.at(-1)!;
     const before = samples.at(-2);

@@ -1,6 +1,5 @@
 /**
- * OhMyGame's game_use opens a game with this query parameter, and reads
- * `globalThis.__OHMYGAME_PLAYTEST__.snapshot()` as the game's state.
+ * OhMyGame 的 game_use 打开了使用此查询参数的游戏，并将 `globalThis.__OHMYGAME_PLAYTEST__.snapshot()` 读作游戏状态。
  */
 export const PLAYTEST_PARAMETER = "ohmygamePlaytest";
 
@@ -11,7 +10,7 @@ interface PlaytestBridge {
 
 type PlaytestScope = { __OHMYGAME_PLAYTEST__?: unknown; location?: { search?: string } };
 
-/** Whether this page is one of OhMyGame's playtests. */
+/** 此页面是否为 OhMyGame 的播放测试之一。 */
 export function inPlaytest(scope: PlaytestScope = globalThis as PlaytestScope): boolean {
   try {
     return new URLSearchParams(scope.location?.search ?? "").get(PLAYTEST_PARAMETER) === "1";
@@ -21,9 +20,7 @@ export function inPlaytest(scope: PlaytestScope = globalThis as PlaytestScope): 
 }
 
 /**
- * In a playtest, adds `snapshot` to the page's playtest bridge, creating the
- * bridge when there is none. A game's own `snapshot` stays: the game knows
- * best what it shows. Returns what takes it away again.
+ * 在播放测试中，将 `snapshot` 添加到页面的播放测试桥上，在没有时创建桥。游戏自己的 `snapshot` 会停留：游戏最清楚它显示的内容。返回它再次带走的东西。
  */
 export function offerPlaytestSnapshot(snapshot: () => unknown, scope: PlaytestScope = globalThis as PlaytestScope): () => void {
   if (!inPlaytest(scope)) return () => {};

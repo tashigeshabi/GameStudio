@@ -1,22 +1,22 @@
-import { MODEL3D_MIGRATION_PACKAGES } from "../dist/daemon/model3d-migration-package.js";
-import { DOUBAO_MIGRATION_PACKAGES } from "../dist/daemon/doubao-migration-package.js";
-import { ELEVENLABS_MIGRATION_PACKAGES } from "../dist/daemon/elevenlabs-migration-package.js";
-import { SEEDANCE_MIGRATION_PACKAGES } from "../dist/daemon/seedance-migration-package.js";
-import * as seedanceTransaction from "../dist/daemon/seedance-settings-transaction.js";
-import { snapshot as seedanceSnapshot } from "../dist/daemon/seedance-settings-snapshot.js";
-import { MINIMAX_MIGRATION_PACKAGES } from "../dist/daemon/minimax-migration-package.js";
-import { createAssetGenerationNode } from "../dist/shared/asset-canvas.js";
-import { PluginIndex } from "../dist/daemon/plugin-index.js";
-import { capabilityGrants } from "../dist/daemon/project-plugins.js";
-import { prepareSettingsTransaction, resumeSettingsTransaction, SETTINGS_TRANSACTION_FILE, SETTINGS_TRANSACTION_BACKUP } from "../dist/daemon/minimax-settings-transaction.js";
-import { snapshot as settingsSnapshot } from "../dist/daemon/minimax-settings-snapshot.js";
+import { MODEL3D_MIGRATION_PACKAGES } from "../dist/daemon/modules/model3d/model3d-migration-package.js";
+import { DOUBAO_MIGRATION_PACKAGES } from "../dist/daemon/providers/doubao/doubao-migration-package.js";
+import { ELEVENLABS_MIGRATION_PACKAGES } from "../dist/daemon/providers/elevenlabs/elevenlabs-migration-package.js";
+import { SEEDANCE_MIGRATION_PACKAGES } from "../dist/daemon/providers/volcengine/seedance-migration-package.js";
+import * as seedanceTransaction from "../dist/daemon/providers/volcengine/seedance-settings-transaction.js";
+import { snapshot as seedanceSnapshot } from "../dist/daemon/providers/volcengine/seedance-settings-snapshot.js";
+import { MINIMAX_MIGRATION_PACKAGES } from "../dist/daemon/providers/minimax/minimax-migration-package.js";
+import { createAssetGenerationNode } from "../dist/shared/canvas/asset-canvas.js";
+import { PluginIndex } from "../dist/daemon/modules/plugin/plugin-index.js";
+import { capabilityGrants } from "../dist/daemon/modules/project/project-plugins.js";
+import { prepareSettingsTransaction, resumeSettingsTransaction, SETTINGS_TRANSACTION_FILE, SETTINGS_TRANSACTION_BACKUP } from "../dist/daemon/providers/minimax/minimax-settings-transaction.js";
+import { snapshot as settingsSnapshot } from "../dist/daemon/providers/minimax/minimax-settings-snapshot.js";
 import assert from "node:assert/strict";
 import { access, cp, mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { ExtensionHosts } from "../dist/daemon/extension-hosts.js";
-import { startDaemon } from "../dist/desktop/daemon-process.js";
+import { startDaemon } from "../dist/desktop/ipc/daemon-process.js";
 
 assert(
   !process.versions.bun,
@@ -52,7 +52,7 @@ try {
     for (const file of [path.join(blockedPi, "skills"), path.join(blockedData, "plugin-store")])
       await assert.rejects(access(file), { code: "ENOENT" });
   }
-  // Simulate a killed migration before the real server loads its settings.
+  // 在真实服务器加载其设置之前模拟已杀的迁移。
   await mkdir(daemonOptions.dataDirectory, { recursive: true });
   const originalPreferences = JSON.stringify({ version: 1, hidden: { "volcengine-ark": ["doubao-seedream-5-0-flash-260915"] }, future: "keep", disabled: ["minimax-video-cn"] });
   await writeFile(path.join(daemonOptions.dataDirectory, "model-visibility.json"), originalPreferences);
@@ -72,7 +72,7 @@ try {
       await assert.rejects(access(path.join(daemonOptions.dataDirectory, file)), { code: "ENOENT" });
     if (index < recoveryCases.length - 1) await daemon.stop();
   }
-  // Real server entry points must acquire ownership before loading any settings.
+  // 真正的服务器入口必须在加载任何设置之前获得所有权。
   for (const options of [daemonOptions, { ...daemonOptions, dataDirectory: path.join(directory, "other-data") }]) {
     let unexpected;
     try {
@@ -82,8 +82,7 @@ try {
   const health = await fetch(`${daemon.runtime.url}/health`, { headers: { authorization: `Bearer ${daemon.runtime.token}` } });
   assert.equal(health.status, 200, "Rejected contenders must not disturb the running daemon");
   await daemon.stop();
-  // Explicitly enabled official packages exist before startup.
-  // No adapter is run and the canary keys never leave this temporary profile.
+  // 启动前存在明确启用的官方软件包。没有适配器运行，金丝雀键永远不会离开此临时配置。
   const pluginIndex = new PluginIndex(path.join(daemonOptions.dataDirectory, "plugin-store/index.json"));
   await pluginIndex.load();
   const origins = {}, grants = {};
@@ -107,7 +106,7 @@ try {
   await writeFile(path.join(daemonOptions.dataDirectory, "doubao-voice.json"), JSON.stringify({ version: 1, apiKey: "startup-doubao-canary", services: {}, defaultVoiceId: "saved-voice" }));
   for (const { provider } of MODEL3D_MIGRATION_PACKAGES)
     await writeFile(path.join(daemonOptions.dataDirectory, `${provider}.json`), JSON.stringify({ version: 1, apiKey: `startup-${provider}-canary` }));
-  // Plugin media switches have their own store; built-in Seedance lists are read-only.
+  // 插件介质交换机有自己的存储器；内置种子列表只读。
   const mediaChoices = JSON.stringify({ version: 1, providers: { "plugin.ohmygame.seedance.ark": { image: { added: [], hidden: ["doubao-seedream-5-0-flash-260915"] } } }, future: "keep" });
   await writeFile(path.join(daemonOptions.dataDirectory, "plugin-media-models.json"), mediaChoices);
   daemon = await startDaemon(daemonOptions);
@@ -205,14 +204,14 @@ try {
   assert.deepEqual(JSON.parse(await readFile(boardFile, "utf8")).nodes.find(node => node.id === seedance.id).position, seedance.position);
 
   const projectSettingsFile = path.join(original.workspacePath, ".ohmygame/settings.json");
-  // A new project writes its settings once one is saved, such as its name.
+  // 新建项目一旦保存其设置，如名称。
   const renamed = await fetch(`${daemon.runtime.url}/projects/${original.id}`, { method: "PATCH", headers, body: JSON.stringify({ name: original.name }) });
   assert.equal(renamed.status, 200, "Renaming the project must save its settings");
   const projectSettings = JSON.parse(await readFile(projectSettingsFile, "utf8"));
   const videoDefault = { provider: "plugin.ohmygame.minimax.global", id: "MiniMax-H3" };
   const imageDefault = { provider: "plugin.ohmygame.seedance.ark", id: "doubao-seedream-5-0-pro-260628" };
   await writeFile(projectSettingsFile, JSON.stringify({ ...projectSettings, future: { keep: "portable" }, mediaModelDefaults: { video: { ...videoDefault, provider: "minimax-video-global" }, image: { ...imageDefault, provider: "volcengine-ark" } } }));
-  // Export refreshes owned settings and must persist migration before creating the archive.
+  // 导出自有的更新设置，在创建归档前必须坚持迁移。
   const exported = await fetch(`${daemon.runtime.url}/projects/${original.id}/export`, {
     method: "POST", headers: { authorization: headers.authorization }, signal: AbortSignal.timeout(10_000),
   });
@@ -254,7 +253,7 @@ console.log(
   `Node.js ${process.versions.node}: daemon settings recovery and profile exclusion/restart, authenticated API, project export/import, native MCP runtime, extension hosts and graceful shutdown passed`,
 );
 
-// The built host runs plugins' native code, and its heap limit holds on Node.
+// 已建主机运行插件的本地代码，其堆积限制在节点上保持。
 async function checkExtensionHosts(folder) {
   await mkdir(folder, { recursive: true });
   await writeFile(path.join(folder, "index.mjs"), `export function activate(context) {

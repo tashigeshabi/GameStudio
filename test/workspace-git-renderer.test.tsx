@@ -2,14 +2,14 @@
 import { act, memo } from "react";
 import { createRoot } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import * as api from "../src/renderer/api.js";
-import { WorkspaceCodeView, WorkspaceFileBrowser } from "../src/renderer/coding-workspace.js";
-import { useWorkspaceFiles } from "../src/renderer/use-workspace-files.js";
-import type { WorkspaceFile } from "../src/shared/contracts.js";
+import * as api from "../src/renderer/api/api.js";
+import { WorkspaceCodeView, WorkspaceFileBrowser } from "../src/renderer/pages/workspace/coding-workspace.js";
+import { useWorkspaceFiles } from "../src/renderer/hooks/use-workspace-files.js";
+import type { WorkspaceFile } from "../src/shared/contracts/contracts.js";
 import type {
   WorkspaceGitChanges,
   WorkspaceGitFileView,
-} from "../src/shared/workspace-git.js";
+} from "../src/shared/project/workspace-git.js";
 
 let root: ReturnType<typeof createRoot>;
 let container: HTMLDivElement;
@@ -200,7 +200,7 @@ describe("Code file browser refresh", () => {
   const selectedFile = { path: "src/deep/saved.ts", size: 1, binary: false, content: "saved code" };
   const props = { projectId: "project", selectedPath: selectedFile.path, selectedFile, loading: false, onSelect: () => {} };
 
-  /** Gives elements a size, so the tree mounts, and returns a call that reports it. */
+  /** 给元素一个大小，所以树上挂载，并返回一个报告它的呼叫。 */
   function sized() {
     const observers: (() => void)[] = [];
     vi.stubGlobal("ResizeObserver", class { constructor(callback: () => void) { observers.push(callback); } observe() {} disconnect() {} });
@@ -236,7 +236,7 @@ describe("Code file browser refresh", () => {
     const onSelect = vi.fn();
     await act(async () => root.render(<WorkspaceFileBrowser {...props} files={list} onSelect={onSelect} />));
     await settled();
-    // A remounted row would be a new element; each one costs layout on every render.
+    // 重新挂载的一行将是新的元素；每一行都需在每一处渲染时进行布局。
     expect(fileRow()).toBe(row);
     await act(async () => row!.dispatchEvent(new MouseEvent("contextmenu", { bubbles: true, cancelable: true })));
     expect(onSelect).toHaveBeenCalledWith("src/deep/saved.ts");
@@ -258,7 +258,7 @@ describe("Code file browser refresh", () => {
     await act(async () => [...document.querySelectorAll<HTMLElement>(".ui-menu-item")].find((item) => item.textContent === "Show in folder")!.click());
     expect(onOpenExternal).toHaveBeenCalledWith("src/deep/saved.ts", "reveal");
     expect(labels()).toEqual([]);
-    // A folder opens in the file manager itself; showing it in its own parent would say the same.
+    // 目录在文件管理器中打开；在自己的父目录中显示它会说同样的话。
     await rightClick("src");
     expect(labels()).toEqual(["New file", "New folder", "Rename", "Copy relative path", "Open folder", "Open in Zed", "Delete"]);
   });
@@ -337,7 +337,7 @@ describe("Code file browser refresh", () => {
 
 describe("Code Git changes view", () => {
   it("puts the open file's path and a tree toggle in the panel toolbar, and keeps the tree while hidden", async () => {
-    // Elements have a size unless something around them is hidden, and resizes are reported on request.
+    // 元素有大小，除非周围的东西被隐藏，并且根据要求报告大小调整。
     const observers: (() => void)[] = [];
     vi.stubGlobal("ResizeObserver", class { constructor(callback: () => void) { observers.push(callback); } observe() {} disconnect() {} });
     const measure = function (this: HTMLElement) { return this.closest("[hidden]") ? 0 : 320; };
@@ -355,10 +355,10 @@ describe("Code Git changes view", () => {
     const tree = container.querySelector('[role="tree"]');
     expect(tree).not.toBeNull();
     expect(container.querySelector(".file-content-header")).toBeNull();
-    // The tree marks the open file, so the tab strip doesn't repeat its path.
+    // 树标为打开的文件，因此标签条不会重复其路径。
     expect(toolbar.querySelector(".file-content-path")).toBeNull();
     expect(container.querySelector(".file-content")?.getAttribute("aria-label")).toBe("src/saved.ts");
-    // The tree stays beside the code; there is no toggle to hide it.
+    // 树留在密码旁边，没有隐藏它。
     expect(toolbar.querySelector('button[aria-label="Hide files"]')).toBeNull();
     expect(container.querySelector<HTMLElement>(".file-explorer")?.hidden).toBe(false);
     toolbar.remove();
@@ -374,8 +374,7 @@ describe("Code Git changes view", () => {
     const tree = (second: boolean) => <><First />{second ? <WorkspaceFileBrowser {...props} /> : null}</>;
     await act(async () => root.render(tree(false)));
     expect(container.querySelectorAll('[role="tree"]')).toHaveLength(1);
-    // react-dnd forgets its shared manager once no provider holds it, as when
-    // the one tree was hidden and shown again, while that tree keeps using it.
+    // 反应-dnd一旦没有提供者持有它就忘记了它的共享管理器，就像一个树被隐藏并再次显示一样，而那个树却继续使用它。
     (globalThis as Record<symbol, unknown>)[Symbol.for("__REACT_DND_CONTEXT_INSTANCE__")] = null;
     try {
       await act(async () => root.render(tree(true)));
@@ -517,7 +516,7 @@ describe("Code Git changes view", () => {
     await click("Changes2");
     await click("Dremoved.ts+0-2");
     await act(async () => resolve(file));
-    // A diff names its file in its own header.
+    // diff在自己的标题中命名它的文件。
     expect(container.querySelector(".file-content-path")?.textContent).toBe(
       "removed.ts",
     );

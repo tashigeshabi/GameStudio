@@ -3,9 +3,9 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { Readable } from "node:stream";
 import { afterEach, describe, expect, it } from "vitest";
-import { takeAccessToken } from "../src/daemon/access-token.js";
+import { takeAccessToken } from "../src/daemon/middleware/access-token.js";
 import { createApp } from "../src/daemon/app.js";
-import { LOCAL_DEBUG_ACCESS_TOKEN } from "../src/shared/local-debug.js";
+import { LOCAL_DEBUG_ACCESS_TOKEN } from "../src/shared/utils/local-debug.js";
 
 const apps: ReturnType<typeof createApp>[] = [];
 afterEach(async () => { await Promise.all(apps.splice(0).map((app) => app.close())); });

@@ -1,4 +1,4 @@
-// Feedback: a status line, a banner, a log and a list of steps.
+// 反馈：状态行，横幅，日志和步骤列表。
 import { OmgElement, css, define, filled, text } from "./base.js";
 
 const TONES = css(`
@@ -12,7 +12,7 @@ const TONES = css(`
   :host([tone="busy"]) { --tone: var(--omg-accent, var(--color-accent)); }
 `);
 
-/** Gives an element a live-region role unless the page chose one. */
+/** 赋予元素一个活区域角色，除非页面选择一个。 */
 function announce(element, role) {
   if (!element.hasAttribute("role") || element.dataset.omgRole === element.getAttribute("role")) {
     element.setAttribute("role", role);
@@ -21,16 +21,13 @@ function announce(element, role) {
 }
 
 /**
- * `<omg-status tone="neutral|good|warning|bad|busy">`: a short state, such as
- * "Running", after a coloured dot, or a spinner while busy. It is a live
- * region, so a change is read out.
- *
- * @attr {"neutral" | "good" | "warning" | "bad" | "busy"} tone - Neutral by default.
- * @slot - The state, in a few words.
- * @part indicator - The dot.
- * @part spinner - The spinner shown while busy.
- * @part label - The state.
- * @cssprop --omg-accent - The plugin's brand colour, for the busy spinner.
+ * `<omg-status tone="neutral|good|warning|bad|busy">`：在彩色点后出现"运行"等短态，或忙碌时出现旋转器，是活区域，所以读出变化。
+ * @attr {"neutral" | "good" | "warning" | "bad" | "busy"} tone - 默认中立。
+ * @slot - 简要描述当前状态。
+ * @part indicator - 圆点。
+ * @part spinner - 工作繁忙时，旋转器会显示。
+ * @part label - 当前状态。
+ * @cssprop --omg-accent - 插件的品牌颜色，为忙碌的旋转器。
  */
 class OmgStatus extends OmgElement {
   static observedAttributes = ["tone"];
@@ -53,17 +50,14 @@ class OmgStatus extends OmgElement {
 }
 
 /**
- * `<omg-banner tone="info|good|warning|bad" heading>`: a message across the
- * page, such as a failure and what to do about it. Slots: the message, and
- * `actions`. A `bad` banner is an alert; the others are a status.
- *
- * @attr {"info" | "good" | "warning" | "bad"} tone - Plain by default.
- * @attr {string} heading - A title above the message.
- * @slot - The message.
- * @slot actions - Buttons after the message.
- * @part heading - The title.
- * @part message - The message.
- * @part actions - The buttons' row; hidden when empty.
+ * `<omg-banner tone="info|good|warning|bad" heading>`：一个横跨页面的讯息，如失败和对此如何处置。槽：消息，和 `actions`。A `bad` 横幅是一个提醒；其他都是状态。
+ * @attr {"info" | "good" | "warning" | "bad"} tone - 默认的平庸。
+ * @attr {string} heading - 信息上面的题目。
+ * @slot - 腾讯。
+ * @slot actions - 消息后按键。
+ * @part heading - 题曰。
+ * @part message - 腾讯。
+ * @part actions - 按钮行；空时隐藏。
  */
 class OmgBanner extends OmgElement {
   static observedAttributes = ["tone", "heading"];
@@ -98,18 +92,14 @@ class OmgBanner extends OmgElement {
 }
 
 /**
- * `<omg-log empty="No lines yet." follow>`: lines of output in the app's
- * monospace type, scrolling past `--omg-log-height` (280px). Its text is
- * its content, or set `text`. With `follow`, it keeps the latest line in
- * view unless the person scrolled up.
- *
- * @attr {string} empty - What it says with no lines.
- * @attr {boolean} follow - Keeps the latest line in view.
- * @prop {string} text - Its lines.
- * @slot - Its lines, as text.
- * @part log - The lines; hidden with none.
- * @part empty - The text shown with no lines.
- * @cssprop [--omg-log-height=280px] - How tall it grows before it scrolls.
+ * `<omg-log empty="No lines yet." follow>`：app的单空类型中输出的行，滚动过 `--omg-log-height` (280px)。它的文本是其内容，或者设置 `text`。它与 `follow` 一起，除非个人向上滚动，否则它会保持最新的行。
+ * @attr {string} empty - 以无行所说。
+ * @attr {boolean} follow - 保持最新的线条查看。
+ * @prop {string} text - 其行脉。
+ * @slot - 它的线条，作为文本。
+ * @part log - 线条；隐藏与无。
+ * @part empty - 文本显示时无行。
+ * @cssprop [--omg-log-height=280px] - 其卷卷前长多高。
  */
 class OmgLog extends OmgElement {
   static observedAttributes = ["empty"];
@@ -168,12 +158,8 @@ class OmgLog extends OmgElement {
 const CHECK = `<svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 
 /**
- * `<omg-steps>`: the steps of a flow, numbered in order. Each is an
- * `<omg-step heading state="pending|current|done|error" open>`; a current or
- * failed step shows its content, and `open` shows it in any state. Slots of
- * a step: `summary`, always shown under its heading, and its content.
- *
- * @slot - Its `omg-step` elements.
+ * `<omg-steps>`：一个流的阶梯，按顺序编号。每个阶梯都是 `<omg-step heading state="pending|current|done|error" open>`；一个当前或失败的阶梯显示了其内容， `open` 在任意状态下显示。Slots of a step： `summary`，总是在其标题下显示，以及其内容。
+ * @slot - 它的 `omg-step` 元素。
  */
 class OmgSteps extends OmgElement {
   static styles = [css(`:host { display: flex; flex-direction: column; }`)];
@@ -192,18 +178,17 @@ class OmgSteps extends OmgElement {
 }
 
 /**
- * `<omg-step heading state open>`: one step of an `omg-steps` flow.
- *
- * @attr {string} heading - What the step does.
- * @attr {"pending" | "current" | "done" | "error"} state - Pending by default.
- * @attr {boolean} open - Shows its content in any state.
- * @attr {string} number - Its place in the flow, which `omg-steps` sets.
- * @slot summary - Always shown under the heading, such as what a finished step did.
- * @slot - What the step shows while it is current or failed.
- * @part marker - The number, check or failure mark.
- * @part heading - The heading.
- * @part summary - The summary; hidden when empty.
- * @part body - The content.
+ * `<omg-step heading state open>`： `omg-steps` 流的一步。
+ * @attr {string} heading - 台阶的功用。
+ * @attr {"pending" | "current" | "done" | "error"} state - 默认待决。
+ * @attr {boolean} open - 显示其内容在任意状态。
+ * @attr {string} number - 它在流中的位置， `omg-steps` 设置。
+ * @slot summary - 总是显示在标题下，比如一个完成的一步做了什么。
+ * @slot - 步骤在当前或失败时显示什么。
+ * @part marker - 数字，检查或失败标记。
+ * @part heading - 标题。
+ * @part summary - 摘要；空时隐藏。
+ * @part body - 内容。
  */
 class OmgStep extends OmgElement {
   static observedAttributes = ["heading", "state", "open", "number"];
@@ -261,10 +246,9 @@ class OmgStep extends OmgElement {
 }
 
 /**
- * `<omg-badge tone>`: a short label for what something is or how it stands.
- *
- * @attr {"neutral" | "info" | "good" | "warning" | "bad"} tone - Its colour; neutral by default.
- * @slot - The label.
+ * `<omg-badge tone>`：一个关于什么是或是什么是站立的短标签。
+ * @attr {"neutral" | "info" | "good" | "warning" | "bad"} tone - 它的颜色；默认中性。
+ * @slot - 标签。
  */
 class OmgBadge extends OmgElement {
   static styles = [
@@ -281,15 +265,13 @@ class OmgBadge extends OmgElement {
 }
 
 /**
- * `<omg-progress value max label>`: how far something has got, or a moving bar
- * while nobody knows yet.
- *
- * @attr {number} value - How far it has got; without one, the bar just moves.
- * @attr {number} max - What finished means; 100 by default.
- * @attr {string} label - What is in progress, above the bar and for screen readers.
- * @part label - The label; hidden when empty.
- * @part track - The whole bar.
- * @part bar - The part that is done.
+ * `<omg-progress value max label>`：东西有多远，或者在没有人知道的情况下移动的酒吧。
+ * @attr {number} value - 离这里有多远，没有它，酒吧就动了。
+ * @attr {number} max - 完成的意味着什么；默认是100。
+ * @attr {string} label - 正在做的，在酒吧上面，为屏幕阅读器。
+ * @part label - 标签；空时隐藏。
+ * @part track - 整个酒吧。
+ * @part bar - 完成的部分已经完成。
  */
 class OmgProgress extends OmgElement {
   static observedAttributes = ["value", "max", "label"];
@@ -314,7 +296,7 @@ class OmgProgress extends OmgElement {
     else track.removeAttribute("aria-label");
     const given = this.getAttribute("value");
     const value = given === null || given === "" ? NaN : Number(given);
-    // A maximum that is no finite positive number counts as the default.
+    // 上限为无限额正数的，则算作默认值。
     const givenMax = Number(this.getAttribute("max"));
     const max = Number.isFinite(givenMax) && givenMax > 0 ? givenMax : 100;
     const known = Number.isFinite(value);

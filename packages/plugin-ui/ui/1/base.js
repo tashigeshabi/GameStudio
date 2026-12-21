@@ -1,14 +1,8 @@
-// What every OhMyGame page component shares. Components draw in their own
-// Shadow DOM from the app's tokens, which the bridge sets on the page's
-// :root and which reach every shadow tree. A plugin customizes them only
-// through their attributes, CSS custom properties and `::part()`.
+// 每个 OhMyGame 页面组件共享。组件从应用的符号中绘制自己的 Shadow DOM，桥在页面上的：root 和 obsive 树上。一个插件只通过属性、 CSS 自定义属性和 `::part()` 来定制它们。
 //
-// `--omg-accent` is the plugin's brand colour, the app's accent by default,
-// and `--omg-on-accent` the text that goes on it.
-// Components use it only for the busy spinner, controls that are on, and
-// links; buttons stay ink.
+// `--omg-accent` 是插件的品牌颜色，默认情况下应用的口音，以及其上传的文本 `--omg-on-accent`。组件只用于繁忙的旋转器，正在打开的控件，以及链接；按钮保持墨水状态。
 
-/** A stylesheet shared by every instance of a component. */
+/** 组件的每个实例共享样式表。 */
 export function css(text) {
   const sheet = new CSSStyleSheet();
   sheet.replaceSync(text);
@@ -36,22 +30,22 @@ const BASE = css(`
 
 const warned = new Set();
 
-/** Tells a plugin's author once, in the page's console. */
+/** 一次告诉插件的作者，在页面控制台中。 */
 function warnOnce(message) {
   if (warned.has(message)) return;
   warned.add(message);
   console.warn(`[OhMyGame] ${message}`);
 }
 
-/** A component: its template is static HTML, and attributes fill it as text. */
+/** 组件：其模板为静态 HTML，属性作为文本填充。 */
 export class OmgElement extends HTMLElement {
   /** @type {CSSStyleSheet[]} */
   static styles = [];
   static template = "";
   static delegatesFocus = false;
-  /** What to use instead, when the component is deprecated; matches its `@deprecated` tag. */
+  /** 当组件贬值时，将使用什么；匹配其 `@deprecated` 标记。 */
   static deprecated = undefined;
-  /** What to use instead of each deprecated attribute; matches its `@deprecated attr` tags. Each must be observed, to warn when a script sets it later. */
+  /** 使用什么来代替每个已贬值的属性；匹配其 `@deprecated attr` 标记。每个标记必须被观察，当一个脚本稍后设置时警告。 */
   static deprecatedAttributes = {};
 
   constructor() {
@@ -62,7 +56,7 @@ export class OmgElement extends HTMLElement {
     root.innerHTML = type.template;
   }
 
-  /** The element of this component's shadow tree with the given part. */
+  /** 此组件的阴影树元素与给定的部分。 */
   part(name) {
     return this.shadowRoot.querySelector(`[part~="${name}"]`);
   }
@@ -84,29 +78,29 @@ export class OmgElement extends HTMLElement {
     warnOnce(`<${this.localName}>'s ${name} is deprecated: ${reason}`);
   }
 
-  /** Draws the component from its attributes. */
+  /** 从属性中绘制组件。 */
   update() {}
 }
 
-/** Sets an element's text, hiding it when there is none. */
+/** 设置元素的文本，当没有时隐藏它。 */
 export function text(element, value) {
   element.textContent = value ?? "";
   element.hidden = !value;
 }
 
-/** Whether a slot has elements or non-blank text assigned. */
+/** 是否指定了一个槽的元素或非空白文本。 */
 export function filled(slot) {
   return slot
     .assignedNodes({ flatten: true })
     .some((node) => node.nodeType === Node.ELEMENT_NODE || node.textContent.trim());
 }
 
-/** Defines a component once, so a page may load the components twice. */
+/** 定义一个组件一次，所以一个页面可以加载两个组件。 */
 export function define(name, component) {
   if (!customElements.get(name)) customElements.define(name, component);
 }
 
-// Follow focus across the components' open shadow roots.
+// 注意各部件的开阔阴影根。
 export function activeElement(root = document) {
   let active = root.activeElement;
   while (active?.shadowRoot?.activeElement)

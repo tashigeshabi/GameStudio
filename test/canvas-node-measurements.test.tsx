@@ -4,35 +4,35 @@ import { act, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import type { Node, ReactFlowInstance } from "@xyflow/react";
-import type { EditorCanvas } from "../src/renderer/editor-canvas.js";
-import type { CanvasBoardStorage } from "../src/renderer/canvas-board-storage.js";
-import type { CanvasDocuments } from "../src/renderer/canvas-document-node.js";
+import type { EditorCanvas } from "../src/renderer/features/canvas/editor-canvas.js";
+import type { CanvasBoardStorage } from "../src/renderer/features/canvas/canvas-board-storage.js";
+import type { CanvasDocuments } from "../src/renderer/features/canvas/canvas-document-node.js";
 import type {
   AssetCanvasDocument,
   ProjectState,
-} from "../src/shared/contracts.js";
-import type { CanvasAssetCatalogEntry } from "../src/shared/canvas-assets.js";
-import { createAssetCanvasDocument } from "../src/shared/asset-canvas.js";
-import { mergeCanvasDocument } from "../src/shared/canvas-workspace.js";
+} from "../src/shared/contracts/contracts.js";
+import type { CanvasAssetCatalogEntry } from "../src/shared/canvas/canvas-assets.js";
+import { createAssetCanvasDocument } from "../src/shared/canvas/asset-canvas.js";
+import { mergeCanvasDocument } from "../src/shared/canvas/canvas-workspace.js";
 
 type CanvasProps = Parameters<typeof EditorCanvas<Node>>[0];
 let props: CanvasProps;
-vi.doMock(path.resolve("src/renderer/editor-canvas.tsx"), async (original) => ({
-  ...(await original<typeof import("../src/renderer/editor-canvas.js")>()),
+vi.doMock(path.resolve("src/renderer/features/canvas/editor-canvas.tsx"), async (original) => ({
+  ...(await original<typeof import("../src/renderer/features/canvas/editor-canvas.js")>()),
   EditorCanvas: (value: CanvasProps) => {
     props = value;
     return <div />;
   },
 }));
 vi.doMock(
-  path.resolve("src/renderer/model-selector.tsx"),
+  path.resolve("src/renderer/features/model/model-selector.tsx"),
   async (original) => ({
-    ...(await original<typeof import("../src/renderer/model-selector.js")>()),
+    ...(await original<typeof import("../src/renderer/features/model/model-selector.js")>()),
     useAgentModels: () => ({ models: [], status: "ready" }),
   }),
 );
-vi.doMock(path.resolve("src/renderer/api.ts"), async (original) => ({
-  ...(await original<typeof import("../src/renderer/api.js")>()),
+vi.doMock(path.resolve("src/renderer/api/api.ts"), async (original) => ({
+  ...(await original<typeof import("../src/renderer/api/api.js")>()),
   listImageModelCatalog: async () => ({ models: [], providers: [] }),
   listVideoModelCatalog: async () => ({ models: [], providers: [] }),
   listAudioModelCatalog: async () => ({ models: [], providers: [] }),
@@ -51,9 +51,9 @@ vi.doMock(path.resolve("src/renderer/api.ts"), async (original) => ({
 }));
 
 const { CanvasBoardEditor } =
-  await import("../src/renderer/asset-canvas-workspace.js");
+  await import("../src/renderer/features/canvas/asset-canvas-workspace.js");
 const { CanvasTableStorage } =
-  await import("../src/renderer/canvas-table-storage.js");
+  await import("../src/renderer/features/canvas/canvas-table-storage.js");
 const save = vi.fn(async (canvas: AssetCanvasDocument) => canvas);
 let root: ReturnType<typeof createRoot>, container: HTMLDivElement;
 let resolveConflict!: (version: "local" | "remote") => Promise<void>;
@@ -87,7 +87,7 @@ beforeEach(async () => {
   container = document.createElement("div");
   document.body.appendChild(container);
   root = createRoot(container);
-  // The canvas's assets live with its workspace, which hears of each one added.
+  // 画布的素材与工作区共存，工作区听到每个都增加了。
   function Workspace() {
     const [assets, setAssets] = useState<CanvasAssetCatalogEntry[]>([]);
     return (
@@ -154,7 +154,7 @@ async function dropImage() {
 }
 
 it("keeps imported image handles initialized when autosave reconciles a server update", async () => {
-  // A concurrent server change forces reconciliation after the image is measured.
+  // 图像测量后同时进行服务器更改，使对齐功能。
   save.mockImplementation(async (canvas) => ({
     ...canvas,
     nodes: canvas.nodes.map((node) => ({ ...node, title: "Saved title" })),
@@ -167,7 +167,7 @@ it("keeps imported image handles initialized when autosave reconciles a server u
   expect(props.nodes.find((node) => node.id === source)).toMatchObject({
     title: "Saved title",
   });
-  // React Flow clears its handle bounds if a mounted node loses measured.
+  // React 流如果挂载节点失去测量，则清除其控点界限。
   expect(props.nodes.find((node) => node.id === source)?.measured).toEqual({
     width: 440,
     height: 358,
@@ -210,7 +210,7 @@ it("keeps mounted node measurements when applying a remote document with a new e
     height: 250,
     measured: { width: 300, height: 190 },
   });
-  // A real resize observation then replaces the old measurement.
+  // 真正的调整观测大小，然后取代旧的测量。
   await act(async () =>
     props.onNodesChange!([
       {

@@ -1,12 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { createAssetCanvasDocument, isAssetCanvasDocument, validateAssetCanvasDocument, withoutContentNodeSizes } from "../src/shared/asset-canvas.js";
-import { canvasHistoryKey } from "../src/renderer/asset-canvas-workspace.js";
-import { model3DViewLabels, toAssetCanvasNode } from "../src/renderer/canvas-node-flow.js";
-import type { Model3DModel } from "../src/shared/contracts.js";
-import { model3DModel } from "../src/shared/custom-models.js";
-import { MODEL_3D_PRESETS } from "../src/shared/model3d-presets.js";
-import { buildModel3DToolRequest, normalizeModel3DConfig } from "../src/shared/generation-config.js";
-import { MODEL3D_CONNECTION_ID } from "../src/shared/model3d-operations.js";
+import { createAssetCanvasDocument, isAssetCanvasDocument, validateAssetCanvasDocument, withoutContentNodeSizes } from "../src/shared/canvas/asset-canvas.js";
+import { canvasHistoryKey } from "../src/renderer/features/canvas/asset-canvas-workspace.js";
+import { model3DViewLabels, toAssetCanvasNode } from "../src/renderer/features/canvas/canvas-node-flow.js";
+import type { Model3DModel } from "../src/shared/contracts/contracts.js";
+import { model3DModel } from "../src/shared/media/custom-models.js";
+import { MODEL_3D_PRESETS } from "../src/shared/media/model3d-presets.js";
+import { buildModel3DToolRequest, normalizeModel3DConfig } from "../src/shared/media/generation-config.js";
+import { MODEL3D_CONNECTION_ID } from "../src/shared/media/model3d-operations.js";
 
 describe("Asset Canvas node serialization", () => {
   it("preserves background removal intent and rejects prompt or multi-image processing", () => {
@@ -180,7 +180,7 @@ describe("Asset Canvas node serialization", () => {
     expect(isAssetCanvasDocument(board)).toBe(true);
   });
   it("connects text and document nodes to an audio node as its prompt source", async () => {
-    const { connectionRelation } = await import("../src/renderer/asset-canvas-workspace.js");
+    const { connectionRelation } = await import("../src/renderer/features/canvas/asset-canvas-workspace.js");
     const text = { id: "script", type: "text", position: { x: 0, y: 0 }, data: { text: "Welcome", instruction: "" } } as Parameters<typeof connectionRelation>[0];
     const target = { id: "audio", type: "audio", position: { x: 200, y: 0 }, data: { prompt: "" } } as Parameters<typeof connectionRelation>[1];
     expect(connectionRelation(text, target, undefined, [], [], [])).toBe("prompt");
@@ -222,7 +222,7 @@ describe("3D processing node serialization", () => {
     expect(buildModel3DToolRequest({ ...saved.params, model: saved.model }, saved.operation).targetPolycount).toBe(300_000);
   });
   it("keeps source, prompt links and operation versions in history and clipboard", async () => {
-    const { createCanvasClipboard, duplicateCanvasSelection, parseCanvasClipboard } = await import("../src/renderer/asset-canvas-clipboard.js");
+    const { createCanvasClipboard, duplicateCanvasSelection, parseCanvasClipboard } = await import("../src/renderer/features/canvas/asset-canvas-clipboard.js");
     const source = toAssetCanvasNode({ id: "source", type: "model-3d", position: { x: 0, y: 0 }, data: { images: [] } });
     const text = toAssetCanvasNode({ id: "style", type: "text", position: { x: 0, y: 200 }, data: { text: "Gold" } });
     const node = toAssetCanvasNode({ id: "texture", type: "model-3d", position: { x: 300, y: 0 }, data: {
@@ -249,7 +249,7 @@ describe("3D processing node serialization", () => {
     expect(legacy.data).not.toHaveProperty("model"); expect(legacy.data).toMatchObject({ actionIds: [0, 30] });
   });
   it("removes processing model connections when the source node is deleted", async () => {
-    const { removeNodesAndReferences } = await import("../src/renderer/asset-canvas-workspace.js");
+    const { removeNodesAndReferences } = await import("../src/renderer/features/canvas/asset-canvas-workspace.js");
     const result = removeNodesAndReferences([{ id: "texture", type: "model-3d", position: { x: 0, y: 0 }, data: { model3DSource: { type: "node", nodeId: "source" }, model3DOperation: "retexture" } }], new Set(["source"]));
     expect(result[0]!.data.model3DSource).toBeUndefined();
   });

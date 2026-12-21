@@ -32,7 +32,7 @@ try {
   const built = path.join(temp, "build");
   const jsx = `
     import { createRoot } from "react-dom/client";
-    import { AssetsView } from "./coding-workspace.js";
+    import { AssetsView } from "./pages/workspace/coding-workspace.js";
     import { ToastProvider } from "./ui/index.js";
     import "./styles.css";
     const live = new Map();
@@ -78,8 +78,8 @@ try {
         transform(_code, id) {
           if (id.endsWith("/src/renderer/main.tsx"))
             return { code: jsx, map: null };
-          if (id.endsWith("/src/renderer/asset-thumbnail-cache.ts")) {
-            // Observe cache counts without retaining it or changing the shipping class.
+          if (id.endsWith("/src/renderer/features/asset/asset-thumbnail-cache.ts")) {
+            // 观察缓存计数而不保留它或改变运输类别。
             const declaration = "export class AssetThumbnailCache {";
             assert.ok(
               _code.includes(declaration),
@@ -102,7 +102,7 @@ try {
       },
     ],
   });
-  // Fixed across checkouts. The former template covers are kept beside this script.
+  // 固定的对决。以前的模板封面保存在本脚本旁边。
   const sources = [
     ...[
       "circuit-craftsman",

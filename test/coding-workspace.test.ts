@@ -10,10 +10,10 @@ import {
   normalizePreviewPath,
   workspaceFileTree,
   workspacePathAfterChange,
-} from "../src/renderer/coding-workspace.js";
-import { publishAction } from "../src/renderer/project-frame.js";
-import { workspaceLanguage } from "../src/renderer/highlighted-code.js";
-import { filterAssets } from "../src/renderer/asset-browser.js";
+} from "../src/renderer/pages/workspace/coding-workspace.js";
+import { publishAction } from "../src/renderer/features/project/project-frame.js";
+import { workspaceLanguage } from "../src/renderer/features/workspace/highlighted-code.js";
+import { filterAssets } from "../src/renderer/features/asset/asset-browser.js";
 
 describe("coding workspace", () => {
   const previewProject = { id: "game", name: "Game", type: "web-game" as const, updatedAt: new Date(0).toISOString(), workspacePath: "/tmp/game", preview: { status: "ready" as const, url: "http://127.0.0.1:43123" } };
@@ -40,13 +40,13 @@ describe("coding workspace", () => {
     const handheld = { id: "acme/devices:handheld", plugin: "acme/devices", title: "Handheld", width: 800, height: 480 } as const;
     expect(shownViewport(handheld.id, [handheld])).toEqual({ viewport: handheld.id, device: handheld });
     expect(playerViewport(handheld.id, handheld)).toEqual({ width: 800, height: 480 });
-    // A device whose plugin is gone shows as Fit.
+    // 插件已消失的设备显示为“ 适合 ”。
     expect(shownViewport(handheld.id, [])).toEqual({ viewport: "fit" });
     expect(shownViewport("tablet", [])).toEqual({ viewport: "tablet" });
     const stage = renderToStaticMarkup(createElement(PreviewView, { project: previewProject, reload: 0, revision: 0, url: previewProject.preview.url, viewport: handheld.id, device: handheld }));
     expect(stage).toContain("viewer-stage-device");
     expect(stage).toContain("--preview-device-ratio:800 / 480");
-    // In a browser, a plugin's filter is drawn over the preview's frame.
+    // 在浏览器中，插件的过滤器被绘制在预览框上。
     const filtered = renderToStaticMarkup(createElement(PreviewView, { project: previewProject, reload: 0, revision: 0, url: previewProject.preview.url, viewport: "fit", filter: { colorSpace: "sRGB", matrix: [[0.3, 0.6, 0.1], [0.3, 0.6, 0.1], [0.3, 0.6, 0.1]] } }));
     expect(filtered).toMatch(/style="filter:url\(#[^)]+\)"/);
     expect(filtered).toContain('color-interpolation-filters="sRGB"');
@@ -64,7 +64,7 @@ describe("coding workspace", () => {
     expect(html).toContain('aria-label="Source"');
     expect(html).toContain('aria-label="Use"');
     expect(html).toContain('<span class="ui-media-name-text">hero.png</span>');
-    // Mixed kinds and sources: each tile names its own.
+    // 混合型和来源：每片的牌子都自有名称。
     expect(html).toContain("Image · Generated");
     expect(html).toContain("Audio · Reference");
     expect(html).not.toContain("Asset actions");
@@ -188,7 +188,7 @@ describe("coding workspace", () => {
     expect(publishAction({ type: "web-game" }, { publishing: true, agentBusy: false })).toEqual({ disabled: true, label: "Publishing", builtIn: true });
     expect(publishAction({ type: "godot-game" }, idle)).toEqual({ disabled: true, label: "Godot publishing is not available yet", builtIn: false });
     expect(publishAction({ type: "asset-canvas" }, idle)).toBeUndefined();
-    // Plugins' ways to publish make the button usable where the app has none.
+    // 插件发布方式，使按钮在应用没有时可用。
     expect(publishAction({ type: "asset-canvas" }, { ...idle, plugins: 1 })).toEqual({ disabled: false, label: "Publish", builtIn: false });
     expect(publishAction({ type: "godot-game" }, { ...idle, plugins: 2 })).toEqual({ disabled: false, label: "Publish", builtIn: false });
     expect(publishAction({ type: "general", pluginType: { preview: "native" } } as never, idle)?.disabled).toBe(true);
@@ -252,7 +252,7 @@ describe("coding workspace", () => {
     };
     const project = { ...previewProject, type: "general" as const, preview: { status: "waiting" as const } };
     const blank = renderToStaticMarkup(createElement(CodingWorkspace, { ...props, project }));
-    // Its settings, where the web preview turns on, are in the top bar.
+    // 它的设置，即网页预览开启的地方，位于顶端栏。
     expect(blank).not.toContain('aria-label="Project settings"');
     expect(blank).toContain('data-active-tab="code"');
     expect(blank).not.toContain("<iframe");
@@ -260,7 +260,7 @@ describe("coding workspace", () => {
     const runnable = renderToStaticMarkup(createElement(CodingWorkspace, { ...props, project: { ...project, webPreviewEnabled: true, preview: previewProject.preview } }));
     expect(runnable).toContain('data-active-tab="preview"');
     expect(runnable).toContain(`src="${previewProject.preview.url}/?__ohmygame_client=`);
-    // Play is an icon in the title bar, named by its label.
+    // 玩法是标题栏中的图标，以其标签命名。
     expect(runnable).toContain('aria-label="Play in a new window"');
     expect(runnable).not.toContain("Publishing requires a Web build");
   });

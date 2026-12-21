@@ -36,7 +36,7 @@ describe("hosted rules", () => {
       game: { score: 99 },
     };
     const merged = mergeHostState(forged, room("playing"), room("playing"));
-    // Seats, names, connections and the owner stay the room's; winners must hold a seat.
+    // 座位，姓名，联系和主人都留在房间；获胜者必须持有一个座位。
     expect(merged.ownerId).toBe("a");
     expect(merged.players).toEqual([
       { playerId: "a", displayName: "A", connected: true, x: 7, y: 8 },
@@ -46,10 +46,10 @@ describe("hosted rules", () => {
     expect(merged.winnerPlayerId).toBe("");
     expect(merged).toMatchObject({ phase: "finished", currentPlayerId: "b", game: { score: 99 } });
 
-    // A host cannot close the room, and the room's own phase change wins over a late answer.
+    // 主持人不能关闭房间，而房间本身的相位变化胜过迟到的回答。
     expect(mergeHostState({ ...forged, phase: "closed" }, room("playing"), room("playing")).phase).toBe("playing");
     expect(mergeHostState(forged, room("lobby"), room("playing")).phase).toBe("lobby");
-    // A realtime tick changes the phase only while a round plays.
+    // 实时勾选仅在回合比赛时改变阶段。
     expect(mergeHostState(forged, room("playing")).phase).toBe("finished");
     expect(mergeHostState({ ...forged, phase: "playing" }, room("finished")).phase).toBe("finished");
   });
@@ -97,8 +97,7 @@ describe("hosted rules", () => {
       expect(shown).toEqual([0]);
       vi.advanceTimersByTime(200);
       expect(sent).toEqual([1, 2]);
-      // The page's timer slept for most of a second, as a hidden page's does: the next
-      // wake-up makes up the ticks, at most five, and sends only the result.
+      // 页面的计时器睡了大部分时间，就像隐藏的页面一样：下一次醒悟会构成滴答，最多5个，只发送结果。
       vi.setSystemTime(Date.now() + 700);
       vi.advanceTimersByTime(100);
       expect(sent).toEqual([1, 2, 7]);
@@ -138,34 +137,33 @@ describe("lockstep rules", () => {
     const x = () => shown.at(-1)!;
     const start = { ...room("playing"), players: room("playing").players.map((player) => ({ ...player, connected: true })), seed: 7 };
     runner.sync({ round: 1, tickMs: 100, start: { state: start, startedAt: 0 }, frames: [] });
-    // Frames arrive 50 ms after the service sends them; player a holds dx 1 from frame 1.
+    // 服务发送后帧到达50 ms；播放器从帧1中显示一个 hold dx 1。
     const frame = (n: number, inputs: LockstepFrame["inputs"], acks?: LockstepFrame["acks"]) => {
       now = n * 100 + 50;
       runner.receive({ round: 1, frame: n, inputs, ...(acks ? { acks } : {}) });
     };
     frame(1, { a: { dx: 1 } }, { a: 0 });
     frame(2, { a: { dx: 1 } });
-    // Before the round trip is known, the page shows the newest frame.
+    // 在得知往返之前，该页显示的是最新的帧。
     expect(x()).toEqual({ a: 2, b: 0 });
     runner.pong(now - 100);
     expect(runner.roundTrip).toBe(100);
-    // Now it runs ahead to the frame an input sent now would count in: frame 3.
+    // 现在它一直往框架前进现在发送的输入数将算在：框架3。
     expect((runner.shown!.game as { x: Record<string, number> }).x).toEqual({ a: 3, b: 0 });
-    // b's input is for frame 4, and shows as soon as the page reaches it, before the service says so.
+    // b的输入是用于帧4，并在页面到达后，服务说到之前立即显示。
     expect(runner.input(0, { dx: 1 })).toEqual({ inputId: 0, frame: 4, input: { dx: 1 } });
     now = 330;
     expect((runner.shown!.game as { x: Record<string, number> }).x).toEqual({ a: 4, b: 1 });
-    // The service counts it in frame 4 as asked: the frames agree with what was shown.
+    // 服务按要求算入框架4：框架与显示的内容一致。
     frame(3, { a: { dx: 1 } });
     frame(4, { a: { dx: 1 }, b: { dx: 1 } }, { b: 0 });
     expect(runner.current!.game).toEqual({ x: { a: 4, b: 1 } });
-    // a turned back in frame 5, which the guess could not know: the next frame corrects it.
+    // a 返回到框架5，而猜想无法知道：下一个框架纠正了它。
     now = 520;
     expect((runner.shown!.game as { x: Record<string, number> }).x).toEqual({ a: 6, b: 3 });
     frame(5, { a: { dx: -1 }, b: { dx: 1 } }, { a: 1 });
     expect(x()).toEqual({ a: 2, b: 3 });
-    // The service passes a's next input on as soon as it arrives, for frame 7: guessing up
-    // to frame 8, the page turns a back at 7, so the frames that follow agree and nothing jumps.
+    // 服务一到就通过a的下一个输入，对于帧7：猜到帧8，页面在7时反转，所以后面的帧一致，没有跳动。
     runner.receiveEarly({ round: 1, playerId: "a", inputId: 2, frame: 7, input: { dx: 1 } });
     now = 720;
     expect((runner.shown!.game as { x: Record<string, number> }).x).toEqual({ a: 4, b: 5 });
@@ -209,18 +207,18 @@ describe("lockstep actions", () => {
     frame(1);
     frame(2);
     runner.pong(now - 100);
-    // Sent now, the jump counts in frame 4, which the page shows from 330 ms.
+    // 现在，跳跃数在框4中，页面显示从330ms。
     runner.action({ jump: true });
     expect(jumps()).toEqual({});
     now = 330;
     expect(jumps()).toEqual({ b: 1 });
     frame(3);
     frame(4, [{ playerId: "b", action: { jump: true } }]);
-    // The frame carried it: the guess does not count it a second time.
+    // 帧背着：猜数不计第二次。
     expect(runner.current!.game).toEqual({ jumps: { b: 1 } });
     now = 520;
     expect(jumps()).toEqual({ b: 1 });
-    // A jump no frame carries within the furthest the page runs ahead was refused.
+    // 跳跃没有框架载着最远的页面前面的页面被拒绝。
     runner.action({ jump: true });
     now = 720;
     expect(jumps()).toEqual({ b: 2 });
@@ -237,25 +235,25 @@ describe("predicting a player's own moves in a room the service runs", () => {
   });
 
   it("steps each input at once, and replays the ones the service has not read on its snapshots", () => {
-    // Roam walks 12 units a second: 0.6 a 50 ms tick.
+    // 隆一秒走12个单位：0.6秒50秒。
     const prediction = new OwnPrediction(createBuiltInAdapter("roam"), { playerId: () => "a", tickMs: () => 50 });
     prediction.confirm(snapshot(1, 50));
     prediction.sent(0, { x: 1, y: 0 });
     prediction.sent(1, { x: 1, y: 0 });
     expect(prediction.state!.players[0]!.x).toBeCloseTo(51.2);
-    // The service read input 0; input 1 is replayed on its position.
+    // 服务读取输入 0；输入 1 在其位置上重播。
     prediction.confirm(snapshot(2, 50.6, [0]));
     expect(prediction.state!.players[0]!.x).toBeCloseTo(51.2);
-    // Where the service disagrees, its position wins.
+    // 服务有异议的，其位置获胜。
     prediction.confirm(snapshot(3, 50.5, [0]));
     expect(prediction.state!.players[0]!.x).toBeCloseTo(51.1);
     prediction.confirm(snapshot(4, 51.1, [1]));
     expect(prediction.state!.players[0]!.x).toBeCloseTo(51.1);
-    // A snapshot without acks, such as a seat taken, keeps the last one.
+    // 一张没有撞角的快照，如一个被拍到的座位，保留了最后一个。
     prediction.sent(2, { x: 1, y: 0 });
     prediction.confirm(snapshot(5, 51.1));
     expect(prediction.state!.players[0]!.x).toBeCloseTo(51.7);
-    // Outside a round nothing is guessed.
+    // 外头一回合，什么也猜不到。
     prediction.confirm({ ...snapshot(6, 51.1), state: { ...snapshot(6, 51.1).state, phase: "finished" } });
     expect(prediction.state!.phase).toBe("finished");
   });

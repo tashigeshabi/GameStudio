@@ -9,11 +9,11 @@ import {
   type GomokuState,
 } from "./gomoku-board.js";
 
-/** Players send a coordinate; only the service places stones and decides victory. */
+/** 玩家发送坐标；只有服务方会放置石头，决定胜利。 */
 export const gomokuRules = defineGame({
-  // Black and white: the board, the colours and the scores have no third seat.
+  // 黑白：棋盘，颜色和分数没有第三名席位。
   players: { min: 2, max: 2 },
-  // Another match keeps the score; black, the first seat, moves first again.
+  // 另一对比赛保持得分；黑色，第一个座位，再次移动。
   setup: (_ctx, previous?: GomokuState): GomokuState => ({
     ...initialGomokuState(),
     blackWins: previous?.blackWins ?? 0,
@@ -36,7 +36,7 @@ export const gomokuRules = defineGame({
       }
     },
   },
-  // Running out of time loses the match; skipping the turn would give the other colour two stones.
+  // 时间流逝会输掉比赛；跳过轮次会给其他颜色的两块石头。
   timeout(G, ctx) {
     const cell = ctx.players[0] === ctx.playerId ? 1 : 2;
     G.forfeit = cell;
@@ -52,7 +52,7 @@ export const gomokuRules = defineGame({
   },
 });
 
-/** The board is empty in the lobby, so players see it before the owner starts. */
+/** 大厅里是空的，所以玩家在主人开始前会看到。 */
 export function createGomokuAdapter(): GameAdapter {
   const rules = compileGame(gomokuRules);
   return { ...rules, matchBoard: MATCH_WINS, initialState: () => ({ ...rules.initialState(), game: initialGomokuState() }) };

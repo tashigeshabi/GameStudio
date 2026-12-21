@@ -3,8 +3,8 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { NodeIO, Document } from "@gltf-transform/core";
 import { describe, expect, it, vi } from "vitest";
-import { MeshyProvider } from "../src/daemon/meshy-provider.js";
-import { MediaProviderKeyStore } from "../src/daemon/media-provider-settings.js";
+import { MeshyProvider } from "../src/daemon/providers/meshy-provider.js";
+import { MediaProviderKeyStore } from "../src/daemon/modules/media/media-provider-settings.js";
 
 const T2 = { provider: "meshy", id: "meshy-t2" };
 const MESHY_7_1 = { provider: "meshy", id: "meshy-7.1" };
@@ -188,7 +188,7 @@ describe("Meshy provider", () => {
     const request = vi.fn<typeof fetch>(async (url) => {
       const target = String(url);
       if (target.endsWith("/rigging")) return Response.json({ result: `rig-${++rigs}` });
-      // Meshy answers a task it no longer has with another task of the account.
+      // 梅希回答了它不再承担的另一项任务。
       if (target.endsWith("/rigging/rig-1") && forgotten) return Response.json({ ...RIG_STATUS, id: "anim-1" });
       if (target.includes("/rigging/")) return Response.json({ ...RIG_STATUS, id: target.split("/").pop() });
       if (target.endsWith("/animations")) return Response.json({ result: "anim-1" });
@@ -264,7 +264,7 @@ describe("Meshy settings", () => {
   });
 });
 
-/** A one-bone GLB with a translation clip per name, standing in for Meshy's animation output. */
+/** 单骨 GLB 每名都有翻译剪辑，为梅希动画输出立体。 */
 async function animatedGlb(clips: string[]): Promise<Buffer> {
   const document = new Document();
   const buffer = document.createBuffer();

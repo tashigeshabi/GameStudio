@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { createAssetCanvasDocument } from "../src/shared/asset-canvas.js";
-import { findAssetCanvasCoverSource } from "../src/shared/asset-canvas-cover.js";
+import { createAssetCanvasDocument } from "../src/shared/canvas/asset-canvas.js";
+import { findAssetCanvasCoverSource } from "../src/shared/canvas/asset-canvas-cover.js";
 
 const TEST_VIDEO_MODEL = { provider: "openrouter", id: "example/video-model" } as const;
 

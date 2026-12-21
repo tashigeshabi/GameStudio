@@ -3,18 +3,18 @@ import path from "node:path";
 import { act } from "react";
 import { createRoot } from "react-dom/client";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import type { ConversationInstructions } from "../src/shared/agent-instructions.js";
+import type { ConversationInstructions } from "../src/shared/agent/agent-instructions.js";
 
 let instructions: ConversationInstructions;
 const api = {
   getConversationInstructions: vi.fn(async (_projectId: string, _conversationId: string) => instructions),
 };
-vi.doMock(path.resolve("src/renderer/api.ts"), async () => ({
-  ...(await vi.importActual(path.resolve("src/renderer/api.ts"))),
+vi.doMock(path.resolve("src/renderer/api/api.ts"), async () => ({
+  ...(await vi.importActual(path.resolve("src/renderer/api/api.ts"))),
   ...api,
 }));
-const { ConversationInstructionsDialog } = await import("../src/renderer/conversation-instructions-dialog.js");
-const { ConversationMenu } = await import("../src/renderer/conversation-menu.js");
+const { ConversationInstructionsDialog } = await import("../src/renderer/features/chat/conversation-instructions-dialog.js");
+const { ConversationMenu } = await import("../src/renderer/features/chat/conversation-menu.js");
 
 let host: HTMLDivElement;
 let root: ReturnType<typeof createRoot>;
@@ -68,7 +68,7 @@ it("holds the conversations' order while the menu is open", async () => {
   await act(async () => root.render(menu([first, second])));
   await act(async () => host.querySelector<HTMLButtonElement>('button[aria-label="Conversation history"]')!.click());
   expect(titles()).toEqual(["First", "Second"]);
-  // Second changes and comes first, and a third arrives: the open list keeps its rows where they were.
+  // 第二变而先来，第三到：开放列表将行保留在原位。
   await act(async () => root.render(menu([conversation("c3", "Third", "2026-11-15T00:00:00.000Z"), conversation("c2", "Second", "2026-11-14T00:00:00.000Z"), first])));
   expect(titles()).toEqual(["First", "Second", "Third"]);
 });
@@ -86,12 +86,12 @@ it("shows recorded prompt sections and tool summaries, copying only prompt text"
   };
   await act(async () => root.render(<ConversationInstructionsDialog projectId="p1" conversationId="c1" onClose={vi.fn()} />));
   expect(api.getConversationInstructions).toHaveBeenCalledWith("p1", "c1");
-  // OhMyGame's own part opens first; a section the app doesn't know keeps its name.
-  expect(sectionTitles()).toEqual(["OhMyGame's instructions"]);
+  // OhMyGame 的自有部分首先打开；一个部分应用不知道保留它的名称。
+  expect(sectionTitles()).toEqual(["GameStudio's instructions"]);
   const triggers = [...document.querySelectorAll<HTMLElement>(".conversation-instructions .ui-collapsible-trigger")];
   expect(triggers.map((trigger) => trigger.textContent)).toEqual([
     expect.stringContaining("The agent's own instructions"),
-    expect.stringContaining("OhMyGame's instructions"),
+    expect.stringContaining("GameStudio's instructions"),
     expect.stringContaining("new_section"),
     expect.stringContaining("1 tool"),
   ]);
@@ -107,7 +107,7 @@ it("shows recorded prompt sections and tool summaries, copying only prompt text"
 it("says what a coding agent is told and when a conversation hasn't started", async () => {
   instructions = { kind: "coding-agent", runtime: "codex-cli", text: "Use OhMyGame's tools." };
   await act(async () => root.render(<ConversationInstructionsDialog projectId="p1" conversationId="c1" onClose={vi.fn()} />));
-  expect(document.body.textContent).toContain("shows only the instructions OhMyGame adds");
+  expect(document.body.textContent).toContain("shows only the instructions GameStudio adds");
   expect(document.querySelector(".conversation-instructions pre")?.textContent).toBe("Use OhMyGame's tools.");
 
   instructions = { kind: "ohmygame", started: false, sections: [], tools: [] };

@@ -7,12 +7,12 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { ModelRuntime } from "@earendil-works/pi-coding-agent";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createApp } from "../src/daemon/app.js";
-import { CloudModelsClient } from "../src/daemon/cloud-models.js";
-import { BUILTIN_CLOUD_CATALOG, HYPER3D_CONNECTION_ID, HYPER3D_DEFAULT_TIER, type CloudQuotaSnapshot } from "../src/shared/cloud-models.js";
-import { accountCloudState, canAffordCloudModel, cloudQuotaSummary, quotaResetTime, CloudQuotaDetails, CloudQuotaStatus } from "../src/renderer/cloud-quota.js";
-import { ToolRunner } from "../src/daemon/tools.js";
-import { ProjectManager } from "../src/daemon/projects.js";
-import { createAgentTools } from "../src/daemon/agent-tools.js";
+import { CloudModelsClient } from "../src/daemon/clients/cloud-models.js";
+import { BUILTIN_CLOUD_CATALOG, HYPER3D_CONNECTION_ID, HYPER3D_DEFAULT_TIER, type CloudQuotaSnapshot } from "../src/shared/media/cloud-models.js";
+import { accountCloudState, canAffordCloudModel, cloudQuotaSummary, quotaResetTime, CloudQuotaDetails, CloudQuotaStatus } from "../src/renderer/features/model/cloud-quota.js";
+import { ToolRunner } from "../src/daemon/services/tools.js";
+import { ProjectManager } from "../src/daemon/modules/project/project.service.js";
+import { createAgentTools } from "../src/daemon/modules/agent/agent-tools.js";
 import { canvasReference, generateOnCanvas, TINY_PNG } from "./canvas-generation.js";
 
 const MODEL = { provider: HYPER3D_CONNECTION_ID, id: HYPER3D_DEFAULT_TIER };
@@ -61,7 +61,7 @@ describe("desktop free cloud connection", () => {
   it("keeps account and API-key models together, and gates both with a persistent Hyper3D switch", async () => {
     const { app, request, cloudFetch, directory } = await fixture();
     const enabledUrl = "/settings/models/providers/hyper3d/enabled";
-    // The brand switch is available before either connection is configured.
+    // 在任一连接配置之前，都可以使用品牌开关。
     expect((await request(enabledUrl, "PATCH", { enabled: false })).statusCode).toBe(200);
     await request("/cloud/session", "PUT", { accessToken: "account-token-1", userId: "user-1" });
     await request("/settings/models/providers/hyper3d", "PUT", { apiKey: "own-hyper3d-key" });
@@ -70,7 +70,7 @@ describe("desktop free cloud connection", () => {
     const models = (await request("/model3d-models/catalog")).json().models;
     expect(models).toContainEqual(expect.objectContaining({ ...MODEL, providerName: "Hyper3D · Free" }));
     expect(models).toContainEqual(expect.objectContaining({ provider: "hyper3d", id: "Gen-2.5-Medium", providerName: "Hyper3D · API key" }));
-    // A visibility change belongs only to the selected allowance source.
+    // 可见度的变化只属于选定的备抵来源。
     await request(`/settings/models/providers/${MODEL.provider}/models/visibility`, "PUT", { ids: CLOUD_MODEL_IDS, visible: false });
     expect((await request("/model3d-models/catalog")).json().models.every((model: { provider: string }) => model.provider === "hyper3d")).toBe(true);
     await request(`/settings/models/providers/${MODEL.provider}/models/visibility`, "PUT", { ids: CLOUD_MODEL_IDS, visible: true });
@@ -81,7 +81,7 @@ describe("desktop free cloud connection", () => {
     expect(cloudFetch).not.toHaveBeenCalled();
     const preferences = JSON.parse(await readFile(path.join(directory, "model-visibility.json"), "utf8"));
     expect(preferences.disabled).toEqual(expect.arrayContaining(["hyper3d", MODEL.provider]));
-    // Removing the key neither signs out nor re-enables the brand.
+    // 切除键既不表示出，也不重新启用该品牌。
     expect((await app.inject({ method: "DELETE", url: "/settings/models/providers/hyper3d", headers: { authorization: "Bearer daemon-token" } })).statusCode).toBe(204);
     expect((await request("/model3d-models/catalog")).json().models).toEqual([]);
     await request(enabledUrl, "PATCH", { enabled: true });
@@ -357,8 +357,7 @@ describe("desktop free cloud connection", () => {
 });
 async function allFiles(directory: string): Promise<string[]> {
   const entries = await readdir(directory, { withFileTypes: true });
-  // Background saves, such as the plugin grants written at startup, rename their
-  // temporary file into place; one listed here may be gone by the time it is read.
+  // 背景保存，如启动时写入的插件授权，重新命名其临时文件的位置；这里列出的文件在读取时可能已经消失。
   const read = (file: string) => readFile(file, "utf8").then((value) => [value], (error: NodeJS.ErrnoException) => {
     if (error.code === "ENOENT") return [];
     throw error;

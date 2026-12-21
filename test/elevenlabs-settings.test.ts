@@ -9,8 +9,8 @@ import {
 import path from "node:path";
 import { tmpdir } from "node:os";
 import { describe, expect, it } from "vitest";
-import { snapshot, same } from "../src/daemon/elevenlabs-settings-snapshot.js";
-import { proposeElevenLabsSettings } from "../src/daemon/elevenlabs-migration-settings.js";
+import { snapshot, same } from "../src/daemon/providers/elevenlabs/elevenlabs-settings-snapshot.js";
+import { proposeElevenLabsSettings } from "../src/daemon/providers/elevenlabs/elevenlabs-migration-settings.js";
 import {
   prepareSettingsTransaction,
   resumeSettingsTransaction,
@@ -20,7 +20,7 @@ import {
   commitSettingsTransaction,
   hasCommittedSettingsTransaction,
   SETTINGS_TRANSACTION_BACKUP,
-} from "../src/daemon/elevenlabs-settings-transaction.js";
+} from "../src/daemon/providers/elevenlabs/elevenlabs-settings-transaction.js";
 import { rehearseElevenLabsMigration } from "../scripts/rehearse-elevenlabs-migration.js";
 import { killAt } from "./fixtures/settings-transaction-process.js";
 import { inspectElevenLabsMigration } from "../scripts/inspect-elevenlabs-migration.js";
@@ -29,14 +29,14 @@ import { cp } from "node:fs/promises";
 import {
   ELEVENLABS_MIGRATION_PACKAGES,
   elevenlabsMigrationPackageIssue,
-} from "../src/daemon/elevenlabs-migration-package.js";
-import { PluginIndex } from "../src/daemon/plugin-index.js";
-import { capabilityGrants } from "../src/daemon/project-plugins.js";
-import { ELEVENLABS_MIGRATION_MAPPINGS } from "../src/daemon/elevenlabs-migration-settings.js";
+} from "../src/daemon/providers/elevenlabs/elevenlabs-migration-package.js";
+import { PluginIndex } from "../src/daemon/modules/plugin/plugin-index.js";
+import { capabilityGrants } from "../src/daemon/modules/project/project-plugins.js";
+import { ELEVENLABS_MIGRATION_MAPPINGS } from "../src/daemon/providers/elevenlabs/elevenlabs-migration-settings.js";
 
-import { migrateElevenLabsSettings } from "../src/daemon/elevenlabs-settings-migration.js";
-import { migrateMediaSettingsAtStartup } from "../src/daemon/media-settings-startup.js";
-import { MINIMAX_MIGRATION_PACKAGES } from "../src/daemon/minimax-migration-package.js";
+import { migrateElevenLabsSettings } from "../src/daemon/providers/elevenlabs/elevenlabs-settings-migration.js";
+import { migrateMediaSettingsAtStartup } from "../src/daemon/modules/media/media-settings-startup.js";
+import { MINIMAX_MIGRATION_PACKAGES } from "../src/daemon/providers/minimax/minimax-migration-package.js";
 
 const source = "elevenlabs",
   target = "plugin.ohmygame.elevenlabs.elevenlabs";
@@ -450,10 +450,9 @@ describe("ElevenLabs settings migration rehearsal", () => {
   });
 });
 
-// Exercise the actual released archive; shared rejection coverage stays in
-// the existing MiniMax/Seedance suites.
+// 实际放行的档案；共享拒绝覆盖留在现有的 MiniMax/Seedance 套房中。
 describe("reviewed ElevenLabs package", () => {
-  // The release the app ships; its origin is the market's GitHub release.
+  // 发布应用船；其来源是市场 GitHub 发布。
   const pin = ELEVENLABS_MIGRATION_PACKAGES.at(-1)!;
   async function installed(
     check: (directory: string, root: string) => Promise<void>,
@@ -531,7 +530,7 @@ describe("reviewed ElevenLabs package", () => {
           kinds: model.kinds,
         }),
       );
-      // ElevenLabs retired these; a saved default naming one stays unavailable.
+      // ElevenLabs 已退役；保存的默认命名方式无法使用。
       const retired = ["eleven_text_to_sound_v2", "music_v1"];
       expect(models).toEqual(
         expect.arrayContaining(
@@ -550,7 +549,7 @@ describe("reviewed ElevenLabs package", () => {
       const prepared = JSON.parse(
         await readFile(".runtime/preinstalled-plugins/index.json", "utf8"),
       );
-      // The app ships the reviewed release, which the migration moves settings to.
+      // 应用将审查过的发布传送到迁移设置所要移动的处。
       expect(
         prepared.plugins.find((entry: { id: string }) => entry.id === pin.id)?.version,
       ).toBe(pin.version);

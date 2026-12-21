@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { ActivityLog } from "../src/daemon/activity-log.js";
-import { RuntimeEventBus } from "../src/shared/events.js";
+import { ActivityLog } from "../src/daemon/services/activity-log.js";
+import { RuntimeEventBus } from "../src/shared/contracts/events.js";
 
 function setup() {
   const lines: {

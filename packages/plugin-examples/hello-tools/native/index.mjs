@@ -1,5 +1,4 @@
-// Runs in OhMyGame's extension host, a Node process for each project. Only
-// the tools and commands the manifest declares can be registered.
+// 在 OhMyGame 的扩展主机中运行，每个项目的节点进程。只有工具和命令可以注册。
 export function activate(context) {
   context.registerTool("hello", async (input, options) => {
     options.progress("Saying hello…");

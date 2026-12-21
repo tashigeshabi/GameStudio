@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import type { ConversationDetail, ConversationSummary, ProjectState, RuntimeEvent, RuntimeEventData, RuntimeEventType, ThreadItem, Turn } from "../src/shared/contracts.js";
-import { initialRendererState, rendererReducer } from "../src/renderer/state.js";
+import type { ConversationDetail, ConversationSummary, ProjectState, RuntimeEvent, RuntimeEventData, RuntimeEventType, ThreadItem, Turn } from "../src/shared/contracts/contracts.js";
+import { initialRendererState, rendererReducer } from "../src/renderer/app/state.js";
 
 describe("rendererReducer", () => {
   it("receives remote model and effort settings only for the displayed conversation without changing history", () => {
@@ -128,7 +128,7 @@ describe("rendererReducer", () => {
 
     expect(next.turns[0]?.items[0]).not.toHaveProperty("checkpointId");
     expect(next.turns[1]?.items[0]).toMatchObject({ type: "userMessage", text: "Second", checkpointId: "checkpoint-2" });
-    // An event of another conversation changes nothing.
+    // 另一场谈话没有改变。
     const other = event(state, { ...runtimeEvent(2, "checkpoint.created", { checkpointId: "checkpoint-9" }), turnId: "turn-2", conversationId: "another" });
     expect(other.turns[1]?.items[0]).not.toHaveProperty("checkpointId");
   });
@@ -137,18 +137,18 @@ describe("rendererReducer", () => {
     const first = turn("stored-1", "completed", [{ ...user("stored-1", "First"), checkpointId: "checkpoint-1", changes: { files: 4, undone: true } }]);
     const second = turn("stored-2", "completed", [{ ...user("stored-2", "Second"), checkpointId: "checkpoint-2" }, assistant("stored-2", "assistant-2", "Done", "completed")]);
     const state = { ...initialized(), lastEventId: 1, turns: [first, second] };
-    // A run reports the turn under its own id, which a reloaded conversation does not have.
+    // 运行报告轮次时以自己的身份，重新装填的对话没有。
     const completed = { ...runtimeEvent(2, "checkpoint.completed", { checkpointId: "checkpoint-2", files: 3 }), conversationId: "conversation-1", turnId: "live-turn" };
     const next = event(state, completed);
 
     expect(next.turns[1]?.items[0]).toMatchObject({ type: "userMessage", text: "Second", checkpointId: "checkpoint-2", changes: { files: 3 } });
     expect(next.turns[1]?.items[1]).toBe(second.items[1]);
     expect(next.turns[0]).toBe(first);
-    // A turn that ends again is no longer undone.
+    // 轮次再结束已经不再被打破了。
     const again = event(state, { ...completed, data: { checkpointId: "checkpoint-1", files: 2 } });
     expect(again.turns[0]?.items[0]).toMatchObject({ checkpointId: "checkpoint-1", changes: { files: 2 } });
     expect(again.turns[0]?.items[0]).not.toHaveProperty("changes.undone");
-    // An event of another conversation changes nothing.
+    // 另一场谈话没有改变。
     const other = event(state, { ...completed, conversationId: "another" });
     expect(other.turns).toBe(state.turns);
     expect(other.lastEventId).toBe(2);
@@ -164,9 +164,9 @@ describe("rendererReducer", () => {
     expect(next.turns[0]?.items[0]).toMatchObject({ text: "First", changes: { files: 4, undone: true } });
     expect(next.turns[0]?.items[0]).not.toHaveProperty("changes.kept");
     expect(next.turns[0]?.items[1]).toBe(first.items[1]);
-    // A turn that started in the meantime stays as it is.
+    // 轮次开始的保持原样。
     expect(next.turns[1]).toBe(second);
-    // Files that were left as they are are counted, and no longer once the rest was undone as well.
+    // 剩下的文件被计算在内，其它文件也不再被撤销了。
     const partly = event(state, { ...undone, data: { checkpointId: "checkpoint-1", kept: 2 } });
     expect(partly.turns[0]?.items[0]).toMatchObject({ changes: { files: 4, undone: true, kept: 2 } });
     const rest = event(partly, { ...undone, id: 3 });
@@ -177,7 +177,7 @@ describe("rendererReducer", () => {
     expect(reapplied.turns[0]?.items[0]).not.toHaveProperty("changes.undone");
     expect(reapplied.turns[0]?.items[0]).not.toHaveProperty("changes.kept");
     expect(reapplied.turns[1]).toBe(second);
-    // A turn whose end was not reported has nothing to mark, and an event of another conversation changes nothing.
+    // 最终没有报告的轮次没有标志，而另一场对话的事件也没有任何变化。
     expect(event(state, { ...undone, data: { checkpointId: "checkpoint-2", kept: 0 } }).turns[1]).toBe(second);
     const other = event(state, { ...undone, conversationId: "another" });
     expect(other.turns).toBe(state.turns);

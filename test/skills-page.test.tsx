@@ -3,9 +3,9 @@ import path from "node:path";
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { ProjectState } from "../src/shared/contracts.js";
-import type { StorePlugin } from "../src/shared/plugins.js";
-import type { InspectSkillsResult, InstalledSkill, MarketSkill, SkillMarketListing, SkillsView, SkillUpdate } from "../src/shared/skills.js";
+import type { ProjectState } from "../src/shared/contracts/contracts.js";
+import type { StorePlugin } from "../src/shared/plugins/plugins.js";
+import type { InspectSkillsResult, InstalledSkill, MarketSkill, SkillMarketListing, SkillsView, SkillUpdate } from "../src/shared/agent/skills.js";
 
 let view: SkillsView = { global: [] };
 let files: Record<string, string> = {};
@@ -31,12 +31,12 @@ const api = {
   installMarketSkill: vi.fn(async () => ({ installed: [skill("lead"), skill("helper")], notes: [] })),
   updateMarketSkill: vi.fn(async () => ({ installed: [skill("hit-feel")], notes: [] })),
 };
-vi.doMock(path.resolve("src/renderer/api.ts"), async () => ({
-  ...(await vi.importActual(path.resolve("src/renderer/api.ts"))),
+vi.doMock(path.resolve("src/renderer/api/api.ts"), async () => ({
+  ...(await vi.importActual(path.resolve("src/renderer/api/api.ts"))),
   ...api,
 }));
 
-const { SkillsPage } = await import("../src/renderer/skills.js");
+const { SkillsPage } = await import("../src/renderer/pages/skills/skills.js");
 
 function skill(name: string, extra: Partial<InstalledSkill> = {}): InstalledSkill {
   return { name, description: `${name} description`, scope: "global", size: 2048, scripts: false, readme: false, ...extra };
@@ -108,7 +108,7 @@ describe("SkillsPage", () => {
       ["All projects", "Hit Feel", "Difficulty Curve"],
       ["Star Miner", "Pixel 16"],
     ]);
-    // The first is open beside the list, where it says where it came from.
+    // 第一个是开放在列表旁边，它说它来自哪里。
     expect(row("Hit Feel").querySelector("[aria-current]")).not.toBeNull();
     expect(host.querySelector(".installed-plugin-editor h1")?.textContent).toBe("Hit Feel");
     expect(facts()).toMatchObject({ Source: "GitHub · acme/skills" });
@@ -117,7 +117,7 @@ describe("SkillsPage", () => {
     expect(toggle.getAttribute("aria-expanded")).toBe("false");
     expect(row("Godot")).toBeUndefined();
 
-    // A search opens it to what matches.
+    // 搜索打开它，看什么匹配。
     await type(host.querySelector<HTMLInputElement>('input[type="search"]')!, "pixel");
     expect(groups()).toEqual([["Star Miner", "Pixel 16"]]);
     expect(host.querySelector(".skills-from-plugins-toggle")).toBeNull();
@@ -125,7 +125,7 @@ describe("SkillsPage", () => {
     expect(groups()).toEqual([]);
     expect(row("Godot")?.textContent).toBe("GodotGodot Flow");
     expect(host.querySelector(".ui-empty")).toBeNull();
-    // Folding it by hand wins over the search.
+    // 手托其上，胜于寻觅。
     await act(async () => host.querySelector<HTMLButtonElement>(".skills-from-plugins-toggle")!.click());
     expect(row("Godot")).toBeUndefined();
 
@@ -143,17 +143,17 @@ describe("SkillsPage", () => {
     view = { global: [skill("helper", { collection: "kit" }), skill("hit-feel"), skill("kit", { collection: "kit" }), skill("solo", { collection: "other" })] };
     market = { status: "ok", categories: [], collections: [{ id: "kit", title: "Kit", description: "", cover: "assets/kit.png", skills: ["kit", "helper"] }], skills: [] };
     await act(async () => root.render(<SkillsPage tab="installed" onOpenSkill={onOpenSkill} onOpenPlugin={onOpenPlugin} onTryPlugin={onTryPlugin} />));
-    // One from a collection alone is a Skill like any other.
+    // 单从收藏的就是技能，跟其他的一样。
     expect(groups()).toEqual([["All projects", "Hit Feel", "Solo"]]);
     const toggle = host.querySelector<HTMLButtonElement>(".skills-collection-toggle")!;
     expect(toggle.getAttribute("aria-label")).toBe("Kit, 2 Skills");
     expect(toggle.getAttribute("aria-expanded")).toBe("false");
     await vi.waitFor(() => expect(toggle.querySelector(".skill-icon img")).not.toBeNull());
-    // Its main Skill is the one shown, so the folded collection is marked, and the Skill has its logo.
+    // 其主技能为显示的，因此折叠的收藏有标记，技能有其标志。
     expect(host.querySelector(".installed-plugin-editor h1")?.textContent).toBe("Kit");
     expect(toggle.dataset.within).toBe("true");
     await vi.waitFor(() => expect(host.querySelector(".plugin-head .skill-icon img")).not.toBeNull());
-    // A search opens it to what it finds; cleared, it folds again.
+    // 搜索打开它找到的东西；清除后，它又折叠了。
     const search = host.querySelector<HTMLInputElement>('input[type="search"]')!;
     await type(search, "description");
     expect(groups()).toEqual([["All projects", "Kit", "Helper", "Hit Feel", "Solo"]]);
@@ -179,7 +179,7 @@ describe("SkillsPage", () => {
   it("shows a Skill's README with its own pictures, never the web's", async () => {
     view.projects = [{ project: "p1", skills: [skill("pixel-16", { scope: "project", readme: true, cover: "cover.png", scripts: true })] }];
     files = {
-      // Found in whatever case it is written.
+      // 不管写什么，都能找到。
       "readme.md": "# Pixel\n\n![palette](preview/palette.png)\n![tracker](https://example.com/t.png)\n",
       "SKILL.md": "---\nname: pixel-16\n---\nDraw.",
       "cover.png": "png",
@@ -250,21 +250,21 @@ describe("SkillsPage", () => {
     const cards = () => [...host.querySelectorAll(".skills-card-title")].map((title) => title.textContent);
     const card = (name: string) => [...host.querySelectorAll(".skills-card")].find((each) => each.querySelector(".skills-card-title")?.textContent === name)!;
     expect(host.querySelector('[role="tab"][aria-selected="true"]')?.textContent).toBe("Discover");
-    // A collection is one card for its Skills; Hit Feel is installed already.
+    // 收藏是其技能的一张卡片；Hit Feel 已经安装了。
     expect(cards()).toEqual(["Kit", "Palette Pick", "Hit Feel"]);
     expect(card("Kit").querySelector(".skills-card-meta")?.textContent).toBe("2 Skills");
     expect(card("Palette Pick").querySelector(".skills-card-meta")?.textContent).toBe("Assets");
     expect(card("Hit Feel").querySelector(".skills-card-meta")?.textContent).toBe("Testing · Installed");
-    // A cover shows where there is one, and the Skill mark where there isn't.
+    // 封面显示有的有的，和技能标记没有的。
     expect(card("Kit").querySelector(".skills-cover-icon")).toBeNull();
     expect(card("Hit Feel").querySelector(".skills-cover-icon")).not.toBeNull();
-    // Only categories with Skills are offered; a collection shows while one of its Skills is in the category.
+    // 仅提供技能类；藏品展示，而其中一种技能则属于该类。
     expect([...host.querySelectorAll(".skills-chip")].map((chip) => chip.textContent)).toEqual(["All", "Assets", "Testing"]);
     await act(async () => button("Testing", host)!.click());
     expect(cards()).toEqual(["Kit", "Hit Feel"]);
     await act(async () => button("All", host)!.click());
 
-    // A card opens in a dialog over the cards, which stay as they were.
+    // 一张卡片在卡片上打开，一直保持原样。
     await act(async () => card("Kit").querySelector<HTMLButtonElement>(".skills-card-open")!.click());
     const open = () => document.querySelector<HTMLElement>(".discover-dialog");
     const title = () => open()?.querySelector(".skills-open-title h1")?.textContent;
@@ -274,10 +274,10 @@ describe("SkillsPage", () => {
     expect(open()?.getAttribute("aria-label")).toBe("Kit");
     expect(title()).toBe("Kit");
     expect(open()!.querySelector(".skills-open-title p")?.textContent).toBe("2 Skills");
-    // The Skill named as the collection comes first; installing it brings the others.
+    // 以收藏命名的技能是先来的；安装它会带其他的。
     expect([...open()!.querySelectorAll(".skills-open-row strong")].map((name) => name.textContent)).toEqual(["KitMain", "Helper"]);
 
-    // ← and → step through the cards, as do the buttons; the first has nothing before it.
+    // ++++ 踩卡，按键也一样；第一个没有前置的。
     expect(control("Previous").disabled).toBe(true);
     const press = (key: string) => act(async () => {
       open()!.querySelector(".discover-dialog-body")!.dispatchEvent(new KeyboardEvent("keydown", { key, bubbles: true }));
@@ -291,7 +291,7 @@ describe("SkillsPage", () => {
     await press("ArrowLeft");
     expect(title()).toBe("Kit");
 
-    // A Skill in it opens in place, with the way back.
+    // 里面的技巧在原地打开，还有回来的路。
     const inList = (name: string) => [...open()!.querySelectorAll<HTMLButtonElement>(".skills-open-row")].find((each) => each.querySelector("strong")?.textContent?.startsWith(name))!;
     await act(async () => inList("Helper").click());
     expect(title()).toBe("Helper");
@@ -305,7 +305,7 @@ describe("SkillsPage", () => {
     await act(async () => button("Install collection", open()!)!.click());
     const targets = [...document.querySelectorAll<HTMLButtonElement>(".ui-popover-menu [role^='menuitem']")];
     expect(targets.map((item) => item.textContent)).toEqual(["All projects", "Star Miner", "Forest Keeper"]);
-    const { ApiError } = await vi.importActual<typeof import("../src/renderer/api.js")>(path.resolve("src/renderer/api.ts"));
+    const { ApiError } = await vi.importActual<typeof import("../src/renderer/api/api.js")>(path.resolve("src/renderer/api/api.ts"));
     api.installMarketSkill.mockRejectedValueOnce(new ApiError("Kit is in Star Miner already.", 409, "skill-taken"));
     await act(async () => targets[1]!.click());
     expect(api.installMarketSkill).toHaveBeenCalledWith("kit", { scope: "project", project: "p1" }, false);
@@ -322,11 +322,11 @@ describe("SkillsPage", () => {
     view.global = [skill("hit-feel", { source: { type: "market", version: "a".repeat(16) } }), skill("difficulty-curve")];
     updates = [{ name: "hit-feel", scope: "global", version: "a".repeat(16), latest: "b".repeat(16), modified: true }];
     await render();
-    // The tab marks that an update is waiting.
+    // 正在等待更新的标签标记。
     expect(host.querySelector('[role="tab"][aria-selected="true"]')?.textContent).toBe("InstalledUpdates available");
     expect(facts()).toMatchObject({ Source: "Skills market" });
     expect(rows().map((each) => Boolean(button("Update", each)))).toEqual([true, false, false]);
-    // The open Skill's page offers it too.
+    // 开放的Skill的页面也提供它。
     expect(button("Update", host.querySelector(".plugin-head")!)).toBeDefined();
     await act(async () => button("Update", rows()[0]!)!.click());
     expect(api.updateMarketSkill).not.toHaveBeenCalled();
@@ -336,7 +336,7 @@ describe("SkillsPage", () => {
   });
 
   it("asks before updating a Skill whose files were changed since the page looked", async () => {
-    const { ApiError } = await vi.importActual<typeof import("../src/renderer/api.js")>(path.resolve("src/renderer/api.ts"));
+    const { ApiError } = await vi.importActual<typeof import("../src/renderer/api/api.js")>(path.resolve("src/renderer/api/api.ts"));
     view.global = [skill("hit-feel", { source: { type: "market", version: "a".repeat(16) } })];
     updates = [{ name: "hit-feel", scope: "global", version: "a".repeat(16), latest: "b".repeat(16), modified: false }];
     api.updateMarketSkill.mockRejectedValueOnce(new ApiError("Changed.", 409, "skill-changed"));

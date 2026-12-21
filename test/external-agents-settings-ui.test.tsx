@@ -1,9 +1,10 @@
+import { appName } from "../src/shared/config/index.js";
 // @vitest-environment happy-dom
 import path from "node:path";
 import { act } from "react";
 import { createRoot } from "react-dom/client";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import type { ExternalAgentSettings } from "../src/shared/external-mcp.js";
+import type { ExternalAgentSettings } from "../src/shared/contracts/external-mcp.js";
 
 let external: ExternalAgentSettings;
 const api = {
@@ -13,12 +14,12 @@ const api = {
       (external = { ...external, enabled }),
   ),
 };
-vi.doMock(path.resolve("src/renderer/api.ts"), async () => ({
-  ...(await vi.importActual(path.resolve("src/renderer/api.ts"))),
+vi.doMock(path.resolve("src/renderer/api/api.ts"), async () => ({
+  ...(await vi.importActual(path.resolve("src/renderer/api/api.ts"))),
   ...api,
 }));
 const { ExternalAgentsSettings } =
-  await import("../src/renderer/external-agents-settings.js");
+  await import("../src/renderer/pages/settings/external-agents-settings.js");
 
 let host: HTMLDivElement;
 let root: ReturnType<typeof createRoot>;
@@ -102,7 +103,7 @@ it("lists the clients that used the server since OhMyGame started", async () => 
 it("shows only its switch while the server is off", async () => {
   await act(async () => root.render(<ExternalAgentsSettings />));
   expect(host.querySelector('[role="switch"]')?.getAttribute("aria-checked")).toBe("false");
-  expect(host.textContent).toBe("MCP ServerLets external agents such as Claude Code and Codex use OhMyGame's projects, canvases and assets.");
+  expect(host.textContent).toBe(`MCP ServerLets external agents such as Claude Code and Codex use ${appName}'s projects, canvases and assets.`);
 });
 
 it("explains that connecting needs the desktop app", async () => {
@@ -110,7 +111,7 @@ it("explains that connecting needs the desktop app", async () => {
   delete external.launcher;
   await act(async () => root.render(<ExternalAgentsSettings />));
   expect(host.textContent).toContain(
-    "Connect agents from the OhMyGame desktop app.",
+    `Connect agents from the ${appName} desktop app.`,
   );
   expect(host.querySelector(".ui-code-block")).toBeNull();
 });

@@ -5,13 +5,13 @@ import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 const trimVideo = vi.fn();
 const videoFilmstrip = vi.fn();
-vi.doMock(path.resolve("src/renderer/video-trim.ts"), async (original) => ({
-  ...(await original<typeof import("../src/renderer/video-trim.js")>()),
+vi.doMock(path.resolve("src/renderer/features/asset/video-trim.ts"), async (original) => ({
+  ...(await original<typeof import("../src/renderer/features/asset/video-trim.js")>()),
   trimVideo,
   videoFilmstrip,
 }));
 const { VideoTrimmer, trimmedVideoFile } =
-  await import("../src/renderer/video-trimmer.js");
+  await import("../src/renderer/features/asset/video-trimmer.js");
 
 let root: Root;
 let container: HTMLDivElement;
@@ -117,7 +117,7 @@ it("uses the Asset Studio filmstrip and handles, without encoding until Save", a
     1,
   );
   expect(button("Save as new video").disabled).toBe(true);
-  // On the canvas there is nothing to cancel back to; the Library passes onCancel.
+  // 画布上没有可以取消的；图书馆通过 onCancel。
   expect(button("Cancel")).toBeUndefined();
   await key(handle("start"), "ArrowRight");
   await key(handle("end"), "ArrowLeft", true);

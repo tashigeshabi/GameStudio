@@ -1,8 +1,8 @@
-import { ProjectManager } from "../src/daemon/projects.js";
-import { CanvasStore } from "../src/daemon/canvas-workspace.js";
-import type { Model3DOptions } from "../src/shared/contracts.js";
+import { ProjectManager } from "../src/daemon/modules/project/project.service.js";
+import { CanvasStore } from "../src/daemon/modules/canvas/canvas-workspace.js";
+import type { Model3DOptions } from "../src/shared/contracts/contracts.js";
 
-import { migrateModel3DSettings } from "../src/daemon/model3d-settings-migration.js";
+import { migrateModel3DSettings } from "../src/daemon/modules/model3d/model3d-settings-migration.js";
 import { killAt } from "./fixtures/settings-transaction-process.js";
 import {
   cp,
@@ -17,31 +17,31 @@ import path from "node:path";
 import { describe, expect, it, vi } from "vitest";
 import { ModelRuntime } from "@earendil-works/pi-coding-agent";
 import { createApp } from "../src/daemon/app.js";
-import { ToolRunner } from "../src/daemon/tools.js";
+import { ToolRunner } from "../src/daemon/services/tools.js";
 import { TEST_GLB } from "./model3d-fixture.js";
 import {
   MODEL3D_MIGRATION_PACKAGES,
   checkModel3DMigrationPackage,
-} from "../src/daemon/model3d-migration-package.js";
-import { PluginIndex } from "../src/daemon/plugin-index.js";
-import { capabilityGrants } from "../src/daemon/project-plugins.js";
-import { MODEL_3D_PRESETS } from "../src/shared/model3d-presets.js";
+} from "../src/daemon/modules/model3d/model3d-migration-package.js";
+import { PluginIndex } from "../src/daemon/modules/plugin/plugin-index.js";
+import { capabilityGrants } from "../src/daemon/modules/project/project-plugins.js";
+import { MODEL_3D_PRESETS } from "../src/shared/media/model3d-presets.js";
 import { execFile } from "node:child_process";
 import { promisify } from "node:util";
 import {
   model3DSettingsFiles,
   pluginModel3DDefinition,
   proposeModel3DSettings,
-} from "../src/daemon/model3d-migration-settings.js";
-import { snapshot as settingsSnapshot } from "../src/daemon/media-settings-snapshot.js";
+} from "../src/daemon/modules/model3d/model3d-migration-settings.js";
+import { snapshot as settingsSnapshot } from "../src/daemon/modules/media/media-settings-snapshot.js";
 import { rehearseModel3DMigration } from "../scripts/rehearse-model3d-migration.js";
-import { PluginServices } from "../src/daemon/plugin-services.js";
-import { PluginMediaProviders } from "../src/daemon/plugin-media-providers.js";
-import { PluginMediaModelChoices } from "../src/daemon/plugin-media-models.js";
-import { migratedMediaBoard, migratedMediaModel, type MediaMigrationState } from "../src/daemon/media-model-migration.js";
-import { createCanvasBoard } from "../src/shared/canvas-workspace.js";
+import { PluginServices } from "../src/daemon/modules/plugin/plugin-services.js";
+import { PluginMediaProviders } from "../src/daemon/modules/plugin/plugin-media-providers.js";
+import { PluginMediaModelChoices } from "../src/daemon/modules/plugin/plugin-media-models.js";
+import { migratedMediaBoard, migratedMediaModel, type MediaMigrationState } from "../src/daemon/modules/media/media-model-migration.js";
+import { createCanvasBoard } from "../src/shared/canvas/canvas-workspace.js";
 import { createHash } from "node:crypto";
-import { model3DTransactionFiles, model3DSettingsTransaction, proposeModel3DTransaction } from "../src/daemon/model3d-settings-transaction.js";
+import { model3DTransactionFiles, model3DSettingsTransaction, proposeModel3DTransaction } from "../src/daemon/modules/model3d/model3d-settings-transaction.js";
 import { canvasReference, generateOnCanvas } from "./canvas-generation.js";
 
 describe("prepared 3D model reference migration", () => {
@@ -255,7 +255,7 @@ describe.each(MODEL3D_MIGRATION_PACKAGES)(
         const prepared = JSON.parse(
           await readFile(".runtime/preinstalled-plugins/index.json", "utf8"),
         );
-        // The app ships the reviewed release, except Hyper3D's, which stays built in.
+        // 应用软件将审查过的发布机载运，除了Hyper3D's，它仍然在建造中。
         expect(
           prepared.plugins.find((entry: { id: string }) => entry.id === pin.id)?.version,
         ).toBe(pin.provider === "hyper3d" ? undefined : pin.version);
@@ -416,7 +416,7 @@ describe.each(MODEL3D_MIGRATION_PACKAGES)(
           const sourceAssetId = completed.assetId;
           expect(sourceAssetId).toBeTruthy();
           const options = ({ meshy: { textureModel: "meshy-6" }, tripo: { textureQuality: "detailed" }, hyper3d: {} } satisfies Record<string, Model3DOptions>)[pin.provider] as Model3DOptions;
-          // Retextured on the same canvas, which has the model.
+          // 在同一幅画布上重新编织，它有模型。
           completed = await (await generateOnCanvas(app, "model-3d", async (projectId) => ({ model: { provider: pin.provider, id: definition.id }, operation: "retexture" as const, source: { type: "library" as const, assetId: sourceAssetId! }, prompt: "Weathered stone", images: pin.provider === "hyper3d" ? [await canvasReference(app, projectId)] : [], params: options }), { projectId: first.projectId })).finished();
           expect(completed, JSON.stringify(completed)).toMatchObject({ status: "succeeded", model: { provider: target, id: "connection" } });
           const texturePost = pluginRequest.mock.calls.find(([url, init]) => init?.method === "POST" && String(url).endsWith({ meshy: "/retexture", tripo: "/models/texture", hyper3d: "/rodin_texture_only" }[pin.provider]));
@@ -543,7 +543,7 @@ describe.each(MODEL3D_MIGRATION_PACKAGES)(
           expect(await transaction.committedMigration(directory)).toEqual(committed);
         } finally { preset.settings = originalSettings; }
         expect(await readFile(path.join(directory, files[0]))).toEqual(before.get(files[0]));
-        // Users may change or clear keys, models and preferences, then uninstall the package.
+        // 用户可能会更改或清除键，模型和偏好，然后解开包。
         await rm(path.join(directory, "plugin-store"), { recursive: true });
         for (const file of ownedFiles.filter((file) => !file.startsWith("plugin-store/")))
           await rm(path.join(directory, file), { force: true });
@@ -564,7 +564,7 @@ describe.each(MODEL3D_MIGRATION_PACKAGES)(
         await transaction.prepareSettingsTransaction(directory, before, plan.changes);
         if (fullyApplied) await transaction.resumeSettingsTransaction(directory);
         else {
-          // A crash can leave any prefix of writes, including the new sidecar, on disk.
+          // 崩溃可以留下任何写作的前缀，包括新的侧车，在磁盘上。
           for (const file of [files[1], ownedFiles[4]!])
             await writeFile(path.join(directory, file), plan.changes.get(file)!);
         }

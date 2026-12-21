@@ -3,7 +3,7 @@ import { CategoryMark } from "./chip.js";
 import type { Category } from "./display.js";
 import "./media.css";
 
-/** A project or library asset: a preview, its kind, its name and a short note. */
+/** 一个项目或库素材：预览，其种类，名称和短条。 */
 export function MediaTile({
   ref,
   src,
@@ -18,7 +18,7 @@ export function MediaTile({
 }: {
   ref?: Ref<HTMLButtonElement>;
   src?: string;
-  /** Drawn in place of an image (a video frame, a file mark). */
+  /** 绘制一个图像（一个视频帧，一个文件标记）以取代它。 */
   preview?: ReactNode;
   category: Category;
   name: string;

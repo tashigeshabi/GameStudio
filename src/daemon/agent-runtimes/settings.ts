@@ -13,9 +13,9 @@ import {
   type AgentRuntimeId,
   type AgentAccountProfile,
   type BuiltInAgentRuntimeId,
-} from "../../shared/agent-runtimes.js";
+} from "../../shared/agent/agent-runtimes.js";
 
-/** Conversation defaults live here; Pi's defaults also serve one-off generation. */
+/** 对话默认值在此存在； Pi 的默认值也服务于一次性生成。 */
 export interface AgentRuntimeDefault {
   model: { provider: AgentRuntimeId; id: string };
   nativeReasoningLevel?: string;
@@ -24,21 +24,20 @@ export interface AgentRuntimeDefault {
 export interface AgentRuntimeSettings {
   enabled: boolean;
   autoContinue: boolean;
-  /** Claude Code only; see `CLAUDE_CLIENT_ENV` in the service. */
+  /** Claude 代码；参见服务中的 `CLAUDE_CLIENT_ENV`。 */
   identifyAsOhMyGame: boolean;
   permissionMode: AgentPermissionMode;
   binaryPath?: string;
   defaultProfileId?: string;
 }
 
-/** Every runtime is off until enabled, and asks nothing once it is, as OhMyGame's own agent does. */
+/** 每次运行时间都会关闭直到启用，一旦关闭就一无所有，就像 OhMyGame 自己的智能体一样。 */
 function defaults(id: AgentRuntimeId): AgentRuntimeSettings {
   return { enabled: false, autoContinue: true, identifyAsOhMyGame: true, permissionMode: fullAccessPermissionMode(id) };
 }
 
 /**
- * The CLI's mode for OhMyGame's former "standard", which ran each agent in
- * its usual mode. "full" was each agent's mode that asks nothing.
+ * CLI 的 OhMyGame 前“ 标准” 模式，每个智能体按其通常模式运行。“ 完整” 是每个智能体模式，不需要任何要求。
  */
 const STANDARD_PERMISSION_MODES = {
   "claude-code-cli": "acceptEdits",
@@ -47,15 +46,12 @@ const STANDARD_PERMISSION_MODES = {
 } as const satisfies Record<BuiltInAgentRuntimeId, AgentPermissionMode>;
 
 /**
- * Version 1 saved the former default, "standard", whenever any setting was
- * saved, so it cannot tell a choice from the default. When agents' own
- * permission modes replaced OhMyGame's and asking nothing became the
- * default, those files move to it; a later choice is kept.
+ * 版本 1 保存了以前的默认，“ 标准 ”，当任何设置被保存时，它无法从默认中分辨选择。当智能体自己的权限模式取代 OhMyGame 时，询问无谓成为默认时，这些文件会移动到它；后期选择会保留。
  */
-// compat: since beta.5.0, remove from beta.7 and 2026-11-28. Version 1 used OhMyGame's own two permission modes.
+// compat：自β.5.0起，从β.7和2026-11-28。版本1使用 OhMyGame 自己的两种许可模式。
 const SETTINGS_VERSION = 2;
 
-/** A saved mode in the CLI's own words; OhMyGame's former two modes become the CLI's. */
+/** CLI 中保存的模式本身的单词； OhMyGame 的前两个模式成为 CLI 模式。 */
 function storedPermissionMode(
   id: AgentRuntimeId,
   value: unknown,
@@ -68,9 +64,7 @@ function storedPermissionMode(
 }
 
 /**
- * The person's choices for each coding agent, in `agent-runtimes.json`. A
- * missing or damaged file means the defaults: every runtime is off until
- * enabled. Each runtime loads its own CLI configuration.
+ * 人物对每个编码智能体的选择，在 `agent-runtimes.json` 中。缺少或损坏的文件意味着默认：每次运行时间关闭直到启用。每次运行时间会加载自己的 CLI 配置。
  */
 export class AgentRuntimeSettingsStore {
   readonly #filePath: string;
@@ -118,7 +112,7 @@ export class AgentRuntimeSettingsStore {
         ids.add(profile.id);
         const directory = path.resolve(profile.configDirectory);
         const managedRoot = path.join(path.dirname(this.#filePath), "agent-runtimes", "account-profiles", runtime);
-        // Only a directory the app created, directly inside its reserved root, is removed with its profile.
+        // 只有直接在其保留根内创建的应用目录，才随其配置图被删除。
         const managed = profile.managed === true && path.dirname(directory) === managedRoot;
         return [{ id: profile.id, name: profile.name, configDirectory: directory, managed }];
       }) : []);
@@ -179,7 +173,7 @@ export class AgentRuntimeSettingsStore {
     return { ...updated };
   }
 
-  /** Swaps an account with its neighbour; System default stays first, outside this list. */
+  /** 与邻邻交换账户；系统默认保留先，本列表之外。 */
   async moveProfile(runtime: AccountRuntimeId, profileId: string, direction: -1 | 1): Promise<void> {
     const profiles = [...(this.#profiles.get(runtime) ?? [])];
     const index = profiles.findIndex((profile) => profile.id === profileId);
@@ -235,7 +229,7 @@ export class AgentRuntimeSettingsStore {
 
   #persist(): Promise<void> {
     const snapshot = Object.fromEntries(
-      // Plugin agents keep their settings while their plugin is away.
+      // 插件智能体在插件不可用时保留其设置。
       this.#settings,
     );
     const defaults = this.#default;

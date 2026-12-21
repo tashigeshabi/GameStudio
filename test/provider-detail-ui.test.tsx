@@ -10,7 +10,7 @@ import type {
   ProviderModelSettings,
   ProviderSummary,
   SaveCustomProviderRequest,
-} from "../src/shared/contracts.js";
+} from "../src/shared/contracts/contracts.js";
 
 const model = (id: string, visible = true) => ({
   provider: "openai",
@@ -76,12 +76,12 @@ const api = {
     ...request, id: id!, models: request.models ?? [], hiddenModelIds: request.hiddenModelIds ?? [],
   })),
 };
-vi.doMock(path.resolve("src/renderer/api.ts"), async () => ({
-  ...(await vi.importActual(path.resolve("src/renderer/api.ts"))),
+vi.doMock(path.resolve("src/renderer/api/api.ts"), async () => ({
+  ...(await vi.importActual(path.resolve("src/renderer/api/api.ts"))),
   ...api,
 }));
-const { ModelsSettings } = await import("../src/renderer/models-settings.js");
-const { CustomProviderModels } = await import("../src/renderer/custom-provider-model-list.js");
+const { ModelsSettings } = await import("../src/renderer/pages/settings/models-settings.js");
+const { CustomProviderModels } = await import("../src/renderer/features/model/custom-provider-model-list.js");
 
 let host: HTMLDivElement;
 let root: ReturnType<typeof createRoot>;
@@ -170,7 +170,7 @@ it("sets up Doubao Speech with one key, a default voice and a preview for each s
   await render(vi.fn(), provider);
   expect(host.querySelector("#doubao-speech-preview")).toBeTruthy();
   expect(host.querySelector("#doubao-seed-preview")).toBeTruthy();
-  // Keys saved apart before are reported, since saving here replaces both.
+  // 报告之前分开保存的键，因为此处保存既取代了两者。
   expect(host.textContent).toContain("still use the two keys saved earlier");
   const header = host.querySelector(".settings-detail-head")!;
   const toggle = header.querySelector<HTMLInputElement>('[role="switch"]')!;
@@ -225,7 +225,7 @@ it("pauses background polling while the user saves model visibility", async () =
   let save!: (settings: ProviderModelSettings) => void;
   api.setProviderModelVisibility.mockImplementationOnce(() => new Promise((resolve) => { save = resolve; }));
   await render();
-  // Each row's checkbox shows or hides its model without entering Edit.
+  // 每行的复选框不输入Edit，就显示或隐藏其模型。
   const visibility = () => host.querySelector<HTMLInputElement>('.provider-model-row input[type="checkbox"][aria-label="Enable GPT-4"]')!;
   await act(async () => visibility().click());
   expect(api.setProviderModelVisibility).toHaveBeenCalledWith("openai", ["gpt-4"], false);
@@ -235,7 +235,7 @@ it("pauses background polling while the user saves model visibility", async () =
   api.getProviderModels.mockResolvedValueOnce(saved);
   await act(async () => save(saved));
   await act(async () => vi.advanceTimersByTimeAsync(1_000));
-  // A model hidden here stays in place, unchecked, until the page changes.
+  // 隐藏在此的模型会保持原位，不受限制，直到页面更改。
   expect(visibility().checked).toBe(false);
   expect(host.textContent).toContain("Other models (1)");
   expect(api.getProviderModels).toHaveBeenCalledTimes(2);
@@ -258,7 +258,7 @@ it("lists a custom provider's models like a built-in one's and saves each change
   expect(rows()).toEqual(["chat-a"]);
   const saved = () => api.saveCustomProvider.mock.lastCall![0];
 
-  // Refreshing lists new models hidden; a chat model gets its use from its name.
+  // 刷新列出隐藏的新模式；一个聊天模式从它的名称中获取其使用。
   await act(async () => button("Refresh models")!.click());
   expect(api.discoverCustomProviderModels).toHaveBeenCalledWith(expect.objectContaining({ providerId: "custom:relay", baseUrl: relay.baseUrl }));
   expect(api.saveCustomProvider.mock.lastCall![1]).toBe("custom:relay");
@@ -269,7 +269,7 @@ it("lists a custom provider's models like a built-in one's and saves each change
   expect(host.textContent).toContain("Found 2 new models.");
   expect(rows()).toEqual(["chat-a", "chat-b", "embed-x", "new-chat", "new-embedding"]);
 
-  // A model without a use is set up from its row, which shows it.
+  // 从其行中设置了无用模型，显示其功能。
   const embed = [...host.querySelectorAll(".provider-model-row")].find((row) => row.textContent?.includes("embed-x"))!;
   expect(embed.querySelector<HTMLInputElement>("input[type=checkbox]")!.disabled).toBe(true);
   await act(async () => [...embed.querySelectorAll("button")].find((item) => item.textContent === "Set use")!.click());
@@ -279,7 +279,7 @@ it("lists a custom provider's models like a built-in one's and saves each change
   expect(saved().models!.find((model) => model.id === "embed-x")?.usages).toEqual({ language: true });
   expect(saved().hiddenModelIds).not.toContain("embed-x");
 
-  // A typed ID is added shown, as a language model.
+  // 添加了一个打字的 ID，作为语言模型。
   await act(async () => button("Add model")!.click());
   const input = host.querySelector<HTMLInputElement>('input[aria-label="Model ID"]')!;
   await act(async () => {

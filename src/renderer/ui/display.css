@@ -1,4 +1,4 @@
-/* badge and kbd */
+/* 徽章和 kbd 符号 */
 .ui-badge {
   display: inline-flex;
   align-items: center;
@@ -35,14 +35,15 @@
   color: var(--color-on-ink);
 }
 
-/* Quiet: a plain fill, for labels that sit beside content (type, state). */
+/* 静音：一个平坦的填充，用于坐在内容旁的标签（类型，状态）。 */
 .ui-badge-outline {
   background: var(--color-hover);
   color: var(--color-text-secondary);
 }
 
-/* An outline rather than a fill, so the keycap holds on any surface,
-   including a hovered row. The system font draws ⌘ as the menus do. */
+/*
+ * 大纲而非填充，因此键盖会保留在任何表面，包括盘旋的行上。系统字体会像菜单一样绘制 QQ。
+ */
 .ui-kbd {
   display: inline-grid;
   place-items: center;
@@ -57,7 +58,7 @@
   line-height: 1;
 }
 
-/* avatar */
+/* 头像 */
 .ui-avatar {
   display: inline-grid;
   flex: none;
@@ -92,7 +93,7 @@
   font-size: 10px;
 }
 
-/* card and item */
+/* 纸牌和物品 */
 .ui-card {
   display: flex;
   flex-direction: column;
@@ -175,7 +176,7 @@
   font-size: var(--text-sm);
 }
 
-/* progress, spinner, skeleton */
+/* 进步，旋转器，骨架 */
 .ui-progress {
   display: block;
   height: 4px;
@@ -226,8 +227,8 @@
   }
 }
 
-/* empty and alert */
-/* One empty state everywhere: tile, title, a line, then actions in a row. */
+/* 空且提醒（T） */
+/* 到处都有一个空状态：瓦片，标题，一行，然后一行行动。 */
 .ui-empty {
   display: flex;
   flex-direction: column;
@@ -246,7 +247,7 @@
   overflow: auto;
 }
 
-/* A game icon's tile is drawn 40px too, as callers pass its size. */
+/* 游戏图标的瓦片也画40px，因为呼叫者会通过它的大小。 */
 .ui-empty-icon,
 .ui-empty > .game-icon {
   margin-bottom: var(--space-2);
@@ -288,7 +289,7 @@
   margin: 0;
 }
 
-/* Details stay centred under the line. */
+/* 细节在线下保持中心位置。 */
 .ui-empty-description > :is(.ui-disclosure, details) {
   max-width: min(560px, 100%);
   margin-top: var(--space-1);
@@ -299,7 +300,7 @@
   margin-inline: auto;
 }
 
-/* A panel loading fills it like an empty state, fading in after a moment. */
+/* 面板加载像空态一样填充，在片刻后逐渐消失。 */
 .ui-loading {
   display: flex;
   flex: 1;
@@ -313,8 +314,9 @@
   }
 }
 
-/* An error's details come last; opened, the text hangs below them, so
-   nothing above moves. */
+/*
+ * 错误的细节最后才会出现；打开时，文字会挂在下面，所以上面没有移动。
+ */
 .ui-empty-details {
   position: relative;
   align-self: stretch;
@@ -406,7 +408,7 @@
   flex: none;
 }
 
-/* separator */
+/* 分隔符 */
 .ui-separator {
   width: 100%;
   height: 1px;
@@ -433,7 +435,7 @@
   background: var(--color-border);
 }
 
-/* tabs and breadcrumb */
+/* 选项卡和面包屑b */
 .ui-tabs {
   display: flex;
   gap: var(--space-4);
@@ -465,7 +467,7 @@
   font-weight: var(--weight-medium);
 }
 
-/* pills: no rule under them, the selected one filled */
+/* 药丸：没有规则，被选中的药丸已经填满 */
 .ui-tabs-pills {
   flex-wrap: wrap;
   gap: 4px;
@@ -488,7 +490,7 @@
   background: color-mix(in srgb, var(--color-hover) 60%, transparent);
 }
 
-/* Marked as lightly as a panel's open tab. */
+/* 标记为浅度如面板的打开标签。 */
 .ui-tabs-pills .ui-tab.is-selected {
   background: var(--color-hover);
 }
@@ -548,7 +550,7 @@
   color: var(--color-text-tertiary);
 }
 
-/* collapsible */
+/* 可折叠 */
 .ui-collapsible {
   border-bottom: 1px solid var(--color-border);
 }
@@ -596,7 +598,7 @@
   line-height: 1.6;
 }
 
-/* disclosure */
+/* 披露情况 */
 .ui-disclosure {
   min-width: 0;
   font-size: var(--text-sm);
@@ -650,7 +652,7 @@
   transform: rotate(90deg);
 }
 
-/* Error text and other output read as a block. */
+/* 文本和其他输出读取为块错误。 */
 .ui-disclosure.is-inline > :is(pre, code) {
   display: block;
   max-height: 180px;
@@ -694,7 +696,7 @@
   padding-bottom: var(--space-3);
 }
 
-/* table */
+/* 表格 */
 .ui-table-wrap {
   overflow: auto;
 }
@@ -733,7 +735,7 @@
   background: var(--color-hover);
 }
 
-/* stat */
+/* 统计项 */
 .ui-stat {
   display: flex;
   flex-direction: column;
@@ -756,7 +758,7 @@
   font-size: var(--text-sm);
 }
 
-/* code block */
+/* 代码块 */
 .ui-code-block {
   overflow: hidden;
   border-radius: var(--radius-md);
@@ -795,7 +797,7 @@
   right: var(--space-1);
 }
 
-/* Room for the 26px copy button beside the first line. */
+/* 26px复制按钮的位置在第一行旁边。 */
 .ui-code-block-bare pre {
   padding-right: calc(26px + var(--space-3));
 }

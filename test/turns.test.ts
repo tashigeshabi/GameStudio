@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { groupThreadItems } from "../src/shared/turns.js";
-import type { ThreadItem } from "../src/shared/contracts.js";
+import { groupThreadItems } from "../src/shared/agent/turns.js";
+import type { ThreadItem } from "../src/shared/contracts/contracts.js";
 
 describe("groupThreadItems", () => {
   it("treats an intermediate failed attempt followed by a final answer as completed", () => {

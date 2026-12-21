@@ -4,8 +4,7 @@ import { fileURLToPath } from "node:url";
 const root = new URL("./", import.meta.url);
 
 /**
- * The browser helpers a game copies in beside the SDK for the built-in rules it plays,
- * by adapterId. Each module is bundled on its own and has no imports.
+ * 浏览器帮助 SDK 旁边的游戏副本，用于它所玩的内置规则，由 adapterId。每个模块都是自己捆绑的，没有导入。
  */
 export async function builtInGameResources() {
   const [{ build }, ts] = await Promise.all([import("esbuild"), import("typescript")]);
@@ -17,7 +16,7 @@ export async function builtInGameResources() {
       platform: "browser",
       format: "esm",
       target: "es2022",
-      // Resolve the SDK from its sources, as the browser SDK build does.
+      // 解析 SDK 来源，就像浏览器 SDK 构建时所做的那样。
       conditions: ["ohmygame-source"],
       write: false,
     }).then((result) => result.outputFiles[0].text),

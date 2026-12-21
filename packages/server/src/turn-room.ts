@@ -61,15 +61,15 @@ import {
   type HostViews,
 } from "@ohmygame/game-sdk/host";
 
-/** A player's auth in a room: who they are, and the protocol version the room speaks to them. */
+/** 玩家在房间里的认证：他们是谁，而协议版本的房间里对他们说话。 */
 export interface RoomIdentity extends MultiplayerIdentity {
   protocolVersion: number;
 }
 
-/** A request for the hosting player, before the room adds its ID, state and clock. */
+/** 请求主机，在房间增加其 ID，状态和时钟之前。 */
 type HostAsk = HostRequest extends infer Request ? (Request extends HostRequest ? Omit<Request, "requestId" | "state" | "now"> : never) : never;
 
-/** A small plain object, as a hosting player's message must be. */
+/** 一个小的平原对象，作为主机玩家的信息必须是。 */
 function hostMessage(value: unknown): Record<string, unknown> | undefined {
   if (!isRecord(value)) return undefined;
   try {
@@ -78,7 +78,7 @@ function hostMessage(value: unknown): Record<string, unknown> | undefined {
     return undefined;
   }
 }
-/** The parts of a hosting player's state the room reads, checked before it merges them. */
+/** 房间读取的宿主状态的部分，在合并之前检查。 */
 function isHostState(value: unknown): value is MultiplayerGameState {
   return (
     isRecord(value) &&
@@ -102,127 +102,121 @@ export interface RoomServices {
   restoring: Map<string, StoredRoom>;
   adapter: GameAdapter;
   reserve(roomId: string): boolean;
-  /** How long a finished drop-in round shows its result before the next one starts. */
+  /** 完成的投篮回合在下一轮开始前显示其结果多久。 */
   roundRestartMs: number;
-  /** Where finished matches go when the rules name a matchBoard and the service keeps game data. */
+  /** 当规则命名为 matchBoard，服务保存游戏数据时，完成匹配会去哪里。 */
   results?: { store: ServerStore; allowGame?(gameId: string): boolean | Promise<boolean> };
 }
 export const ROOM_IDLE_MS = 30 * 60 * 1000;
 export const ROUND_RESTART_MS = 3000;
-/** Messages a turn-based connection may send in a second before it is closed. */
+/** 消息在关闭前的轮次连接可能发送到秒。 */
 const TURN_MAX_MESSAGES_PER_SECOND = 10;
 /**
- * A realtime connection sends an input at most once a tick, plus a few commands. It may
- * send twice that, and never less than 40 a second, before it is closed.
+ * 实时连接最多一次发送输入，加上几个命令。它可能会发送两倍，并且每秒不低于40次，然后再关闭。
  */
 function realtimeMessageLimit(tickMs: number): number {
   return Math.max(40, Math.ceil((2 * 1000) / tickMs));
 }
-/** An input counts until the player has missed five ticks, and at least 250 ms. */
+/** 输入数直到玩家错过5个勾，至少250 ms。 */
 function inputLifetimeMs(tickMs: number): number {
   return Math.max(250, 5 * tickMs);
 }
 /**
- * The most frames a lockstep round keeps after its last checkpoint for a player who
- * arrives; a page reports a checkpoint every couple of seconds, long before this.
+ * 锁步回合在最后一个检查站之后保存的最多帧是给到达的玩家；一个页面每两秒钟报告一个检查站，远在之前。
  */
 const LOCKSTEP_MAX_FRAMES = 10_000;
-/** How far ahead of the room a page may ask for its input to count, in milliseconds. */
+/** 离房间有多远，一个页面可能要求输入数，以毫秒计。 */
 const LOCKSTEP_MAX_LEAD_MS = 1500;
-/** Inputs a player may have waiting for later frames. */
+/** 输入播放器可能要等待后方帧。 */
 const LOCKSTEP_MAX_PENDING = 8;
 
-/** An owner round as the room keeps it: each player's state, as their page sets it, and the shared data. */
+/** 房间保存时的主人公圆：每个玩家的状态，如他们的页面设置，以及共享的数据。 */
 interface OwnerRound {
   round: number;
   states: Map<string, Record<string, unknown>>;
-  /** State changes since the last frame, by player. */
+  /** 状态自上个框架以来的变化，按玩家划分。 */
   dirty: Map<string, OwnerPatch>;
-  /** Players who left since the last frame. */
+  /** 上个框架后离开的玩家。 */
   left: string[];
   shared: Map<string, unknown>;
-  /** The seats the frames so far describe. */
+  /** 框架描述的座位。 */
   players: Set<string>;
-  /** Each player's newest state version, as their page numbers them. */
+  /** 每个玩家最新的状态版本，作为他们的页面编号。 */
   seqs: Map<string, number>;
 }
 
-/** A lockstep round as the room runs it: it numbers frames of input; the players' browsers run the rules. */
+/** 房间运行时的锁步轮：它编号输入框；玩家浏览器运行规则。 */
 interface LockstepRound {
   round: number;
   start: LockstepSync["start"];
-  /** The last frame sent. */
+  /** 最后一个帧发送。 */
   frame: number;
   checkpoint?: LockstepSync["checkpoint"];
-  /** Frames after the checkpoint, or after the start. */
+  /** 检查点后或启动后设置框架。 */
   frames: LockstepFrame[];
-  /** Each player's latest input and the frame it first counted in. */
+  /** 每个玩家的最新输入以及它首先计算到的帧。 */
   inputs: Map<string, { input: RealtimeInput; frame: number }>;
-  /** Inputs waiting for the frame their page showed them in. */
+  /** 等待框架的输入，他们的页面显示他们在里面。 */
   pending: Map<string, { frame: number; inputId: number; input: RealtimeInput }[]>;
-  /** Seat changes for the next frame. */
+  /** 下一个框架的座位变化。 */
   events: LockstepEvent[];
-  /** The seats as the frames sent so far leave them. */
+  /** 至今为止，这些座位是用框送来的。 */
   players: MultiplayerPlayer[];
 }
 
 /**
- * Transport, membership and persistence surround pure game rules. Snapshots go to each
- * connection as a message, never as shared room state, so a rules adapter can hide
- * one player's data from another.
+ * 运输，会员身份和坚持性围绕纯游戏规则。Snapshot作为消息前往每个连接，从不作为共享房间状态，因此规则适配器可以隐藏一个玩家的数据与另一个玩家的数据。
  */
 export class GameRoom extends Room {
   private record!: StoredRoom;
   private readonly controls = new Map<string, string>();
-  /** Messages each player sent in the current second, against ROOM_MESSAGES_PER_SECOND. */
+  /** 在当前第二位中，每一个玩家发送消息，对应 ROOM_MESSAGES_PER_SECOND。 */
   private readonly messagesSent = new Map<string, { second: number; count: number }>();
   /**
-   * Connections that look open to the service while their player reconnects, such as a
-   * page refreshed before its old socket's close arrived. Colyseus closes them with
-   * CloseCode.WITH_ERROR, the same code it closes a flooding connection with.
+   * 连接在玩家重新连接时会打开服务，例如在旧套接字的近距离到达前刷新了一个页面。Colyseus 用 CloseCode.WITH_ERROR 关闭它们，与它关闭的洪泛连接的代码相同。
    */
   private readonly superseded = new Set<string>();
-  /** Dropped connections whose seat waits for them, by session. */
+  /** 空出连接，位置等待它们，按会话排列。 */
   private readonly reconnections = new Map<string, Deferred<Client>>();
   private readonly playerInputs = new Map<
     string,
     { input: RealtimeInput; at: number }
   >();
-  /** Actions for the next tick, in the order they arrived. */
+  /** 下个勾点的动作，按他们到达的顺序进行。 */
   private actions: { playerId: string; action: RealtimeAction }[] = [];
   private shuttingDown = false;
   private lastInputId = new Map<string, number>();
   private inviteCode = "";
   private finishedAt = 0;
-  /** The connection whose browser runs the rules, in a hosted room. */
+  /** 浏览器运行规则的连接，在一个主机室。 */
   private hostSession?: string;
   private readonly hostWaits = new Map<string, (reply: HostReply | undefined) => void>();
-  /** Hosted rooms apply one change of the rules at a time, in order. */
+  /** 托管房间一次适用一条规则的更改，顺序。 */
   private hostQueue: Promise<void> = Promise.resolve();
   private hostTimeoutPending = false;
   private hostRoundPending = false;
-  /** The round an owner room is running. */
+  /** 轮回一个主人的房间运行。 */
   private ownerRound?: OwnerRound;
-  /** The round a lockstep room is running, and how many it has started. */
+  /** 圆形锁步室正在运行，和多少已经开始。 */
   private lockstepRound?: LockstepRound;
   private lockRounds = 0;
   protected services!: RoomServices;
 
-  /** Each player's page runs their own part; the room passes states on and keeps shared data. */
+  /** 每个玩家的页面运行自己的部分；房间通过声明并保存共享数据。 */
   private get owner(): boolean {
     return this.services.adapter.owner === true;
   }
-  /** Every player's browser runs the rules; the room numbers frames of their input. */
+  /** 每个玩家的浏览器都运行规则；其输入的室号帧。 */
   private get lockstep(): boolean {
     return this.services.adapter.lockstep === true;
   }
 
-  /** A player's browser runs the rules; the room keeps seats, phase, order and the saved state. */
+  /** 玩家的浏览器运行规则；房间保留座位，相位，秩序和保存状态。 */
   private get hosted(): boolean {
     return this.services.adapter.hosted === true;
   }
 
-  /** Players drop into a running round; the room starts and restarts it, so nobody owns it. */
+  /** 玩家掉入一个运行的回合；房间开始并重启，所以没有人拥有它。 */
   private get dropIn(): boolean {
     return this.services.config.roomPolicy === "drop-in";
   }
@@ -241,7 +235,7 @@ export class GameRoom extends Room {
       for (const player of this.record.snapshot.state.players)
         player.connected = false;
     } else {
-      // Quick play opens a drop-in room on demand, so it brings no creation key.
+      // 快剧按需打开投放室，因此没有带来创作键。
       if (
         !this.dropIn &&
         (typeof options.creationKey !== "string" ||
@@ -274,7 +268,7 @@ export class GameRoom extends Room {
         { code: MULTIPLAYER_ROOM_LIMIT_CODE },
       );
     this.maxClients = config.maxClients;
-    // A hosted room does not know its rules' tick, so it allows the fastest one.
+    // 接待室不知道它的规矩，所以它允许最快的。
     this.maxMessagesPerSecond =
       config.mode === "realtime"
         ? realtimeMessageLimit(this.hosted ? TICK_MS_RANGE.min : this.tickMs)
@@ -290,12 +284,12 @@ export class GameRoom extends Room {
       mode: config.mode,
     });
     store.save(this.record);
-    // A page that lost track of the room, such as a lockstep page out of step, asks for all of it again.
+    // 失足室的一页，如步步锁步的一页，又要求全部。
     this.onMessage("sync", (client) => {
       this.welcome(client);
       if (this.hosted) this.assignHost();
     });
-    // A page that missed a tick's changes, or has none to apply them to, asks for the whole room.
+    // 缺少一勾的更改，或者没有应用这些更改的页面，要求整个房间。
     this.onMessage("snapshot.request", (client) => {
       client.send("snapshot", this.snapshotFor(this.controls.get(client.sessionId)));
     });
@@ -318,8 +312,7 @@ export class GameRoom extends Room {
       this.action(client, value),
     );
     this.onMessage("lockstep.input", (client, value: unknown) => this.lockstepInput(client, value));
-    // Pages measure their round trip: lockstep pages to run ahead by the right amount, and
-    // realtime and owner pages to time what they send to reach this room just before its tick.
+    // 页面测量他们的往返：锁定页面，以正确数量前进，实时和拥有者页面，以时间在他们发送到这个房间之前。
     this.onMessage("ping", (client, value: unknown) => {
       if (typeof value === "number" && Number.isFinite(value)) client.send("pong", value);
     });
@@ -331,7 +324,7 @@ export class GameRoom extends Room {
     this.onMessage("p2p.signal", (client, value: unknown) => this.p2pSignal(client, value));
     this.onMessage("lockstep.checkpoint", (client, value: unknown) => this.lockstepCheckpoint(client, value));
     this.clock.setInterval(() => this.maintenance(), 1000);
-    // A hosted realtime room runs no tick: the hosting player's browser does.
+    // 主机实时房间运行不勾选：主机玩家的浏览器运行不勾选。
     if (config.mode === "realtime" && !this.hosted)
       this.setTimestep(() => this.tick(), this.tickMs);
   }
@@ -369,8 +362,7 @@ export class GameRoom extends Room {
     if (!dropped && (player?.connected || held))
       throw new Error("This player already controls the room in another tab.");
     if (held && dropped) {
-      // The player is back on a new connection, such as another device or a browser that
-      // lost its saved room: it takes the seat the dropped connection was holding.
+      // 玩家重新回到一个新的连接上，比如另一个设备或一个浏览器丢失了保存的房间：它占据了被丢弃的连接所持的座位。
       this.controls.delete(held);
       this.reconnections.delete(held);
       dropped.reject(new Error("The player joined again on another connection."));
@@ -384,7 +376,7 @@ export class GameRoom extends Room {
       const playerId = known?.playerId ?? randomUUID();
       player = {
         playerId,
-        // A signed-in player who names no one shows as their account.
+        // 签入的玩家，谁不给任何人命名作为他们的账户。
         displayName: normalizeDisplayName(options.displayName ?? identity.name),
         connected: true,
         x: 5 + (state.players.length * 80) / this.maxClients,
@@ -415,21 +407,20 @@ export class GameRoom extends Room {
       members,
     );
     this.welcome(client);
-    // The new connection is not among the room's clients until onJoin returns.
+    // 新连接在 onJoin 返回之前不在房间的客户中。
     if (this.hosted) this.clock.setTimeout(() => this.assignHost(), 0);
   }
 
-  /** A reconnection: Colyseus closes a connection it still holds for the token before giving the seat on. */
+  /** 重联：科利修斯在让座之前关闭了它仍然持有的对符的连接。 */
   checkReconnectionToken(reconnectionToken: string): string {
     const stale = this.clients.find((client) => client.reconnectionToken === reconnectionToken);
     if (stale) this.superseded.add(stale.sessionId);
     return super.checkReconnectionToken(reconnectionToken);
   }
   async onDrop(client: Client, code?: number): Promise<void> {
-    // The service closed this connection, for example for flooding messages. Holding its
-    // seat would keep the socket open while every message is ignored, so the player
-    // would see a frozen game; release it now so the client learns it was closed. A
-    // connection closed because its player is reconnecting keeps the seat for them.
+    // 服务关闭了此连接，例如用于淹没消息。
+    // 持有其座椅会让套接字打开，而每条消息都被忽视，所以玩家会看到一个被冻结的游戏；现在放出它，让客户端得知它已经关闭。
+    // 连接关闭，因为它的玩家正在重新连接，为他们保留座位。
     const reconnecting = this.superseded.delete(client.sessionId);
     if (code === CloseCode.WITH_ERROR && !reconnecting) {
       this.onLeave(client);
@@ -444,7 +435,7 @@ export class GameRoom extends Room {
     try {
       await reconnection;
     } catch {
-      /* onLeave handles expiration after Colyseus releases the seat. */
+      /* onLeave 在科利修斯释放座位后手柄失效。 */
     } finally {
       if (this.reconnections.get(client.sessionId) === reconnection)
         this.reconnections.delete(client.sessionId);
@@ -457,28 +448,25 @@ export class GameRoom extends Room {
     this.welcome(client);
   }
   /**
-   * Everything a page needs once it is in the room, the same whether it joined, came back
-   * on its reconnection token or asked with "sync": its player, the round so far and the
-   * room. Pages ask for nothing after joining, so a hosting page that comes back resumes
-   * running the rules from here too.
+   * 一页一旦进入房间，无论加入，还是重新连接的符号上都回来，或者用"同步"问：它的玩家，回合至今和房间。页面在加入之后都无所求，所以返回的托管页面也恢复了从这里运行规则。
    */
   private welcome(client: Client): void {
     const playerId = this.controls.get(client.sessionId);
-    // A player who arrives during a lockstep or owner round catches up before the room's state shows it.
+    // 玩家在锁步或主人圆时到达，在房间状态显示前赶到。
     this.sendLockstep(client);
     this.sendOwner(client);
     client.send("ready", {
       playerId,
       protocolVersion: (client.auth as RoomIdentity | undefined)?.protocolVersion ?? MULTIPLAYER_PROTOCOL_VERSIONS.min,
       ...this.tickInfo(),
-      // Anyone in a drop-in room can invite a friend to it; elsewhere the owner can.
+      // 任何在客房的人都可以邀请朋友参加；其他地方的店主也可以参加。
       inviteCode:
         playerId && (this.dropIn || playerId === this.record.snapshot.state.ownerId)
           ? this.inviteCode || undefined
           : undefined,
     });
     client.send("snapshot", this.snapshotFor(playerId));
-    // A host that reconnected stopped running the rules when it dropped.
+    // 重新连接的宿主在规则被放弃时停止运行。
     if (this.hosted && client.sessionId === this.hostSession)
       client.send("host", { active: true, state: this.record.snapshot.state, tickMs: this.services.adapter.tickMs });
   }
@@ -491,8 +479,7 @@ export class GameRoom extends Room {
     if (!player) return;
     player.connected = false;
     this.forgetInput(id);
-    // During a match seats persist for asynchronous turns; timeout skips them.
-    // A drop-in seat frees once its reconnection window ends, so a newcomer can take it.
+    // 在比赛席位持续同步轮次；超时跳过它们。一旦重新连接窗口结束，即空出空位，因此新人可以坐上。
     let next = state;
     if (state.phase === "lobby" || this.dropIn) {
       state.players = state.players.filter((p) => p.playerId !== id);
@@ -526,11 +513,11 @@ export class GameRoom extends Room {
     );
   }
 
-  /** Whether every seat and spectator sees the whole state, so one snapshot serves them all. */
+  /** 不论每个座位和观众都能看到整个状态，所以一个快照都为所有人服务。 */
   private get sharedSnapshot(): boolean {
     return !this.services.adapter.viewFor && !(this.hosted && this.record.views && this.record.snapshot.state.game !== undefined);
   }
-  /** What one seat may see; without a seat, what a spectator may see. */
+  /** 所见一席；无坐，观者所见。 */
   snapshotFor(playerId: string | undefined): MultiplayerSnapshot {
     const snapshot = structuredClone(this.record.snapshot);
     const views = this.record.views;
@@ -563,7 +550,7 @@ export class GameRoom extends Room {
       options.deploymentId !== this.services.config.deploymentId
     )
       throw new Error("The room belongs to a different game deployment.");
-    // onAuth already negotiated; a version outside the range never reaches a room.
+    // onAuth 已经谈判；超出范围的一个版本从来就没有到达一个房间。
     if (negotiateProtocolVersion(options) === undefined)
       throw Object.assign(new Error(describeProtocolMismatch(options)), { code: MULTIPLAYER_PROTOCOL_UNSUPPORTED_CODE });
   }
@@ -610,7 +597,7 @@ export class GameRoom extends Room {
       reject("invalid_command", "The command is invalid.");
       return;
     }
-    /** Sends the result this command already has, if any: a retry gets the first answer. */
+    /** 发送此命令已经得到的结果，如果有的话：重试获得第一个答案。 */
     const answered = () => {
       const previous = this.services.store.result(this.roomId, id, value.commandId);
       if (previous) client.send("command.result", previous);
@@ -622,12 +609,12 @@ export class GameRoom extends Room {
       client.send("snapshot", this.snapshotFor(this.controls.get(client.sessionId)));
       return;
     }
-    // Only closing the room needs no rules; the hosting player applies every other command.
+    // 只有关闭房间不需要任何规则；主机播放器应用其他所有命令。
     if (this.hosted && value.type !== "close") {
       const base = this.record.snapshot.state;
       this.queueHost(async () => {
         try {
-          // A copy that arrived while the first waited here passed the check above.
+          // 一份在第一人等待的时候到达的复印件通过了上面的支票。
           if (answered()) return;
           if (this.record.snapshot.sequence !== value.expectedSequence) {
             reject("sequence_conflict", "The room state changed. Try again.");
@@ -671,7 +658,7 @@ export class GameRoom extends Room {
       );
     }
   }
-  /** Commits an accepted command's state and carries out what the room owes it, such as removing a kicked player. */
+  /** 执行一个被接受的命令状态，并进行房间欠下的东西，例如移除一个被踢玩家。 */
   private accepted(
     client: Client,
     id: string,
@@ -726,11 +713,11 @@ export class GameRoom extends Room {
       if (state.phase === "closed") void this.disconnect();
     }
   }
-  /** The room's tick, from its rules. */
+  /** 房间的滴答，从其规则。 */
   private get tickMs(): number {
     return tickMsOf(this.services.adapter);
   }
-  /** Realtime clients pace their input by the room's tick. */
+  /** 实时客户按房间的滴答来加速输入。 */
   private tickInfo(): { tickMs?: number } {
     return this.services.config.mode === "realtime" ? { tickMs: this.tickMs } : {};
   }
@@ -748,7 +735,7 @@ export class GameRoom extends Room {
     const { inputId, ...input } = value;
     if (inputId <= (this.lastInputId.get(id) ?? -1)) return;
     if (this.lockstep) {
-      // Every player's rules read and check it, from the next frame.
+      // 每个玩家的规则都读取并检查，从下一个框架开始。
       this.lastInputId.set(id, inputId);
       const lock = this.lockstepRound;
       if (lock) this.lockstepQueue(client, id, { frame: lock.frame + 1, inputId, input });
@@ -756,7 +743,7 @@ export class GameRoom extends Room {
       return;
     }
     if (this.hosted) {
-      // The hosting player's rules read and check it.
+      // 主机玩家的规则阅读并检查。
       this.lastInputId.set(id, inputId);
       this.hostConnection()?.send("host.input", { playerId: id, input });
       return;
@@ -769,7 +756,7 @@ export class GameRoom extends Room {
     this.lastInputId.set(id, inputId);
     this.playerInputs.set(id, { input, at: Date.now() });
   }
-  /** A one-off action waits for the next tick, which reads it once. */
+  /** 一次性动作等待下个勾，它读过一次。 */
   private action(client: Client, value: unknown): void {
     const id = this.controls.get(client.sessionId);
     const reject = (message: string) =>
@@ -783,7 +770,7 @@ export class GameRoom extends Room {
       return;
     }
     if (this.lockstep) {
-      // Every player's rules read and check it; the page checked it before sending.
+      // 每个玩家的规则都读取并检查；页面发送前检查了。
       if (this.record.snapshot.state.phase !== "playing" || !this.lockstepRound) return reject("The round is not running.");
       if (this.actions.filter((entry) => entry.playerId === id).length >= REALTIME_ACTIONS_PER_TICK)
         return reject("Too many actions at once. Send fewer actions per tick.");
@@ -803,7 +790,7 @@ export class GameRoom extends Room {
     }
     this.actions.push({ playerId: id, action: value });
   }
-  /** A player who leaves or drops stops steering, and their waiting actions go. */
+  /** 离开或掉落的玩家停止方向，他们的等待动作便会展开。 */
   private forgetInput(playerId: string): void {
     this.playerInputs.delete(playerId);
     this.lockstepRound?.inputs.delete(playerId);
@@ -811,7 +798,7 @@ export class GameRoom extends Room {
     this.actions = this.actions.filter((entry) => entry.playerId !== playerId);
     this.messagesSent.delete(playerId);
   }
-  /** Runs every tick of a round, so rules can move things nobody is steering. */
+  /** 跑一圈，规则可以移动没人在引导的东西。 */
   private tick(): void {
     if (this.lockstep) return this.lockstepTick();
     if (this.owner) return this.ownerTick();
@@ -829,14 +816,12 @@ export class GameRoom extends Room {
       this.tickMs / 1000,
       actions,
     );
-    // Each seat's newest input is the one this tick read: a page that predicts its own
-    // player replays the inputs after it. A tick that only moved an ack still goes out, or
-    // a page pushing against a wall would keep inputs it can never drop.
+    // 每个座位的最新输入是此勾选读取的：预言自己玩家在之后重播输入的页面。仅移动一个ock的选项仍然会出局，或者一个页面向墙壁推动会保留输入，它永远不会掉落。
     const acks = state.players.map((player) => this.lastInputId.get(player.playerId) ?? -1);
-    // A snapshot from anything but a tick carries no acks; it counts as none read.
+    // 任何一滴不漏的画面都无一落花，它就如同无人阅读一样。
     const acked = this.record.snapshot.acks ?? this.record.snapshot.state.players.map(() => -1);
     if (sameJson(state, this.record.snapshot.state) && sameJson(acks, acked)) return;
-    // Realtime games close on service restart, so only the terminal state needs a disk write.
+    // 实时游戏在服务重启时关闭，所以只有终端状态需要磁盘写入。
     this.commit(
       state,
       state.phase === "finished" ? "room.finished" : "state.updated",
@@ -848,11 +833,11 @@ export class GameRoom extends Room {
       { tick: true, acks },
     );
   }
-  /** Whether enough seats are connected for the rules to play a round. */
+  /** 是否有足够的座位连接到规则来进行回合比赛。 */
   private enoughPlayers(state: MultiplayerGameState): boolean {
     return state.players.filter((p) => p.connected).length >= this.services.adapter.players.min;
   }
-  /** A drop-in room starts a round by itself; finished is the round before, when it restarts. */
+  /** 滴滴房间本身开始一回合；完成的是之前的回合，当它重启时。 */
   private startRound(
     state: MultiplayerGameState,
     now = Date.now(),
@@ -862,7 +847,7 @@ export class GameRoom extends Room {
     delete next.winnerPlayerIds;
     return this.roundStarted(next, now, finished);
   }
-  /** Every round starts clean: no input or action carries over, and the rules set it up. */
+  /** 每轮开始都是干净的：没有输入或动作会结转，规则设置了。 */
   private roundStarted(
     state: MultiplayerGameState,
     now: number,
@@ -876,8 +861,7 @@ export class GameRoom extends Room {
     return onRoundStart ? onRoundStart(state, now, finished) : state;
   }
   /**
-   * Starts a lockstep round: every page sets it up from this state, seed and clock, and the
-   * last round's game. The room keeps no game while it runs.
+   * 开始一个锁步回合：每页从此状态，种子和时钟，以及最后一回合的比赛设置它，房间运行时不保留游戏。
    */
   private beginLockstep(state: MultiplayerGameState, now: number, finished?: MultiplayerGameState): MultiplayerGameState {
     this.lockstepRound = undefined;
@@ -893,13 +877,13 @@ export class GameRoom extends Room {
       events: [],
       players: structuredClone(state.players),
     };
-    // Before the room's state says the round plays, so every page has it to show.
+    // 室州前说圆音戏，故每页有其表。
     for (const client of this.clients) this.sendLockstep(client);
     const next = { ...state };
     delete next.game;
     return next;
   }
-  /** Starts an owner round with no states and no shared data: each page sets its own. */
+  /** 启动一个没有状态和共享数据的所有者回合：每个页面都设置自己的数据。 */
   private beginOwner(state: MultiplayerGameState): MultiplayerGameState {
     this.ownerRound = {
       round: ++this.lockRounds,
@@ -926,7 +910,7 @@ export class GameRoom extends Room {
     };
     client.send("owner.sync", sync);
   }
-  /** Sends everyone the states that changed this tick, together, and who left. */
+  /** 把所有改变这个勾子的州都派来一起走。 */
   private ownerTick(): void {
     const round = this.ownerRound;
     if (!round || (!round.dirty.size && !round.left.length)) return;
@@ -937,7 +921,7 @@ export class GameRoom extends Room {
     round.left = [];
     this.broadcast("owner.frame", frame);
   }
-  /** A player who leaves during a round takes their state with them. */
+  /** 回合期间离开的玩家会随身携带状态。 */
   private ownerSeats(players: MultiplayerPlayer[]): void {
     const round = this.ownerRound!;
     const now = new Set(players.map((player) => player.playerId));
@@ -950,7 +934,7 @@ export class GameRoom extends Room {
       }
     round.players = now;
   }
-  /** A page's own state changed: the room keeps it and passes it on at the next tick. */
+  /** 一页自己的状态变了：房间保存下来，在下一勾时传递。 */
   private ownerState(client: Client, value: unknown): void {
     const id = this.controls.get(client.sessionId);
     const round = this.ownerRound;
@@ -976,8 +960,7 @@ export class GameRoom extends Room {
     this.record.updatedAt = Date.now();
   }
   /**
-   * Changes shared data, one request at a time: all of a request's changes apply, or none
-   * when one finds its key no longer as it expects, so two players cannot take one thing.
+   * 更改共享数据，一次一个请求：一个请求的所有更改都适用，或者当人们发现其键不再如预期那样时没有，所以两个玩家不能拿一个东西。
    */
   private ownerShared(client: Client, value: unknown): void {
     const id = this.controls.get(client.sessionId);
@@ -1006,16 +989,13 @@ export class GameRoom extends Room {
       by: id,
       changes: changes.map((change) => (change.value === undefined ? { key: change.key } : { key: change.key, value: change.value })),
     };
-    // Everyone, the requester too, learns of the change before the requester hears it worked.
+    // 每个人，请求者也都先了解变化，然后才听到请求者听闻它起作用。
     this.broadcast("owner.shared", update);
     answer(true);
     this.record.updatedAt = Date.now();
   }
   /**
-   * A one-off message from a seated player to every other connection in the room, in any
-   * kind of room and phase: an emote or a ready check, or in an owner room a collision only
-   * one page saw. It never reaches the rules, and nothing keeps it: a player who is away
-   * misses it.
+   * 一个坐着的玩家给房间里其他任何连接的一次性信息，在任何房间和阶段：一个模具或准备的支票，或者在主人房里只有一页看到碰撞。它从未达到规则，没有任何东西能让它保持：一个玩家离开时错过它。
    */
   private emitMessage(client: Client, value: unknown): void {
     const id = this.controls.get(client.sessionId);
@@ -1029,8 +1009,7 @@ export class GameRoom extends Room {
     for (const other of this.clients) if (other !== client) other.send("owner.message", event);
   }
   /**
-   * Connection setup from one page to another player's, passed on unread: in an owner room
-   * two pages can send their states straight to each other. Only to a player in this room.
+   * 从一页连接到另一页玩家的，未读的连接设置：在拥有者房间，两页可以直接发送状态到对方，只有给这个房间的玩家。
    */
   private p2pSignal(client: Client, value: unknown): void {
     const from = this.controls.get(client.sessionId);
@@ -1038,7 +1017,7 @@ export class GameRoom extends Room {
     for (const other of this.clients)
       if (this.controls.get(other.sessionId) === value.to) other.send("p2p.signal", { from, data: value.data });
   }
-  /** A page says the round is over; the first to say so decides the winners, among the seats. */
+  /** 一页说回合已经结束；第一个说到决定胜者，在席位中。 */
   private ownerFinish(client: Client, value: unknown): void {
     const id = this.controls.get(client.sessionId);
     if (!id || !this.ownerRound || this.record.snapshot.state.phase !== "playing" || !isRecord(value) || !Array.isArray(value.winners)) return;
@@ -1048,12 +1027,12 @@ export class GameRoom extends Room {
     finishMatch(state, winners);
     this.commit(state, "room.finished", { reason: "round_end" }, undefined, true);
   }
-  /** Numbers the next frame of a lockstep round and sends it to everyone. */
+  /** 编号锁步回合的下一个框架，并发送给每个人。 */
   private lockstepTick(): void {
     const lock = this.lockstepRound;
     if (!lock || this.record.snapshot.state.phase !== "playing") return;
     lock.frame++;
-    // Inputs whose frame has come count from now; the newest wins.
+    // 其框架从现在开始计算；最新赢家。
     const acks: Record<string, number> = {};
     for (const [id, waiting] of lock.pending) {
       const due = waiting.filter((entry) => entry.frame <= lock.frame);
@@ -1080,8 +1059,7 @@ export class GameRoom extends Room {
     this.broadcast("lockstep.frame", frame);
   }
   /**
-   * An input for the frame its page showed it in. One that arrives after that frame
-   * counts from the next; one too far ahead waits only as long as a page may run ahead.
+   * 框的输入显示它。框后到达的输入从下一个框算起；前面的输入太远，只要一个页会向前跑就只能等待。
    */
   private lockstepInput(client: Client, value: unknown): void {
     const id = this.controls.get(client.sessionId);
@@ -1095,8 +1073,7 @@ export class GameRoom extends Room {
     this.record.updatedAt = Date.now();
   }
   /**
-   * Keeps an input for the frame it counts in, and passes it on to everyone else at once
-   * with that frame, so their pages guess ahead with it instead of waiting for the frame.
+   * 保留它所统计的帧的输入，并随即随该帧传给其他人，因此他们的页面会先猜测，而不是等待帧。
    */
   private lockstepQueue(client: Client, playerId: string, entry: { frame: number; inputId: number; input: RealtimeInput }): void {
     const lock = this.lockstepRound!;
@@ -1104,7 +1081,7 @@ export class GameRoom extends Room {
     const early: LockstepEarlyInput = { round: lock.round, playerId, ...entry };
     for (const other of this.clients) if (other !== client) other.send("lockstep.early", early);
   }
-  /** Seats that changed during a lockstep round reach every page in the next frame. */
+  /** 锁步圆形期间变化的座位到达下一个框中的每个页面。 */
   private lockstepSeats(players: MultiplayerPlayer[]): void {
     const lock = this.lockstepRound!;
     const before = new Map(lock.players.map((player) => [player.playerId, player]));
@@ -1131,7 +1108,7 @@ export class GameRoom extends Room {
     };
     client.send("lockstep.sync", sync);
   }
-  /** A page's rules ended the round; the first report decides it. */
+  /** 一页规则结束了回合；第一份报告决定了这一点。 */
   private lockstepFinish(client: Client, value: unknown): void {
     const lock = this.lockstepRound;
     const report = hostMessage(value);
@@ -1146,12 +1123,12 @@ export class GameRoom extends Room {
       this.record.snapshot.state.phase !== "playing"
     )
       return;
-    // As from a hosting player: the room keeps its seats, owner and connections.
+    // 与主机玩家相同：房间保留座位，主人和连接。
     const state = mergeHostState(report.state, this.record.snapshot.state);
     delete state.seed;
     this.commit(state, "room.finished", { reason: "round_end" }, undefined, true);
   }
-  /** A page's state partway through the round, for players who arrive later. */
+  /** 页面的状态在回合中贯穿，为后来到达的玩家提供。 */
   private lockstepCheckpoint(client: Client, value: unknown): void {
     const lock = this.lockstepRound;
     const report = hostMessage(value);
@@ -1200,7 +1177,7 @@ export class GameRoom extends Room {
       now >= this.record.snapshot.state.turnDeadline
     ) {
       if (this.hosted) {
-        // The rules run on a player's page: with none connected, the turn waits for one to come back.
+        // 规则运行在玩家的页面上：没有连接，轮次等待一个返回。
         if (this.hostTimeoutPending || !this.hostAvailable()) return;
         this.hostTimeoutPending = true;
         this.hostTask({ kind: "timeout" }, "turn.changed", () => {
@@ -1222,8 +1199,7 @@ export class GameRoom extends Room {
     }
   }
   /**
-   * Counts a finished match for its winners on the rules' match board. A failure costs
-   * the leaderboard one result and never the match, so it is only logged.
+   * 计算规则的比赛板上胜者完成的比赛。失败会让领头板产生一个结果，而永远不会有比赛，所以它只记录在记录上。
    */
   private async recordResult(state: MultiplayerGameState, now: number): Promise<void> {
     const board = this.services.adapter.matchBoard;
@@ -1240,7 +1216,7 @@ export class GameRoom extends Room {
           playerId: userId,
           name: state.players.find((player) => player.playerId === playerId)?.displayName ?? "Player",
           delta: 1,
-          // As with submitted scores, only signed-in players appear publicly.
+          // 如同提交的分数一样，只有签入的玩家公开出现。
           public: userId.startsWith("account:"),
           now,
         });
@@ -1262,8 +1238,7 @@ export class GameRoom extends Room {
     active = true,
     members = this.record.members,
     /**
-     * views and fromHost: a hosting player's answer. tick: a realtime tick, which the snapshot
-     * alone reports; acks: the inputId each seat's tick read, in seat order.
+     * 视图和 fromHost：主机玩家的回答。勾选：实时勾选，仅快照就报告；ocks： inputId 每个座位的勾选读取，按座位顺序排列。
      */
     host: { views?: HostViews; fromHost?: boolean; tick?: boolean; acks?: number[] } = {},
   ): void {
@@ -1281,7 +1256,7 @@ export class GameRoom extends Room {
       this.finishedAt = now;
       void this.recordResult(state, now);
     }
-    // Acks belong to the seats of the tick that read them; any other change leaves them out.
+    // 沉船属于读它们时的勾子的座位；任何其他变化都把它们抛在外。
     const { acks: _acks, ...kept } = this.record.snapshot;
     const record: StoredRoom = {
       ...this.record,
@@ -1298,10 +1273,9 @@ export class GameRoom extends Room {
     };
     if (persist) this.services.store.save(record, command);
     this.record = record;
-    // A closed room must not be offered to quick play or a merging player before it disposes.
+    // 关闭的房间在处置之前，不得提供快速播放或合并玩家。
     if (state.phase === "closed" && !this.locked) void this.lock();
-    // Without per-seat views every connection sees the same snapshot: encode it once. A
-    // realtime tick sends only what changed since the snapshot before, which they all hold.
+    // 没有平座视图，每个连接都会看到相同的快照：编码一次。实时勾选只发送自前一次快照以来的变化，它们都持有。
     if (this.sharedSnapshot && host.tick) {
       const delta: SnapshotDelta = {
         roomId: record.snapshot.roomId,
@@ -1316,8 +1290,7 @@ export class GameRoom extends Room {
     else
       for (const client of this.clients)
         client.send("snapshot", this.snapshotFor(this.controls.get(client.sessionId)));
-    // A realtime tick changes the state many times a second; its snapshot says it all, and an
-    // event beside each would add about a sixth to what every player receives.
+    // 实时勾选一秒改变状态多次；其快照说明一切，每场之外的活动会给每个玩家得到的加六分之一左右。
     if (!(host.tick && type === "state.updated"))
       this.broadcast("event", {
         type,
@@ -1327,18 +1300,17 @@ export class GameRoom extends Room {
         serverTime: record.snapshot.serverTime,
         payload,
       });
-    // A hosting player's realtime loop learns of changes it did not make, such as a seat taken.
+    // 主机玩家的实时循环学习了它没有做出的改变，比如一个被占据的座位。
     if (this.hosted && this.services.config.mode === "realtime" && !host.fromHost)
       this.hostConnection()?.send("host.sync", { state: record.snapshot.state });
   }
 
-  /** The hosting player's connection, if they are still connected. */
+  /** 主机玩家的连接，如果它们仍然连接的话。 */
   private hostConnection(): Client | undefined {
     return this.hostSession ? this.clients.find((client) => client.sessionId === this.hostSession) : undefined;
   }
   /**
-   * Whether a player is on line to run the rules. A dropped connection stays among the
-   * clients while its seat waits for it, so this asks the seats.
+   * 玩家是否在线运行规则。空投连接在客户端中停留，等待它，因此询问座位。
    */
   private hostAvailable(): boolean {
     return this.record.snapshot.state.players.some(
@@ -1346,15 +1318,14 @@ export class GameRoom extends Room {
     );
   }
   /**
-   * Chooses who runs the rules: the owner while connected, else the first connected seat.
-   * A new host gets the room's full state; the old one is told to stop.
+   * 选择运行规则的操作者：在连接时的主人，否则第一个连接的座位。新主机获得房间的全状态；老主机被告知停止。
    */
   private assignHost(unresponsive?: string): void {
     if (this.shuttingDown || this.record.snapshot.state.phase === "closed") return;
     const state = this.record.snapshot.state;
     const connection = (playerId: string) =>
       this.clients.find((client) => this.controls.get(client.sessionId) === playerId && client.sessionId !== unresponsive);
-    // A dropped connection stays among the clients while its seat waits for it, so ask the seat.
+    // 空投连接在客户之间停留，而其座位等待，所以请问座位。
     const current = this.hostConnection();
     const currentPlayer = current && state.players.find((player) => player.playerId === this.controls.get(current.sessionId));
     const next =
@@ -1365,7 +1336,7 @@ export class GameRoom extends Room {
     if (next?.sessionId === this.hostSession) return;
     current?.send("host", { active: false });
     this.hostSession = next?.sessionId;
-    // A request the old host never answered goes to the new one.
+    // 一个老主机从未回答的请求去了新的。
     for (const [, resolve] of this.hostWaits) resolve(undefined);
     next?.send("host", { active: true, state: this.record.snapshot.state, tickMs: this.services.adapter.tickMs });
     const hostPlayerId = next ? this.controls.get(next.sessionId) : undefined;
@@ -1377,8 +1348,7 @@ export class GameRoom extends Room {
     }
   }
   /**
-   * Asks the hosting player to apply a request. One who does not answer in time loses the
-   * role to the next connected player, who is asked instead.
+   * 要求主机玩家应用请求。无法及时回答的玩家将角色丢给下一个被连接的玩家，而由他来代替。
    */
   private async askHost(ask: HostAsk, state?: MultiplayerGameState): Promise<HostReply> {
     for (let attempt = 0; attempt <= this.services.config.maxClients; attempt++) {
@@ -1409,11 +1379,11 @@ export class GameRoom extends Room {
       (reply.views === undefined || isHostViews(reply.views));
     this.hostWaits.get(reply.requestId)?.(valid ? (reply as unknown as HostReply) : { requestId: reply.requestId, error: "The host sent an invalid answer." });
   }
-  /** Runs a task after those queued before it; one that fails must not stop the ones after it. */
+  /** 运行在它之前排队的任务；失败的任务不能停止它之后的任务。 */
   private queueHost(task: () => Promise<void>): void {
     this.hostQueue = this.hostQueue.then(task).catch((cause) => console.error("A request to the hosting player failed", cause));
   }
-  /** Runs a request that changes the game through the hosting player's rules, after any before it. */
+  /** 运行一个通过主机玩家规则更改游戏的请求，在它之前任何一项请求之后。 */
   private hostTask(ask: HostAsk, type: MultiplayerEventType = "state.updated", done?: () => void): void {
     this.queueHost(async () => {
       try {
@@ -1429,7 +1399,7 @@ export class GameRoom extends Room {
       }
     });
   }
-  /** A drop-in room starts a round once; the hosting player's rules set it up. */
+  /** 滴滴房间开始一轮；托管玩家的规则设置了。 */
   private hostStartRound(finished?: MultiplayerGameState): void {
     if (this.hostRoundPending) return;
     this.hostRoundPending = true;
@@ -1445,7 +1415,7 @@ export class GameRoom extends Room {
         if (!reply.state) return;
         const current = this.record.snapshot.state;
         if (current.phase !== state.phase) return;
-        // The room decided the round starts; the rules set up its game.
+        // 房间决定了回合开始；规则设置了它的比赛。
         const next = mergeHostState({ ...reply.state, phase: "playing" }, { ...current, phase: "playing" }, { ...current, phase: "playing" });
         this.commit(next, "state.updated", { reason: "round_start" }, undefined, true, true, this.record.members, reply.views ? { views: reply.views } : {});
       } catch (cause) {
@@ -1455,7 +1425,7 @@ export class GameRoom extends Room {
       }
     });
   }
-  /** A realtime tick from the hosting player's loop. */
+  /** 由主机播放器循环实时勾选。 */
   private hostState(client: Client, value: unknown): void {
     const message = hostMessage(value);
     if (
@@ -1468,7 +1438,7 @@ export class GameRoom extends Room {
       return;
     const state = mergeHostState(message.state, this.record.snapshot.state);
     if (sameJson(state, this.record.snapshot.state)) return;
-    // Like the service's own tick, only the end of a round needs a disk write.
+    // 和服务本身的勾选一样，只有回合的结束需要磁盘写入。
     this.commit(state, state.phase === "finished" ? "room.finished" : "state.updated", {}, undefined, state.phase === "finished", true, this.record.members, {
       ...(message.views ? { views: message.views as HostViews } : {}),
       fromHost: true,

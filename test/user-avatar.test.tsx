@@ -1,6 +1,6 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
-import { initials, UserAvatar } from "../src/renderer/user-avatar.js";
+import { initials, UserAvatar } from "../src/renderer/features/auth/user-avatar.js";
 
 describe("UserAvatar", () => {
   it("renders the authenticated avatar without sending a referrer", () => {

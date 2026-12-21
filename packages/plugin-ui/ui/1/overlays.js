@@ -23,20 +23,17 @@ const TRIGGER = css(`
 `);
 
 /**
- * `<omg-popover label>`: a non-modal panel opened by its labelled button.
- * Content remains mounted. Esc returns focus; outside clicks and Tab leave it
- * where the person moved. Floating content stays within the plugin viewport.
- *
- * @attr {string} label - Trigger and panel accessible name.
- * @attr {boolean} open - Shows the panel.
- * @attr {boolean} disabled - Disables the trigger and closes the panel.
- * @attr {"bottom-start" | "bottom-end" | "top-start" | "top" | "bottom"} placement - Preferred placement, bottom-start by default.
- * @prop {boolean} open - Showing state; programmatic changes are silent.
- * @fires {{ open: boolean }} omg-toggle - User opened or dismissed the panel.
- * @slot trigger - Optional text or decorative icon inside the trigger; no interactive children.
- * @part label - Default trigger label.
- * @part button - Trigger button.
- * @part panel - Floating panel.
+ * `<omg-popover label>`：由标签按钮打开的非模式面板。内容仍然挂载。Esc 返回焦点；点击外部，Tab 将其留在移动对象的位置。浮动内容留在插件视图端口内。
+ * @attr {string} label - 触发和面板可访问名称。
+ * @attr {boolean} open - 显示面板。
+ * @attr {boolean} disabled - 关闭触发器并关闭面板。
+ * @attr {"bottom-start" | "bottom-end" | "top-start" | "top" | "bottom"} placement - 首选位置，默认从下开始。
+ * @prop {boolean} open - 显示状态；程序更改无声。
+ * @fires {{ open: boolean }} omg-toggle - 用户打开或解除面板。
+ * @slot trigger - 可选文本或装饰性图标在触发器内；没有交互子。
+ * @part label - 默认触发标签。
+ * @part button - 触发按钮。
+ * @part panel - 浮动面板。
  */
 class OmgOverlay extends OmgElement {
   static observedAttributes = ["label", "open", "disabled", "placement"];
@@ -109,18 +106,15 @@ class OmgOverlay extends OmgElement {
 }
 
 /**
- * `<omg-popover label>`: a non-modal panel with a labelled trigger.
- *
- * @slot - Panel content, retained while closed.
+ * `<omg-popover label>`：带有标签触发器的非模式面板。
+ * @slot - 面板内容，在关闭时保留。
  */
 class OmgPopover extends OmgOverlay {}
 
 /**
- * `<omg-menu label>`: an action menu. Arrow keys, Home/End and typeahead move
- * through enabled actions. Enter/Space selects, Esc returns to the trigger.
- *
- * @prop {Array<{ value: string; label: string; description?: string; disabled?: boolean; danger?: boolean; checked?: boolean }>} items - Actions; values must be unique. Setting items preserves the focused action by value when possible.
- * @fires {{ value: string }} omg-select - Selected action, after closing the menu.
+ * `<omg-menu label>`：一个动作菜单。箭头键， Home/End 和打字头通过启用动作移动。 Enter/Space 选择，Esc 返回触发器。
+ * @prop {Array<{ value: string; label: string; description?: string; disabled?: boolean; danger?: boolean; checked?: boolean }>} items - 动作；值必须是独一无二的。设置项目时，将保留重点突出的动作。
+ * @fires {{ value: string }} omg-select - 关闭菜单后选中的动作。
  */
 class OmgMenu extends OmgOverlay {
   static styles = [
@@ -255,15 +249,11 @@ class OmgMenu extends OmgOverlay {
 }
 
 /**
- * `<omg-tooltip content>` around a focusable control: a brief non-interactive
- * hint immediately on hover or focus. Activation and Esc dismiss it. The text
- * is also attached as aria-description to the actual focused control, across
- * custom-element shadow roots, preserving any existing description.
- *
- * @attr {string} content - Plain text hint; never essential instructions.
- * @attr {"top" | "bottom" | "top-start" | "bottom-start" | "bottom-end"} placement - Preferred placement; top by default.
- * @slot - One focusable control.
- * @part tooltip - Floating hint.
+ * `<omg-tooltip content>` 围绕可聚焦控制：短暂的非交互提示立即显示在悬浮或焦点上。激活和 Esc 将其删除。文本还作为 aria- 描述，包含实际的焦点控制，覆盖自定义元素阴影根，保留任何已有的描述。
+ * @attr {string} content - 纯文本提示；永远不要必需的提示。
+ * @attr {"top" | "bottom" | "top-start" | "bottom-start" | "bottom-end"} placement - 首选位置；默认上方。
+ * @slot - 一个可聚焦的控制。
+ * @part tooltip - 浮动提示。
  */
 class OmgTooltip extends OmgElement {
   static observedAttributes = ["content", "placement"];
@@ -349,24 +339,21 @@ define("omg-menu", OmgMenu);
 define("omg-tooltip", OmgTooltip);
 
 /**
- * `<omg-dialog heading open>`: custom modal content inside the plugin iframe.
- * Native dialog owns focus trapping and Escape; content remains mounted.
- * Programmatic open changes are silent. Simple host confirmations still use ui.confirm.
- *
- * @attr {string} heading - Dialog title and accessible name.
- * @attr {string} description - Optional description below the title.
- * @attr {boolean} open - Shows the modal.
- * @attr {string} close-label - Close button name; defaults to Close.
- * @prop {boolean} open - Modal visibility.
- * @fires {{ reason: "escape" | "backdrop" | "button" }} omg-close - Cancelable user close request; preventDefault keeps the dialog open.
- * @slot - Modal content, retained while closed.
- * @slot footer - Action buttons, aligned at the end.
- * @part panel - Native modal; set max-width for custom sizing.
- * @part heading - Title.
- * @part description - Optional description.
- * @part body - Scrollable content area.
- * @part footer - Action area, hidden when empty.
- * @part close - Close button.
+ * `<omg-dialog heading open>`：插件 iframe 内自定义模式内容。本地对话框拥有焦点陷阱和逃逸；内容仍然挂载。程序打开的更改是静默的。简单的主机确认仍然使用 ui.confirm。
+ * @attr {string} heading - 对话框标题和可访问名称。
+ * @attr {string} description - 标题下可选说明。
+ * @attr {boolean} open - 显示模式。
+ * @attr {string} close-label - 关闭按钮名称；默认关闭。
+ * @prop {boolean} open - 模具显性。
+ * @fires {{ reason: "escape" | "backdrop" | "button" }} omg-close - 可取消用户近距离请求； preventDefault 保持对话框打开。
+ * @slot - 模块内容，关闭时保留。
+ * @slot footer - 动作按钮，在尾端对齐。
+ * @part panel - 本地模式；为自定义大小设置最大宽度。
+ * @part heading - 标题。
+ * @part description - 可选说明。
+ * @part body - 可滚动内容区域。
+ * @part footer - 动作区域，空时隐藏。
+ * @part close - 关闭按钮。
  */
 class OmgDialog extends OmgElement {
   static observedAttributes = ["heading", "description", "open", "close-label"];

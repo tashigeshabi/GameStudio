@@ -3,7 +3,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, expect, it } from "vitest";
 
-import { UsageDataPreference } from "../src/desktop/usage-data-preference.js";
+import { UsageDataPreference } from "../src/desktop/services/usage-data-preference.js";
 
 let directory: string;
 let file: string;

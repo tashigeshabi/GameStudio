@@ -21,7 +21,7 @@ async function until(check) {
   throw new Error("Desktop state did not settle");
 }
 
-// Exercise the actual entry point, renderer preload, main IPC and native tray on Windows.
+// 练习实际入口，渲染器预装，主 IPC 和在 Windows 上的本地托盘。
 require("../dist/desktop/bootstrap.cjs");
 (async () => {
   try {
@@ -95,7 +95,7 @@ require("../dist/desktop/bootstrap.cjs");
     );
     window.close();
     await until(() => !window.isVisible());
-    // Explicit Quit must save and stop services even while the window is hidden.
+    // 明确退出即使窗口被隐藏，也必须保存并停止服务。
     app.once("will-quit", () => {
       clearTimeout(deadline);
       writeFileSync(

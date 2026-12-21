@@ -1,8 +1,5 @@
 /**
- * Recorded conversations between a coding agent's CLI and its adapter, and a
- * fake CLI that plays one back. `scripts/record-agent-transcript.ts` records
- * them against the installed CLI; the driver tests replay them, so a change to
- * an adapter is checked against what the CLI really sends.
+ * 编码智能体的 CLI 与其适配器之间录音的对白，以及一个假 CLI 的回放。 `scripts/record-agent-transcript.ts` 根据安装的 CLI 记录；驱动测试重放，因此根据 CLI 的真发送量来检查一个适配器的更改。
  */
 import type { spawn } from "node:child_process";
 import { EventEmitter } from "node:events";
@@ -10,27 +7,26 @@ import { readFile } from "node:fs/promises";
 import { PassThrough } from "node:stream";
 import readline from "node:readline";
 
-/** The first line of a transcript file. */
+/** 笔录档案的第一行。 */
 export interface TranscriptHeader {
   transcript: 1;
   runtime: string;
-  /** The CLI's `--version` output when it was recorded. */
+  /** CLI 的 `--version` 输出在录制时。 */
   version: string;
   scenario: string;
   model: string;
   permissionMode: string;
   readOnly: boolean;
   prompt: string;
-  /** Where the turn ran; a replay gives the adapter the same folders. */
+  /** 轮次运行的地方；重放给适配器同样的目录。 */
   workspacePath: string;
   privateDirectory: string;
-  /** Files the workspace held before the turn, by path relative to it. */
+  /** 将旋转前的工作区按路径进行归档。 */
   files: Record<string, string>;
 }
 
 /**
- * One line of a CLI's stdout (`cli`), one line the adapter wrote to its stdin
- * (`adapter`), or the CLI's exit. `process` counts the CLIs the turn started.
+ * CLI 的stdout( `cli` )的一行，适配器写给它的stdin( `adapter` )的一行，或 CLI 的退出。 `process` 计算了开始的 CLIs。
  */
 export type TranscriptEntry =
   | { process: number; from: "cli" | "adapter"; line: unknown }
@@ -60,8 +56,7 @@ function parsed(text: string): unknown {
 }
 
 /**
- * Wraps the real spawner so every line between the adapter and the CLI is
- * added to `entries`. The CLI runs as usual.
+ * 包装真正的产卵器，所以适配器和 CLI 之间的每条线都添加到 `entries` 中。 CLI 运行时照常。
  */
 export function recordingSpawner(real: typeof spawn, entries: TranscriptEntry[]): typeof spawn {
   let count = 0;
@@ -87,7 +82,7 @@ export function recordingSpawner(real: typeof spawn, entries: TranscriptEntry[])
   }) as typeof spawn;
 }
 
-/** Replaces each private value with a stand-in, longest first so a path is replaced before its parent. */
+/** 将每个私有值替换为站位值，最长的值，所以路径在父目录之前被替换。 */
 export function scrub(text: string, replacements: ReadonlyArray<readonly [string, string]>): string {
   let result = text;
   for (const [value, replacement] of [...replacements].filter(([value]) => value.length > 0).sort(([a], [b]) => b.length - a.length))
@@ -96,22 +91,21 @@ export function scrub(text: string, replacements: ReadonlyArray<readonly [string
 }
 
 /**
- * What identifies a line the adapter writes: its protocol message kind, with
- * none of the values that change between runs, such as ids and paths.
+ * 适配器写到的线条的识别方式：它的协议消息类型，没有在运行之间变化的值，如ID和路径。
  */
 export function lineKind(line: unknown): string {
   if (!line || typeof line !== "object") return "text";
   const value = line as Record<string, any>;
-  // JSON-RPC (Codex): a request or notification by method, a reply as such.
+  // JSON - RPC ( Codex )：按方法提出的请求或通知，以此类方式作出答复。
   if (typeof value.method === "string") return `method:${value.method}`;
   if ("result" in value || "error" in value) return "reply";
-  // Claude Code's stream-json.
+  // Claude 代码的溪-json。
   if (value.type === "control_request") return `control_request:${value.request?.subtype}`;
   if (value.type === "control_response") return `control_response:${value.response?.subtype}`;
   return `type:${value.type}`;
 }
 
-/** The id an adapter's request carries, which the CLI's reply names. */
+/** ID 适配器的请求中包含 CLI 的回复名称。 */
 function requestId(line: unknown): string | number | undefined {
   if (!line || typeof line !== "object") return undefined;
   const value = line as Record<string, any>;
@@ -120,7 +114,7 @@ function requestId(line: unknown): string | number | undefined {
   return undefined;
 }
 
-/** Gives a recorded reply the id of the request the adapter actually sent. */
+/** 给出一个录音回复，即适配器实际发送的请求的ID。 */
 function withRequestIds(line: unknown, ids: Map<string | number, string | number>): unknown {
   if (!line || typeof line !== "object") return line;
   const value = line as Record<string, any>;
@@ -132,19 +126,17 @@ function withRequestIds(line: unknown, ids: Map<string | number, string | number
 }
 
 export interface Replay {
-  /** What the adapter wrote that the transcript did not expect; a test expects none. */
+  /** 适配器写道，记录稿没有预料到的；测试时没有预料到的。 */
   unexpected: string[];
-  /** Adapter lines the transcript has and the adapter never wrote. */
+  /** 适配器的线记录有，适配器从来没有写。 */
   missing(): string[];
 }
 
 /**
- * Plays a transcript back as the CLI. Each spawned process gets the lines of
- * the process with the same number. The CLI's lines are sent in order up to the
- * next line the adapter wrote when it was recorded, and the rest wait until the
- * adapter writes a line of that kind. Lines the adapter writes earlier than
- * recorded are matched with the next recorded line of their kind, and a
- * recorded line it skips is reported by `missing`.
+ * 播放一个记录片回作为 CLI。
+ * 每个产卵过程都得到相同数量的过程线条。
+ * CLI 的行是按适配器在录制时所写的下一行发送的，其余的则等待适配器写出这种行。
+ * 适配器比记录的要早写行与下一条记录的行的同类匹配，它跳过的一条记录行则由 `missing` 报告。
  */
 export function replaySpawner(transcript: Transcript, setSpawner: (spawner: typeof spawn | undefined) => void): Replay {
   const unexpected: string[] = [];
@@ -167,12 +159,12 @@ export function replaySpawner(transcript: Transcript, setSpawner: (spawner: type
       stdout.end();
       child.emit("close", code, null);
     };
-    // Sends the CLI's lines up to the next one the adapter has yet to write, a line per tick as a stream would.
+    // 将 CLI 的行发送到适配器尚未写入的下一个行，每条勾选线会像流一样。
     const send = () => {
       if (sending) return;
       sending = true;
       const step = () => {
-        // A line the adapter no longer writes is passed once it has written one recorded after it; `missing` names it.
+        // 适配器不再写出的行，一旦写了之后的一行，即被通过； `missing` 命名它。
         const passed = entries.findLastIndex((entry) => entry.from === "adapter" && consumed.has(entry));
         while (position < entries.length && (consumed.has(entries[position]!) || (entries[position]!.from === "adapter" && position < passed))) position += 1;
         const entry = entries[position];

@@ -6,14 +6,12 @@ import { LOCAL_ACCOUNT_AUDIENCE } from "./auth.js";
 import type { MemoryGameDataStore } from "./game-data.js";
 
 /**
- * A stand-in for the OhMyGame account service on a local game service, for local previews
- * and playtests. It speaks the same sign-in protocol as the real one (docs/game-sign-in.md),
- * so a game's sign-in code runs exactly as it will once published, but anyone signs in as
- * any test player by typing a name: the same name is the same player in every browser.
- * Mounted only on a loopback service.
+ * 本地游戏服务上 OhMyGame 账户服务的备用，用于本地预览和播放测试。
+ * 它和真名（docs/game-sign-in.md）一样说着同一种签入协议，所以游戏的签入代码运行的完全如它一旦公布时那样，但任何人都会通过输入一个名字来作为任何测试玩家签名：每个浏览器中同一个名字是同一个玩家。
+ * 仅以回转服务方式挂载。
  */
 export interface LocalAccounts {
-  /** Verifies the tokens it signs. */
+  /** 以它的迹象验证它。 */
   publicKey: KeyObject;
   mount(app: Application): void;
 }
@@ -34,7 +32,7 @@ const isLoopbackPage = (value: unknown): value is string => {
 const escape = (value: string) =>
   value.replace(/[&<>"']/g, (character) => `&#${character.charCodeAt(0)};`);
 
-/** A test player's ID: the same for the same name, so two browsers can be one player. */
+/** 测试玩家的 ID：相同名称的相同，因此两个浏览器可以是一个玩家。 */
 export function localPlayerId(name: string): string {
   return `local-${sha256(name.toLowerCase()).slice(0, 16)}`;
 }
@@ -142,9 +140,7 @@ ${field("redirect_uri", redirectUri)}${field("state", state)}${field("code_chall
 }
 
 /**
- * Local development only: a page that shows what the local service keeps for a game, its
- * leaderboards with every entry and who has saves, so a developer can see them without
- * building a screen into the game.
+ * 本地开发只：一个页面显示本地服务为游戏保留的内容，其首页板与每个条目并存，因此开发者可以在不构建屏幕的情况下看到它们进入游戏。
  */
 export function mountGameDataViewer(app: Application, store: MemoryGameDataStore): void {
   app.get("/dev/games/:gameId", (request, response) => {

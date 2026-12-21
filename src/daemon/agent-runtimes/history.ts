@@ -1,7 +1,7 @@
 import { defineTool } from "@earendil-works/pi-coding-agent";
 import { Type } from "typebox";
-import type { ThreadItem } from "../../shared/contracts.js";
-import { redactCredentials } from "../plugin-logs.js";
+import type { ThreadItem } from "../../shared/contracts/contracts.js";
+import { redactCredentials } from "../modules/plugin/plugin-logs.js";
 import { filePath } from "./handoff.js";
 import { historicalText, replyReferenceKey } from "./replay.js";
 
@@ -62,7 +62,7 @@ function commandLabel(command: string): string {
   return check?.[1] ?? `Command ${JSON.stringify(preview(redactCredentials(command)))}`;
 }
 
-/** Only use facts already projected for the chat, including the recorded status of plans and tools. */
+/** 只使用已经预言的聊天事实，包括计划和工具的记录状态。 */
 export function codingAgentHandoff(
   items: readonly ThreadItem[],
   includeOriginalRequest: boolean,
@@ -121,7 +121,7 @@ export function codingAgentHandoff(
     }
   }
 
-  // Keep the latest occurrence of each command. Failed or unfinished work is the most useful lead.
+  // 保留每个命令的最新发生。失败或未完成的工作是最有用的线索。
   const orderedCommands = Array.from(commands).reverse().sort(([, a], [, b]) =>
     Number(a.status === "completed") - Number(b.status === "completed"));
   for (const [command, item] of orderedCommands.slice(0, 5)) {

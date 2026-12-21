@@ -2,13 +2,11 @@ import { cp, mkdtemp } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 
-// The prepared preinstalled plugins, with Game Studio and Web Game Studio
-// beside them as they were before they became preinstalled Skills: the tests'
-// examples of plugins that only add Skills and apply by themselves.
+// 预设插件，在它们之前，Game Studio和Web Game Studio就放在它们旁边：测试的插件实例，这些插件只添加技能，自己应用。
 
 let folder: Promise<string> | undefined;
 
-/** A folder of bundled plugins: the prepared ones and the two Studio fixtures. Made once per test file. */
+/** 捆绑插件的目录：已准备好的插件和两个 Studio 固定件。每测试文件一次制作。 */
 export function bundledWithStudios(): Promise<string> {
   return folder ??= (async () => {
     const directory = await mkdtemp(path.join(tmpdir(), "ohmygame-studio-plugins-"));

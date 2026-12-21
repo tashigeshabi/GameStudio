@@ -8,7 +8,7 @@ import {
   parseDelimitedTable,
   pasteCanvasCells,
   serializeDelimitedTable,
-} from "../src/shared/canvas-table.js";
+} from "../src/shared/canvas/canvas-table.js";
 
 describe("canvas tables", () => {
   it("round-trips spreadsheet data with quotes, Unicode, empty cells and multiline text", () => {

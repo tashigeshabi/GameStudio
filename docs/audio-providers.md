@@ -66,7 +66,7 @@ The provider ID is `volcengine-tts`, from before Seed Audio joined it, so saved
 speech choices still match. Seed Audio used to have its own ID,
 `volcengine-seed-audio`; boards, drafts, copied nodes, plugin presets,
 generation history and requests that still name it are read as
-`volcengine-tts` (`src/shared/audio-legacy.ts`). Models are fixed by the
+`volcengine-tts` (`src/shared/media/audio-legacy.ts`). Models are fixed by the
 official resource IDs and model names; Volcengine has no model-list API for these
 services.
 
@@ -86,7 +86,7 @@ stems or precise lyric singing.
 Boards, drafts, copied nodes, plugin presets and generation history saved with
 the older `speech`, `sound-effect`, `music` and `audio-scene` nodes or the
 `generate-speech`, `generate-sound-effect` and `generate-music` tools are read
-as the audio node and `generate-audio` (`src/shared/audio-legacy.ts`). Speech
+as the audio node and `generate-audio` (`src/shared/media/audio-legacy.ts`). Speech
 text moves to the prompt; lyrics and negative prompts, which no provider took,
 are dropped. Seed Audio used to add a fixed instruction per operation; it is
 folded into the migrated prompt so older work sounds the same.

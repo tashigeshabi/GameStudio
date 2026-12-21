@@ -5,8 +5,8 @@ import type { FastifyInstance } from "fastify";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createApp } from "../src/daemon/app.js";
 import { ArtifactBuilder } from "../src/daemon/publish/archive.js";
-import type { ProjectState, PublishResult } from "../src/shared/contracts.js";
-import { isLocalDebugEnabled, isLoopbackHostname, LOCAL_DEBUG_ACCESS_TOKEN, LOCAL_DEBUG_USER } from "../src/shared/local-debug.js";
+import type { ProjectState, PublishResult } from "../src/shared/contracts/contracts.js";
+import { isLocalDebugEnabled, isLoopbackHostname, LOCAL_DEBUG_ACCESS_TOKEN, LOCAL_DEBUG_USER } from "../src/shared/utils/local-debug.js";
 
 const apps: FastifyInstance[] = [];
 const directories: string[] = [];

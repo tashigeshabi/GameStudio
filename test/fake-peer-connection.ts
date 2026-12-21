@@ -1,8 +1,5 @@
 /**
- * A stand-in for RTCPeerConnection in one process: two connections link once each has
- * both descriptions and a candidate from the other, and their negotiated channels then
- * pass messages to each other. `reachable = false` keeps every connection from opening,
- * as behind two symmetric NATs.
+ * 一个过程中 RTCPeerConnection 的备用：两个连接连接一旦各有描述和另一个候选，然后他们谈判过的渠道互相传递消息。 `reachable = false` 使每个连接都无法打开，如同两个对称的 NATs 后面一样。
  */
 export class FakePeerConnection {
   static reachable = true;

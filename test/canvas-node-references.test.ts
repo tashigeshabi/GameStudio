@@ -1,13 +1,13 @@
 import { describe, expect, it } from "vitest";
-import type { AssetCanvasNode } from "../src/shared/contracts.js";
-import { createAssetCanvasDocument, isAssetCanvasDocument } from "../src/shared/asset-canvas.js";
-import { MAX_TEXT_NODE_REFERENCES } from "../src/shared/asset-canvas-schema.js";
-import { connectCanvasNodes, disconnectCanvasReference, connectionRelation, removeNodesAndReferences } from "../src/renderer/asset-canvas-workspace.js";
-import { toAssetCanvasNode } from "../src/renderer/canvas-node-flow.js";
-import { createCanvasClipboard, duplicateCanvasSelection, parseCanvasClipboard } from "../src/renderer/asset-canvas-clipboard.js";
-import { canvasChainRuns } from "../src/shared/canvas-chains.js";
-import { mergeCanvasDocument } from "../src/shared/canvas-workspace.js";
-import { imageModelsForProvider } from "../src/daemon/image-models.js";
+import type { AssetCanvasNode } from "../src/shared/contracts/contracts.js";
+import { createAssetCanvasDocument, isAssetCanvasDocument } from "../src/shared/canvas/asset-canvas.js";
+import { MAX_TEXT_NODE_REFERENCES } from "../src/shared/canvas/asset-canvas-schema.js";
+import { connectCanvasNodes, disconnectCanvasReference, connectionRelation, removeNodesAndReferences } from "../src/renderer/features/canvas/asset-canvas-workspace.js";
+import { toAssetCanvasNode } from "../src/renderer/features/canvas/canvas-node-flow.js";
+import { createCanvasClipboard, duplicateCanvasSelection, parseCanvasClipboard } from "../src/renderer/features/canvas/asset-canvas-clipboard.js";
+import { canvasChainRuns } from "../src/shared/canvas/canvas-chains.js";
+import { mergeCanvasDocument } from "../src/shared/canvas/canvas-workspace.js";
+import { imageModelsForProvider } from "../src/daemon/modules/media/image-models.js";
 
 const position = { x: 0, y: 0 };
 const ref = (nodeId: string) => ({ type: "node" as const, nodeId });
@@ -125,7 +125,7 @@ it("connects plugin node inputs by port and media, and keeps them through save, 
     inputs: [{ id: "base", title: "Base", accepts: "image" as const }, { id: "layers", title: "Layers", accepts: "image" as const, multiple: true }, { id: "note", title: "Note", accepts: "text" as const, optional: true }],
   };
   const plugin = { id: "blend", type: "plugin" as const, position, data: { node: definition.id, params: { strength: 2 }, inputs: {} as Record<string, Array<ReturnType<typeof ref>>> } };
-  // Without its plugin a node takes nothing; with it, a drop fills the port it lands on, else the first that fits.
+  // 没有它的插件，节点就什么都不用；有了它，一个滴就能够填满它降落在的端口，否则第一个适合。
   expect(connectionRelation(image, plugin, "out", [], [], [])).toBeUndefined();
   expect(connectionRelation(image, plugin, "out", [], [], [], [], [], [definition])).toBe("plugin-input:base");
   expect(connectionRelation(image, plugin, "out", [], [], [], [], [], [definition], "layers")).toBe("plugin-input:layers");
@@ -133,7 +133,7 @@ it("connects plugin node inputs by port and media, and keeps them through save, 
   expect(connectionRelation(source, plugin, "out", [], [], [], [], [], [definition])).toBe("plugin-input:note");
   let flow = connectCanvasNodes([source, image, plugin], image.id, plugin.id, "plugin-input:base");
   const connected = flow[2]!;
-  // A single input that is full passes the next image to the multiple one; the same source isn't added twice.
+  // 一个完全的输入将下一个图像传递到多个图像；同一个源没有两次添加。
   expect(connectionRelation({ ...image, id: "other" }, connected, "out", [], [], [], [], [], [definition])).toBe("plugin-input:layers");
   expect(connectionRelation(image, connected, "out", [], [], [], [], [], [definition], "base")).toBeUndefined();
   expect(toAssetCanvasNode(connected)).toEqual({ ...plugin, data: { ...plugin.data, inputs: { base: [ref(image.id)] } } });
@@ -141,6 +141,6 @@ it("connects plugin node inputs by port and media, and keeps them through save, 
   flow = connectCanvasNodes(flow, source.id, plugin.id, "plugin-input:note");
   expect(removeNodesAndReferences(flow, new Set([image.id])).find((node) => node.id === plugin.id)!.data.inputs).toEqual({ base: [], note: [ref(source.id)] });
   expect(disconnectCanvasReference(flow, plugin.id, source.id, "plugin-input:note")[2]!.data.inputs).toEqual({ base: [ref(image.id)], note: [] });
-  // After an update drops the note input, the next connection drops what the node kept for it.
+  // 更新后将音符输入降低，接下来的连接会降低节点所保存的。
   expect(connectCanvasNodes(flow, image.id, plugin.id, "plugin-input:layers", ["base", "layers"])[2]!.data.inputs).toEqual({ base: [ref(image.id)], layers: [ref(image.id)] });
 });

@@ -3,11 +3,11 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import sharp from "sharp";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { OwnedPlaytestDriver } from "../src/daemon/owned-playtest.js";
-import { PluginGameRuntime, type PluginGameHooks } from "../src/daemon/plugin-game-runtime.js";
-import type { GameUseHookInput } from "../src/shared/extension-host-protocol.js";
-import { PluginGameBridge } from "../src/daemon/plugin-game-bridge.js";
-import { WEB_GAME_USE_CAPABILITIES, type GameRuntimeAdapter, type PlaytestRequest, type PluginGameUseSpec } from "../src/shared/playtest.js";
+import { OwnedPlaytestDriver } from "../src/daemon/modules/preview/owned-playtest.js";
+import { PluginGameRuntime, type PluginGameHooks } from "../src/daemon/modules/plugin/plugin-game-runtime.js";
+import type { GameUseHookInput } from "../src/shared/contracts/extension-host-protocol.js";
+import { PluginGameBridge } from "../src/daemon/modules/plugin/plugin-game-bridge.js";
+import { WEB_GAME_USE_CAPABILITIES, type GameRuntimeAdapter, type PlaytestRequest, type PluginGameUseSpec } from "../src/shared/preview/playtest.js";
 
 const PROVIDER = "ohmygame/maker:maker";
 const TARGET = { runtime: "plugin", provider: PROVIDER, projectPath: "/game" } as const;
@@ -19,7 +19,7 @@ beforeEach(async () => {
   folder = await mkdtemp(path.join(tmpdir(), "omg-plugin-game-"));
   temporary = path.join(folder, "captures");
   await mkdir(temporary);
-  // A frame with something on it, larger than a model reads.
+  // 上面有东西的框比模型读得大。
   image = await sharp({ create: { width: 2000, height: 1000, channels: 3, background: "#204080" } })
     .composite([{ input: await sharp({ create: { width: 600, height: 300, channels: 3, background: "#f0c020" } }).png().toBuffer(), left: 200, top: 200 }])
     .png()
@@ -29,7 +29,7 @@ afterEach(async () => {
   await rm(folder, { recursive: true, force: true });
 });
 
-/** A plugin's native code as the runtime sees it, recording what it was asked. */
+/** 运行时看到插件的本地代码，记录了它被问到什么。 */
 function plugin(spec: PluginGameUseSpec = { operations: ["captureFrame"], maxFrame: 600 }) {
   const state = {
     calls: [] as GameUseHookInput[],
@@ -37,7 +37,7 @@ function plugin(spec: PluginGameUseSpec = { operations: ["captureFrame"], maxFra
     holds: 0,
     spec: spec as PluginGameUseSpec | undefined,
     write: async (output: string) => writeFile(output, image),
-    /** What the plugin says it captured. */
+    /** 插件上说它抓住了什么。 */
     captured: (frame: number): unknown => ({ frame }),
     opened: 0,
     open: async (_signal?: AbortSignal): Promise<unknown> => ({ session: `plugin-session-${state.opened++}` }),
@@ -88,7 +88,7 @@ describe("plugin game runtime", () => {
       analysis: { likelyBlank: false },
     });
     expect((await sharp(Buffer.from(result.capture.data, "base64")).metadata()).format).toBe("jpeg");
-    // The plugin is asked for its own session and writes where the app chose.
+    // 插件被请求为自己的会话，并写到应用选择的地方。
     expect(state.calls[1]).toMatchObject({ operation: "captureFrame", session: "plugin-session-0", frame: 240 });
     expect(path.dirname((state.calls[1] as { output: string }).output)).toMatch(/ohmygame-capture-/);
     expect(await readdir(temporary)).toEqual([]);
@@ -103,7 +103,7 @@ describe("plugin game runtime", () => {
     if (result.operation !== "captureFrame") throw new Error("no capture");
     expect(result.capture.analysis.likelyBlank).toBe(true);
     expect(result.capture).not.toHaveProperty("sourceWidth");
-    // The plugin may have moved on to a later frame while the game loaded.
+    // 插件在游戏加载时可能已经移动到后置框。
     expect(result.capture.frame).toBe(420);
     expect(result.capture.notes).toMatch(/^Still loading\./);
     expect(result.capture.notes).toHaveLength(2_000);
@@ -152,7 +152,7 @@ describe("plugin game runtime", () => {
     await expect(runtime.request({ operation: "captureFrame", sessionId, frame: 1 })).rejects.toThrow("restarted");
     expect(state.holds).toBe(0);
     await expect(runtime.request({ operation: "captureFrame", sessionId, frame: 1 })).rejects.toThrow("not found");
-    // Closing another stale session doesn't reach the new host either.
+    // 关闭另一个乏味的会话也没有到达新的主机。
     state.generation = 3;
     const stale = await open(runtime);
     state.generation = 4;
@@ -170,7 +170,7 @@ describe("plugin game runtime", () => {
     const opening = runtime.request({ operation: "open", target: TARGET }, controller.signal);
     await new Promise((resolve) => setTimeout(resolve, 10));
     controller.abort();
-    // Given up on at once, though the plugin's open runs on.
+    // 尽管插件打开了，但马上放弃。
     await expect(opening).rejects.toThrow();
     finish();
     await vi.waitFor(() => expect(state.calls.at(-1)).toEqual({ operation: "close", session: "late" }));
@@ -274,7 +274,7 @@ describe("plugin game runtime", () => {
 });
 
 describe("plugin game bridge", () => {
-  /** The project's web game, recording what it is asked. */
+  /** 这个项目的网页游戏，记录了它要问什么。 */
   function webGame() {
     const requests: PlaytestRequest[] = [];
     let opened = 0;
@@ -304,7 +304,7 @@ describe("plugin game bridge", () => {
     const bridge = new PluginGameBridge(async () => ({ projectId: "p", runtime, target: async () => ({ runtime: "web", url: "http://127.0.0.1:43123/" }) }));
     const snapshot = await bridge.handle(caller(), { operation: "open" }, signal()) as { sessionId: string };
     expect(requests[0]).toEqual({ operation: "open", target: { runtime: "web", url: "http://127.0.0.1:43123/" }, viewport: { width: 1280, height: 720 } });
-    // Recordings say which plugin made them.
+    // 录音说是哪个插件做的。
     expect(await bridge.handle(caller(), { operation: "recordStart", session: snapshot.sessionId }, signal())).toEqual({ maxSeconds: 60 });
     expect(requests[1]).toEqual({ operation: "recordStart", sessionId: snapshot.sessionId, projectId: "p", title: "acme/tester playtest" });
     await expect(bridge.handle(caller(), { operation: "act", session: snapshot.sessionId, actions: [{ type: "press", key: "Space" }] }, signal())).rejects.toThrow("keyboard");
@@ -332,7 +332,7 @@ describe("plugin game bridge", () => {
     const snapshots = await bridge.handle(caller(), { operation: "actTogether", players: [{ session: first.sessionId, actions: [click] }, { session: second.sessionId, actions: [click] }] }, signal());
     expect(snapshots).toMatchObject([{ sessionId: first.sessionId }, { sessionId: second.sessionId }]);
     expect(requests.at(-1)).toEqual({ operation: "actTogether", players: [{ sessionId: first.sessionId, actions: [click] }, { sessionId: second.sessionId, actions: [click] }] });
-    // Only different sessions of its own, with actions the game takes.
+    // 只有不同的会话，游戏会采取什么行动。
     await expect(bridge.handle(caller(), { operation: "actTogether", players: [{ session: first.sessionId, actions: [click] }, { session: first.sessionId, actions: [click] }] }, signal())).rejects.toThrow("different sessions");
     await expect(bridge.handle(caller(), { operation: "actTogether", players: [{ session: first.sessionId, actions: [{ type: "press", key: "Space" }] }, { session: second.sessionId, actions: [click] }] }, signal())).rejects.toThrow("keyboard");
     await expect(bridge.handle(caller("acme/other"), { operation: "actTogether", players: [{ session: first.sessionId, actions: [click] }, { session: second.sessionId, actions: [click] }] }, signal())).rejects.toThrow("does not belong");
@@ -353,7 +353,7 @@ describe("plugin game bridge", () => {
     const { sessionId } = await bridge.handle(caller(), { operation: "open" }, signal()) as { sessionId: string };
     await expect(bridge.handle(caller("acme/other"), { operation: "close", session: sessionId }, signal())).rejects.toThrow("does not belong");
     await expect(bridge.handle(caller("acme/tester", 2), { operation: "close", session: sessionId }, signal())).rejects.toThrow("does not belong");
-    // Another plugin unloading leaves it open; its own host stopping closes it.
+    // 另一个卸载插件的插件会让它打开；它自己的主机会停止关闭它。
     bridge.release({ folder: "/game", generation: 1, plugin: "acme/other" });
     bridge.release({ folder: "/game", generation: 1 });
     await vi.waitFor(() => expect(requests.at(-1)).toEqual({ operation: "close", sessionId }));

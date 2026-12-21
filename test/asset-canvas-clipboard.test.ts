@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import type { AssetCanvasNode } from "../src/shared/contracts.js";
-import { CANVAS_CLIPBOARD_TYPE, canvasClipboardOutside, createCanvasClipboard, duplicateAssetCanvasNode, duplicateCanvasSelection, parseCanvasClipboard, readCanvasClipboard, writeCanvasClipboard, writeImageClipboard } from "../src/renderer/asset-canvas-clipboard.js";
+import type { AssetCanvasNode } from "../src/shared/contracts/contracts.js";
+import { CANVAS_CLIPBOARD_TYPE, canvasClipboardOutside, createCanvasClipboard, duplicateAssetCanvasNode, duplicateCanvasSelection, parseCanvasClipboard, readCanvasClipboard, writeCanvasClipboard, writeImageClipboard } from "../src/renderer/features/canvas/asset-canvas-clipboard.js";
 
 describe("Asset Canvas clipboard", () => {
   it("preserves readable node sizes and shared table references through copy/paste", () => {
@@ -155,7 +155,7 @@ describe("Asset Canvas clipboard", () => {
     });
 
     it("never lets an image still loading replace a later copy", async () => {
-      // Like Chromium, the clipboard writes nothing until every entry has loaded.
+      // 和 Chromium 一样，剪贴板在每条都加载之前，都只写什么。
       stubClipboard(async ([item]) => { await Promise.all(Object.values(item!.entries)); });
       let loaded!: (blob: Blob) => void;
       const first = writeCanvasClipboard(createCanvasClipboard("project", [node], []), { png: new Promise((resolve) => { loaded = resolve; }) });
@@ -166,7 +166,7 @@ describe("Asset Canvas clipboard", () => {
       await expect(first).resolves.toBe(true);
       expect(written).toHaveLength(1);
       expect(await readCanvasClipboard()).toEqual(later);
-      // A picture copied from the viewer counts as a later copy too.
+      // 从观众那里复制的图片也算作是后一份。
       let pending!: (blob: Blob) => void;
       const loading = writeCanvasClipboard(later, { png: new Promise((resolve) => { pending = resolve; }) });
       await writeImageClipboard(Promise.resolve(new Blob(["viewer"], { type: "image/png" })));

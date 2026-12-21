@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { menuPlacement } from "../src/renderer/popover-placement.js";
-import { projectTime } from "../src/renderer/project-card.js";
+import { menuPlacement } from "../src/renderer/utils/popover-placement.js";
+import { projectTime } from "../src/renderer/features/project/project-card.js";
 
 const NOW = new Date("2026-08-31T12:00:00");
 

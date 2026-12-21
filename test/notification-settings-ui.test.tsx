@@ -3,7 +3,7 @@ import path from "node:path";
 import { act } from "react";
 import { createRoot } from "react-dom/client";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import type { AgentNotificationPermission } from "../src/shared/agent-notifications.js";
+import type { AgentNotificationPermission } from "../src/shared/agent/agent-notifications.js";
 
 const notifications = {
   setPreferences: vi.fn(async () => undefined),
@@ -16,14 +16,14 @@ const notifications = {
   openSettings: vi.fn(async () => undefined),
 };
 Object.assign(window, { ohMyGameDesktop: { platform: "darwin", notifications } });
-vi.doMock(path.resolve("src/renderer/auth.tsx"), () => ({
+vi.doMock(path.resolve("src/renderer/features/auth/auth.tsx"), () => ({
   useAuth: () => ({ state: { status: "signed-out" }, openSignIn: vi.fn() }),
 }));
-vi.doMock(path.resolve("src/renderer/api.ts"), async (importOriginal) => ({
+vi.doMock(path.resolve("src/renderer/api/api.ts"), async (importOriginal) => ({
   ...await importOriginal<object>(),
   getProjectLocation: async () => ({ storage: "/test/projects" }),
 }));
-const { SettingsPage } = await import("../src/renderer/settings-page.js");
+const { SettingsPage } = await import("../src/renderer/pages/settings/settings-page.js");
 
 let container: HTMLDivElement;
 let root: ReturnType<typeof createRoot>;
@@ -54,7 +54,7 @@ function toggle(): HTMLButtonElement {
 it("asks macOS when notifications are turned on and it has not asked yet", async () => {
   localStorage.setItem("ohmygame:notifications", JSON.stringify({ enabled: false }));
   await render("not-determined");
-  // General holds the desktop switch beside the sound, in place of the browser's own.
+  // 将军在声音旁握有桌面开关，以代替浏览器自己的开关。
   const group = toggle().closest("section")!;
   expect([...group.querySelectorAll('[role="switch"]')].map((item) => item.getAttribute("aria-label"))).toEqual(["Notify me about agent work", "Sound"]);
   await act(async () => toggle().click());
@@ -129,7 +129,7 @@ it("clears the GPU fallback before offering to restart with hardware acceleratio
     expect(gpuFallback.set).not.toHaveBeenCalled();
     await act(async () => button("Turn back on").click());
     expect(gpuFallback.set).toHaveBeenCalledWith(false);
-    expect(container.textContent).toContain("Hardware acceleration returns after OhMyGame restarts.");
+    expect(container.textContent).toContain("Hardware acceleration returns after GameStudio restarts.");
     expect(restartApp).not.toHaveBeenCalled();
     await act(async () => button("Restart now").click());
     expect(restartApp).toHaveBeenCalledOnce();

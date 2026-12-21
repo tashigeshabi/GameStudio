@@ -144,7 +144,7 @@ For an urgent released-version fix, start a `fix/<short-name>` branch from
 
 `@ohmygame/plugin-ui`, `@ohmygame/plugin-cli` and `create-ohmygame-plugin`
 carry the plugin API version, `PLUGIN_HOST_API_VERSION` in
-`src/shared/plugin-manifest.ts`, and a test keeps their `version` equal to it.
+`src/shared/plugins/plugin-manifest.ts`, and a test keeps their `version` equal to it.
 A plugin they make needs that plugin API, so they are published from a
 release's commit once the release is out.
 

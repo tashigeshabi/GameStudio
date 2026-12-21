@@ -63,7 +63,7 @@ describe("Blender GLB export", () => {
           .find((node) => node.getName() === "TexturedProp")!;
         expect(staticRoot.listMeshes()).toHaveLength(1);
         expect(prop.getParentNode()?.getName()).toBe("AssetRoot");
-        // Blender Z-up is converted to glTF Y-up, retaining the parent's transforms.
+        // Blender Z-up被转换为 glTF Y-up，保留了母体的变换。
         prop
           .getWorldTranslation()
           .forEach((value, axis) =>

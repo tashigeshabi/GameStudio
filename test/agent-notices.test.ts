@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { AgentNoticeLog } from "../src/daemon/agent-notices.js";
-import { RuntimeEventBus } from "../src/shared/events.js";
-import type { ThreadItem } from "../src/shared/contracts.js";
+import { AgentNoticeLog } from "../src/daemon/modules/agent/agent-notices.js";
+import { RuntimeEventBus } from "../src/shared/contracts/events.js";
+import type { ThreadItem } from "../src/shared/contracts/contracts.js";
 
 const scope = { conversationId: "c1", turnId: "t1" };
 

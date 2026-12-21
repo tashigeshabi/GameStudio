@@ -3,7 +3,7 @@ import { act } from "react";
 import { createRoot } from "react-dom/client";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { CommunityGame } from "../src/shared/contracts.js";
+import type { CommunityGame } from "../src/shared/contracts/contracts.js";
 
 const mocks = vi.hoisted(() => ({
   auth: {
@@ -14,16 +14,16 @@ const mocks = vi.hoisted(() => ({
   cover: vi.fn(),
   like: vi.fn(),
 }));
-vi.doMock(path.resolve("src/renderer/auth.tsx"), () => ({
+vi.doMock(path.resolve("src/renderer/features/auth/auth.tsx"), () => ({
   useAuth: () => mocks.auth,
 }));
-vi.doMock(path.resolve("src/renderer/api.ts"), () => ({
+vi.doMock(path.resolve("src/renderer/api/api.ts"), () => ({
   getExploreGameCover: mocks.cover,
   ApiError: class extends Error {},
   setCommunityLike: mocks.like,
 }));
 const { GameGrid, GameTile, GameStats } =
-  await import("../src/renderer/community-game-card.js");
+  await import("../src/renderer/pages/community/community-game-card.js");
 
 const game: CommunityGame = {
   id: "game",
@@ -107,7 +107,7 @@ describe("Community covers", () => {
         root.render(<GameTile game={value} onOpen={() => undefined} accessToken={accessToken} />),
       );
     await render();
-    // A list shown again finds its covers in the browser's cache, without a placeholder first.
+    // 显示的列表再次在浏览器的缓存中找到它的封面，并且没有先占位符。
     const cover = container.querySelector("img.community-card-cover");
     expect(cover?.getAttribute("src")).toBe("https://play.example/cover.webp");
     expect(cover?.getAttribute("loading")).toBe("lazy");

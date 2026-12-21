@@ -3,7 +3,7 @@ import { createBuiltInAdapter } from "@ohmygame/games";
 import { compileGame, defineGame, type GameAdapter } from "@ohmygame/server";
 import type { MultiplayerGameState, RealtimeInput } from "@ohmygame/game-sdk/protocol";
 
-/** A started match for these rules, as the room makes one: seats, start, then round setup. */
+/** 开始与这些规则匹配，如房间制作的：座位，开始，然后轮到布置。 */
 function started(adapter: GameAdapter, seats: string[]): MultiplayerGameState {
   const lobby = adapter.initialState();
   lobby.ownerId = seats[0]!;
@@ -47,7 +47,7 @@ describe("built-in rules", () => {
   it("lets everyone who reaches the arena goal in the same tick win together", () => {
     const arena = createBuiltInAdapter("arena");
     const state = started(arena, ["first", "second", "third"]);
-    // Two racers one step from the goal on opposite sides, the third far away.
+    // 两名选手在对面距离球门1步，第三远处。
     state.players[0]!.x = 50;
     state.players[0]!.y = 46.5;
     state.players[1]!.x = 50;

@@ -3,8 +3,8 @@ import { mkdtemp, mkdir, open, rm, symlink, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
-import { clipboardFilePaths, loadClipboardFiles, parseFileUrls, parseWindowsFileDrop } from "../src/desktop/file-clipboard.js";
-import { MAX_ATTACHMENT_BYTES } from "../src/shared/file-transfer.js";
+import { clipboardFilePaths, loadClipboardFiles, parseFileUrls, parseWindowsFileDrop } from "../src/desktop/ipc/file-clipboard.js";
+import { MAX_ATTACHMENT_BYTES } from "../src/shared/utils/file-transfer.js";
 
 const directories: string[] = [];
 afterEach(async () => { await Promise.all(directories.splice(0).map((directory) => rm(directory, { recursive: true, force: true }))); });

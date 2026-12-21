@@ -109,7 +109,7 @@ project made in OhMyGame, and a message also starts it if it can. A background p
 the computer's `project.json` and never in the folder, so they don't follow the
 project anywhere, and **Duplicate** copies them. An `origin` a newer version
 wrote counts as `opened` and is kept as it is. Until then the preview says the
-project came from elsewhere (`projectEngaged`, `src/shared/project-runtime.ts`).
+project came from elsewhere (`projectEngaged`, `src/shared/project/project-runtime.ts`).
 Projects from before the fields count as made here.
 Inspection and launch are one cancellable operation: stopping, disabling automatic
 startup or losing the last lease cancels an unfinished automatic launch. An explicit
@@ -184,7 +184,7 @@ alert would cover it, a JPEG still of the game stands in and the view hides,
 which mutes it and stops its animation frames (its timers keep running,
 throttled). The still is taken as the person presses a control that may
 open one; switching or closing a tab takes none, because it hides or keeps the
-game (`src/renderer/desktop-game-preview.tsx`). Capture encodes on Electron's
+game (`src/renderer/features/preview/desktop-game-preview.tsx`). Capture encodes on Electron's
 main process, which stalls every window while it runs. Anything meant to be
 drawn over the game belongs in the host page, as preview filters are.
 
@@ -197,7 +197,7 @@ workspace's root `canvas/` folder, which it saves when it opens: its index,
 asset and job lists and instructions, and the board, layout, document, table
 and schema files directly inside `boards`, `editor`, `documents`, `tables` and
 `schemas`. Other files under `canvas/`, such as a game's own scripts, still
-reload it (`isPreviewSourceChange` in `src/daemon/preview.ts`).
+reload it (`isPreviewSourceChange` in `src/daemon/modules/preview/preview.ts`).
 
 HTTP readiness and content diagnostics are separate: a responding server can
 still have compilation or runtime errors. The proxy forwards HTTP and HMR;

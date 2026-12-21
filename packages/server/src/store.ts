@@ -18,11 +18,11 @@ export interface StoredRoom {
   inviteCodeHash: string;
   creationKeyHash: string;
   updatedAt: number;
-  /** What each seat may see of the game, from the hosting player's rules; "" for a spectator. */
+  /** 每个座位可能看到的游戏，从主机玩家的规则；""代表一个观众。 */
   views?: Record<string, Record<string, unknown>>;
 }
 
-/** Snapshot and command result commit together; retries survive process restarts. */
+/** 抓图和命令结果一起进行；重试幸存进程重新启动。 */
 export class RoomStore {
   private readonly db: DatabaseSync;
   constructor(filename: string) {
@@ -90,7 +90,7 @@ export class RoomStore {
           .prepare("DELETE FROM rooms WHERE id=?")
           .run(room.snapshot.roomId);
   }
-  /** Deployments publishers registered, which outlive restarts like rooms do. */
+  /** 注册的出版商和房间一样都比起新版。 */
   saveDeployment(roomType: string, config: MultiplayerManifestConfig): void {
     this.db.prepare("INSERT INTO deployments VALUES (?, ?, ?) ON CONFLICT(room_type) DO NOTHING").run(roomType, config.gameId, JSON.stringify(config));
   }
@@ -102,8 +102,7 @@ export class RoomStore {
   }
   close(): void {
     this.db.close();
-    // Bun's node:sqlite keeps a closed database's files open until its prepared statements
-    // are collected, and Windows cannot delete files that are open. Node closes them at once.
+    // Bun 的节点：sqlite 保存一个已关闭的数据库文件打开，直到其准备的语句被收集， Windows 不能删除打开的文件。节点立即关闭它们。
     (globalThis as { Bun?: { gc(sync: boolean): void } }).Bun?.gc(true);
   }
 }

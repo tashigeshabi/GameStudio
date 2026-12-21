@@ -1,4 +1,4 @@
-import { mediaTaskJournal } from "../../src/daemon/media-task-journal.ts";
+import { mediaTaskJournal } from "../../src/daemon/modules/media/media-task-journal.ts";
 
 const [directory, boundary] = process.argv.slice(2);
 const journal = await mediaTaskJournal(directory, "interrupted");

@@ -1,0 +1,7 @@
+{
+  "wechat-game": true,
+  "unreal-game": true,
+  "web-game": false,
+  "general": false,
+  "asset-canvas": false
+}

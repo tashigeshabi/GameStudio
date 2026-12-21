@@ -18,7 +18,7 @@ export function isReleaseVersion(value: unknown): value is string {
 
 const pullRequestLink =
   /\[[^\]\n]*\]\(https:\/\/github\.com\/WhiteTowerAI\/ohmygame\/pull\/(\d+)\)/g;
-// A plain-text GitHub login: at most 39 characters, with single internal hyphens.
+// 纯文本 GitHub 登录：最多39个字符，单内连字符。
 const pullRequestAuthor =
   /^\s+by @[A-Za-z0-9](?:[A-Za-z0-9]|-(?=[A-Za-z0-9])){0,38}(?![A-Za-z0-9_-])/;
 
@@ -83,8 +83,7 @@ export function parseChangelog(markdown: string): ChangelogEntry[] {
 }
 
 function checkPullRequestAuthors(version: string, text: string): void {
-  // Process code spans before comments so literal <!-- inside code stays literal.
-  // Code delimiters must have equal lengths; escaped backticks stay literal.
+  // 进程代码在评论 <！- 代码内保留字面。代码分隔符必须具有等长；逃逸的反键保留字面。
   text = text.replace(
     /\\[\s\S]|<!--[\s\S]*?-->|(?<!`)(`+)(?!`)[\s\S]*?(?<!`)\1(?!`)/g,
     (match) => {

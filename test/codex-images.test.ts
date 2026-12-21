@@ -11,7 +11,7 @@ import path from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { importCodexImage } from "../src/daemon/agent-runtimes/codex-images.js";
 import type { DriverContext } from "../src/daemon/agent-runtimes/driver-context.js";
-import { ProjectManager } from "../src/daemon/projects.js";
+import { ProjectManager } from "../src/daemon/modules/project/project.service.js";
 
 const png = Buffer.from(
   "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jRZkAAAAASUVORK5CYII=",
@@ -43,7 +43,7 @@ describe("Codex image import", () => {
     const projects = new ProjectManager(home);
     await projects.load();
     const project = await projects.create("Native image", "general");
-    // Plugins hear about it once, as a generated asset, however often the image is imported.
+    // 插件曾听到过一次，作为生成的素材，但图像往往被导入。
     const added = vi.fn();
     projects.onAssetAdded = added;
     context.saveGeneratedImage = (name, bytes, prompt) =>
@@ -64,11 +64,11 @@ describe("Codex image import", () => {
       "Orange cat",
     );
     expect(added.mock.calls).toEqual([[project, { path: artifact.path, origin: "generated", prompt: "Orange cat" }]]);
-    // Copied to another project, it is an import there.
+    // 复制到另一个项目，这是进口。
     const other = await projects.create("Other", "general");
     const imported = await projects.addMedia(other.id, "cat.png", { file: path.join(project.workspacePath, artifact.path) });
     expect(added.mock.calls.slice(1)).toEqual([[other, { path: imported, origin: "imported" }]]);
-    // Canvas saves its generations through the same path, as generated.
+    // 帆船通过同样的路径拯救其世代，与生成的一样。
     const canvas = await projects.create("Canvas", "general");
     const generated = await projects.addMedia(canvas.id, "cat.png", { bytes: png }, { origin: "generated", prompt: "Orange cat" });
     expect(added.mock.calls.at(-1)).toEqual([canvas, { path: generated, origin: "generated", prompt: "Orange cat" }]);

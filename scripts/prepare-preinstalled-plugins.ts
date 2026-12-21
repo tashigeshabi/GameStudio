@@ -2,23 +2,23 @@ import { createHash } from "node:crypto";
 import { cp, mkdtemp, mkdir, readFile, rename, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { createPluginArchive } from "../src/daemon/publish/archive.js";
-import { indexPluginPackage } from "../src/daemon/plugin-index.js";
-import { restoreTemplateGitignores } from "../src/daemon/plugin-pack.js";
-import { packageSkills, type SkillsSource } from "../src/daemon/plugin-conversion.js";
-import { isAppWidePlugin } from "../src/shared/plugin-manifest.js";
-import type { PluginCategory } from "../src/shared/plugin-manifest.js";
-import { isPreparedPluginIndex, type PreparedPluginIndex } from "../src/shared/preinstalled-plugins.js";
+import { indexPluginPackage } from "../src/daemon/modules/plugin/plugin-index.js";
+import { restoreTemplateGitignores } from "../src/daemon/modules/plugin/plugin-pack.js";
+import { packageSkills, type SkillsSource } from "../src/daemon/modules/plugin/plugin-conversion.js";
+import { isAppWidePlugin } from "../src/shared/plugins/plugin-manifest.js";
+import type { PluginCategory } from "../src/shared/plugins/plugin-manifest.js";
+import { isPreparedPluginIndex, type PreparedPluginIndex } from "../src/shared/plugins/preinstalled-plugins.js";
 import { isLockedNpmPlugin, prepareNpmPlugin, unpackPinnedNpmPlugin, type LockedNpmPlugin } from "./preinstalled-npm.js";
-import { MARKET_RELEASE_KEYS, readCatalog, unpackRelease, verifyReleaseSignature, type PluginRelease } from "../src/daemon/plugin-releases.js";
-import { isOfficialRepository, PLUGIN_ARCHIVE_MAX_BYTES } from "../src/shared/plugins.js";
-import { DOUBAO_MIGRATION_PACKAGES } from "../src/daemon/doubao-migration-package.js";
-import { ELEVENLABS_MIGRATION_PACKAGES } from "../src/daemon/elevenlabs-migration-package.js";
-import { SEEDANCE_MIGRATION_PACKAGES } from "../src/daemon/seedance-migration-package.js";
-import { MODEL3D_MIGRATION_PACKAGES } from "../src/daemon/model3d-migration-package.js";
-import { MINIMAX_MIGRATION_PACKAGES } from "../src/daemon/minimax-migration-package.js";
+import { MARKET_RELEASE_KEYS, readCatalog, unpackRelease, verifyReleaseSignature, type PluginRelease } from "../src/daemon/modules/plugin/plugin-releases.js";
+import { isOfficialRepository, PLUGIN_ARCHIVE_MAX_BYTES } from "../src/shared/plugins/plugins.js";
+import { DOUBAO_MIGRATION_PACKAGES } from "../src/daemon/providers/doubao/doubao-migration-package.js";
+import { ELEVENLABS_MIGRATION_PACKAGES } from "../src/daemon/providers/elevenlabs/elevenlabs-migration-package.js";
+import { SEEDANCE_MIGRATION_PACKAGES } from "../src/daemon/providers/volcengine/seedance-migration-package.js";
+import { MODEL3D_MIGRATION_PACKAGES } from "../src/daemon/modules/model3d/model3d-migration-package.js";
+import { MINIMAX_MIGRATION_PACKAGES } from "../src/daemon/providers/minimax/minimax-migration-package.js";
 import { downloadWithRetry, git, replaceDirectory } from "./runtime-directory.js";
-import { isPreinstalledSkillsLock, preinstalledSkillFile } from "../src/daemon/preinstalled-skills.js";
-import { SKILL_RELEASE_KEYS, verifySkillRelease } from "../src/daemon/skill-market.js";
+import { isPreinstalledSkillsLock, preinstalledSkillFile } from "../src/daemon/modules/skills/preinstalled-skills.js";
+import { SKILL_RELEASE_KEYS, verifySkillRelease } from "../src/daemon/modules/skills/skill-market.js";
 
 interface LockedSkillsPlugin {
   type?: "skills";
@@ -29,9 +29,9 @@ interface LockedSkillsPlugin {
   release?: string;
   version: string;
   artifactSha256: string;
-  /** The plugin's name, after `ohmygame/`. */
+  /** 插件的名称，仅次于 `ohmygame/`。 */
   name: string;
-  /** Where its Skills are in the repository. */
+  /** 其技能所在的存储器。 */
   skills: string | string[];
   assets?: string;
   interface: NonNullable<SkillsSource["interface"]> & { shortDescription: string };
@@ -39,8 +39,7 @@ interface LockedSkillsPlugin {
 }
 
 /**
- * One of OhMyGame's GitHub releases, as the market's v2 index lists it:
- * copied from that index's entry, signed with the market's key.
+ * OhMyGame 的 GitHub 发行之一，因为市场v2指数列出：从该指数条目复制，与市场键签定。
  */
 interface LockedReleasePlugin {
   type: "release";
@@ -50,7 +49,7 @@ interface LockedReleasePlugin {
   repository: string;
   tag: string;
   commit: string;
-  /** The archive on GitHub, when the release attaches it. */
+  /** GitHub 上的档案，当发行时附。 */
   github?: string;
   release: PluginRelease;
 }
@@ -77,11 +76,10 @@ if (await isCurrentOutput(output, lockSha256)) {
   await preparePlugins(output, lockSha256);
 }
 
-// The preinstalled Skills, under `skills/` in the same folder, which ships with the app.
+// 预装的Swills，在 `skills/` 下，在同一目录中，与应用一起飞船。
 await prepareSkills(path.join(output, "skills"));
 
-// Disposable test and panel-regression inputs, never shipped as a second copy.
-// Re-extract even on cache hits so local edits cannot alter the test baseline.
+// 可处理的测试和面板递归输入，从未作为第二副本运出。即使是在缓存点击时重复复制，本地编辑也无法改变测试基线。
 const sources = await mkdtemp(path.join(path.dirname(output), "preinstalled-sources-"));
 try {
   const packages = path.join(sources, "packages");
@@ -91,7 +89,7 @@ try {
       const directory = await mkdtemp(path.join(sources, "extract-"));
       await mkdir(path.join(directory, "package"));
       const root = await unpackRelease(entry.release, path.join(directory, "release.zip"), path.join(directory, "package"), (file) => cp(path.join(output, `${entry.releaseId}.zip`), file));
-      // As installing it does.
+      // 就像安装它一样。
       await restoreTemplateGitignores(root);
       await rename(root, path.join(packages, entry.release.id.split("/")[1]!));
       continue;
@@ -149,7 +147,7 @@ async function preparePlugins(destination: string, expectedLockSha256: string): 
       await rm(path.join(source, ".git"), { recursive: true, force: true });
       if (entry.assets) await cp(path.resolve(repositoryRoot, entry.assets), path.join(source, "assets"), { recursive: true });
 
-      // It ships as a package that only adds Skills, so it applies by itself.
+      // 它作为一个包只增加技能的船，所以它本身适用。
       const converted = path.join(temporary, `${entry.pluginId}-package`);
       const conversion = await packageSkills({
         root: source,
@@ -189,12 +187,10 @@ async function preparePlugins(destination: string, expectedLockSha256: string): 
 }
 
 /**
- * Downloads a pinned release from the mirror, or GitHub when the mirror
- * can't be reached, after checking the market signed it, and checks the
- * archive is the one signed and holds that plugin.
+ * 从镜像中下载一个绑定的释放，或者在镜像无法到达时，在检查市场签名后下载 GitHub，检查档案就是签名并持有该插件的档案。
  */
 async function prepareRelease(entry: LockedReleasePlugin, directory: string): Promise<Buffer> {
-  // Checks the record's shape.
+  // 检查记录的形状。
   readCatalog({ schema: 1, plugins: [{ id: entry.release.id, releases: [entry.release] }] });
   const { release } = entry;
   if (!isOfficialRepository(entry.repository) || !release.id.startsWith("ohmygame/") || !/^[0-9a-f]{40}$/.test(entry.commit) || !entry.tag)
@@ -220,8 +216,7 @@ async function prepareRelease(entry: LockedReleasePlugin, directory: string): Pr
 }
 
 /**
- * Downloads the Skills `config/preinstalled-skills.json` pins from the
- * Skills market's mirror, and checks each is the archive the market signed.
+ * 从技能市场镜像中下载技能 `config/preinstalled-skills.json` 的标针，并检查每个标杆都是市场所签名的存档。
  */
 async function prepareSkills(destination: string): Promise<void> {
   const text = await readFile(path.join(repositoryRoot, "config", "preinstalled-skills.json"), "utf8");
@@ -281,8 +276,7 @@ async function isCurrentOutput(directory: string, expectedLockSha256: string): P
   }
 }
 
-// A verified integration fixture for migration of an already-installed optional
-// plugin. It does not join the preinstalled index or grant/install anything.
+// 已安装的可选插件的迁移验证集成固定。它不加入预安装的索引或 grant/install 的任意内容。
 for (const pin of [...MINIMAX_MIGRATION_PACKAGES, ...SEEDANCE_MIGRATION_PACKAGES, ...MODEL3D_MIGRATION_PACKAGES, ...ELEVENLABS_MIGRATION_PACKAGES, ...DOUBAO_MIGRATION_PACKAGES]) {
   const migrationOutput = path.join(repositoryRoot, ".runtime", `${pin.pluginId}-packages`, pin.version);
   await mkdir(path.dirname(migrationOutput), { recursive: true });

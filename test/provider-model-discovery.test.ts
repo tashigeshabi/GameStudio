@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
-import { discoverProviderModels } from "../src/daemon/provider-model-discovery.js";
-import { namedNotForChat } from "../src/shared/custom-models.js";
-import { MODEL_3D_PRESETS } from "../src/shared/model3d-presets.js";
+import { discoverProviderModels } from "../src/daemon/modules/model/provider-model-discovery.js";
+import { namedNotForChat } from "../src/shared/media/custom-models.js";
+import { MODEL_3D_PRESETS } from "../src/shared/media/model3d-presets.js";
 
 const connection = { baseUrl: "https://gateway.example/v1/", api: "openai-completions", authentication: "api_key", apiKey: "test-discovery-key" };
 
@@ -29,7 +29,7 @@ describe("provider model discovery", () => {
       { id: "model-a", name: "Model A", context_length: 32_000, top_provider: { max_completion_tokens: 4_000 }, architecture: { input_modalities: ["text", "image"], output_modalities: ["text"] }, supported_parameters: ["reasoning"], apiKey: connection.apiKey },
       { id: "model-b" }, { id: "bad id" }, { id: "model-b" },
       { id: "image-only", architecture: { output_modalities: ["image"] } },
-      // a gateway's model that chats only through another protocol
+      // 一个网关的模式，它只能通过另一个协议聊天
       { id: "messages-only", supported_endpoints: ["/messages"] },
     ] }));
     const result = await discoverProviderModels(connection, request);

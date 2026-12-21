@@ -4,13 +4,13 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createApp } from "../src/daemon/app.js";
-import { pluginMentionToken } from "../src/shared/plugins.js";
-import { PluginServices } from "../src/daemon/plugin-services.js";
-import { releaseMessage } from "../src/daemon/plugin-releases.js";
+import { pluginMentionToken } from "../src/shared/plugins/plugins.js";
+import { PluginServices } from "../src/daemon/modules/plugin/plugin-services.js";
+import { releaseMessage } from "../src/daemon/modules/plugin/plugin-releases.js";
 import { createPluginArchive } from "../src/daemon/publish/archive.js";
 import { bundledWithStudios } from "./studio-plugins.js";
 
-/** The Godot release the app ships, as pinned in the lock. */
+/** Godot 号释放了应用船，作为被钉在锁内。 */
 const GODOT = (JSON.parse(await readFile("config/preinstalled-plugins.json", "utf8")) as { plugins: Array<{ pluginId: string; release: { version: string } }> })
   .plugins.find((plugin) => plugin.pluginId === "godot")!.release.version;
 
@@ -20,7 +20,7 @@ afterEach(async () => {
   await Promise.all(apps.splice(0).map((app) => app.close()));
 });
 
-/** Adds the package in `source` the way the Add plugin dialog does. */
+/** 添加插件对话框的方式在 `source` 中添加软件包。 */
 async function addPlugin(app: ReturnType<typeof createApp>, source: string) {
   const payload = { source: { type: "directory", path: source } };
   const inspected = await app.inject({ method: "POST", url: "/plugin-sources/inspect", payload });
@@ -55,7 +55,7 @@ describe("plugin catalog API", () => {
     const added = await app.inject({ method: "POST", url: "/plugin-sources/install", payload: { source: directory, digest: inspected.json().digest } });
     expect(added.statusCode).toBe(201);
     expect(added.json()).toEqual({ id: "acme/maker", version: "1.0.0" });
-    // Adding it, after the review listed what it asks for, allows that and turns it on.
+    // 加上，在审查列出它要求的东西后，允许这样做并打开它。
     const plugin = await listed();
     expect(plugin?.grants).toEqual({ enabled: true, allowed: ["network:api.example.com"], everyProject: true });
     expect(plugin?.origin).toBeUndefined();
@@ -106,7 +106,7 @@ describe("plugin catalog API", () => {
     expect(fromCard.statusCode, fromCard.body).toBe(400);
     expect(fromCard.json().error).toContain("isn't on the plugin market any more");
 
-    // A release the market signed, its copy on the mirror and on GitHub.
+    // 市场签名的发行，复制在镜像和 GitHub 上。
     const folder = await mkdtemp(path.join(tmpdir(), "ohmygame-plugin-market-release-"));
     await mkdir(path.join(folder, ".ohmygame-plugin"), { recursive: true });
     await writeFile(path.join(folder, ".ohmygame-plugin", "plugin.json"), JSON.stringify({ id: "acme/maker", version: "1.0.0", engines: { "ohmygame-api": "^2.0.0" }, displayName: "Maker", description: "Makes things" }));
@@ -130,7 +130,7 @@ describe("plugin catalog API", () => {
         ? Response.json({ schemaVersion: 2, latest: `index.${digest}.json`, sha256: digest })
         : url.endsWith(".png") || url.startsWith("https://avatars.githubusercontent.com/u/42?") ? new Response(png) : new Response(body);
     }) as unknown as typeof fetch;
-    // The mirror is down at first.
+    // 镜初下。
     const files: Record<string, Buffer> = { [github]: zip, [`https://ghproxy.example.com/${github}`]: zip };
     const downloaded: string[] = [];
     const app = createApp({
@@ -145,7 +145,7 @@ describe("plugin catalog API", () => {
     apps.push(app);
     await app.ready();
     expect((await app.inject({ method: "GET", url: "/plugin-market?locale=zh-CN" })).json()).toMatchObject({ status: "ready", plugins: [{ id: "acme/maker", displayName: "制造者", icon: "assets/icon.png", screenshots: [{ path: "assets/a1.png" }], avatar: "42", repository: "https://github.com/acme/maker", stars: 3, size: zip.length }] });
-    // Its screenshots come through the app from beside the index, and only those the index lists.
+    // 其截图来自索引旁的应用，只有索引列表。
     const file = (path: string, role = "screenshot") => app.inject({ method: "GET", url: `/plugin-market/images?${new URLSearchParams({ path, role })}` });
     const shot = await file("assets/a1.png");
     expect(shot.statusCode).toBe(200);
@@ -155,14 +155,14 @@ describe("plugin catalog API", () => {
     expect((await file("assets/b2.png")).statusCode).toBe(404);
     expect((await file("../secret.png")).statusCode).toBe(404);
     expect((await file("assets/a1.png", "icon")).statusCode).toBe(404);
-    // So does its publisher's avatar, only by the id the index gives.
+    // 其出版商的阿凡达也是，只有指数给出的ID。
     const avatar = await app.inject({ method: "GET", url: "/plugin-market/avatars/42" });
     expect(avatar.statusCode).toBe(200);
     expect(avatar.headers).toMatchObject({ "content-type": "image/png", "x-content-type-options": "nosniff" });
     expect((await app.inject({ method: "GET", url: "/plugin-market/avatars/43" })).statusCode).toBe(404);
     expect((await app.inject({ method: "GET", url: "/plugin-market/avatars/..%2F42" })).statusCode).toBe(400);
 
-    // Adding it from its card: in Chinese the mirror first, then GitHub when the mirror fails.
+    // 从它的卡片中添加：在中文中先是镜像，然后是镜像失败时的 GitHub。
     const source = { type: "market", id: "acme/maker", version: "1.0.0" };
     const inspect = () => app.inject({ method: "POST", url: "/plugin-sources/inspect?locale=zh-CN", payload: { source } });
     const reviewed = await inspect();
@@ -170,7 +170,7 @@ describe("plugin catalog API", () => {
     expect(reviewed.json().origin).toEqual({ type: "github", repository: "acme/maker", commit: "c".repeat(40), release: "v1.0.0" });
     expect(downloaded).toEqual([record.url, github]);
 
-    // Where it reads from and downloads through is the person's to set, and applies at once.
+    // 读取和下载的都是个人的设定，并同时适用。
     expect((await app.inject({ method: "GET", url: "/settings/plugin-market" })).json()).toEqual({ index: "https://plugins.example.com/index.json", defaultIndex: "https://plugins.example.com/index.json", extra: [], download: "auto", proxy: "" });
     const put = (payload: object) => app.inject({ method: "PUT", url: "/settings/plugin-market", payload: { index: "", extra: [], download: "auto", proxy: "", ...payload } });
     expect((await put({ extra: ["http://lists.example.org/index.json"] })).statusCode).toBe(400);
@@ -183,14 +183,14 @@ describe("plugin catalog API", () => {
       { url: "https://plugins.example.com/index.json", status: "ready" },
       { url: "https://lists.example.org/index.json", status: "ready" },
     ]);
-    // Through the proxy alone, which downloads GitHub's copy.
+    // 仅通过代理，下载 GitHub 的副本。
     downloaded.length = 0;
     const proxied = await inspect();
     expect(downloaded).toEqual([`https://ghproxy.example.com/${github}`]);
     const added = await app.inject({ method: "POST", url: "/plugin-sources/install?locale=zh-CN", payload: { source, digest: proxied.json().digest } });
     expect(added.statusCode, added.body).toBe(201);
 
-    // A package that isn't the one the market signed is refused, whichever place it came from.
+    // 包不是市场签的拒绝，无论来自哪里。
     await put({ download: "github" });
     files[github] = Buffer.concat([zip, Buffer.from("x")]);
     const tampered = await inspect();
@@ -208,7 +208,7 @@ describe("plugin catalog API", () => {
     }));
     const png = Buffer.from("89504e470d0a1a0a0000000d49484452", "hex");
     await writeFile(path.join(source, "shots", "one.png"), png);
-    // Named like a picture, but isn't one.
+    // 名字像照片一样，但不是一幅。
     await writeFile(path.join(source, "shots", "two.png"), "<html></html>");
     const app = createApp({ dataDirectory: await mkdtemp(path.join(tmpdir(), "ohmygame-plugin-screenshots-data-")) });
     apps.push(app);
@@ -271,7 +271,7 @@ describe("plugin catalog API", () => {
     });
     const app = createApp({ dataDirectory: await mkdtemp(path.join(tmpdir(), "ohmygame-plugin-close-")), bundledPluginsDirectory: path.resolve(".runtime/preinstalled-plugin-sources") });
     apps.push(app);
-    // Indexing finishes only once shutdown has started.
+    // 索引工作只有在关闭开始后才完成。
     app.addHook("preClose", async () => { setTimeout(finishIndexing, 200); });
     try {
       await app.ready();
@@ -290,24 +290,24 @@ describe("plugin catalog API", () => {
     const ids = (view: { plugins: Array<{ id: string }> }) => view.plugins.map((plugin) => plugin.id);
     const web = (await app.inject({ method: "POST", url: "/projects", payload: { type: "web-game" } })).json();
     const view = (await app.inject({ method: "GET", url: `/projects/${web.id}/plugins?locale=en` })).json();
-    // One list: those on in every project are on here, the others can be.
+    // 一份清单：每个项目上的人都在这里，其他的也可以在这里。
     expect(view.plugins.find((plugin: { id: string }) => plugin.id === "ohmygame/web-game-studio")).toMatchObject({
       displayName: "Web Game Studio", used: expect.any(String), status: "active", everyProject: true, icon: expect.any(Object), iconRevision: expect.any(String),
     });
-    // By the project's own kind, not its file's type: a Web game isn't a General project here.
+    // 由项目本身的种类，而非其文件的类型：网页游戏在此不是通用项目。
     expect(ids(view)).not.toContain("ohmygame/game-studio");
     expect(ids(view)).not.toContain("ohmygame/godot");
     expect(ids(view)).not.toContain("ohmygame/unreal-engine");
     expect((await app.inject({ method: "PUT", url: `/projects/${web.id}/plugins/ohmygame/godot`, payload: { on: true } })).json())
       .toEqual({ error: "ohmygame/godot doesn't work in web-game projects" });
-    // Off in this project, while still on in every project.
+    // 这个项目还在继续，而每个项目都还在。
     expect((await app.inject({ method: "PUT", url: `/projects/${web.id}/plugins/ohmygame/web-game-studio`, payload: { on: false } })).statusCode).toBe(204);
     expect(JSON.parse(await readFile(path.join(web.workspacePath, "ohmygame.json"), "utf8"))).toMatchObject({ type: "general", plugins: { "ohmygame/web-game-studio": false } });
     const webAfter = (await app.inject({ method: "GET", url: `/projects/${web.id}/plugins` })).json();
     expect(webAfter.plugins.find((plugin: { id: string }) => plugin.id === "ohmygame/web-game-studio")).toMatchObject({ everyProject: true });
     expect(webAfter.plugins.find((plugin: { id: string }) => plugin.id === "ohmygame/web-game-studio").used).toBeUndefined();
 
-    // Godot and Unreal suit General projects (appliesTo).
+    // Godot 和 Unreal 适合一般项目（appliesTo）。
     const project = (await app.inject({ method: "POST", url: "/projects", payload: { type: "general" } })).json();
     const general = (await app.inject({ method: "GET", url: `/projects/${project.id}/plugins?locale=en` })).json();
     expect(ids(general)).toEqual(expect.arrayContaining(["ohmygame/godot", "ohmygame/unreal-engine", "ohmygame/game-studio"]));
@@ -359,7 +359,7 @@ describe("plugin catalog API", () => {
   });
 
   it("lists plugins with their settings, switches them, and keeps bundled ones installed", async () => {
-    // Indexing the bundled plugins finishes after a project is made, as on a slow machine.
+    // 将捆绑的插件索引在项目完成后完成，就像在慢机上一样。
     let indexBundled!: () => void;
     const gate = new Promise<void>((resolve) => { indexBundled = resolve; });
     const addBundled = PluginServices.prototype.addBundled;
@@ -373,7 +373,7 @@ describe("plugin catalog API", () => {
     const address = await app.listen({ host: "127.0.0.1", port: 0 });
     const project = (await app.inject({ method: "POST", url: "/projects", payload: {} })).json();
     indexBundled();
-    /** What the project's event stream replays. */
+    /** 项目事件流重播内容。 */
     const replayed = async () => {
       const controller = new AbortController();
       const response = await fetch(`${address}/projects/${project.id}/events`, { signal: controller.signal });
@@ -386,7 +386,7 @@ describe("plugin catalog API", () => {
           if (done) break;
           text += new TextDecoder().decode(value);
         }
-      } catch { /* Aborted. */ }
+      } catch { /* 中止了已经停止了已经停止了。 */ }
       return text;
     };
     const listed = async (locale = "en") => (await app.inject({ method: "GET", url: `/plugin-store/plugins?locale=${locale}` })).json()
@@ -400,7 +400,7 @@ describe("plugin catalog API", () => {
       adds: { projectTypes: ["Godot game"], tools: expect.any(Number), skills: expect.any(Number) },
     });
     expect((await listed("zh-CN")).settings[0].title).toBe("Godot 可执行文件");
-    // What its page shows, read through its own routes.
+    // 页面显示的，通过自己的路线读取。
     const godot = await listed();
     expect(godot).toMatchObject({
       beta: true,
@@ -419,22 +419,22 @@ describe("plugin catalog API", () => {
     const content = await app.inject({ method: "GET", url: `/plugins/${id}/skill-content?id=${skill}` });
     expect(content.json()).toEqual({ id: godot.skills[0].id, content: expect.stringContaining("godot-game") });
     expect((await app.inject({ method: "GET", url: `/plugins/${id}/skill-file?id=${skill}` })).json().path).toMatch(/SKILL\.md$/);
-    // Only the Skills it lists can be read, and its folder is the app's own.
+    // 只有它列出的技巧才能被读取，它的目录是应用自己的。
     expect((await app.inject({ method: "GET", url: `/plugins/${id}/skill-content?id=${encodeURIComponent("../../package.json")}` })).statusCode).toBe(404);
     expect((await app.inject({ method: "GET", url: `/plugins/${id}/directory` })).statusCode).toBe(404);
-    // The longest id a plugin can have reaches the routes.
+    // 插件最长的id可以到达路径。
     const longest = encodeURIComponent(`${"a".repeat(64)}/${"b".repeat(64)}`);
     expect((await app.inject({ method: "GET", url: `/plugins/${longest}/icon` })).statusCode).toBe(404);
-    // The project reads its panels after indexing, so indexing tells it nothing.
+    // 这个项目在索引后读取其面板，所以索引没有说明。
     expect(await replayed()).not.toContain("project.plugins.changed");
 
-    // What uninstalling would remove is read first; a version that isn't installed has nothing to say.
+    // 将删除的未加内容是先读的；没有安装的版本没有话可说。
     expect((await app.inject({ method: "GET", url: `/plugin-store/ohmygame/godot/${GODOT}/uninstall` })).json()).toEqual({ last: true, settings: 0, dataBytes: 0, projectFiles: [], projects: [] });
     expect((await app.inject({ method: "GET", url: "/plugin-store/ohmygame/godot/9.9.9/uninstall" })).statusCode).toBe(404);
-    // One that ships with the app has nowhere to update from.
+    // 装有应用的船根本没法更新。
     expect((await app.inject({ method: "GET", url: "/plugin-store/updates" })).json()).toEqual([]);
     expect((await app.inject({ method: "GET", url: "/plugin-store/status" })).json()).toEqual({ safeMode: false });
-    // A panel's uncaught error joins the plugin's log, which the page reads back; only an installed plugin has one.
+    // 一个面板未发现的错误会加入插件的日志，页面读回；只有一个已安装的插件有。
     expect((await app.inject({ method: "GET", url: "/plugin-store/ohmygame/godot/log" })).json()).toEqual({ entries: [], quarantined: false });
     expect((await app.inject({ method: "POST", url: "/plugin-store/ohmygame/godot/log", payload: { text: "Editor: TypeError: token=abc123 is undefined" } })).statusCode).toBe(204);
     expect((await app.inject({ method: "GET", url: "/plugin-store/ohmygame/godot/log" })).json()).toEqual({
@@ -443,7 +443,7 @@ describe("plugin catalog API", () => {
     });
     expect((await app.inject({ method: "POST", url: "/plugin-store/acme/missing/log", payload: { text: "x" } })).statusCode).toBe(404);
     expect((await app.inject({ method: "DELETE", url: `/plugin-store/ohmygame/godot/${GODOT}?keepData=yes` })).statusCode).toBe(400);
-    // A plugin that ships with the app only turns off.
+    // 应用软件的外掛程序只关闭。
     const removed = await app.inject({ method: "DELETE", url: `/plugin-store/ohmygame/godot/${GODOT}` });
     expect(removed.statusCode).toBe(409);
     expect(await listed()).toBeDefined();
@@ -451,14 +451,14 @@ describe("plugin catalog API", () => {
     expect(off.statusCode).toBe(204);
     expect((await listed()).everyProject).toBe(false);
     expect(await replayed()).toContain("project.plugins.changed");
-    // One that stopped after crashing starts again; there's nothing to stop it everywhere any more.
+    // 撞车后停止的车又开始停了，已经没有其他东西可以阻止它了。
     expect((await app.inject({ method: "POST", url: "/plugin-store/ohmygame/godot/restart" })).statusCode).toBe(204);
     expect((await app.inject({ method: "PUT", url: "/plugin-store/ohmygame/godot/enabled", payload: { enabled: false } })).statusCode).toBe(404);
 
     const saved = await app.inject({ method: "PUT", url: "/plugin-store/ohmygame/godot/configuration", payload: { godotPath: "/opt/godot" } });
     expect(saved.json()).toEqual({ godotPath: { type: "path", value: "/opt/godot" } });
     const cleared = await app.inject({ method: "PUT", url: "/plugin-store/ohmygame/godot/configuration", payload: { godotPath: null } });
-    // Back to its default: empty, so Godot is looked for in the usual places.
+    // 回其默认值：空，所以在通常位置寻找 Godot。
     expect(cleared.json()).toEqual({ godotPath: { type: "path", value: "" } });
   });
 
@@ -480,7 +480,7 @@ describe("plugin catalog API", () => {
     apps.push(app);
     await app.ready();
     await addPlugin(app, source);
-    // A plugin that only adds Skills, for general and Godot projects, as Game Studio was.
+    // 一个只添加技能的插件，用于一般和 Godot 项目，就像Game Studio一样。
     const studio = await mkdtemp(path.join(tmpdir(), "ohmygame-plugin-mention-studio-"));
     await mkdir(path.join(studio, ".ohmygame-plugin"), { recursive: true });
     await mkdir(path.join(studio, "skills", "studio-plan"), { recursive: true });
@@ -508,33 +508,33 @@ describe("plugin catalog API", () => {
     const home = (await app.inject({ method: "GET", url: "/composer/capabilities?locale=zh-CN" })).json();
     expect(home.plugins).toEqual(expect.arrayContaining([
       expect.objectContaining({ id: "acme/web-only", icon: { type: "asset", path: "./icon.svg" }, iconRevision: expect.any(String) }),
-      // Home knows no project yet, so it offers each with what it suits.
+      // 家还不知道什么项目所以每个都提供它适合的。
       expect.objectContaining({ id: "acme/studio", projectTypes: ["general", "godot-game"] }),
-      // One off in every project is offered too, its mention in the old form; preinstalled network access still needs consent.
+      // 每个项目也提供一个假，旧的表格中提到了它；预先安装的网络访问仍需要同意。
       expect.objectContaining({ id: "ohmygame/unity", name: "unity", marketplaceId: "ohmygame", marketplaceDisplayName: "OhMyGame", off: true }),
       expect.objectContaining({ id: "ohmygame/unreal-engine", off: true }),
     ]));
     expect(home.plugins.find((plugin: { id: string }) => plugin.id === "ohmygame/unreal-engine")).toHaveProperty("asks", ["network:127.0.0.1", "network:localhost"]);
-    // Each says what it is, so the composer offers engines and tools, not model services.
+    // 每人都说出是什么，所以作曲家提供引擎和工具，而不是模型服务。
     const roles = (id: string) => home.plugins.find((plugin: { id: string }) => plugin.id === id)?.roles;
     expect([roles("ohmygame/unity"), roles("acme/studio"), roles("ohmygame/meshy"), roles("ohmygame/pixellab")])
       .toEqual([["engines"], ["tools"], ["models"], ["models", "tools"]]);
-    // Plugins that add a project type are picked as the type instead.
+    // 添加项目类型的插件被选为类型。
     expect(home.plugins.map((plugin: { id: string }) => plugin.id)).not.toContain("ohmygame/godot");
-    // One turned off in every project is offered as off, and its Skills aren't.
+    // 每个项目都有一个关闭并且它的技能没有。
     expect(home.skills.map((skill: { name: string }) => skill.name)).toContain("studio-plan");
     await app.inject({ method: "PUT", url: "/plugin-store/acme/studio/every-project", payload: { on: false } });
     const off = (await app.inject({ method: "GET", url: "/composer/capabilities" })).json();
     expect(off.plugins).toEqual(expect.arrayContaining([expect.objectContaining({ id: "acme/studio", off: true })]));
     expect(off.skills.map((skill: { name: string }) => skill.name)).not.toContain("studio-plan");
-    // A prompt can't mention one that is off in its project.
+    // 提示不能提到项目中一个关闭的。
     const mention = { name: "unity", marketplaceId: "ohmygame", displayName: "Unity" };
     const story = (await app.inject({ method: "POST", url: "/projects", payload: { type: "web-game" } })).json();
     const storyConversation = (await app.inject({ method: "POST", url: `/projects/${story.id}/conversations` })).json();
     const refused = await app.inject({ method: "POST", url: `/projects/${story.id}/conversations/${storyConversation.id}/turns`, payload: { prompt: `${pluginMentionToken(mention)} build`, mentions: [mention] } });
     expect(refused.statusCode).toBe(409);
     expect(refused.json().error).toContain("Turn Unity on in this project first");
-    // A project offers only what's on in it.
+    // 一个项目只提供里面的东西。
     await app.inject({ method: "PUT", url: "/plugin-store/acme/studio/every-project", payload: { on: true } });
     const general = (await app.inject({ method: "POST", url: "/projects", payload: { type: "general" } })).json();
     const generalConversation = (await app.inject({ method: "POST", url: `/projects/${general.id}/conversations` })).json();
@@ -634,12 +634,12 @@ describe("plugin catalog API", () => {
       { id: "ohmygame/unity", everyProject: false, beta: true, categories: ["engine"], enabled: true },
       { id: "ohmygame/godot", everyProject: false, beta: true, categories: ["engine"], enabled: true },
     ]));
-    // The switch for every project is the person's to change.
+    // 每个项目的开关都是要改变的。
     expect((await app.inject({ method: "PUT", url: "/plugin-store/ohmygame/unity/every-project", payload: { on: true } })).statusCode).toBe(204);
     const unity = ((await app.inject({ method: "GET", url: "/plugin-store/plugins" })).json() as typeof store).find((plugin) => plugin.id === "ohmygame/unity");
     expect(unity?.everyProject).toBe(true);
     expect(store.every((plugin) => !plugin.bundled)).toBe(true);
-    // Only an installed plugin can be switched, so nothing waits for a package added later under that id.
+    // 只有安装的插件可以切换，所以没有什么等待稍后在这个id下添加的软件包。
     expect((await app.inject({ method: "PUT", url: "/plugin-store/acme/later/every-project", payload: { on: true } })).statusCode).toBe(409);
   });
 });

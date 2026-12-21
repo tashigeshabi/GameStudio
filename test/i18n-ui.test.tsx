@@ -4,12 +4,12 @@ import { act } from "react";
 import { createRoot } from "react-dom/client";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, expect, it, vi } from "vitest";
-import type { AgentModel } from "../src/shared/contracts.js";
+import type { AgentModel } from "../src/shared/contracts/contracts.js";
 
-// The saved preference is read once, when the i18n module loads.
+// 保存的首选读取一次，当i18n模块加载时。
 localStorage.setItem("ohmygame:language", "zh-CN");
-vi.doMock(path.resolve("src/renderer/api.ts"), async () => ({
-  ...(await vi.importActual(path.resolve("src/renderer/api.ts"))),
+vi.doMock(path.resolve("src/renderer/api/api.ts"), async () => ({
+  ...(await vi.importActual(path.resolve("src/renderer/api/api.ts"))),
   getResponsesTransport: vi.fn(async () => ({ mode: "auto" })),
   updateResponsesTransport: vi.fn(),
   listProviders: vi.fn(async () => [
@@ -30,16 +30,16 @@ vi.doMock(path.resolve("src/renderer/api.ts"), async () => ({
 }));
 const { language, t, tNodes } = await import("../src/renderer/i18n.js");
 const { ProviderResponsesTransport } =
-  await import("../src/renderer/responses-transport-settings.js");
+  await import("../src/renderer/pages/settings/responses-transport-settings.js");
 const { CanvasTableAI, ExpandedCanvasTable } =
-  await import("../src/renderer/canvas-table-node.js");
+  await import("../src/renderer/features/canvas/canvas-table-node.js");
 const { CanvasTableStorage } =
-  await import("../src/renderer/canvas-table-storage.js");
-const { createCanvasTable } = await import("../src/shared/canvas-table.js");
-const { Onboarding } = await import("../src/renderer/onboarding.js");
-const { ModelSelector } = await import("../src/renderer/model-selector.js");
-const { conversationTitle } = await import("../src/renderer/conversation-menu.js");
-const { canvasBoardLabel } = await import("../src/renderer/canvas-workspace.js");
+  await import("../src/renderer/features/canvas/canvas-table-storage.js");
+const { createCanvasTable } = await import("../src/shared/canvas/canvas-table.js");
+const { Onboarding } = await import("../src/renderer/pages/onboarding/onboarding.js");
+const { ModelSelector } = await import("../src/renderer/features/model/model-selector.js");
+const { conversationTitle } = await import("../src/renderer/features/chat/conversation-menu.js");
+const { canvasBoardLabel } = await import("../src/renderer/features/canvas/canvas-workspace.js");
 
 let root: ReturnType<typeof createRoot> | undefined;
 afterEach(async () => {
@@ -113,7 +113,7 @@ it("translates both onboarding steps and preserves provider names", async () => 
   root = createRoot(host);
   const props = { onStepChange: vi.fn(), onFinish: vi.fn() };
   await act(async () => root!.render(<Onboarding step="welcome" {...props} />));
-  expect(host.querySelector("h1")?.textContent).toBe("欢迎使用 OhMyGame");
+  expect(host.querySelector("h1")?.textContent).toBe("欢迎使用 GameStudio");
   expect(
     host.querySelector('[role="radiogroup"][aria-label="主题"]')?.textContent,
   ).toBe("跟随系统浅色深色");
@@ -201,7 +201,7 @@ it("offers to connect a model when the composer has none to choose from", async 
   expect(connect.disabled).toBe(false);
   await act(async () => connect.click());
   expect(window.location.hash).toBe("#/settings/providers");
-  // While models load, or on the canvas, it stays the picker.
+  // 当模型装填时，或者在画布上，它会保持拾取者。
   await act(async () => root!.render(<ModelSelector models={[]} status="loading" onChange={() => {}} onReasoningChange={() => {}} />));
   expect(host.querySelector(".model-selector-connect")).toBeNull();
 });

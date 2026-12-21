@@ -1,4 +1,6 @@
 /// <reference types="vitest/config" />
+import { renderBrandHtml } from "./scripts/brand-html.js";
+import { brand } from "./src/shared/config/index.js";
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { sentryVitePlugin } from "@sentry/vite-plugin";
@@ -11,7 +13,7 @@ const packageJson = JSON.parse(readFileSync(new URL("./package.json", import.met
   name: string;
   version: string;
 };
-// Release builds upload hidden source maps to Sentry and delete them, so packages never ship them.
+// 发行后将隐藏的源地图上传到哨兵公司并删除，因此包件从不运送。
 const sentryAuthToken = process.env.SENTRY_AUTH_TOKEN?.trim();
 
 export default defineConfig({
@@ -20,10 +22,21 @@ export default defineConfig({
     __APP_VERSION__: JSON.stringify(packageJson.version),
     __APP_CHANGELOG__: JSON.stringify(parseChangelog(readFileSync(new URL("./CHANGELOG.md", import.meta.url), "utf8"))),
   },
-  // Workspace packages resolve to their TypeScript sources in development and tests.
-  resolve: { conditions: ["ohmygame-source", ...defaultClientConditions] },
+  // 工作区包在开发和测试中解决他们的 TypeScript 源。
+  resolve: {
+    alias: [
+      { find: "@", replacement: path.resolve(import.meta.dirname, "src/renderer") },
+      { find: "@shared", replacement: path.resolve(import.meta.dirname, "src/shared") },
+      { find: /^@brand\/logo\.svg(?=\?|$)/, replacement: path.resolve(import.meta.dirname, "config", brand.logo.source) },
+    ],
+    conditions: ["ohmygame-source", ...defaultClientConditions],
+  },
   ssr: { resolve: { conditions: ["ohmygame-source", ...defaultServerConditions] } },
   plugins: [
+    {
+      name: "product-brand",
+      transformIndexHtml: { order: "pre", handler: renderBrandHtml },
+    },
     canvasValidatorPlugin(),
     react(),
     sentryAuthToken
@@ -32,7 +45,7 @@ export default defineConfig({
           project: "ohmygame",
           authToken: sentryAuthToken,
           telemetry: false,
-          // Matches the release @sentry/electron reports by default.
+          // 默认匹配发布 @sentry/electron 报告。
           release: { name: `${packageJson.name}@${packageJson.version}`, inject: false },
           sourcemaps: { filesToDeleteAfterUpload: ["dist/renderer/**/*.map"] },
         })
@@ -53,15 +66,15 @@ export default defineConfig({
   test: {
     include: ["test/**/*.test.{ts,tsx}"],
     setupFiles: ["test/provider-environment.ts", "test/dom-environment.ts"],
-    // Real compiler builds and grammar initialization need bounded parallelism on Bun.
+    // 真正的编译器构建和语法初始化需要在 Bun 上设定界限的并行主义。
     maxWorkers: 4,
-    // Playable build tests run real esbuild/vite builds and exceed the 5s default under parallel load.
+    // 可玩性构建测试运行真实的 esbuild/vite 构建并超过平行负载下的5s默认值。
     testTimeout: 30_000,
-    // Polls that wait for spawned processes need more than the 1s default under parallel load.
+    // 等待产卵过程的投影需要超过平行负载下1s默认值。
     expect: { poll: { timeout: 10_000 } },
   },
   optimizeDeps: {
-    // Only a lazy import reaches model-viewer, so the startup scan misses it and the mid-session re-optimize can leave the dev server answering 504.
+    // 只有懒惰的导入到达模型查看器，所以启动扫描错过了它，并且中段重新优化可以离开dev服务器回答504。
     include: ["@google/model-viewer"],
   },
   server: {

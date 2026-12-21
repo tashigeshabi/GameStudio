@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createApp } from "../src/daemon/app.js";
-import { ProjectManager } from "../src/daemon/projects.js";
+import { ProjectManager } from "../src/daemon/modules/project/project.service.js";
 
 const directories: string[] = [];
 const apps: ReturnType<typeof createApp>[] = [];
@@ -14,7 +14,7 @@ afterEach(async () => {
   await Promise.all(directories.splice(0).map((directory) => rm(directory, { recursive: true, force: true })));
 });
 
-/** A project record with `value` in it; the name and settings wait in it while the new project's folder is empty. */
+/** 包含 `value` 的项目记录；名称和设置在其中等待，而新项目的目录为空。 */
 function changed(record: Record<string, unknown>, value: Record<string, unknown>): Record<string, unknown> {
   const { version, id, type, ...settings } = value;
   return { ...record, ...(version === undefined ? {} : { version }), ...(id === undefined ? {} : { id }), ...(type === undefined ? {} : { type }), settings: { ...(record.settings as object), ...settings } };
@@ -139,7 +139,7 @@ describe("project loading", () => {
     expect(JSON.parse(await readFile(path.join(projectDirectory, "workspace/ohmygame.json"), "utf8"))).toMatchObject({ type: "general" });
     expect(onError).not.toHaveBeenCalled();
 
-    // Without the record or ohmygame.json, the settings' kind says the type.
+    // 没有记录或 ohmygame.json，设置的种类会表示类型。
     const godot = randomUUID();
     const godotWorkspace = path.join(directory, "projects", godot, "workspace");
     await mkdir(path.join(godotWorkspace, ".ohmygame"), { recursive: true });
@@ -163,10 +163,10 @@ describe("project loading", () => {
     expect(JSON.parse(await readFile(path.join(projectDirectory, "project.json"), "utf8"))).toEqual({ version: 2, id, nameSource: "manual", updatedAt: "2026-10-01T00:00:00.000Z", type: "general" });
     const settingsFile = path.join(projectDirectory, "workspace/.ohmygame/settings.json");
     expect(JSON.parse(await readFile(settingsFile, "utf8"))).toEqual({ version: 1, name: "Old Garden", webPreviewEnabled: false, startupScript: "start" });
-    // The type goes to the folder's ohmygame.json.
+    // 类型到目录的 ohmygame.json。
     expect(JSON.parse(await readFile(path.join(projectDirectory, "workspace/ohmygame.json"), "utf8"))).toMatchObject({ type: "general" });
 
-    // The folder's file decides: one edited there is what the next start reads.
+    // 目录的文件决定：编辑过的文件有下个开始的内容。
     await writeFile(settingsFile, JSON.stringify({ ...JSON.parse(await readFile(settingsFile, "utf8")), name: "Edited Garden" }));
     const next = new ProjectManager(directory);
     await next.load();
@@ -182,7 +182,7 @@ describe("project loading", () => {
     const settingsFile = path.join(folder, ".ohmygame/settings.json");
     const saved = await readFile(settingsFile, "utf8");
 
-    // A folder that isn't there shows by its name, and keeps nothing for it in the record.
+    // 一个没有显示名称的目录，并且没有记录它。
     const away = `${folder}-away`;
     await rename(folder, away);
     const offline = new ProjectManager(directory);
@@ -195,25 +195,25 @@ describe("project loading", () => {
     await back.load();
     expect(back.get(project.id)).toMatchObject({ name: "Sky Garden", appearance: { icon: "leaf" } });
 
-    // A file that can't be read is left for the person to fix.
+    // 无法读取的文件留给人来修复。
     await writeFile(settingsFile, "{");
     const broken = new ProjectManager(directory);
     await broken.load();
     await expect(broken.setAppearance(project.id, { icon: "star" })).rejects.toThrow("settings.json");
-    // Nor is anything else of its look changed, copied or exported with stand-ins.
+    // 其外观上的任何其它内容也没有改变、复制或用备用件输出。
     const logo = path.join(folder, ".ohmygame/logo.webp");
     await writeFile(logo, "logo");
     await expect(broken.setLogo(project.id, undefined)).rejects.toThrow("settings.json");
     expect(await readFile(logo, "utf8")).toBe("logo");
     await expect(broken.duplicate(project.id)).rejects.toThrow("settings.json");
     expect(await readFile(settingsFile, "utf8")).toBe("{");
-    // Opening the folder anew doesn't keep stand-ins either, so the fixed file is what comes back.
+    // 打开新的目录也不保留站立状态，所以固定文件就是回来的。
     await broken.remove(project.id);
     const opened = await broken.create(undefined, "general", folder);
     await expect(broken.rename(opened.id, "Stand-in")).rejects.toThrow("settings.json");
     expect(JSON.parse(await readFile(path.join(directory, "projects", opened.id, "project.json"), "utf8"))).not.toHaveProperty("settings");
     await writeFile(settingsFile, saved);
-    // Repaired while the app runs, the next change starts from the file, not the stand-ins.
+    // 在应用运行时修复，接下来的更改从文件开始，而不是站台。
     expect(broken.get(opened.id)?.type).toBe("general");
     await broken.setAppearance(opened.id, { icon: "leaf" });
     expect(broken.get(opened.id)).toMatchObject({ name: "Sky Garden", type: "general" });
@@ -232,21 +232,21 @@ describe("project loading", () => {
     const settingsFile = path.join(folder, ".ohmygame/settings.json");
     const pulled = { ...JSON.parse(await readFile(settingsFile, "utf8")), startupScript: "start" };
     await writeFile(settingsFile, JSON.stringify(pulled));
-    // What only this computer keeps leaves the file as it is.
+    // 电脑里只有这个文件才有它。
     await manager.touch(project.id);
     expect(JSON.parse(await readFile(settingsFile, "utf8"))).toEqual(pulled);
-    // A change to the settings goes onto the file as it is now.
+    // 对设置的更改会像现在一样在文件中进行。
     await manager.rename(project.id, "Moon Garden");
     expect(JSON.parse(await readFile(settingsFile, "utf8"))).toMatchObject({ name: "Moon Garden", startupScript: "start" });
     expect(manager.get(project.id)).toMatchObject({ name: "Moon Garden", startupScript: "start" });
-    // So do a change that merges with what is there, and a copy.
+    // 做一个和它合并的改变，以及一份副本。
     await writeFile(settingsFile, JSON.stringify({ ...JSON.parse(await readFile(settingsFile, "utf8")), appearance: { icon: "star" }, startupScript: "play" }));
     await manager.setLogo(project.id, new Uint8Array([1]));
     expect(JSON.parse(await readFile(settingsFile, "utf8"))).toMatchObject({ appearance: { icon: "star", logo: true }, startupScript: "play" });
     const copy = await manager.duplicate(project.id);
     expect(JSON.parse(await readFile(path.join(copy.workspacePath, ".ohmygame/settings.json"), "utf8"))).toMatchObject({ name: "Moon Garden copy", startupScript: "play" });
 
-    // A file that breaks while the app runs is left alone, and nothing stands in for it.
+    // 应用运行时断开的文件被留下，没有任何东西可以代表它。
     await writeFile(settingsFile, "{");
     await expect(manager.rename(project.id, "Wrong")).rejects.toThrow("settings.json");
     await expect(manager.setLogo(project.id, undefined)).rejects.toThrow("settings.json");
@@ -255,7 +255,7 @@ describe("project loading", () => {
     await manager.touch(project.id);
     expect(await readFile(settingsFile, "utf8")).toBe("{");
     expect(JSON.parse(await readFile(path.join(directory, "projects", project.id, "project.json"), "utf8"))).not.toHaveProperty("settings");
-    // Fixed, it is read again without a restart.
+    // 固定，重新读取时无需重新启动。
     await writeFile(settingsFile, JSON.stringify({ version: 1, name: "Fixed Garden", webPreviewEnabled: false }));
     await manager.setAppearance(project.id, { icon: "leaf" });
     expect(manager.get(project.id)).toMatchObject({ name: "Fixed Garden", type: "general", webPreviewEnabled: false, appearance: { icon: "leaf" } });
@@ -306,7 +306,7 @@ describe("project loading", () => {
     expect(named.json()).toEqual({ type: "godot-game" });
     expect((await app.inject({ method: "POST", url: "/projects/folder-type", payload: { workspacePath: await dataDirectory() } })).json()).toEqual({});
     expect((await app.inject({ method: "POST", url: "/projects/folder-type", payload: { workspacePath: "relative" } })).statusCode).toBe(400);
-    // A folder that doesn't say starts on the plugin type its files look like.
+    // 目录中不表示在插件类型上开始的，它的文件看起来是这样的。
     const godotFolder = await dataDirectory();
     await writeFile(path.join(godotFolder, "project.godot"), "config_version=5\n");
     expect((await app.inject({ method: "POST", url: "/projects/folder-type", payload: { workspacePath: godotFolder } })).json()).toEqual({ type: "godot-game" });

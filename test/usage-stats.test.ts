@@ -14,23 +14,23 @@ import { SessionManager } from "@earendil-works/pi-coding-agent";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { NATIVE_USAGE_ENTRY } from "../src/daemon/agent-runtimes/native-session.js";
 import { NATIVE_API } from "../src/daemon/agent-runtimes/replay.js";
-import { sessionDirectory } from "../src/daemon/conversations.js";
-import { UsageIndex } from "../src/daemon/usage-stats.js";
-import type { ProjectState } from "../src/shared/contracts.js";
+import { sessionDirectory } from "../src/daemon/modules/chat/conversations.js";
+import { UsageIndex } from "../src/daemon/services/usage-stats.js";
+import type { ProjectState } from "../src/shared/contracts/contracts.js";
 import {
   localDate,
   shiftDate,
   summarizeUsage,
   usageHeatmap,
   type UsageStats,
-} from "../src/shared/usage-stats.js";
+} from "../src/shared/contracts/usage-stats.js";
 
 const MINUTE = 60 * 1000;
 const DAY = 24 * 60 * MINUTE;
 const NOW = new Date(2026, 10, 2, 12).getTime();
 
 describe("UsageIndex", () => {
-  // Entries take the time they are written; each step sets the clock to the moment it describes.
+  // 条目需要时间来写；每一步将时钟设定到它描述的时刻。
   beforeEach(() => vi.useFakeTimers({ toFake: ["Date"] }));
   afterEach(() => vi.useRealTimers());
 
@@ -84,7 +84,7 @@ describe("UsageIndex", () => {
         output: 10,
         turns: 0,
       }),
-      // A turn belongs to the model that answered last in it.
+      // 轮次属于最后回答的模型。
       expect.objectContaining({
         date: localDate(NOW),
         provider: "ollama",
@@ -104,7 +104,7 @@ describe("UsageIndex", () => {
     );
     ask(session, NOW);
     respond(session, { at: NOW + 2 * MINUTE, input: 10, output: 1 });
-    // An approval that waited for an hour counts as the longest pause allowed.
+    // 等待一个小时的许可算上是最长的暂停。
     respond(session, { at: NOW + 62 * MINUTE, input: 10, output: 1 });
 
     const stats = await new UsageIndex(() => [project]).stats();
@@ -152,7 +152,7 @@ describe("UsageIndex", () => {
       sessionDirectory(project),
     );
     ask(session, NOW);
-    // Stored messages repeat the latest request's usage for the context meter.
+    // 存储消息重复了上下文表的最新请求的用法。
     respond(session, {
       at: NOW + MINUTE,
       api: NATIVE_API,
@@ -179,7 +179,7 @@ describe("UsageIndex", () => {
       input: 5000,
       output: 500,
     });
-    // Before usage entries, a coding agent's turn still counts its time.
+    // 在使用条目之前，一个编码智能体的转动仍然算在时间上。
     ask(session, NOW + 10 * MINUTE);
     respond(session, {
       at: NOW + 14 * MINUTE,
@@ -285,7 +285,7 @@ describe("UsageIndex", () => {
 
     const [name] = await readdir(sessionDirectory(project));
     const file = path.join(sessionDirectory(project), name!);
-    // The same length and the same last bytes, but an earlier number changed.
+    // 长度相同，最后一个字节相同，但一个较早的号码也发生了变化。
     await writeFile(
       file,
       (await readFile(file, "utf8")).replace('"input":100', '"input":900'),
@@ -303,14 +303,14 @@ describe("UsageIndex", () => {
     );
     ask(session, NOW);
     respond(session, { at: NOW + MINUTE, input: 10, output: 1 });
-    // A pasted file or tool output can make one line many megabytes long.
+    // 粘贴的文件或工具输出可以使一行许多兆字节长。
     vi.setSystemTime(NOW + 2 * MINUTE);
     session.appendMessage({
       role: "user",
       content: "x".repeat(9 * 1024 * 1024),
       timestamp: NOW + 2 * MINUTE,
     } as never);
-    // A spanning assistant record still needs its usage after the large message body.
+    // 横跨的助理记录在大消息体之后仍然需要使用。
     respond(session, {
       at: NOW + 4 * MINUTE,
       input: 20,
@@ -346,7 +346,7 @@ describe("UsageIndex", () => {
     });
 
     respond(session, { at: NOW + 2 * MINUTE, input: 20, output: 2 });
-    // A line still being written is left for the next look.
+    // 仍然在写着的行留待下次看。
     const [file] = await readdir(sessionDirectory(project));
     await appendFile(
       path.join(sessionDirectory(project), file!),

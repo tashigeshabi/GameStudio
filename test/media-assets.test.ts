@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { canvasNodeTitle } from "../src/shared/canvas-assets.js";
-import type { AssetCanvasNode } from "../src/shared/contracts.js";
-import { canvasAssetDownloadName } from "../src/renderer/media-assets.js";
-import { inAssetPeriod, sortAssets } from "../src/renderer/asset-sort.js";
+import { canvasNodeTitle } from "../src/shared/canvas/canvas-assets.js";
+import type { AssetCanvasNode } from "../src/shared/contracts/contracts.js";
+import { canvasAssetDownloadName } from "../src/renderer/features/asset/media-assets.js";
+import { inAssetPeriod, sortAssets } from "../src/renderer/features/asset/asset-sort.js";
 
 describe("canvas asset titles", () => {
   it("uses the same name, custom title and missing fallback for arrays and indexes", () => {

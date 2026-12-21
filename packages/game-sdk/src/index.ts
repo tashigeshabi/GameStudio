@@ -1,5 +1,4 @@
-// Multiplayer lives in its own entry, @ohmygame/game-sdk/multiplayer, so a game that does not
-// import it carries no room client: nothing here may import multiplayer-client.
+// 多人游戏使用独立入口 @ohmygame/game-sdk/multiplayer，未使用该功能的游戏无需加载房间客户端。此处不得导入 multiplayer-client。
 import { browserAccountEnvironment, OhMyGameAccount, type AccountEnvironment, type GameAuth } from "./account.js";
 import { isGameAccountConfig } from "./account-protocol.js";
 import { OhMyGameError } from "./errors.js";
@@ -54,45 +53,42 @@ export {
 
 export interface InitOptions {
   /**
-   * The game's manifest, or where to load it. Defaults to manifest.json beside the
-   * page, which OhMyGame writes and publishing checks.
+   * 游戏的明细表，或加载何处。默认在页面旁边的 manifest.json， OhMyGame 写和发布检查。
    */
   manifest?: { multiplayer?: unknown; account?: unknown; cloud?: unknown } | string | URL;
   /**
-   * Who the player is for game services, in place of the OhMyGame account in game.auth.
-   * Without either, deployments that allow guests use a guest.
+   * 玩家是哪个游戏服务，代替 game.auth 中的 OhMyGame 账户。没有这两个，允许客人使用的部署。
    */
   identity?: IdentityProvider;
-  /** Opt in only for loopback development, never for a published deployment. */
+  /** 仅用于回转开发，从未用于发布部署。 */
   allowLocalhost?: boolean;
-  /** @internal Browser stand-ins for tests. */
+  /** @internal 浏览器站台进行测试。 */
   accountEnvironment?: AccountEnvironment;
-  /** @internal Where saves are kept in the browser; tests pass their own. */
+  /** @internal 在浏览器中保存保存的地方；测试通过自己的。 */
   storage?: Storage;
 }
 
 /**
- * The game's configuration, which every SDK feature starts from. For rooms, pass it to
- * createMultiplayerClient from @ohmygame/game-sdk/multiplayer.
+ * 游戏的配置，每个 SDK 特性都从此开始，对于房间，从 @ohmygame/game-sdk/multiplayer 传到 createMultiplayerClient。
  */
 export interface OhMyGame {
-  /** The game's multiplayer deployment, or undefined for a single-player game. */
+  /** 游戏的多人部署，或单人游戏的 undefined。 */
   readonly multiplayer?: MultiplayerManifestConfig;
-  /** The player's OhMyGame account. Sign-in is available in games published to OhMyGame. */
+  /** 玩家的 OhMyGame 账户，签名在发布给 OhMyGame 的游戏中可以使用。 */
   readonly auth: GameAuth;
-  /** The player's saves: in this browser, and on the game service when the game has one. */
+  /** 玩家的保存：在这个浏览器中，在游戏有游戏时，在游戏服务上。 */
   readonly storage: GameStorage;
-  /** Leaderboards on the game service; leaderboard.available is false without one. */
+  /** 游戏服务中的领队板； leaderboard.available 是 false，没有一面。 */
   readonly leaderboard: GameLeaderboard;
-  /** The game service for saves and leaderboards, from manifest.json's "cloud". */
+  /** 保存和领导板的游戏服务，来自 manifest.json 的"云"。 */
   readonly cloud?: CloudConfig;
-  /** @internal The player identity from init, for the SDK's own modules. */
+  /** @internal 玩家身份从init，用于 SDK 自己的模块。 */
   readonly identity?: IdentityProvider;
-  /** @internal Whether init allowed a loopback deployment. */
+  /** @internal 是否允许回转部署。 */
   readonly allowLocalhost?: boolean;
 }
 
-/** Reads the game's configuration once; every SDK feature starts from what it returns. */
+/** 读取游戏的配置一次；每个 SDK 特性都从它返回的内容开始。 */
 export async function init(options: InitOptions = {}): Promise<OhMyGame> {
   const manifest = typeof options.manifest === "object" && !(options.manifest instanceof URL)
     ? options.manifest
@@ -112,7 +108,7 @@ export async function init(options: InitOptions = {}): Promise<OhMyGame> {
   if (cloud !== undefined && !isCloudConfig(cloud, { allowLocalhost: options.allowLocalhost }))
     throw new OhMyGameError("not_configured", "The cloud settings in manifest.json are invalid.");
   const auth = new OhMyGameAccount(account, options.accountEnvironment ?? browserAccountEnvironment());
-  // In the sign-in popup, init hands the result back and the window closes; the game must not start there.
+  // 在登录弹出中，内置将结果交回，窗口关闭；游戏不得从那里开始。
   if ((await auth.start()) === "popup") return new Promise<OhMyGame>(() => {});
   const identity = options.identity ?? (auth.available ? auth : undefined);
   const storage = options.storage ?? browserStorage();

@@ -95,7 +95,7 @@ it("places a popover again when its content grows", async () => {
   await act(async () => root.render(<Example />));
   const panel = document.querySelector<HTMLElement>(".ui-popover")!;
   expect(panel.style.top).toBe("434px");
-  // The archived view is taller than the room below the anchor, so the panel opens above it.
+  // 存档的景色比锚下的房间高，因此面板在它的上面打开。
   panelHeight.mockReturnValue(rect(0, 300));
   await act(async () => observed.forEach((callback) => callback()));
   expect(panel.style.top).toBe("94px");
@@ -113,7 +113,7 @@ it("keeps a menu's icon column only when one of its items has an icon", async ()
   await open();
   await menu([{ label: "Rename", icon: <svg /> }, { label: "Delete" }]);
   await open();
-  // Labels still line up when only some items have icons.
+  // 当只有某些项目有图标时，标签仍然排队。
   expect(document.querySelectorAll(".ui-menu-icon")).toHaveLength(2);
 });
 
@@ -260,7 +260,7 @@ it("tells screen readers a select's value and the option the keyboard is on", as
   const target = (attribute: string) =>
     document.getElementById(select.getAttribute(attribute)!);
   expect(target("aria-describedby")?.textContent).toBe("Medium");
-  // Opening starts on the saved option; arrows move from there.
+  // 打开从保存的选项开始；箭头从那里移动。
   await key(select, "ArrowDown");
   expect(target("aria-controls")?.getAttribute("role")).toBe("listbox");
   expect(target("aria-activedescendant")?.textContent).toBe("Medium");
@@ -269,7 +269,7 @@ it("tells screen readers a select's value and the option the keyboard is on", as
 });
 
 it("scrolls the option the keyboard is on into view", async () => {
-  // Each option is 60px tall in a popover that shows 100px.
+  // 每个选项在显示100px的弹道波尔弗高60px。
   vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockImplementation(
     function (this: HTMLElement) {
       const scroller = this.closest<HTMLElement>(".ui-popover");
@@ -301,14 +301,14 @@ it("scrolls the option the keyboard is on into view", async () => {
   await key(select, "ArrowDown");
   const popover = document.querySelector<HTMLElement>(".ui-popover")!;
   expect(popover.scrollTop).toBe(80);
-  // Hovering a clipped option leaves the list where it is.
+  // 隐藏一个剪辑选项离开列表的位置。
   const small = document.querySelector<HTMLElement>('[role="option"]')!;
   await act(async () =>
     small.dispatchEvent(new MouseEvent("pointerover", { bubbles: true })),
   );
   expect(small.classList.contains("is-active")).toBe(true);
   expect(popover.scrollTop).toBe(80);
-  // The keyboard scrolls again: Medium is 20px above the top.
+  // 键盘卷轴再次出现：介质在顶部以上20px。
   await key(select, "ArrowDown");
   expect(popover.scrollTop).toBe(60);
 });
@@ -405,7 +405,7 @@ it("filters commands under their headings and runs the one picked from the keybo
     Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!.call(input, value);
     input.dispatchEvent(new Event("input", { bubbles: true }));
   });
-  // Keywords match too; the group's name does as well.
+  // 关键词也吻合；组名也吻合。
   await type("web");
   expect(options()).toEqual(["Moon Garden"]);
   await type("projects");
@@ -419,7 +419,7 @@ it("filters commands under their headings and runs the one picked from the keybo
   expect(run).toHaveBeenCalledExactlyOnceWith("night");
   await type("nothing here");
   expect(document.querySelector(".ui-command-empty")?.textContent).toContain("nothing here");
-  // Escape mid-composition cancels the composition, not the menu.
+  // 逃逸中集取消组成，而不是菜单。
   await key(input, "Escape", { isComposing: true });
   expect(onClose).toHaveBeenCalledOnce();
   await key(input, "Escape");
@@ -436,7 +436,7 @@ it("closes the command menu alone over a dialog, and gives focus back", async ()
       </Dialog>
     );
   }
-  // A dialog of the page's own that listens on the window, as the rename dialog does.
+  // 页面本身的对话框，可以在窗口上收听，如重命名对话框所做的那样。
   const pageEscape = vi.fn((event: KeyboardEvent) => { if (event.key === "Escape") closeDialog(); });
   window.addEventListener("keydown", pageEscape);
   await act(async () => root.render(<Screen menu={false} />));
@@ -462,8 +462,7 @@ it("gives Escape to the dialog that holds focus, whichever opened last", async (
     </StrictMode>
   );
   await act(async () => root.render(<Pair outer={false} inner={false} />));
-  // The outer dialog mounts as the inner one opens; StrictMode replays the new
-  // one's effects, so the order they registered in says nothing about which is on top.
+  // 外置对话框会随着内置对话框的打开而挂载； StrictMode 重播新对话框的效果，因此，它们注册的顺序没有说明上面有什么。
   await act(async () => root.render(<Pair outer inner />));
   const inner = document.querySelector<HTMLInputElement>('[aria-label="Inner field"]')!;
   inner.focus();
@@ -497,7 +496,7 @@ it("draws every empty state the same way: one tile, a title, a line, actions in 
   const [plain, art, error] = [...container.querySelectorAll(".ui-empty")];
   expect(plain!.querySelector(".ui-empty-icon > svg")).not.toBeNull();
   expect(plain!.getAttribute("role")).toBeNull();
-  // A game icon brings its own tile, so it isn't put in the neutral one.
+  // 游戏图标会带自己的瓦片，所以不会放入中性图案。
   expect(art!.querySelector(".ui-empty-icon")).toBeNull();
   expect(art!.firstElementChild?.className).toBe("game-icon");
   expect(art!.className).toBe("ui-empty is-fill");
@@ -505,7 +504,7 @@ it("draws every empty state the same way: one tile, a title, a line, actions in 
   expect([...art!.querySelectorAll(".ui-empty-actions > button")].map((button) => button.textContent)).toEqual(["One", "Two"]);
   expect(error!.getAttribute("role")).toBe("alert");
   expect(error!.className).toBe("ui-empty is-error");
-  // An error's text is folded last, under the actions, so opening it moves nothing above.
+  // 错误的文本是最后折叠的，在动作下，所以打开它时不会移动到上面。
   expect(error!.lastElementChild?.matches("details.ui-empty-details")).toBe(true);
   expect(error!.lastElementChild?.querySelector("summary")?.textContent).toBe("Error details");
 });

@@ -3,8 +3,8 @@ import path from "node:path";
 import { act } from "react";
 import { createRoot } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { AuthState } from "../src/renderer/auth.js";
-import type { ProjectActivitySnapshot, ProjectState } from "../src/shared/contracts.js";
+import type { AuthState } from "../src/renderer/features/auth/auth.js";
+import type { ProjectActivitySnapshot, ProjectState } from "../src/shared/contracts/contracts.js";
 
 const duplicateProject = vi.hoisted(() => vi.fn(async () => undefined));
 const auth = vi.hoisted(() => ({
@@ -28,14 +28,14 @@ const projects = [
   project("new", "New Rocket", "2026-10-20T00:00:00Z"),
 ];
 
-vi.doMock(path.resolve("src/renderer/auth.tsx"), () => ({
+vi.doMock(path.resolve("src/renderer/features/auth/auth.tsx"), () => ({
   useAuth: () => auth,
 }));
 vi.doMock(
-  path.resolve("src/renderer/runtime-connection.ts"),
+  path.resolve("src/renderer/features/desktop/runtime-connection.ts"),
   async (original) => ({
     ...(await original<
-      typeof import("../src/renderer/runtime-connection.js")
+      typeof import("../src/renderer/features/desktop/runtime-connection.js")
     >()),
     useReadyRuntimeGeneration: () => 1,
   }),
@@ -48,7 +48,7 @@ const conversation = (id: string, title: string, updatedAt: string) => ({
   updatedAt,
   messageCount: 2,
 });
-vi.doMock(path.resolve("src/renderer/api.ts"), () => ({
+vi.doMock(path.resolve("src/renderer/api/api.ts"), () => ({
   listProjects: async () => projects,
   listConversations: async () => [
     conversation("tune", "Tune the jump", "2026-10-02T00:00:00Z"),
@@ -60,12 +60,12 @@ vi.doMock(path.resolve("src/renderer/api.ts"), () => ({
   streamProjectActivity: async (_signal: AbortSignal, onSnapshot: (snapshot: ProjectActivitySnapshot) => void) =>
     onSnapshot({ activity: [{ projectId: "old", status: "running" }], names: [] }),
 }));
-const { PageFrame } = await import("../src/renderer/page-frame.js");
-const { ProjectRail } = await import("../src/renderer/app-sidebar.js");
-const { ProjectFrame, ProjectTop } = await import("../src/renderer/project-frame.js");
-const { PanelLayout } = await import("../src/renderer/panel-layout.js");
+const { PageFrame } = await import("../src/renderer/layouts/page-frame.js");
+const { ProjectRail } = await import("../src/renderer/layouts/app-sidebar.js");
+const { ProjectFrame, ProjectTop } = await import("../src/renderer/features/project/project-frame.js");
+const { PanelLayout } = await import("../src/renderer/layouts/panel-layout.js");
 const { publishSidebarProjects, refreshSidebarProject, setVisibleProjects } =
-  await import("../src/renderer/sidebar-projects.js");
+  await import("../src/renderer/layouts/sidebar-projects.js");
 
 let container: HTMLDivElement;
 let root: ReturnType<typeof createRoot>;
@@ -132,14 +132,14 @@ it("gives a Quick access project its card's menu on right-click, and tells the p
   await act(async () => publishSidebarProjects(projects));
   const row = [...sidebar().querySelectorAll(".sidebar-recent .sidebar-item")].find((item) => item.textContent === "Old Garden")!;
   await act(async () => row.dispatchEvent(new MouseEvent("contextmenu", { bubbles: true, cancelable: true })));
-  expect(menuLabels()).toEqual(["Open", "Rename", "Duplicate", "Export project", "Remove from OhMyGame"]);
+  expect(menuLabels()).toEqual(["Open", "Rename", "Duplicate", "Export project", "Remove from GameStudio"]);
   const changed = vi.fn();
   window.addEventListener("ohmygame:projects-changed", changed);
   await act(async () => button("Duplicate")!.click());
   window.removeEventListener("ohmygame:projects-changed", changed);
   expect(duplicateProject).toHaveBeenCalledWith("old");
   expect(changed).toHaveBeenCalledOnce();
-  // The menu's click doesn't also open the project.
+  // 菜单的点击不能同时打开项目。
   expect(window.location.hash).toBe("");
 });
 
@@ -152,16 +152,16 @@ const numbered = (count: number) =>
     project(`p${index}`, `Project ${index}`, `2026-10-${10 + index}T00:00:00Z`));
 
 it("seeds the projects newest first, folds them, and opens one", async () => {
-  // Community has no project list of its own, so the sidebar loads one.
+  // 社区没有自己的项目列表，所以侧栏加载一个。
   await render("community");
   expect(quickAccess()).toEqual(["New Rocket", "Old Garden"]);
 
-  // A page that reloads the list hands it over, so a rename shows at once.
+  // 重新加载列表的页面将其交接，所以一次重命名显示。
   await act(async () =>
     publishSidebarProjects([{ ...projects[0]!, name: "Renamed Garden" }]),
   );
   expect(quickAccess()).toEqual(["Renamed Garden"]);
-  // A project renamed from inside shows its new name too.
+  // 从内部重新命名的项目也显示其新名称。
   await act(async () => refreshSidebarProject({ ...projects[0]!, name: "Garden" }));
   expect(quickAccess()).toEqual(["Garden"]);
   await act(async () =>
@@ -265,7 +265,7 @@ it.each([
 ])("leaves a saved list that is %s as it is", async (_name, saved) => {
   vi.resetModules();
   localStorage.setItem("ohmygame-sidebar-projects", saved);
-  const store = await import("../src/renderer/sidebar-projects.js");
+  const store = await import("../src/renderer/layouts/sidebar-projects.js");
   store.publishSidebarProjects(projects);
   store.setVisibleProjects(5);
   expect(localStorage.getItem("ohmygame-sidebar-projects")).toBe(saved);
@@ -293,14 +293,14 @@ it("collapses to icons and resizes from its edge, remembering both", async () =>
   expect(frame().classList.contains("is-sidebar-collapsed")).toBe(true);
   expect(edge()).toBeNull();
   expect(localStorage.getItem("ohmygame-sidebar-collapsed")).toBe("true");
-  // Collapsed, an item's name shows in a tooltip beside its icon.
+  // 折叠后，一个项目的名称会在其图标旁边的工具提示中显示。
   const projectsItem = button("Projects")!;
   expect(projectsItem.title).toBe("");
   expect(projectsItem.getAttribute("aria-label")).toBe("Projects");
   await act(async () => projectsItem.focus());
   expect(document.querySelector('[role="tooltip"]')?.textContent).toBe("Projects");
   await act(async () => projectsItem.blur());
-  // Another page's frame opens the same way.
+  // 又一页框开同法。
   await act(async () =>
     root.render(
       <PageFrame active="community" onNavigate={onNavigate}>
@@ -319,12 +319,12 @@ it("leads the signed-out menu with sign in and keeps settings and about", async 
     sidebar().querySelector<HTMLButtonElement>(".sidebar-account")!;
   expect(account.textContent).toBe("Sign in");
   await act(async () => account.click());
-  expect(menuLabels()).toEqual(["Sign in", "Settings", "About OhMyGame"]);
+  expect(menuLabels()).toEqual(["Sign in", "Settings", "About GameStudio"]);
   await act(async () => document.querySelector<HTMLButtonElement>(".ui-menu-item")!.click());
   expect(auth.openSignIn).toHaveBeenCalledOnce();
 
   await act(async () => account.click());
-  await act(async () => button("About OhMyGame")!.click());
+  await act(async () => button("About GameStudio")!.click());
   expect(window.location.hash).toBe("#/settings/about");
 });
 
@@ -343,7 +343,7 @@ it("opens settings, account and my games from the signed-in menu", async () => {
     "Settings",
     "Account",
     "My games",
-    "About OhMyGame",
+    "About GameStudio",
   ]);
   await act(async () => button("Account")!.click());
   expect(window.location.hash).toBe("#/settings/account");
@@ -399,10 +399,10 @@ describe("in a project", () => {
   it("keeps only the way home, the projects, search and the account", async () => {
     expect(sidebar().textContent).not.toContain("Library");
     expect(sidebar().querySelector('[aria-current="page"]')?.getAttribute("aria-label")).toBe("New Rocket");
-    await act(async () => button("OhMyGame home")!.click());
+    await act(async () => button("GameStudio home")!.click());
     expect(onLeave).toHaveBeenCalledOnce();
     expect(onNavigate).toHaveBeenCalledWith("home");
-    // Another project opens once this one has saved.
+    // 一旦保存了这个项目，另一个项目就会打开。
     await act(async () => button("Old Garden")!.click());
     expect(onLeave).toHaveBeenCalledTimes(2);
     expect(window.location.hash).toBe("#/projects/old");
@@ -424,7 +424,7 @@ describe("in a project", () => {
     await act(async () => railItem("New conversation").click());
     expect(onNew).toHaveBeenCalledOnce();
 
-    // Another project's conversations load on hover and open that project.
+    // 另一个项目的对话负荷在悬浮上，打开了该项目。
     await hover("Old Garden");
     expect(popoverItems()).toEqual(["Tune the jump", "First level"]);
     await act(async () => railItem("First level").click());
@@ -433,7 +433,7 @@ describe("in a project", () => {
 
   it("opens and walks the conversations from the keyboard", async () => {
     const icon = button("New Rocket")!;
-    // Focus alone doesn't open the list.
+    // 专注独不开榜。
     await act(async () => icon.focus());
     expect(document.querySelector(".rail-popover")).toBeNull();
     await act(async () => icon.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowRight", bubbles: true })));
@@ -448,7 +448,7 @@ describe("in a project", () => {
     await key("ArrowLeft");
     expect(document.querySelector(".rail-popover")).toBeNull();
     expect(document.activeElement).toBe(icon);
-    // Escape closes it and returns to the icon too.
+    // 逃跑会关闭它，然后返回图标。
     await act(async () => icon.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowRight", bubbles: true })));
     await key("Escape");
     expect(document.querySelector(".rail-popover")).toBeNull();
@@ -460,9 +460,9 @@ describe("in a project", () => {
       button(label)!.dispatchEvent(new MouseEvent("contextmenu", { bubbles: true, cancelable: true }));
     });
     await rightClick("Old Garden");
-    expect(menuLabels()).toEqual(["Open", "Rename", "Duplicate", "Export project", "Remove from OhMyGame"]);
+    expect(menuLabels()).toEqual(["Open", "Rename", "Duplicate", "Export project", "Remove from GameStudio"]);
     expect(document.querySelector(".rail-popover")).toBeNull();
-    // Opening it leaves this project the way the icon does, saving first.
+    // 打开它会像图标一样留下这个项目，先保存。
     await act(async () => button("Open")!.click());
     expect(onLeave).toHaveBeenCalledOnce();
     expect(window.location.hash).toBe("#/projects/old");
@@ -479,7 +479,7 @@ describe("in a project", () => {
   it("doesn't pull focus into a list that loads after the keyboard left", async () => {
     const icon = button("Old Garden")!;
     await act(async () => icon.focus());
-    // The list is still loading when focus moves on.
+    // 焦点移动时，列表仍在加载。
     act(() => { icon.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowRight", bubbles: true })); });
     act(() => button("Search")!.focus());
     await act(async () => new Promise((resolve) => setTimeout(resolve, 0)));
@@ -499,7 +499,7 @@ describe("in a project", () => {
     await act(async () =>
       document.activeElement!.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowDown", altKey: true, bubbles: true })));
     expect(JSON.parse(localStorage.getItem("ohmygame-sidebar-projects")!).order).toEqual(["p6", "p7", "p5", "p4", "p3", "p2", "p1", "p0"]);
-    // Moving the open project itself brings it into the list.
+    // 移动开放项目本身，将它列入清单。
     await act(async () => button("Project 0")!.focus());
     await act(async () =>
       document.activeElement!.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowUp", altKey: true, bubbles: true })));
@@ -539,11 +539,10 @@ describe("in a project", () => {
           panels={[{ ...panel("chat", "Chat", "left"), heading: "Add a harbour" }, panel("game", "Game", "center"), panel("canvas", "Canvas", "center")]} /> : null}
       </ProjectFrame>);
     await act(async () => frame(true));
-    // No back or forward: the rail's corner only holds the window's controls.
+    // 无前后：铁路的拐角只控制着窗台的控制。
     expect(sidebar().querySelector(".sidebar-titlebar")?.childElementCount).toBe(0);
     expect(button("Back")).toBeUndefined();
-    // The title bar holds the name and the actions; each card keeps its tabs,
-    // the chat's headed by its conversation.
+    // 标题栏持有名称和动作；每张卡片保留其标签，聊天以对话为首。
     expect(container.querySelector(".project-top .project-name")?.textContent).toBe("Storm Ruins");
     expect(container.querySelector(".project-top .project-title-end")?.textContent).toBe("Publish");
     expect(container.querySelector(".dock-area-left [role='tab']")?.textContent).toBe("Add a harbour");
@@ -551,27 +550,27 @@ describe("in a project", () => {
     const center = container.querySelector(".dock-area-center .dock-tabs")!;
     expect([...center.querySelectorAll("[role='tab']")].map((tab) => tab.textContent)).toEqual(["Game", "Canvas"]);
 
-    // Maximized, the middle fills the layout under the same title bar; Restore brings the chat back.
+    // 最大化，中间在同一个标题栏下填充布局；恢复带回聊天。
     await act(async () => center.querySelector<HTMLButtonElement>("[aria-label='Maximize']")!.click());
     expect(container.querySelector(".dock-area-left")!.classList.contains("is-hidden")).toBe(true);
     expect(container.querySelector(".project-top .project-name")?.textContent).toBe("Storm Ruins");
     await act(async () => center.querySelector<HTMLButtonElement>("[aria-label='Restore']")!.click());
     expect(container.querySelector(".dock-area-left")!.classList.contains("is-hidden")).toBe(false);
 
-    // The toggle hides the rail, and the choice is kept.
+    // 切换器隐藏了铁轨，选择权被保留。
     await act(async () => button("Hide projects")!.click());
     expect(container.querySelector(".project-frame")!.classList.contains("is-rail-hidden")).toBe(true);
     expect(localStorage.getItem("ohmygame-project-rail-hidden")).toBe("true");
     await act(async () => button("Show projects")!.click());
     expect(container.querySelector(".project-frame")!.classList.contains("is-rail-hidden")).toBe(false);
 
-    // Without a layout the title bar holds them all the same.
+    // 没有布局，标题栏就保留了它们。
     await act(async () => frame(false));
     expect(container.querySelector(".project-top .project-name")?.textContent).toBe("Storm Ruins");
     expect(container.querySelector(".project-top .project-title-end")?.textContent).toBe("Publish");
     localStorage.removeItem("ohmygame-project-rail-hidden");
 
-    // Without the macOS window controls, the rail's logo takes their corner.
+    // 没有 macOS 窗口控制器，铁路的标志就占据了他们的角落。
     vi.stubGlobal("ohMyGameDesktop", { platform: "win32" });
     await act(async () => frame(true));
     expect(sidebar().querySelector(".sidebar-titlebar")).toBeNull();

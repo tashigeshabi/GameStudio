@@ -1,12 +1,12 @@
 import { Errors } from "typebox/value";
-import type { AssetCanvasEdge, AssetCanvasNode } from "../contracts.js";
-import { ASSET_CANVAS_SCHEMA } from "../asset-canvas-schema.js";
-import { validateAssetCanvasDocument } from "../asset-canvas.js";
-import { boardContentValidator } from "../canvas-validators.js";
-import { canvasNodeLayout } from "../canvas-node-layout.js";
-import { sameJson } from "../same-json.js";
+import type { AssetCanvasEdge, AssetCanvasNode } from "../contracts/contracts.js";
+import { ASSET_CANVAS_SCHEMA } from "../canvas/asset-canvas-schema.js";
+import { validateAssetCanvasDocument } from "../canvas/asset-canvas.js";
+import { boardContentValidator } from "../canvas/canvas-validators.js";
+import { canvasNodeLayout } from "../canvas/canvas-node-layout.js";
+import { sameJson } from "../utils/same-json.js";
 
-/** A board as its file stores it: each node with its place, without this computer's view. */
+/** 一块板子作为文件存储它：每个节点都有它的所在，没有这个计算机的视图。 */
 export interface CanvasBoardContent {
   id: string;
   version: 2;
@@ -16,11 +16,8 @@ export interface CanvasBoardContent {
 }
 
 /**
- * One change to a board. Moving, resizing, grouping and choosing a node's current version are updates
- * (`position`, `width`/`height`, `parentId`, `data.assetId`); connecting is adding an edge.
- *
- * `patch` is a JSON Merge Patch (RFC 7396) of the node without its `id` and `type`: objects merge key by key,
- * `null` removes a key, anything else replaces it.
+ * 一个更改为一个棋盘。移动、 调整大小、 分组和选择一个节点的当前版本是更新（`position` 、 `width` / `height` 、 `parentId` 、 `data.assetId`）；连接正在添加边。
+ * `patch` 是节点的 JSON 合并补丁（RFC 7396），没有它的 `id` 和 `type`：对象按键合并， `null` 去除一个键，任何其它东西都会取代它。
  */
 export type CanvasOp =
   | { op: "add-node"; node: AssetCanvasNode; index?: number }
@@ -36,7 +33,7 @@ const index = { type: "integer", minimum: 0 } as const;
 const object = { type: "object", required: ["id"], properties: { id } } as const;
 const op = (name: string, properties: object, required: string[]) =>
   ({ type: "object", additionalProperties: false, required: ["op", ...required], properties: { op: { const: name }, ...properties } });
-/** The shape of a list of operations; what they add is checked against the board when they are applied. */
+/** 操作清单的形状；在应用时，会对照董事会检查它们添加的内容。 */
 export const CANVAS_OPS_SCHEMA = {
   type: "array", minItems: 1, maxItems: MAX_CANVAS_OPS,
   items: {
@@ -50,15 +47,13 @@ export const CANVAS_OPS_SCHEMA = {
   },
 } as const;
 
-/** `conflict`: the operation names a node or edge the board doesn't have, or already has. */
+/** `conflict`：操作名称为一个节点或边缘，棋盘没有，或已经有。 */
 export class CanvasOpError extends Error {
   constructor(message: string, readonly conflict = false) { super(message); }
 }
 
 /**
- * Applies operations in order to a copy of a board and checks the result once, so a list may pass through
- * states that aren't valid, such as removing a node before the references to it. `inverse` undoes them.
- * Without `check`, as while building a list, the result is left unchecked.
+ * 应用操作来复制一个棋盘并检查一次结果，所以列表可能会通过无效的状态，比如在引用它之前删除一个节点。 `inverse` 撤销了它们。没有 `check`，就像在建立列表时，结果会不受到控制。
  */
 export function applyCanvasOps(board: CanvasBoardContent, ops: readonly CanvasOp[], { check = true } = {}): { board: CanvasBoardContent; inverse: CanvasOp[] } {
   const nodes = [...board.nodes], edges = [...board.edges], inverse: CanvasOp[] = [];
@@ -89,11 +84,11 @@ export function applyCanvasOps(board: CanvasBoardContent, ops: readonly CanvasOp
   return { board: next, inverse: inverse.reverse() };
 }
 
-/** Why a board can't be saved, or undefined when it can; a problem in a node names the node. */
+/** 为什么一个棋盘无法保存，或者在可以保存时的 undefined；一个节点名称中的问题。 */
 export function canvasBoardIssue({ id: _id, ...content }: CanvasBoardContent): string | undefined {
   const where = (pointer: string) => pointer.replace(/^\/nodes\/(\d+)(\/|$)/, (_match, at: string, rest: string) => `Node ${content.nodes[Number(at)]?.id ?? at}${rest ? ` ${rest}` : ""}`) || "/";
   if (!boardContentValidator.Check(content)) {
-    // Each node type's schema is an "else" branch, which adds a line saying only that the node didn't match.
+    // 每个节点类型的计数器是"else"分支，它增加了一条线，只说节点不匹配。
     const issues = [...Errors(ASSET_CANVAS_SCHEMA, content)], specific = issues.filter((issue) => !issue.message.includes('"else"'));
     return (specific.length ? specific : issues).slice(0, 3).map((issue) => `${where(issue.instancePath)}: ${issue.message}`).join("; ");
   }
@@ -106,9 +101,7 @@ export function canvasBoardIssue({ id: _id, ...content }: CanvasBoardContent): s
 const isObject = (value: unknown): value is Record<string, unknown> => typeof value === "object" && value !== null && !Array.isArray(value);
 
 /**
- * The operations that turn one board into another, so an editor can make a change with the same rules it always
- * used and send only what changed. Nodes added go where `after` has them; an edge or a node that changed type is
- * removed and added again.
+ * 将一个板变为另一个板的操作，所以编辑器可以使用它一贯使用的规则进行修改，只发送所改变的东西。节点添加到 `after` 拥有它们的地方；边缘或一个改变类型节点被移除并再次添加。
  */
 export function canvasDiffOps(before: Pick<CanvasBoardContent, "nodes" | "edges">, after: Pick<CanvasBoardContent, "nodes" | "edges">): CanvasOp[] {
   const ops: CanvasOp[] = [], updates: CanvasOp[] = [], added: CanvasOp[] = [];
@@ -129,7 +122,7 @@ export function canvasDiffOps(before: Pick<CanvasBoardContent, "nodes" | "edges"
   return ops;
 }
 
-/** The JSON Merge Patch that turns `from` into `to`, or undefined when they are the same; lists are replaced whole. */
+/** JSON 合并补丁，将 `from` 变为 `to`；或者在相同时变为 undefined；列表被替换为整体。 */
 function mergePatchBetween(from: Record<string, unknown>, to: Record<string, unknown>): Record<string, unknown> | undefined {
   const patch: Record<string, unknown> = {};
   for (const key of Object.keys(from)) if (!Object.hasOwn(to, key) || to[key] === undefined) { if (from[key] !== undefined) patch[key] = null; }
@@ -143,7 +136,7 @@ function mergePatchBetween(from: Record<string, unknown>, to: Record<string, unk
 }
 
 
-/** The patched value, and the patch that turns it back. */
+/** 补丁值，和折回的补丁。 */
 export function mergePatch(target: Record<string, unknown> | undefined, patch: Record<string, unknown>): [Record<string, unknown>, Record<string, unknown>] {
   const value: Record<string, unknown> = { ...target }, undo: Record<string, unknown> = {};
   for (const [key, change] of Object.entries(patch)) {

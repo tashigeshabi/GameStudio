@@ -3,23 +3,23 @@ import { act, type Ref } from "react";
 import { createRoot } from "react-dom/client";
 import type { Edge, Node, ReactFlowProps } from "@xyflow/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import { EditorCanvas } from "../src/renderer/editor-canvas.js";
+import { EditorCanvas } from "../src/renderer/features/canvas/editor-canvas.js";
 
 const flow = vi.hoisted(() => ({
   props: undefined as ReactFlowProps<Node, Edge> | undefined,
   initialized: false,
-  /** Which canvas deleted its selection, by its id. */
+  /** 画布删除了它的选择，以它的ID。 */
   deleted: [] as string[],
   fitView: vi.fn<() => Promise<boolean>>(),
   getViewport: vi.fn(() => ({ x: 80, y: 40, zoom: 0.4 })),
   zoom: 1,
-  /** Each node's measured size, as React Flow keeps it. */
+  /** 每个节点的测量大小，因为 React Flow保持了它。 */
   sizes: new Map<string, { width?: number; height?: number }>(),
 }));
 
 vi.mock("@xyflow/react", async () => {
   const { createContext, useContext } = await import("react");
-  // Each canvas's hooks answer for that canvas.
+  // 每张画布的钩子都用来代替画布。
   const CanvasId = createContext("");
   return {
   ReactFlow: (props: ReactFlowProps<Node, Edge> & { ref?: Ref<HTMLDivElement> }) => {
@@ -37,7 +37,7 @@ vi.mock("@xyflow/react", async () => {
   ViewportPortal: () => null,
   useNodesInitialized: () => flow.initialized,
   useStore: (selector: (state: object) => unknown) =>
-    // React Flow learns its element after the first render, as here.
+    // React 流在第一个渲染后学习到它的元素，如这里。
     selector({
       width: 1000, height: 700, transform: [0, 0, flow.zoom], domNode: document.querySelector('[data-testid="canvas"]'),
       nodeLookup: new Map([...flow.sizes].map(([id, measured]) => [id, { id, measured }])),
@@ -120,7 +120,7 @@ it("tells node chrome the zoom, so labels, frames and handles keep their screen 
   await render();
   expect(canvas().style.getPropertyValue("--canvas-zoom")).toBe("0.5");
   expect(canvas().hasAttribute("data-zoomed-out")).toBe(false);
-  // Zoomed far out, labels would cover each other, so the canvas marks it for its CSS.
+  // 放大得很远，标签会互相覆盖所以画布上标注了它的 CSS。
   flow.zoom = 0.2;
   await render();
   expect(canvas().hasAttribute("data-zoomed-out")).toBe(true);
@@ -128,7 +128,7 @@ it("tells node chrome the zoom, so labels, frames and handles keep their screen 
   await render();
   expect(canvas().style.getPropertyValue("--canvas-zoom")).toBe("1.5");
   expect(canvas().hasAttribute("data-zoomed-out")).toBe(false);
-  // Revealing the canvas rewrites its style without dropping the zoom.
+  // 揭示画布的风格，而不降低缩放。
   await initialize();
   expect(canvas().style.opacity).toBe("");
   expect(canvas().style.getPropertyValue("--canvas-zoom")).toBe("1.5");
@@ -156,7 +156,7 @@ it("waits for node measurements and the fitted viewport before revealing a remix
   try {
     await act(async () => finishFit(true));
     expect(canvas().style.opacity).toBe("");
-    // The view is kept once node sizes have held still for a moment.
+    // 一旦节点大小保持了一会儿，视图就被保留下来。
     expect(onInitialFit).not.toHaveBeenCalled();
     await act(async () => { vi.advanceTimersByTime(600); });
     expect(onInitialFit).toHaveBeenCalledWith({ x: 80, y: 40, zoom: 0.4 });
@@ -175,7 +175,7 @@ it("fits a first view again while nodes are still sizing, as images load", async
     await initialize();
     expect(flow.fitView).toHaveBeenCalledOnce();
     await act(async () => { vi.advanceTimersByTime(300); });
-    // An image arrives and its node grows: the view follows it.
+    // 图像到达后它的节点就会增加：景色随它而来。
     flow.fitView.mockImplementation(async () => {
       flow.getViewport.mockReturnValue({ x: 20, y: 10, zoom: 0.8 });
       return true;
@@ -222,7 +222,7 @@ it("keeps the view the person moved to instead of fitting over it", async () => 
     await render(true, nodes, onInitialFit);
     await initialize();
     expect(flow.fitView).toHaveBeenCalledOnce();
-    // They pan before a late image loads.
+    // 它们在晚期图像装货前就已经铺了。
     flow.getViewport.mockReturnValue({ x: -300, y: 120, zoom: 0.4 });
     flow.sizes.set("document", { width: 640, height: 480 });
     await render(true, nodes, onInitialFit);
@@ -259,11 +259,11 @@ it("deletes only in the canvas used last while it is in sight, when canvases sha
     </>
   );
   await act(async () => root.render(page(false)));
-  // React Flow's own delete keys are off; the editor decides which canvas deletes.
+  // React Flow 自己的删除键关闭；编辑器决定哪个画布删除。
   expect(flow.props!.deleteKeyCode).toBeNull();
   const canvasOf = (id: string) => [...container.querySelectorAll<HTMLElement>('[data-testid="canvas"]')][id === "story" ? 0 : 1]!;
   const key = (target: Element) => act(async () => { target.dispatchEvent(new KeyboardEvent("keydown", { key: "Delete", bubbles: true })); });
-  // Canvases render their own buttons; this is the one outside them.
+  // 画布是自己做的，这是外面的。
   const elsewhere = () => [...container.querySelectorAll("button")].find((button) => button.textContent === "Elsewhere")!;
   const press = async (target: Element) => {
     await act(async () => { target.dispatchEvent(new Event("pointerdown", { bubbles: true })); });
@@ -271,29 +271,29 @@ it("deletes only in the canvas used last while it is in sight, when canvases sha
   };
   await press(canvasOf("assets"));
   expect(flow.deleted).toEqual(["assets"]);
-  // A click outside every canvas leaves the keys where they were.
+  // 每张画布外的点击会把钥匙留在原处。
   await press(elsewhere());
   expect(flow.deleted).toEqual(["assets", "assets"]);
-  // With the canvas used last hidden, the one in sight takes them.
+  // 画布被最后隐藏起来被看见的就带走了。
   await act(async () => root.render(page(true)));
   await press(elsewhere());
   expect(flow.deleted).toEqual(["assets", "assets", "story"]);
-  // Focus on an element around one canvas, as from the keyboard, hands it the keys.
+  // 集中到一个布布周围的元素上，从键盘上，把钥匙交给它。
   await act(async () => root.render(page(false)));
   flow.deleted = [];
   await press(canvasOf("story"));
   await act(async () => container.querySelector<HTMLElement>(".canvas-surface")!.focus());
   await key(canvasOf("story"));
   expect(flow.deleted).toEqual(["story", "assets"]);
-  // Any other element around one canvas, such as its panel, is not that canvas.
+  // 任何其它元素，如其面板，都不是画布。
   await press(container.querySelector(".canvas-panel-fixture")!);
   expect(flow.deleted).toEqual(["story", "assets", "assets"]);
-  // Typing in a field deletes nothing.
+  // 字段中的打字会删除任何内容。
   const field = document.createElement("input");
   container.append(field);
   await press(field);
   expect(flow.deleted).toEqual(["story", "assets", "assets"]);
-  // A modal over the canvas keeps the keys, even with focus on its plain text.
+  // 画布上的一种模式保存着键，即使其焦点是其纯文本。
   const modal = document.createElement("div");
   modal.setAttribute("role", "dialog");
   modal.setAttribute("aria-modal", "true");
@@ -302,7 +302,7 @@ it("deletes only in the canvas used last while it is in sight, when canvases sha
   await key(document.body);
   modal.remove();
   expect(flow.deleted).toEqual(["story", "assets", "assets"]);
-  // One left open in a panel out of sight doesn't.
+  // 一只左手开在一块板子上看不到它。
   const parked = document.createElement("div");
   parked.className = "dock-parking";
   parked.append(modal);
@@ -319,7 +319,7 @@ it("says how to start on an empty canvas, and nothing once it has a node to show
   ));
   await show([]);
   expect(container.querySelector(".canvas-flow-empty")?.textContent).toBe("The canvas is emptyDouble-click to add something.");
-  // Hidden nodes don't count; a shown one replaces the hint.
+  // 隐藏节点不计数；显示的节点会取代提示。
   await show([{ ...nodes[0]!, hidden: true }]);
   expect(container.querySelector(".canvas-flow-empty")).not.toBeNull();
   await show(nodes);

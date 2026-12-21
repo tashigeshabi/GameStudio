@@ -1,5 +1,4 @@
-// Forms: what a person fills in. Each control is a native one in the app's
-// look, and carries its own label, hint and error.
+// 表格：一个人填写的内容。每个控件都是应用的原生的，并带有自己的标签、 提示和错误。
 import { OmgElement, css, define, text } from "./base.js";
 import { Floating, FLOATING } from "./floating.js";
 
@@ -16,7 +15,7 @@ const FIELD = css(`
   .field.pointer-focus label.choice:has(:focus-visible) { outline: none; }
 `);
 
-/** The surface a person types or chooses on. */
+/** 人所选择的表面。 */
 const BOX = css(`
   .box {
     width: 100%; min-width: 0; padding: 0 var(--space-2); border: 0; border-radius: var(--radius-md);
@@ -31,30 +30,29 @@ const BOX = css(`
 
 const AFTER_FIELD = `<p class="hint" id="hint" part="hint"></p><p class="error" id="error" part="error"></p>`;
 
-/** A native control under its label, then a hint or an error. */
+/** 标签下的本地控制，然后是提示或错误。 */
 const field = (control) => `<label class="field" part="field"><span class="label" part="label"></span>${control}</label>${AFTER_FIELD}`;
 
 /**
- * What every form control has.
- *
- * @attr {string} label - Shown with it.
- * @attr {string} hint - A line under it; an error takes its place.
- * @attr {string} error - What's wrong with its value.
- * @attr {boolean} disabled - Can't be changed.
- * @attr {string} aria-label - Its name, without a label.
- * @fires change - The person changed it.
- * @fires input - The person is changing it.
- * @part field - The label around it.
- * @part label - The label's text.
- * @part hint - The hint; hidden when empty or when there is an error.
- * @part error - The error; hidden when empty.
+ * 控制所有形态。
+ * @attr {string} label - 以显其身。
+ * @attr {string} hint - 其下有一条线；错误就取代它。
+ * @attr {string} error - 其值何为。
+ * @attr {boolean} disabled - 不可改过。
+ * @attr {string} aria-label - 其名，无标签。
+ * @fires change - 那个人改变了它。
+ * @fires input - 这个人正在改变它。
+ * @part field - 周围的标签。
+ * @part label - 标签的文本。
+ * @part hint - 提示；当空或有错误时隐藏。
+ * @part error - 错误；空时隐藏。
  */
 class OmgField extends OmgElement {
   static observedAttributes = ["label", "hint", "error", "disabled", "aria-label"];
   static delegatesFocus = true;
-  /** The part that is the native control. */
+  /** 也就是本地的控制。 */
   static control = "";
-  // Searchable choices emit value events only when an option is picked.
+  // 可搜索选项仅在选择一个选项时才会发出值事件。
   static nativeValueEvents = true;
 
   constructor() {
@@ -67,10 +65,7 @@ class OmgField extends OmgElement {
     this.shadowRoot.addEventListener("focusout", () => queueMicrotask(() => {
       if (!this.shadowRoot.activeElement) field.classList.remove("pointer-focus");
     }));
-    // `input` crosses the shadow boundary by itself; `change` doesn't. A box, a
-    // radio or an option is chosen by the time `input` fires, so the choice is
-    // recorded then: a page that changes the hint as it hears `input` mustn't
-    // put back the one before.
+    // `input` 自己跨越阴影边界； `change` 并不如此。 `input` 点火时会选择一个盒子、 收音机或选项，因此选择被记录下来：在一个页面中，当听到 `input` 的提示时，切勿放回以前的提示。
     if (this.constructor.nativeValueEvents) {
       this.control.addEventListener("input", () => this.commit());
       this.control.addEventListener("change", () => {
@@ -84,7 +79,7 @@ class OmgField extends OmgElement {
     return this.part(/** @type {typeof OmgField} */ (this.constructor).control);
   }
 
-  /** Records what the person chose, before the page hears of it. */
+  /** 记录这个人选择的，在网页听到之前。 */
   commit() {}
 
   update() {
@@ -106,19 +101,18 @@ class OmgField extends OmgElement {
 }
 
 /**
- * What a field to type in has.
- *
- * @attr {string} value - Its text; setting it replaces what was typed.
- * @attr {string} placeholder - Shown while it is empty.
- * @attr {boolean} readonly - Can be read and copied, not changed.
- * @prop {string} value - Its text.
+ * 输入的字段有多长啊。
+ * @attr {string} value - 它的文本；设置它取代所打的字。
+ * @attr {string} placeholder - 空时显示。
+ * @attr {boolean} readonly - 能够读取和复制，不能更改。
+ * @prop {string} value - 其文义。
  */
 class OmgTextField extends OmgField {
   static observedAttributes = [...OmgField.observedAttributes, "value", "placeholder", "readonly"];
   static styles = [
     FIELD,
     BOX,
-    // The caret says where typing goes, however the field got focus.
+    // 护身符上写着打字的去向，然而球场却得到了焦点。
     css(`.box:focus-visible { outline: none; }`),
   ];
 
@@ -131,7 +125,7 @@ class OmgTextField extends OmgField {
   }
 
   attributeChangedCallback(name, previous, value) {
-    // Only here: an error appearing mustn't put back the text from before typing.
+    // 仅此位置：出现错误时不能将文本从打字前放回。
     if (name === "value") this.control.value = value ?? "";
     super.attributeChangedCallback(name, previous, value);
   }
@@ -145,14 +139,13 @@ class OmgTextField extends OmgField {
 }
 
 /**
- * `<omg-input label value type placeholder hint error>`: one line of text.
- *
- * @attr {"text" | "search" | "password" | "number" | "email" | "url"} type - What it holds; text by default.
- * @attr {number} min - Minimum for type=number; native validation does not clamp typed text.
- * @attr {number} max - Maximum for type=number.
- * @attr {number | "any"} step - Numeric increment; native default is 1.
- * @method {boolean} checkValidity - Whether the native input satisfies its constraints.
- * @part input - The native input.
+ * `<omg-input label value type placeholder hint error>`：一行文字。
+ * @attr {"text" | "search" | "password" | "number" | "email" | "url"} type - 它持有的；默认的文本。
+ * @attr {number} min - 类型最小=数；本地验证不夹击键入文本。
+ * @attr {number} max - 类型数的上限。
+ * @attr {number | "any"} step - 数值递增；本地默认值为 1。
+ * @method {boolean} checkValidity - 本地输入是否满足了它的制约。
+ * @part input - 本土输入。
  */
 class OmgInput extends OmgTextField {
   static observedAttributes = [...OmgTextField.observedAttributes, "type", "min", "max", "step"];
@@ -174,10 +167,9 @@ class OmgInput extends OmgTextField {
 }
 
 /**
- * `<omg-textarea label value rows placeholder hint error>`: several lines of text.
- *
- * @attr {number} rows - How many lines it shows; 3 by default.
- * @part textarea - The native textarea.
+ * `<omg-textarea label value rows placeholder hint error>`：数行文字。
+ * @attr {number} rows - 它显示多少行；默认3行。
+ * @part textarea - 原生文字区。
  */
 class OmgTextarea extends OmgTextField {
   static observedAttributes = [...OmgTextField.observedAttributes, "rows"];
@@ -192,10 +184,9 @@ class OmgTextarea extends OmgTextField {
 }
 
 /**
- * What a control that is on or off has.
- *
- * @attr {boolean} checked - It is on.
- * @prop {boolean} checked - It is on.
+ * 开关控制器真够厉害的。
+ * @attr {boolean} checked - 开着呢。
+ * @prop {boolean} checked - 开着呢。
  */
 class OmgToggle extends OmgField {
   static observedAttributes = [...OmgField.observedAttributes, "checked"];
@@ -229,12 +220,10 @@ class OmgToggle extends OmgField {
 }
 
 /**
- * `<omg-switch label checked hint>`: turns a setting on or off at once, with its
- * label at the row's start and the switch at its end.
- *
- * @cssprop --omg-accent - The plugin's brand colour, for the switch when on.
- * @cssprop --omg-on-accent - The colour of the thumb when on.
- * @part switch - The native checkbox.
+ * `<omg-switch label checked hint>`：一次打开或关闭一个设置，其标签在行首，开关在端。
+ * @cssprop --omg-accent - 插件的品牌颜色，打开时用于开关。
+ * @cssprop --omg-on-accent - 拇指的颜色。
+ * @part switch - 本地复选框。
  */
 class OmgSwitch extends OmgToggle {
   static control = "switch";
@@ -259,12 +248,10 @@ class OmgSwitch extends OmgToggle {
 }
 
 /**
- * `<omg-checkbox label checked hint>`: a choice that takes effect with the rest
- * of a form, with the box before its label.
- *
- * @cssprop --omg-accent - The plugin's brand colour, for the box when checked.
- * @cssprop --omg-on-accent - The colour of the check.
- * @part checkbox - The native checkbox.
+ * `<omg-checkbox label checked hint>`：选择随表的其余部分生效，在标注前先用框。
+ * @cssprop --omg-accent - 插件的品牌颜色，用于选中时的框。
+ * @cssprop --omg-on-accent - 支票的颜色。
+ * @part checkbox - 本地复选框。
  */
 class OmgCheckbox extends OmgToggle {
   static control = "checkbox";
@@ -290,16 +277,14 @@ class OmgCheckbox extends OmgToggle {
 }
 
 /**
- * What a choice among `<option>` children has. The `value` attribute chooses,
- * and a choice sets it; without one, the option marked `selected` is chosen.
- *
- * @attr {string} value - The chosen option's value.
- * @prop {string} value - The chosen option's value.
+ * `<option>` 儿童中选择的是什么。 `value` 属性选择，并设置一个选项；没有一个选项，则选择标记为 `selected` 的选项。
+ * @attr {string} value - 所选选项的值。
+ * @prop {string} value - 所选选项的值。
  */
 class OmgChoice extends OmgField {
   static observedAttributes = [...OmgField.observedAttributes, "value"];
 
-  // Options added, removed or changed; the host's own attributes aren't options.
+  // 选项添加，删除或更改；主机自己的属性不是选项。
   #observer = new MutationObserver((records) => {
     if (records.some((record) => record.type !== "attributes" || record.target !== this)) this.#read();
   });
@@ -314,21 +299,19 @@ class OmgChoice extends OmgField {
     this.#observer.disconnect();
   }
 
-  /** The value to show: the attribute's, or the option marked `selected`'s. A parser may add options one at a time. */
+  /** 要显示的值：属性的，或者标记 `selected` 的选项。剖析器可以每次添加一个选项。 */
   #read() {
     const sources = [...this.querySelectorAll("option")];
     this.drawOptions(sources, this.getAttribute("value") ?? sources.find((source) => source.hasAttribute("selected"))?.value);
   }
 
-  /** Copies the page's options into the control. */
+  /** 复制页面选项到控件中。 */
   drawOptions(_sources, _chosen) {}
 }
 
 /**
- * `<omg-select label value hint error disabled>` with `<option>` children: the
- * app's dropdown. Its list stays inside the panel and scrolls.
- *
- * @part select - The native select.
+ * `<omg-select label value hint error disabled>` 与 `<option>` 孩子：应用的下架，其列表留在面板和卷轴内。
+ * @part select - 本地人选。
  */
 class OmgSelect extends OmgChoice {
   static control = "select";
@@ -390,13 +373,13 @@ class OmgSelect extends OmgChoice {
 
   update() {
     super.update();
-    // As a native select: a value no option has leaves nothing chosen.
+    // 作为本地选择：一个没有选项的值没有留下任何选择。
     const value = this.getAttribute("value");
     if (value !== null && this.control.value !== value) this.control.value = value;
   }
 }
 
-/** Shared native radio selection, disabled state and focus retention. */
+/** 共享本地无线电选择，残疾状态和焦点保留。 */
 class OmgRadioChoice extends OmgChoice {
   optionContent(source) {
     const name = document.createElement("span");
@@ -421,7 +404,7 @@ class OmgRadioChoice extends OmgChoice {
   }
 
   drawOptions(sources, chosen) {
-    // The radios are drawn again, so one that had focus gives it to its successor.
+    // 无线电再次被抽取，所以一个有焦点的无线电把它交给它的继任者。
     const focused = /** @type {HTMLInputElement | null} */ (this.shadowRoot?.activeElement ?? null);
     const had = focused?.type === "radio" ? focused.value : undefined;
     this.control.replaceChildren(
@@ -464,11 +447,9 @@ class OmgRadioChoice extends OmgChoice {
 }
 
 /**
- * `<omg-segmented label value hint error disabled>` with `<option>` children: a
- * few choices side by side, all in view. Arrow keys move between them.
- *
- * @part segments - The row of choices.
- * @part segment - One choice.
+ * `<omg-segmented label value hint error disabled>` 与 `<option>` 孩子：几个选择并排，全部在视野中，箭键在他们之间移动。
+ * @part segments - 选择的一行。
+ * @part segment - 一个选择。
  */
 class OmgSegmented extends OmgRadioChoice {
   static optionPart = "segment";
@@ -494,12 +475,9 @@ class OmgSegmented extends OmgRadioChoice {
 }
 
 /**
- * `<omg-radio-group label value>` with `<option>` children: visible choices,
- * optionally explained by each option's `data-description`. Native arrows and
- * Space select; separate groups keep independent selections.
- *
- * @part options - The radio group.
- * @part option - One labelled choice.
+ * `<omg-radio-group label value>` 与 `<option>` 孩子：可见选择，可选由每个选项的 `data-description` 来解释。土著箭头和空间选择；单独的组保留独立的选择。
+ * @part options - 广电集团。
+ * @part option - 一个标签选择。
  */
 class OmgRadioGroup extends OmgRadioChoice {
   static control = "options";
@@ -530,17 +508,14 @@ class OmgRadioGroup extends OmgRadioChoice {
 }
 
 /**
- * `<omg-slider label min max step value>`: a native range with a numeric readout.
- * The browser bounds and steps the value. Input fires while adjusting; change
- * fires when committed. Programmatic changes are silent.
- *
- * @attr {number} min - Range start; defaults to 0.
- * @attr {number} max - Range end; defaults to 100.
- * @attr {number | "any"} step - Increment; defaults to 1.
- * @attr {number} value - Current value; defaults to the native range midpoint.
- * @prop {number} value - Current bounded numeric value.
- * @part input - Native range control.
- * @part output - Current numeric value.
+ * `<omg-slider label min max step value>`：带数字读出的本地区域。浏览器将值限制并按级排序。调整时输入火；执行时更改火。程序更改是静态的。
+ * @attr {number} min - 范围开始；默认为 0。
+ * @attr {number} max - 范围结束；默认为 100。
+ * @attr {number | "any"} step - 增量；默认为 1。
+ * @attr {number} value - 当前值；默认为本地范围的中点。
+ * @prop {number} value - 当前边框数值。
+ * @part input - 原生范围控制。
+ * @part output - 当前数字值。
  */
 class OmgSlider extends OmgField {
   static observedAttributes = [...OmgField.observedAttributes, "min", "max", "step", "value"];
@@ -576,22 +551,18 @@ class OmgSlider extends OmgField {
 
 
 /**
- * `<omg-combobox label value>` with `<option>` children: a searchable choice.
- * Query text never changes the committed value until an enabled option is
- * picked. Closing discards the query. Options can be replaced asynchronously;
- * set `manual-filter` when the caller filters them remotely.
- *
- * @attr {string} placeholder - Text shown with no selection.
- * @attr {boolean} loading - Shows loading-label; disables picking stale options.
- * @attr {boolean} manual-filter - The caller filters options using omg-query.
- * @attr {string} empty-label - Empty list message; defaults to No results.
- * @attr {string} loading-label - Loading message; defaults to Loading….
- * @readonly {string} query - Current uncommitted search text.
- * @fires {{ query: string }} omg-query - Search text changed, or a manual-filter list opened; caller owns fetching and stale-result protection.
- * @part input - Combobox input, with active-descendant keyboard navigation.
- * @part panel - Floating list surface.
- * @part options - Listbox.
- * @part status - Loading or empty message.
+ * `<omg-combobox label value>` 与 `<option>` 子：可搜索的选择。查询文本在选中一个启用的选项之前绝不更改承诺值。关闭会丢弃查询。选项可以同步替换；当调用者远程过滤时设置 `manual-filter`。
+ * @attr {string} placeholder - 文本显示时没有选择。
+ * @attr {boolean} loading - 显示加载标签；禁用选择 stale 选项。
+ * @attr {boolean} manual-filter - 呼叫者使用 omg- query 过滤选项。
+ * @attr {string} empty-label - 空列表消息；默认为无结果。
+ * @attr {string} loading-label - 正在加载消息；默认加载..。
+ * @readonly {string} query - 尚未提交的搜索文本。
+ * @fires {{ query: string }} omg-query - 搜索文本已更改，或打开一个手工过滤列表；呼叫者拥有获取和 stale- results 保护。
+ * @part input - Combobox输入，带有主动的子孙键盘导航。
+ * @part panel - 浮列表表面。
+ * @part options - 列表框。
+ * @part status - 正在加载或空消息。
  */
 class OmgCombobox extends OmgChoice {
   static nativeValueEvents = false;
@@ -621,7 +592,7 @@ class OmgCombobox extends OmgChoice {
     this.control.addEventListener("focus", () => this.#show());
     this.control.addEventListener("click", () => this.#show());
     this.control.addEventListener("input", (event) => {
-      // The field base does not commit a search; only a picked option commits.
+      // 实地基地不进行搜索；只有选定的选项会输入。
       event.stopPropagation();
       this.#query = this.control.value;
       this.#active = -1;
@@ -642,7 +613,7 @@ class OmgCombobox extends OmgChoice {
       this.#mark();
       this.part("options").children[this.#active]?.scrollIntoView({ block: "nearest" });
     });
-    // Mouse selection keeps input focus, so active-descendant remains authoritative.
+    // 鼠标选择保持输入焦点，所以活动后裔仍然具有权威。
     this.part("panel").addEventListener("mousedown", (event) => event.preventDefault());
   }
 
@@ -724,24 +695,20 @@ class OmgCombobox extends OmgChoice {
 }
 
 /**
- * `<omg-file-picker label accept multiple>`: choose local files or drop them.
- * Selection stays local; callers own validation, persistence and uploads.
- * Accept checks filenames/MIME hints, never file contents. Invalid drops retain
- * the prior selection. Cancelling the native chooser also retains it.
- *
- * @attr {string} accept - Comma-separated extensions or MIME types, including image/*.
- * @attr {boolean} multiple - Allows more than one file.
- * @attr {string} choose-label - Picker action; defaults to Choose files.
- * @attr {string} drop-label - Drop hint; defaults to or drop files here.
- * @attr {string} clear-label - Clear action; defaults to Clear.
- * @attr {string} rejected-label - Rejection feedback; defaults to Check the file type and number of files.
- * @readonly {File[]} files - A copy of the currently selected local files.
- * @method {void} clear - Clears selection silently; user clearing emits change.
- * @fires {{ files: File[], reason: "accept" | "multiple" }} omg-reject - Rejected selection; previous files remain available.
- * @part input - Native file input.
- * @part dropzone - Clickable drop surface.
- * @part files - Selected filenames.
- * @part clear - Clear button.
+ * `<omg-file-picker label accept multiple>`：选择本地文件或将其丢弃。选择会停留在本地；呼叫者拥有验证、 持久性和上传功能。接受检查 filenames/MIME 提示，绝不保留文件内容。无效的投放会保留先前的选择。取消本地选择者也会保留它。
+ * @attr {string} accept - 逗号分隔的扩展或 MIME 类型，包括图像/*。
+ * @attr {boolean} multiple - 允许多个文件。
+ * @attr {string} choose-label - Picker 动作；默认选择文件。
+ * @attr {string} drop-label - 丢弃提示；默认或丢弃文件到这里。
+ * @attr {string} clear-label - 清除动作；默认为清除。
+ * @attr {string} rejected-label - 拒绝反馈；默认检查文件类型和文件数量。
+ * @readonly {File[]} files - 当前选中的本地文件的副本。
+ * @method {void} clear - 静默清除选择；用户清除释放变化。
+ * @fires {{ files: File[], reason: "accept" | "multiple" }} omg-reject - 拒绝选择；保留先前的文件。
+ * @part input - 原始文件输入。
+ * @part dropzone - 可点击的降水表面。
+ * @part files - 选中的文件名。
+ * @part clear - 解开按钮。
  */
 class OmgFilePicker extends OmgField {
   static observedAttributes = [...OmgField.observedAttributes, "accept", "multiple", "choose-label", "drop-label", "clear-label", "rejected-label"];
@@ -772,7 +739,7 @@ class OmgFilePicker extends OmgField {
     this.control.addEventListener("change", (event) => {
       event.stopPropagation();
       this.#choose([...this.control.files]);
-      this.control.value = ""; // Picking the same file again still reports a change.
+      this.control.value = ""; // 重新选择同一文件仍然报告有变化。
     });
     this.control.addEventListener("input", (event) => event.stopPropagation());
     this.part("clear").addEventListener("click", () => {

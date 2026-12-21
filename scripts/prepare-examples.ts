@@ -2,11 +2,10 @@ import { spawn } from "node:child_process";
 import { cp, mkdir, mkdtemp, readFile, rm, stat, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { isDeepStrictEqual } from "node:util";
-import { isExampleSummary, isPreparedExampleCatalog, type PreparedExample, type PreparedExampleCatalog } from "../src/shared/examples.js";
+import { isExampleSummary, isPreparedExampleCatalog, type PreparedExample, type PreparedExampleCatalog } from "../src/shared/types/examples.js";
 import { git, replaceDirectory } from "./runtime-directory.js";
 
-// Prepare the complete examples for publication or a developer preview.
-// Ordinary desktop builds and dev startup only use the checked-in covers.
+// 准备完整的示例以供发布或开发者预览。普通桌面构建和dev启动只使用已检查的封面。
 
 const repositoryRoot = path.resolve(import.meta.dirname, "..");
 const bundled: unknown = JSON.parse(await readFile(path.join(repositoryRoot, "resources", "examples", "catalog.json"), "utf8"));
@@ -53,7 +52,7 @@ async function prepareExamples(destination: string): Promise<void> {
       });
       await cp(coverFile, path.join(prepared, cover));
       const summary = { id: entry.id, type: entry.type, name: entry.name, description: entry.description, directory, cover };
-      // A game without package.json, such as an interactive story, plays as it is from its index.html.
+      // 一个没有 package.json 的游戏，如互动故事，按其 index.html 的原样播放。
       if (!(await stat(path.join(exampleDirectory, "package.json")).catch(() => undefined))?.isFile()) {
         await stat(path.join(exampleDirectory, "index.html"));
         examples.push(summary);

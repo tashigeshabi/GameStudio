@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
-import type { ImageModel, VideoModel, Model3DModel } from "../src/shared/contracts.js";
-import type { AudioModel } from "../src/shared/audio.js";
-import { applyRememberedSettings, nodeGenerationSettings } from "../src/renderer/canvas-node-flow.js";
-import { seedanceModels } from "../src/daemon/seedance-models.js";
-import { videoReferenceLimit } from "../src/shared/video-references.js";
+import type { ImageModel, VideoModel, Model3DModel } from "../src/shared/contracts/contracts.js";
+import type { AudioModel } from "../src/shared/media/audio.js";
+import { applyRememberedSettings, nodeGenerationSettings } from "../src/renderer/features/canvas/canvas-node-flow.js";
+import { seedanceModels } from "../src/daemon/providers/volcengine/seedance-models.js";
+import { videoReferenceLimit } from "../src/shared/media/video-references.js";
 
 type FlowNode = Parameters<typeof applyRememberedSettings>[0];
 
@@ -130,12 +130,12 @@ describe("Asset Canvas remembered settings", () => {
     const speech = nodeGenerationSettings({ type: "audio", data: { audioModel: { provider: "volcengine-tts", id: "seed-tts-2.0" }, voiceId: "zh_female_vv_uranus_bigtts", speed: 25 } });
     expect(speech).toEqual({ audioModel: { provider: "volcengine-tts", id: "seed-tts-2.0" }, voiceId: "zh_female_vv_uranus_bigtts", speed: 25 });
     expect(applyRememberedSettings(base, speech, { ...catalogs, audioModels }).data).toMatchObject({ audioModel: { provider: "volcengine-tts", id: "seed-tts-2.0" }, voiceId: "zh_female_vv_uranus_bigtts", speed: 25 });
-    // A model that only transcribes can't fill an audio node.
+    // 一种只有转录的模型不能填充音频节点。
     expect(applyRememberedSettings(base, undefined, { ...catalogs, audioModels }).data.audioModel).toEqual({ provider: "volcengine-tts", id: "seed-tts-2.0" });
     expect(applyRememberedSettings(base, speech, { ...catalogs }).data).toMatchObject({ audioModel: { provider: "volcengine-tts", id: "seed-tts-2.0" }, voiceId: "zh_female_vv_uranus_bigtts" });
     const score = nodeGenerationSettings({ type: "audio", data: { audioModel: music, durationSeconds: 30, loop: true, instrumental: false } });
     expect(applyRememberedSettings(base, score, { ...catalogs, audioModels }).data).toMatchObject({ audioModel: { provider: "audio-lab", id: "music" }, durationSeconds: 30, loop: true, instrumental: false });
-    // Without a last audio node, a new one starts from the speech default; the last node's model still wins.
+    // 没有最后一个音频节点，一个新的节点从语音默认开始；最后一个节点的模型仍然获胜。
     const defaultAudioModels = { speech: { provider: "volcengine-tts", id: "seed-tts-2.0" }, music: { provider: "audio-lab", id: "music" } };
     expect(applyRememberedSettings(base, undefined, { ...catalogs, audioModels, defaultAudioModels }).data.audioModel).toEqual(defaultAudioModels.speech);
     expect(applyRememberedSettings(base, speech, { ...catalogs, audioModels, defaultAudioModels }).data.audioModel).toEqual({ provider: "volcengine-tts", id: "seed-tts-2.0" });

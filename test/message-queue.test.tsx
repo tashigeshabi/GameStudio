@@ -3,9 +3,9 @@ import { act, createElement } from "react";
 import { createRoot } from "react-dom/client";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
-import { MessageQueue } from "../src/renderer/message-queue.js";
-import { NativeTasks } from "../src/renderer/native-tasks.js";
-import type { NativeTask } from "../src/shared/contracts.js";
+import { MessageQueue } from "../src/renderer/features/chat/message-queue.js";
+import { NativeTasks } from "../src/renderer/features/agent/native-tasks.js";
+import type { NativeTask } from "../src/shared/contracts/contracts.js";
 
 describe("MessageQueue", () => {
   it("offers edit, steer, and remove actions for queued messages", () => {

@@ -31,8 +31,8 @@ type Placement =
   | "right"
   | "right-start";
 
-/** Fixed-position coordinates for a floating element next to an anchor, flipped when it would leave the window. */
-/** Fixed-position coordinates that keep `floating` beside `anchor` inside the window. */
+/** 固定位置坐标，用于锚旁的浮动元素，当它离开窗口时会翻转。 */
+/** 固定位置坐标，使 `floating` 与 `anchor` 相邻的窗口内。 */
 export function useAnchoredPosition(
   open: boolean,
   anchor: RefObject<Element | null>,
@@ -40,8 +40,7 @@ export function useAnchoredPosition(
   placement: Placement,
   offset = 6,
 ) {
-  // Unplaced, the panel is transparent rather than hidden, so a menu can focus
-  // its first item before the position lands (it does so before paint).
+  // 置放，面板透明而非隐藏，因此菜单可以在位置着陆前将第一个项目聚焦（在油漆前就这样做）。
   const [style, setStyle] = useState<React.CSSProperties>({ opacity: 0 });
   const update = useCallback(() => {
     const a = anchor.current?.getBoundingClientRect();
@@ -71,7 +70,7 @@ export function useAnchoredPosition(
     if (placement.startsWith("top") && top < 8) top = a.bottom + offset;
     left = Math.min(Math.max(8, left), innerWidth - width - 8);
     top = Math.min(Math.max(8, top), innerHeight - height - 8);
-    // It grows out of its trigger: from the trigger's middle, as near as the panel reaches.
+    // 它从它的触发器中生长出来：从触发器的中间，就像面板到达的接近一样。
     const originX = Math.min(Math.max(0, a.left + a.width / 2 - left), width);
     const originY = Math.min(Math.max(0, a.top + a.height / 2 - top), height);
     setStyle({ top, left, transformOrigin: `${Math.round(originX)}px ${Math.round(originY)}px` });
@@ -84,7 +83,7 @@ export function useAnchoredPosition(
     update();
     addEventListener("resize", update);
     addEventListener("scroll", update, true);
-    // A panel whose content changes size, as a list switching views, is placed again.
+    // 内容改变大小的面板，作为列表切换视图，再次被放置。
     const resized = new ResizeObserver(update);
     if (floating.current) resized.observe(floating.current);
     return () => {
@@ -96,7 +95,7 @@ export function useAnchoredPosition(
   return style;
 }
 
-/** Closes on a press outside `refs` or on Escape; `refs[0]` is the anchor, which gets focus back from inside. */
+/** 关闭 `refs` 以外的一个媒体或"逃逸"； `refs[0]` 是主播，从内部得到焦点返回。 */
 function useDismiss(
   open: boolean,
   onClose: () => void,
@@ -126,9 +125,9 @@ function useDismiss(
   }, [open, onClose, refs]);
 }
 
-// ---------- Popover ----------
+// ---------- 弹出器 ----------
 
-/** A floating panel anchored to `anchor`. The caller owns `open`. */
+/** 浮面板锚定在 `anchor` 上，呼叫者拥有 `open`。 */
 export function Popover({
   open,
   onClose,
@@ -172,9 +171,9 @@ export function Popover({
   );
 }
 
-// ---------- Tooltip ----------
+// ---------- 工具提示 ---------- 工具提示
 
-/** Shows `content` immediately on hover or focus. The child must accept a ref and event props. */
+/** 立即显示 `content` 的悬浮或焦点。孩子必须接受一个校对和事件道具。 */
 export function Tooltip({
   content,
   placement = "top",
@@ -208,8 +207,7 @@ export function Tooltip({
         onPointerLeave: hide,
         onFocus: show,
         onBlur: hide,
-        // A click that does something hides the tip; on a mark that only
-        // explains, such as a help icon, it shows it.
+        // 点击一个会隐藏提示的事物；在一个只解释的标记上，如帮助图标，它会显示它。
         onClick: (event: React.MouseEvent) => {
           const onClick = children.props.onClick as ((event: React.MouseEvent) => void) | undefined;
           if (!onClick && !children.props.href) return show();
@@ -236,19 +234,19 @@ export function Tooltip({
   );
 }
 
-// ---------- Menu ----------
+// ---------- 菜单 ----------
 
 export interface MenuItem {
   label: ReactNode;
-  /** A second line under the label. */
+  /** 标签下第二行。 */
   description?: ReactNode;
   icon?: ReactNode;
   shortcut?: string;
   danger?: boolean;
   disabled?: boolean;
-  /** Makes it a checkbox item; a check shows while it is on. */
+  /** 使它成为复选框项目；打开时的检查显示。 */
   checked?: boolean;
-  /** With `checked`, one choice of several, like a segmented control's. */
+  /** 和 `checked` 一样，一个选择几个，就像一个分割控制。 */
   radio?: boolean;
   onSelect?: () => void;
 }
@@ -262,7 +260,7 @@ function MenuList({
   onClose: () => void;
 }) {
   const list = useRef<HTMLDivElement>(null);
-  // Labels line up past an icon column only when some item has an icon.
+  // 标签在图标列上排行，只有在某个项目有图标时才行。
   const hasIcons = items.some((item) => typeof item === "object" && "label" in item && item.icon);
   useEffect(() => {
     list.current
@@ -331,7 +329,7 @@ function MenuList({
   );
 }
 
-/** A dropdown menu opened by `trigger`, which receives the toggle props. */
+/** `trigger` 打开的下拉菜单，它接收了toggle道具。 */
 export function DropdownMenu({
   trigger,
   items,
@@ -377,15 +375,14 @@ export function DropdownMenu({
 }
 
 /**
- * A right-click menu for an element of the caller's own: spread
- * `onContextMenu` on it and render `menu` beside it.
+ * 右键点击调用者自身元素的菜单：将 `onContextMenu` 扩展到它上，并制作出 `menu` 旁边。
  */
 export function useContextMenu(items: readonly MenuEntry[], { disabled = false, contained = false, menuClassName = "" }: {
-  /** Right-click does nothing, and the browser's own menu stays away. */
+  /** 右键点击无所作为，浏览器自己的菜单则不开放。 */
   disabled?: boolean;
-  /** Keeps the right-click from an enclosing area's menu. */
+  /** 保留附件区域菜单中的右键单击。 */
   contained?: boolean;
-  /** Added to the menu's popover, so a menu opened over a high overlay can stack above it. */
+  /** 添加到菜单的弹出式，所以一个在高额上方打开的菜单可以堆叠在它上面。 */
   menuClassName?: string;
 } = {}): { onContextMenu: (event: React.MouseEvent) => void; menu: ReactNode } {
   const [point, setPoint] = useState<{ x: number; y: number }>();
@@ -400,7 +397,7 @@ export function useContextMenu(items: readonly MenuEntry[], { disabled = false, 
   };
 }
 
-/** `items` as a menu at `point`, for an area that tracks what was right-clicked itself. */
+/** `items` 作为 `point` 的菜单，用于跟踪右键单击的区域。 */
 export function MenuAtPoint({ point, items, onClose, className = "" }: {
   point?: { x: number; y: number };
   items: readonly MenuEntry[];
@@ -431,7 +428,7 @@ export function MenuAtPoint({ point, items, onClose, className = "" }: {
   </>;
 }
 
-/** Opens `items` at the pointer on right-click inside `children`. */
+/** 在 `children` 内右键的指针处打开 `items`。 */
 export function ContextMenu({
   items,
   disabled = false,
@@ -440,15 +437,15 @@ export function ContextMenu({
   children,
 }: {
   items: readonly MenuEntry[];
-  /** Right-click does nothing; the wrapper stays, so its children are not remounted. */
+  /** 右键单击无所作为；包装器会留下，所以其子孙不会被重挂。 */
   disabled?: boolean;
-  /** Wraps the children in a span, for a target inside running text such as a link. */
+  /** 将孩子包在一个间隔内，用于运行文本中的目标，如链接。 */
   inline?: boolean;
-  /** Added to the menu's popover, so a menu opened over a high overlay can stack above it. */
+  /** 添加到菜单的弹出式，所以一个在高额上方打开的菜单可以堆叠在它上面。 */
   menuClassName?: string;
   children: ReactNode;
 }) {
-  // An inline target sits inside a larger area that may have a menu of its own.
+  // 一个内线目标坐落在一个可能有自己的菜单的更大的区域内。
   const { onContextMenu, menu } = useContextMenu(items, { disabled, contained: inline, menuClassName });
   const Wrapper = inline ? "span" : "div";
   return (
@@ -459,11 +456,9 @@ export function ContextMenu({
   );
 }
 
-// ---------- Dialog and Sheet ----------
+// ---------- 对讲机和工作表 ----------
 
-// The open modals' panels. Only the one holding focus answers Escape and Tab
-// (the innermost, when one holds another), so a menu opened over a dialog
-// closes alone; with focus outside them all, the last opened answers.
+// 打开模式的面板。只有持有焦点的面板回答 Escape and Tab( 最内层，当对方持有时)，所以一个菜单在一个对话框上单独打开；在全部焦点之外打开最后一个答案。
 const openModals: RefObject<HTMLDivElement | null>[] = [];
 
 function modalFor(target: EventTarget | null): RefObject<HTMLDivElement | null> | undefined {
@@ -471,18 +466,17 @@ function modalFor(target: EventTarget | null): RefObject<HTMLDivElement | null> 
   return holding.find((modal) => holding.every((other) => other === modal || !modal.current?.contains(other.current))) ?? openModals.at(-1);
 }
 
-/** Focus, Esc and Tab handling for a modal panel, nested modals included. */
+/** 重点、Esc和Tab处理模式面板，包括嵌套模式。 */
 export function useModal(open: boolean, onClose: () => void) {
   const panel = useRef<HTMLDivElement>(null);
-  // Read the latest onClose without re-running the effect, which would move
-  // focus back to the first field on every render of an inline handler.
+  // 读取最新的 onClose 不重运行效果，它会将焦点移回第一个字段，切换到内置处理器的每个渲染处。
   const close = useRef(onClose);
   close.current = onClose;
   useEffect(() => {
     if (!open) return;
     openModals.push(panel);
     const previous = document.activeElement as HTMLElement | null;
-    // Content that focused its own field on mount keeps it.
+    // 内容将自己的领域放在挂载上，保留它。
     if (!panel.current?.contains(document.activeElement)) {
       const target = panel.current?.querySelector<HTMLElement>("[data-modal-initial-focus]")
         ?? panel.current?.querySelector<HTMLElement>("[autofocus], input, textarea, select, button:not(.ui-dialog-close)");
@@ -491,7 +485,7 @@ export function useModal(open: boolean, onClose: () => void) {
     const onKey = (event: KeyboardEvent) => {
       if (modalFor(event.target) !== panel) return;
       if (event.key === "Escape" && !event.isComposing) {
-        // Handled here, so a page's own Escape listener doesn't close it too.
+        // 处理这里，所以一个页面的自己的逃逸听众不关闭它了。
         event.stopPropagation();
         close.current();
       }
@@ -503,8 +497,7 @@ export function useModal(open: boolean, onClose: () => void) {
       ].filter((el) => !el.hasAttribute("disabled") && el.getAttribute("tabindex") !== "-1" && !el.closest("[hidden]"));
       const first = focusable[0],
         last = focusable.at(-1);
-      // From the panel itself, or after a menu closed and left focus nowhere,
-      // Tab moves into the panel; with nothing to focus there, focus stays on it.
+      // 从面板本身，或者在菜单关闭后，将焦点无处可去后，Tab移动到面板中；没有重点，集中关注它。
       const active = document.activeElement;
       if (!first || active === panel.current || active === document.body) {
         event.preventDefault();
@@ -531,7 +524,7 @@ export function useModal(open: boolean, onClose: () => void) {
   return panel;
 }
 
-/** A centered modal. Closes on Esc, the close button, or a click on the backdrop. */
+/** 以中心模式。关闭 Esc 、 关闭按钮，或者点击背景。 */
 export function Dialog({
   open,
   onClose,
@@ -549,7 +542,7 @@ export function Dialog({
   description?: ReactNode;
   footer?: ReactNode;
   size?: "sm" | "md" | "lg";
-  /** Art across the top, above the title, such as a new game type's picture. */
+  /** 艺术横跨顶部，在标题之上，如新游戏类型图片。 */
   media?: ReactNode;
   className?: string;
   children?: ReactNode;
@@ -602,13 +595,12 @@ export interface ConfirmRequest {
   title: ReactNode;
   description?: ReactNode;
   confirmLabel: string;
-  /** Deleting or otherwise losing work. */
+  /** 删或以别失业。 */
   danger?: boolean;
 }
 
 /**
- * Asks before an action in the app's own dialog, in place of `window.confirm`:
- * `if (!(await confirm({ ... }))) return;`. Render the returned dialog once.
+ * 在应用自己的对话框中询问动作前，以代替 `window.confirm`： `if (!(await confirm({ ... }))) return;`。一次将返回的对话框渲染。
  */
 export function useConfirm(): [confirm: (request: ConfirmRequest) => Promise<boolean>, dialog: ReactNode] {
   const [pending, setPending] = useState<{ request: ConfirmRequest; resolve: (confirmed: boolean) => void }>();
@@ -618,7 +610,7 @@ export function useConfirm(): [confirm: (request: ConfirmRequest) => Promise<boo
       return { request, resolve };
     });
   }), []);
-  // A dialog still open when its owner goes away answers no.
+  // 当主人走了，对话仍然打开。
   const latest = useRef(pending);
   latest.current = pending;
   useEffect(() => () => latest.current?.resolve(false), []);
@@ -635,7 +627,7 @@ export function useConfirm(): [confirm: (request: ConfirmRequest) => Promise<boo
       description={pending?.request.description}
       footer={
         <>
-          {/* Enter shouldn't lose work, so a danger confirm starts on Cancel. */}
+          {/* 输入不应该失去工作，所以一个危险确认开始于取消。 */}
           <Button autoFocus={!!pending?.request.danger} onClick={() => settle(false)}>{t("common.cancel")}</Button>
           <Button variant={pending?.request.danger ? "danger" : "primary"} autoFocus={!pending?.request.danger} onClick={() => settle(true)}>
             {pending?.request.confirmLabel}
@@ -650,18 +642,17 @@ export function useConfirm(): [confirm: (request: ConfirmRequest) => Promise<boo
 export interface Command {
   id: string;
   label: string;
-  /** The heading it lists under; commands keep their order within it. */
+  /** 它所列出的标题；命令保持其内部秩序。 */
   group: string;
   icon?: ReactNode;
   shortcut?: string;
-  /** More words it matches, such as an English name. */
+  /** 更多的词它匹配，例如一个英文名字。 */
   keywords?: string;
   run: () => void;
 }
 
 /**
- * The command menu: type to filter, arrows to move, Enter to run. Commands list
- * under their group's heading, in the order given.
+ * 命令菜单：键入过滤器，箭头移动，输入运行。命令列表在他们的组标题下，按给出的顺序排列。
  */
 export function CommandMenu({
   open,
@@ -684,7 +675,7 @@ export function CommandMenu({
     const matching = needle
       ? commands.filter((command) => `${command.label} ${command.group} ${command.keywords ?? ""}`.toLowerCase().includes(needle))
       : commands;
-    // Grouped in the order the groups first appear, so the list reads top to bottom.
+    // 按组的顺序分组，所以列表从上到下读。
     const groups = [...new Set(matching.map((command) => command.group))];
     return groups.flatMap((group) => matching.filter((command) => command.group === group));
   }, [commands, query]);
@@ -735,8 +726,7 @@ export function CommandMenu({
                 event.preventDefault();
                 run(filtered[active]);
               } else if (event.key === "Escape" && !event.nativeEvent.isComposing) {
-                // Closes the menu before Escape reaches a dialog beneath that
-                // listens for it on the document or window.
+                // 在逃逸到下面的对话框之前关闭菜单，该对话框将在文档或窗口上监听。
                 event.preventDefault();
                 event.stopPropagation();
                 onClose();
@@ -771,7 +761,7 @@ export function CommandMenu({
   );
 }
 
-/** A panel that slides in from the right edge for details that need room. */
+/** 一个从右侧滑进来的面板来获取需要空间的细节。 */
 export function Sheet({
   open,
   onClose,
@@ -823,7 +813,7 @@ export function Sheet({
   );
 }
 
-// ---------- Toast ----------
+// ---------- 托斯特 ---------- 车次
 
 interface ToastItem {
   id: number;
@@ -836,7 +826,7 @@ const ToastContext = createContext<(toast: Omit<ToastItem, "id">) => void>(
   () => {},
 );
 
-/** Holds the toast stack; `useToast()` returns the function that shows one. */
+/** 持有托盘堆栈； `useToast()` 返回显示一个函数。 */
 export function ToastProvider({ children }: { children: ReactNode }) {
   const [toasts, setToasts] = useState<ToastItem[]>([]);
   const next = useRef(0);

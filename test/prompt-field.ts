@@ -1,7 +1,7 @@
 import { act } from "react";
 import { $createParagraphNode, $getRoot, $isElementNode, $isTextNode, type LexicalEditor } from "lexical";
 
-/** The prompt field of a PromptBox, a Lexical editor, and ways to use it as a person would. */
+/** PromptBox 的即时域，一个Lexical编辑器，以及如何作为一个人使用它。 */
 export function promptField(scope: ParentNode = document): HTMLElement {
   return scope.querySelector<HTMLElement>(".prompt-editor")!;
 }
@@ -10,17 +10,17 @@ function editorOf(scope: ParentNode): LexicalEditor {
   return (promptField(scope) as HTMLElement & { __lexicalEditor: LexicalEditor }).__lexicalEditor;
 }
 
-/** The field's text, each chip as its token. */
+/** 字段的文字，每个芯片作为它的代号。 */
 export function promptText(scope: ParentNode = document): string {
   return editorOf(scope).getEditorState().read(() => $getRoot().getTextContent());
 }
 
-/** The chips the field shows, by their visible names. */
+/** 现场显示的芯片，由他们明显的名字。 */
 export function promptChips(scope: ParentNode = document): string[] {
   return [...promptField(scope).querySelectorAll(".prompt-mention")].map((chip) => chip.textContent ?? "");
 }
 
-/** Replaces the field's text, as typing it would, with the caret at its end. */
+/** 将字段文字按打字方式替换为尾部的护目符。 */
 export async function typePrompt(value: string, scope: ParentNode = document): Promise<void> {
   const editor = editorOf(scope);
   await act(async () => {
@@ -34,7 +34,7 @@ export async function typePrompt(value: string, scope: ParentNode = document): P
   });
 }
 
-/** Puts the caret at a position of the field's text, a chip counting as its token. */
+/** 将护身符置于字段文字的位置，芯片计数作为它的符号。 */
 export async function placeCaret(offset: number, scope: ParentNode = document): Promise<void> {
   const editor = editorOf(scope);
   await act(async () => {
@@ -60,7 +60,7 @@ export async function placeCaret(offset: number, scope: ParentNode = document): 
   });
 }
 
-/** Presses a key in the field. */
+/** 按田间钥。 */
 export async function pressKey(key: string, init: KeyboardEventInit = {}, scope: ParentNode = document): Promise<KeyboardEvent> {
   const event = new KeyboardEvent("keydown", { key, bubbles: true, cancelable: true, ...init });
   await act(async () => { promptField(scope).dispatchEvent(event); });

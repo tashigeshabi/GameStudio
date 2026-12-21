@@ -2,8 +2,8 @@ import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
-import type { ProjectState } from "../src/shared/contracts.js";
-import { isOwned, ownedFolders, PluginPendingWrites, ProjectIdle, type PluginPendingWritesOptions } from "../src/daemon/plugin-pending-writes.js";
+import type { ProjectState } from "../src/shared/contracts/contracts.js";
+import { isOwned, ownedFolders, PluginPendingWrites, ProjectIdle, type PluginPendingWritesOptions } from "../src/daemon/modules/plugin/plugin-pending-writes.js";
 
 const directories: string[] = [];
 const started: PluginPendingWrites[] = [];
@@ -78,7 +78,7 @@ describe("plugin pending writes", () => {
     const { project, state, pending } = await setup();
     await pending.stageWrite(project, "acme/fx", "fx/a.json", Buffer.from("a"));
     await pending.stageWrite(project, "acme/fx", "fx/sub/b.json", Buffer.from("b"));
-    // Only waiting inside it, so nothing is left to delete on disk.
+    // 只在其中等待，所以磁盘上没有留下可以删除的。
     await pending.stageDelete(project, "acme/fx", "fx/sub");
     expect(await pending.read(project, "acme/fx", "fx/sub/b.json")).toBeUndefined();
     const listed = pending.list(project, "acme/fx", { entries: [], truncated: false }, { folder: "fx" });
@@ -89,12 +89,12 @@ describe("plugin pending writes", () => {
     const chunks: Buffer[] = [];
     for await (const chunk of read.stream()) chunks.push(chunk as Buffer);
     expect(Buffer.concat(chunks).toString()).toBe("a");
-    // Still busy, and without a change of its own: it's part of whatever called the tool.
+    // 仍然忙着，没有改变自己的：它属于任何叫做工具的东西的一部分。
     await pending.land(project, "acme/fx");
     expect(state.runs).toEqual([]);
     expect([...state.written.keys()]).toEqual(["fx/a.json"]);
     expect(pending.has(project, "acme/fx")).toBe(false);
-    // Read after it landed, a page gets the project's file instead.
+    // 登陆后读取，一页就能得到项目的文件。
     expect(await pending.read(project, "acme/fx", "fx/a.json")).toBeUndefined();
   });
 
@@ -131,7 +131,7 @@ describe("plugin pending writes", () => {
     const restarted = new PluginPendingWrites(options);
     await restarted.load();
     expect(restarted.has(project, "acme/other")).toBe(false);
-    // It can't add to what it can't read, so what is there stays.
+    // 其不能加其不能读之物，故其有之物留焉。
     state.busy = true;
     await expect(restarted.stageWrite(project, "acme/other", "fx/a.json", Buffer.from("a"))).rejects.toThrow("can't be read");
     expect(JSON.parse(await readFile(path.join(folder, "pending.json"), "utf8"))).toEqual({ version: 2, operations: [] });

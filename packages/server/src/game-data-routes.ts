@@ -20,30 +20,26 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 export interface GameDataOptions {
   store: ServerStore;
   /**
-   * Whether the service keeps data for this game. Defaults to every game, for local
-   * development and a service that runs only its own games. OhMyGame's service allows
-   * only games published to OhMyGame; see publishedGameCheck.
+   * 服务是否为此游戏保存数据。默认为每款游戏，本地开发以及只运行自己的游戏的服务。 OhMyGame 服务只允许发布到 OhMyGame 的游戏；见 publishedGameCheck。
    */
   allowGame?(gameId: string): boolean | Promise<boolean>;
-  /** Days a guest's data stays after their last visit. Defaults to 30. */
+  /** 客人上次访问后，数据会停留一天，默认为30天。 */
   guestRetentionDays?: number;
-  /** Days an account's data stays after its last visit to the game. Defaults to 365. */
+  /** 账户数据在上次访问游戏后停留。默认为365。 */
   accountRetentionDays?: number;
   /**
-   * A secret for operator requests, such as removing an account's data when it is deleted.
-   * Without it those routes are off.
+   * 操作员请求的秘密，例如删除账户数据时删除。没有它，这些路径就关闭。
    */
   adminToken?: string;
 }
 
-/** Counts per key in one-minute windows. The service's own limiter has this shape. */
+/** 每门键在一分钟窗口中计数，服务本身的限值器有这个形状。 */
 export interface GameDataRateLimit {
   take(key: string, limit: number): boolean;
 }
 
 /**
- * Allows a game when OhMyGame has it published, listed in Community or not:
- * GET {cloudApiUrl}/v1/published-games/{id} answers 200. Answers are cached, and a listed game is not checked again for cacheMs.
+ * 允许在 OhMyGame 发布时，在社区中是否列出游戏： GET { cloudApiUrl }/ v1/published-games/ {id} 答案 200。答案被缓存，并且一个列表的游戏不会再次检查 cacheMs。
  */
 export function publishedGameCheck(cloudApiUrl: string, options: { cacheMs?: number; fetch?: typeof fetch } = {}) {
   const cacheMs = options.cacheMs ?? 5 * 60 * 1000;
@@ -61,12 +57,12 @@ export function publishedGameCheck(cloudApiUrl: string, options: { cacheMs?: num
       if (response.status !== 200 && response.status !== 404) throw new Error(`HTTP ${response.status}`);
       allowed = response.status === 200;
     } catch {
-      // An unreachable registry keeps the last answer rather than locking players out.
+      // 一个无法到达的注册保存最后一个答案，而不是锁住玩家。
       if (cached) return cached.allowed;
       throw new Error("The game registry could not be reached.");
     }
     if (known.size >= 10_000) known.clear();
-    // An unknown game is asked again sooner, so a game published a moment ago works soon.
+    // 未知游戏更早再次被问及，所以一款刚刚出版的游戏很快会成功。
     known.set(gameId, { allowed, until: now + (allowed ? cacheMs : Math.min(cacheMs, 30_000)) });
     return allowed;
   };
@@ -82,20 +78,20 @@ class RouteError extends Error {
   }
 }
 
-/** Cloud saves and leaderboards, under /v1/games/:gameId. docs/cloud-saves.md describes them. */
+/** 云救和领板，在 / v1/games/ 下： gameId。 docs/cloud-saves.md 描述它们。 */
 export function mountGameData(app: Application, options: GameDataOptions, auth: MultiplayerAuth, rate: GameDataRateLimit) {
   const { store } = options;
   const guestRetention = (options.guestRetentionDays ?? 30) * DAY_MS;
   const accountRetention = (options.accountRetentionDays ?? 365) * DAY_MS;
   const json = express.json({ limit: SAVE_MAX_BYTES + 1024 });
 
-  /** The calling player and the game, checked; every data route starts here. */
+  /** 呼叫玩家和游戏，请检查；每个数据路径都从这里开始。 */
   async function player(request: Request): Promise<{ gameId: string; identity: MultiplayerIdentity }> {
     const gameId = String(request.params.gameId);
     if (!/^[A-Za-z0-9_-]{1,100}$/.test(gameId)) throw new RouteError(404, "not_found", "Game not found.");
     let identity: MultiplayerIdentity;
     try {
-      // An account token names one game; a guest token works in any game the service allows.
+      // 账户符号名称为一款游戏；客机符号在服务允许的任何游戏中有效。
       identity = await auth.authenticate(bearer(request.headers.authorization), { authPolicy: "guest-or-account", gameId });
     } catch (cause) {
       throw new RouteError(401, "not_authorized", cause instanceof Error ? cause.message : "A valid player token is required.");
@@ -180,7 +176,7 @@ export function mountGameData(app: Application, options: GameDataOptions, auth: 
     if (order !== undefined && order !== "desc" && order !== "asc") throw new RouteError(400, "invalid_request", 'order is "desc" or "asc".');
     if (!rate.take(`score:${gameId}:${identity.userId}`, SCORE_SUBMITS_PER_MINUTE))
       throw new RouteError(429, "rate_limited", `A player submits at most ${SCORE_SUBMITS_PER_MINUTE} scores a minute.`);
-    // Only signed-in players appear on a public board; a guest's score is theirs to see.
+    // 只有签约玩家出现在公开板上；客场得分是他们的看点。
     const { improved } = await store.submitScore(gameId, board, {
       playerId: identity.userId,
       name: identity.name ?? "Player",
@@ -207,7 +203,7 @@ export function mountGameData(app: Application, options: GameDataOptions, auth: 
     response.json(score);
   }));
 
-  // A guest who signs in brings what they kept in this game as a guest; the guest token proves it was theirs.
+  // 一位在游戏中签下名的客人，作为客人带来了他们所保存的东西；客座符证证明这是他们的。
   app.post("/v1/games/:gameId/merge-guest", json, route(async (request, response) => {
     const { gameId, identity } = await player(request);
     if (identity.kind !== "account") throw new RouteError(403, "not_authorized", "Sign in to bring a guest's saves and scores to an account.");
@@ -215,7 +211,7 @@ export function mountGameData(app: Application, options: GameDataOptions, auth: 
     if (!isRecord(body) || typeof body.guestToken !== "string" || Object.keys(body).length !== 1)
       throw new RouteError(400, "invalid_request", "Send { guestToken }.");
     const guestId = auth.renewableGuest(body.guestToken);
-    // Its own code, so the SDK forgets the guest only when the guest token, not the account's, was refused.
+    // 其自己的代码，因此 SDK 只当客家的代号，而不是帐户的代号被拒绝时，才会忘记客人。
     if (!guestId) throw new RouteError(401, GUEST_TOKEN_REFUSED, "The guest token is invalid or too old to bring its data.");
     response.json(await store.mergeGuest(gameId, guestId, { playerId: identity.userId, name: identity.name ?? "Player" }, { maxKeys: SAVE_MAX_KEYS, now: Date.now() }));
   }));

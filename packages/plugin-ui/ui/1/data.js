@@ -8,19 +8,15 @@ import {
 } from "./base.js";
 
 /**
- * `<omg-table label>`: a semantic table with stable keyed rows and cells.
- * Text is always inserted as text; a Node cell is slotted without cloning so
- * its state, listeners and plugin styles survive updates. Callers own sorting,
- * loading and actions. Wide tables scroll inside their labelled region.
- *
- * @attr {string} label - Table and scroll-region accessible name.
- * @attr {boolean} loading - Marks data busy; existing rows remain visible.
- * @attr {string} empty-label - Message with no rows; defaults to No data.
- * @prop {Array<{ key: string; heading: string; align?: "left" | "right"; width?: string }>} columns - Unique column keys, headings, optional width and alignment.
- * @prop {Array<{ key: string; cells: Record<string, string | Node> }>} rows - Unique row keys and cells by column key; Node cells belong to this table while mounted.
- * @part region - Focusable horizontal scroll region.
- * @part table - Native table.
- * @part empty - Empty message.
+ * `<omg-table label>`：具有稳定按键行和单元格的语义表。文本总是作为文本插入；节点单元格没有克隆，因此其状态、 听器和插件样式在更新后仍然存活。呼叫者拥有排序、 加载和动作。宽表滚动到其标签区域内。
+ * @attr {string} label - 表格和滚动区域可访问名称。
+ * @attr {boolean} loading - 标记数据繁忙；现有的行仍然可见。
+ * @attr {string} empty-label - 无行的消息；默认为无数据。
+ * @prop {Array<{ key: string; heading: string; align?: "left" | "right"; width?: string }>} columns - 独有的列键，标题，可选宽度和对齐性。
+ * @prop {Array<{ key: string; cells: Record<string, string | Node> }>} rows - 列键和单元格按列键排列的独特性；节点单元格在挂载时属于本表。
+ * @part region - 可聚焦水平滚动区域。
+ * @part table - 原产地餐桌。
+ * @part empty - 空消息报。
  */
 class OmgTable extends OmgElement {
   static observedAttributes = ["label", "loading", "empty-label"];
@@ -108,7 +104,7 @@ class OmgTable extends OmgElement {
           cell.node = undefined;
           cell.value = value;
           if (value instanceof Node) {
-            // A wrapper also supports Text nodes and avoids changing the caller's slot attribute.
+            // 包装器也支持文本节点，避免更改调用者的槽属性。
             const wrapper = document.createElement("span");
             wrapper.slot = `cell-${++this.#nextSlot}`;
             wrapper.append(value);
@@ -150,19 +146,17 @@ class OmgTable extends OmgElement {
 }
 
 /**
- * `<omg-pagination page pages>`: controlled pagination. It requests a page;
- * the caller updates `page` after success. Pending requests preserve focus.
- *
- * @attr {number} page - Current page, one-based; defaults to 1.
- * @attr {number} pages - Number of pages; at least 1.
- * @attr {boolean} disabled - Ignores requests while retaining focus.
- * @attr {string} label - Navigation accessible name; defaults to Pagination.
- * @attr {string} previous-label - Previous button text; defaults to Previous.
- * @attr {string} next-label - Next button text; defaults to Next.
- * @fires {{ page: number }} omg-page-change - Requested page; no state changes until the caller updates page.
- * @part previous - Previous button.
- * @part next - Next button.
- * @part status - Current page and total.
+ * `<omg-pagination page pages>`：受控页。它请求一个页面；呼叫者在成功后更新 `page`。等待请求会保留焦点。
+ * @attr {number} page - 当前页面，单基；默认为 1。
+ * @attr {number} pages - 页数；至少 1。
+ * @attr {boolean} disabled - 保留焦点时忽略请求。
+ * @attr {string} label - 导航可访问名称；默认为 Pagination。
+ * @attr {string} previous-label - 上一个按钮文本；默认为上一个。
+ * @attr {string} next-label - 下一个按钮文本；默认为下一个。
+ * @fires {{ page: number }} omg-page-change - 请求页面；在调用者更新页面之前，不更改状态。
+ * @part previous - 上一个按钮。
+ * @part next - 下一个按钮。
+ * @part status - 现页及总计。
  */
 class OmgPagination extends OmgElement {
   static observedAttributes = [

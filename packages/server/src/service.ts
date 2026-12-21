@@ -34,29 +34,25 @@ export interface MultiplayerServerOptions {
   logger?: boolean;
   allowLocalhost?: boolean;
   adapters?: Record<string, GameAdapter>;
-  /** Pause between drop-in rounds; tests shorten it. */
+  /** 滴入弹之间暂停；测试缩短。 */
   roundRestartMs?: number;
-  /** Cloud saves and leaderboards. Without it the service offers rooms only. */
+  /** 云拯救和领板没有它，服务只提供房间。 */
   gameData?: GameDataOptions;
   /**
-   * Local development only, with allowLocalhost: a stand-in account service where anyone
-   * signs in as a test player, and a page per game showing its saves and leaderboards at
-   * /dev/games/:gameId. See local-accounts.ts.
+   * 本地开发仅限，其中 allowLocalhost：一个站点账户服务，任何人都可以作为测试玩家签名，每个游戏的页面显示其保存和主板在 / dev/games/： gameId。见 local-accounts.ts。
    */
   localAccounts?: boolean;
   /**
-   * How to find a request's real client behind a reverse proxy, for per-address limits.
-   * Without it the service uses the connecting address and ignores forwarding headers.
+   * 如何在反向代理后找到请求的真正客户端，以获取每个地址的限制。没有它，服务会使用连接地址，忽略转发信头。
    */
   clientAddress?: ClientAddressOptions;
   /**
-   * Lets publishers register their games' deployments at publish time, kept with the
-   * rooms. Without it only the deployments given here exist.
+   * 让我们让出版商在出版时登记游戏的部署，并保留在房间里。没有这些，这里只包含指定的部署。
    */
   registration?: DeploymentRegistrationOptions;
 }
 
-/** Fixed windows are bounded and also used for WebSocket upgrades. */
+/** 固定窗口是被捆绑的，也用于 WebSocket 升级。 */
 class RateLimit {
   private readonly entries = new Map<
     string,
@@ -106,7 +102,7 @@ export function createMultiplayerServer(options: MultiplayerServerOptions) {
   const store = new RoomStore(options.databasePath);
   if (options.registration && !isMultiplayerManifestConfig(deploymentFor("check", { mode: "turn-based", adapterId: "host", maxClients: 2, roomPolicy: "invite-or-public", reconnectSeconds: 60 }, options.registration.publicUrl)))
     throw new Error("The registration publicUrl must be this service's HTTPS origin.");
-  // Deployments publishers registered come back after a restart, like their rooms.
+  // 注册的出版商在重启后会回来就像他们的房间一样。
   for (const config of store.deployments()) {
     const key = multiplayerRoomType(config);
     if (deployments.has(key)) continue;
@@ -122,7 +118,7 @@ export function createMultiplayerServer(options: MultiplayerServerOptions) {
   const rate = new RateLimit();
   const activeRooms = new Set<string>();
   const transport = new WebSocketTransport({
-    // A hosting player's answers carry the room's state, and its views for each seat.
+    // 主机玩家的回答会携带房间状态，以及每个座位的视角。
     maxPayload: HOST_MESSAGE_MAX_BYTES + 16 * 1024,
     pingInterval: 10_000,
     pingMaxRetries: 3,
@@ -131,7 +127,7 @@ export function createMultiplayerServer(options: MultiplayerServerOptions) {
         ? undefined
         : new Response("Too many connections", { status: 429 }),
   });
-  // Upgrades carry the client address the service trusts, which the limit above reads.
+  // 升级时会携带客户端地址服务信任，上面的限定值是该地址。
   if (transport.server) trustForwardingHeaders(transport.server, addressing);
   let draining = false;
   let pruneGameData: (() => Promise<void>) | undefined;
@@ -157,7 +153,7 @@ export function createMultiplayerServer(options: MultiplayerServerOptions) {
           response.sendStatus(204);
           return;
         }
-        // The client's address by the configured trust, never by a header the client chose.
+        // 客户端的地址由配置的信托，从未被客户端选择的页眉。
         if (!rate.take(`http:${clientOf(request)}`, 240)) {
           response.status(429).json({ error: "Too many requests." });
           return;
@@ -168,7 +164,7 @@ export function createMultiplayerServer(options: MultiplayerServerOptions) {
         }
         next();
       });
-      // Saves take larger bodies than room requests, so their routes parse their own.
+      // 保存的体型比房间要求大所以它们的路线可以解释它们自己的。
       if (options.gameData) pruneGameData = mountGameData(app, options.gameData, auth, rate).prune;
       app.use(express.json({ limit: "16kb" }));
       localAccounts?.mount(app);
@@ -182,10 +178,10 @@ export function createMultiplayerServer(options: MultiplayerServerOptions) {
           response.status(429).json({ error: "Too many guest sessions." });
           return;
         }
-        // A returning guest sends their old token and stays the same guest.
+        // 归来宾寄旧物，留同宾。
         response.status(201).json(auth.issueGuest(bearer(request.headers.authorization)));
       });
-      // A publisher registers the deployment their published game names.
+      // 出版社登记了他们公布的游戏名称的部署。
       app.post("/v1/games/:gameId/deployments", async (request, response) => {
         const registration = options.registration;
         if (!registration) {
@@ -376,7 +372,7 @@ export function createMultiplayerServer(options: MultiplayerServerOptions) {
       });
     },
   });
-  /** Rules a local playtest registered with its deployment, by room type. */
+  /** 按房间类型，按部署情况规定当地播放测试员。 */
   const localAdapters = new Map<string, GameAdapter>();
   function defineDeployment(config: MultiplayerManifestConfig) {
     class DeploymentRoom extends GameRoom {
@@ -384,7 +380,7 @@ export function createMultiplayerServer(options: MultiplayerServerOptions) {
         config,
         store,
         restoring,
-        // Read when each room opens, so a local playtest's reloaded rules reach new rooms.
+        // 每个房间打开后读取，所以本地的播放测试员重新装填的规则可以到达新房间。
         adapter: localAdapters.get(multiplayerRoomType(config)) ?? resolveGameAdapter(config, options.adapters),
         reserve: (roomId: string) => {
           if (activeRooms.size >= maxRooms) return false;
@@ -407,13 +403,13 @@ export function createMultiplayerServer(options: MultiplayerServerOptions) {
         const identity = await auth.authenticate(token, config);
         if (!rate.take(`player:${identity.userId}`, 60))
           throw new Error("Too many room requests.");
-        // A reconnection keeps the auth, so the room speaks the same version to it again.
+        // 重联保存了认证，所以房间再次对它说出相同的版本。
         return { ...identity, protocolVersion } satisfies RoomIdentity;
       }
     }
     server
       .define(multiplayerRoomType(config), DeploymentRoom)
-      // Quick play fills the fullest open room first, so players gather instead of spreading out.
+      // 快游戏首先填充最完整的开放房间，因此玩家聚集而不是分散。
       .sortBy({ clients: -1 })
       .on("dispose", (room) => activeRooms.delete(room.roomId));
   }
@@ -425,8 +421,7 @@ export function createMultiplayerServer(options: MultiplayerServerOptions) {
     server,
     host,
     /**
-     * Local testing only. adapter is the game's own rules for config.adapterId; registering
-     * the same deployment again with new rules applies them to rooms opened afterwards.
+     * 本地测试只。适配器是游戏本身的 config.adapterId 规则；重新注册同样的部署，新的规则将其应用于之后开放的房间。
      */
     registerLocalDeployment(config: MultiplayerManifestConfig, adapter?: GameAdapter) {
       if (!options.allowLocalhost || !isMultiplayerManifestConfig(config, { allowLocalhost: true }))
@@ -434,7 +429,7 @@ export function createMultiplayerServer(options: MultiplayerServerOptions) {
       const key = multiplayerRoomType(config);
       const previous = deployments.get(key);
       if (previous && !sameMultiplayerConfig(previous, config)) throw new Error("A deployment is immutable. Use a new deployment ID.");
-      // Checks the seats and mode the same way as a deployment registered at startup.
+      // 检查座位和模式，与启动时注册的部署相同。
       resolveGameAdapter(config, adapter ? { ...options.adapters, [config.adapterId ?? ""]: adapter } : options.adapters);
       if (adapter) localAdapters.set(key, adapter);
       if (previous) return;

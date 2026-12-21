@@ -5,7 +5,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import { createApp } from "../src/daemon/app.js";
-import type { ProjectState } from "../src/shared/contracts.js";
+import type { ProjectState } from "../src/shared/contracts/contracts.js";
 
 const fixtures: { app: ReturnType<typeof createApp>; directories: string[] }[] = [];
 afterEach(async () => {
@@ -15,8 +15,7 @@ afterEach(async () => {
   }
 });
 
-// A GitHub Pages publisher: its command gets the game's web build and pushes
-// it to the gh-pages branch of the remote in its settings.
+// GitHub Pages出版社：其命令获得游戏的网页构建，并推到设置中的远程的gh页分支。
 const PAGES = `
 import { execFileSync } from "node:child_process";
 import { existsSync } from "node:fs";
@@ -50,7 +49,7 @@ export function activate(context) {
 }
 `;
 
-/** A project using the GitHub Pages publisher, pushing to a local bare repository. */
+/** 利用 GitHub Pages出版社的一个项目，推向本地的裸露寄存器。 */
 async function setup(type?: string) {
   const dataDirectory = await mkdtemp(path.join(tmpdir(), "ohmygame-plugin-publish-"));
   const source = await mkdtemp(path.join(tmpdir(), "ohmygame-plugin-publish-source-"));
@@ -98,7 +97,7 @@ describe("plugin publishing", () => {
     const published = await publish();
     expect(published.statusCode, published.body).toBe(200);
     const { folder, files } = published.json().result as { folder: string; files: string[] };
-    // The build is what Export web build makes: no hidden files, and not the agent's instructions.
+    // 构建是Export Web构建的制作：没有隐藏文件，而不是智能体的指示。
     expect(files).toEqual(expect.arrayContaining(["assets/hero.png", "index.html"]));
     expect(files.filter((file) => file.startsWith(".") || file === "AGENTS.md")).toEqual([]);
     expect(execFileSync("git", ["--git-dir", remote, "show", "gh-pages:index.html"], { encoding: "utf8" })).toBe("<h1>Game</h1>");

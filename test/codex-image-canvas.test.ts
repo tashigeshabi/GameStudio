@@ -4,25 +4,25 @@ import path from "node:path";
 import { afterEach, expect, it } from "vitest";
 import { createApp } from "../src/daemon/app.js";
 import { CODEX_IMAGE_MODEL } from "../src/daemon/agent-runtimes/codex-image-provider.js";
-import { createAssetGenerationNode } from "../src/shared/asset-canvas.js";
+import { createAssetGenerationNode } from "../src/shared/canvas/asset-canvas.js";
 import type {
   ProjectState,
   ToolJob,
   ProviderSummary,
   ImageModelCatalog,
   WorkspaceFile,
-} from "../src/shared/contracts.js";
+} from "../src/shared/contracts/contracts.js";
 import type {
   CanvasBoardDetail,
   CanvasWorkspaceDetail,
-} from "../src/shared/canvas-workspace.js";
+} from "../src/shared/canvas/canvas-workspace.js";
 
 const cleanup: Array<() => Promise<unknown>> = [];
 afterEach(async () => {
   for (const close of cleanup.splice(0).reverse()) await close();
 });
 
-// These cases execute POSIX script fixtures; Windows cannot start them as native CLIs.
+// 这些案件执行 POSIX 脚本定着； Windows 无法以本地 CLIs 开头。
 it.skipIf(process.platform === "win32")("passes multiple canvas references to Codex while its chat agent is off, saves the image and preserves the image toggle across restarts", async () => {
   const directory = await mkdtemp(
     path.join(tmpdir(), "ohmygame-codex-canvas-"),
@@ -71,7 +71,7 @@ require('node:readline').createInterface({input:process.stdin}).on('line', line 
     payload?: object,
   ) => app.inject({ method, url, ...(payload ? { payload } : {}) });
   const ref = { provider: "codex-cli", id: "codex-image" };
-  // Explicit catalog discovery waits; provider summaries only return a snapshot.
+  // 明确目录发现等待；提供者摘要只返回快照。
   expect(
     (await call("GET", "/image-models/catalog")).json<ImageModelCatalog>()
       .models,

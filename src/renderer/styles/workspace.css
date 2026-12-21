@@ -1,4 +1,4 @@
-/* The project list runs edge to edge under the title, as in the switcher. */
+/* 项目列表在标题下运行到边缘，如同切换器中。 */
 .send-to-project-dialog {
   overflow: hidden;
 }
@@ -7,7 +7,7 @@
   margin: var(--space-2) var(--dialog-inset);
 }
 
-/* Items keep their own padding, so their text lines up with the title. */
+/* 物品保持自己的粘贴，所以其文字与标题排行。 */
 .send-to-project-dialog .project-switcher-list {
   max-height: min(360px, 50dvh);
   padding: 0 calc(var(--dialog-inset) - var(--space-2)) var(--space-4);
@@ -105,7 +105,7 @@
   background: var(--color-surface);
 }
 
-/* The viewer takes what the controls leave, so they never cover the model. */
+/* 观众会拿走控制器留下的东西，所以他们从不覆盖模型。 */
 .model-preview model-viewer {
   display: block;
   flex: 1 1 auto;
@@ -129,7 +129,7 @@
 }
 
 .model-preview-clips {
-  /* As wide as the clip it shows, not the longest name in the list. */
+  /* 宽度如其显示的剪辑，并非列表中最长的名字。 */
   field-sizing: content;
   min-width: 0;
   max-width: 180px;
@@ -181,7 +181,7 @@
   font-size: var(--text-xs);
 }
 
-/* Code's media preview stays dark in every appearance. */
+/* 代码的媒体预览在每次外表中都保持黑暗。 */
 .workspace-media-preview .model-preview-standalone {
   color: #a1a1aa;
 }
@@ -205,7 +205,7 @@ button {
   -webkit-tap-highlight-color: transparent;
 }
 
-/* No ring on a click; keyboard focus draws one (ui/base.css). */
+/* 点击时没有环；键盘焦点绘制一个（ui/base.css）。 */
 :where(
   button,
   a[href],
@@ -219,9 +219,9 @@ button {
   outline: 0;
 }
 
-/* A wide chat (in the middle of the workspace, or maximized) reads in one
-   centered column; a narrow one keeps its usual inset. The composer reaches
-   12px past the column on each side, so its text lines up with the chat's. */
+/*
+ * 宽聊天（在工作区中间，或最大化）读取一个中心列；狭小的一栏保持其通常的内置。作曲家通过每边的列达到12px，所以其文本与聊天的行数相加。
+ */
 .agent-pane {
   --agent-content-column-width: 696px;
 }
@@ -248,7 +248,7 @@ button {
   );
 }
 
-/* Back to the latest message, once it is out of sight: above the composer. */
+/* 回到最新的信息，一旦它被忽略：在作曲家之上。 */
 .chat-jump {
   position: absolute;
   bottom: calc(100% + var(--space-2));
@@ -309,7 +309,7 @@ button {
   background: var(--color-surface);
 }
 
-/* In a panel, its tabs and controls are in the panel's toolbar instead of a header. */
+/* 在面板中，它的标签和控件都放在面板的工具栏中，而不是一个标题。 */
 .dock-view > .viewer-pane.canvas-pane {
   grid-template-rows: minmax(0, 1fr) auto;
 }

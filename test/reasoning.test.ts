@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { clampReasoningLevel, parseReasoningLevel } from "../src/shared/reasoning.js";
+import { clampReasoningLevel, parseReasoningLevel } from "../src/shared/agent/reasoning.js";
 
 describe("reasoning levels", () => {
   it("clamps to the nearest supported Pi level", () => {
