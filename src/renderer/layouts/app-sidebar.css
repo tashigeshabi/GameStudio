@@ -597,7 +597,6 @@
  */
 .desktop-macos .page-frame.is-sidebar-collapsed {
   position: relative;
-  padding-top: 42px;
 }
 
 .desktop-macos .is-sidebar-collapsed .sidebar-titlebar {

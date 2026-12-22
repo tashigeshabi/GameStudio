@@ -1239,6 +1239,12 @@ const zhCN: typeof en = {
     finished: "Agent 这一轮做完了，打开项目看看改了什么。",
   },
   sidebar: {
+    hideNavigation: "隐藏侧边栏",
+    showNavigation: "显示侧边栏",
+    compactHint: "Shift + 单击切换图标模式",
+    goBack: "后退",
+    goForward: "前进",
+    searchAll: "搜索项目、命令或设置",
     mainNavigation: "主导航",
     projectNavigation: "项目导航",
     brandHome: "{{appName}} 首页",

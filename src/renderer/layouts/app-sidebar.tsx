@@ -1,5 +1,4 @@
 import { features } from "@/shared/config/index.js";
-import { appName } from "@/shared/config/index.js";
 import { cloneElement, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type ButtonHTMLAttributes, type CSSProperties, type DragEvent, type KeyboardEvent, type ReactElement, type ReactNode } from "react";
 import { useHeldOrder } from "@/renderer/utils/held-order.js";
 import {
@@ -17,7 +16,6 @@ import {
   InfoCircle,
   LogIn,
   MessageCircle,
-  PanelToggle,
   Plug,
   PlugBold,
   RefreshCw,
@@ -59,11 +57,13 @@ const MIN_WIDTH = 200;
 const MAX_WIDTH = 360;
 const DEFAULT_WIDTH = 232;
 const WIDTH_KEY = "ohmygame-sidebar-width";
+const HIDDEN_KEY = "gamestudio-sidebar-hidden";
 const COLLAPSED_KEY = "ohmygame-sidebar-collapsed";
 const RECENT_OPEN_KEY = "ohmygame-sidebar-recent-open";
 
 // 每个页面都会让自己的帧，因此侧边栏的宽度，崩溃状态和折叠的项目列表在这里存在，并生存在页面之间移动。
 interface SidebarPreferences {
+  hidden: boolean;
   collapsed: boolean;
   width: number;
   quickAccessOpen: boolean;
@@ -80,6 +80,7 @@ function subscribePreferences(listener: () => void): () => void {
 
 function readPreferences(): SidebarPreferences {
   preferences ??= {
+    hidden: localStorage.getItem(HIDDEN_KEY) === "true",
     collapsed: localStorage.getItem(COLLAPSED_KEY) === "true",
     width: clampWidth(Number(localStorage.getItem(WIDTH_KEY)) || DEFAULT_WIDTH),
     quickAccessOpen: localStorage.getItem(RECENT_OPEN_KEY) !== "false",
@@ -90,6 +91,7 @@ function readPreferences(): SidebarPreferences {
 function setPreferences(change: Partial<SidebarPreferences>, persist = true): void {
   preferences = { ...readPreferences(), ...change };
   if (persist) {
+    localStorage.setItem(HIDDEN_KEY, String(preferences.hidden));
     localStorage.setItem(COLLAPSED_KEY, String(preferences.collapsed));
     localStorage.setItem(WIDTH_KEY, String(preferences.width));
     localStorage.setItem(RECENT_OPEN_KEY, String(preferences.quickAccessOpen));
@@ -116,12 +118,16 @@ function clampWidth(width: number): number {
   return Math.min(MAX_WIDTH, Math.max(MIN_WIDTH, Math.round(width)));
 }
 
-/** 框架的类和侧边栏宽；坍塌的列宽在 CSS。 */
-export function useSidebarLayout(): { className: string; style?: CSSProperties } {
-  const { collapsed, width } = useSidebarPreferences();
-  return collapsed
-    ? { className: " is-sidebar-collapsed" }
-    : { className: "", style: { "--sidebar-width": `${width}px` } as CSSProperties };
+/** 隐藏时保留上一次的宽度和图标模式。 */
+export function useSidebarLayout() {
+  const { hidden, collapsed, narrow, width } = useSidebarPreferences();
+  return {
+    hidden, collapsed, narrow,
+    toggle: () => setPreferences({ hidden: !hidden }),
+    compact: () => setPreferences({ hidden: false, collapsed: !collapsed }),
+    className: hidden ? " is-sidebar-hidden" : collapsed ? " is-sidebar-collapsed" : "",
+    style: hidden || collapsed ? undefined : { "--sidebar-width": width + "px" } as CSSProperties,
+  };
 }
 
 // 加载项目列表的页面将它交接，因此此处显示重命名或删除，而无需其他请求；在其它的页边栏则要求它。
@@ -318,44 +324,19 @@ const SECTIONS: { page: SidebarPage; label: () => string; icon: IconComponent; a
   ...(features.pluginsEntry ? [{ page: "plugins" as const, label: () => t("sidebar.plugins"), icon: Plug, activeIcon: PlugBold }] : []),
 ];
 
-// 页面的侧边栏，在应用背景上平坦：有搜索的品牌，各节，人物的项目按自己的顺序排列，然后更新和账户，其菜单持有设置，崩溃到图标，边缘拖动大小调整。
 export function AppSidebar({ active, onNavigate }: { active?: SidebarActive; onNavigate: (page: AppNavigationTarget) => void }) {
-  const { collapsed, width, quickAccessOpen, narrow } = useSidebarPreferences();
+  const { collapsed, width, quickAccessOpen } = useSidebarPreferences();
   const { projects, visible } = useSidebarProjects(active);
   const shown = shownProjects(projects, visible);
   const reorder = useProjectReorder(shown);
   // 一个项目的菜单在这里是有效的，它的卡。
   const projectActions = useProjectActions(reloadProjectLists);
   useErrorToast(projectActions.error);
-  const mac = window.ohMyGameDesktop?.platform === "darwin";
-  const toggle = () => setPreferences({ collapsed: !collapsed });
-  const toggleButton = narrow ? null : (
-    <IconButton size="sm" label={collapsed ? t("sidebar.expand") : t("sidebar.collapse")} onClick={toggle}>
-      <PanelToggle size="md" />
-    </IconButton>
-  );
   const foldQuickAccess = () => setPreferences({ quickAccessOpen: !quickAccessOpen });
 
   return (
     <>
       <nav className="sidebar" aria-label={t("sidebar.mainNavigation")}>
-        {/* macOS 上行是标题栏。它在右端保留窗口控件和侧边栏切换。它折叠后，它横跨窗口：控件，然后切换。 */}
-        {mac ? <div className="sidebar-titlebar">{toggleButton}</div> : null}
-        <div className="sidebar-head">
-          <button type="button" className="sidebar-brand" aria-label={t("sidebar.brandHome")} onClick={() => onNavigate("home")}>
-            {/* 折叠后，标志单独站在项目图标之上，其大小与项目栏杆一样。 */}
-            <BrandLogo size={collapsed ? 32 : 22} /><span>{appName}</span>
-          </button>
-          {/* 扩展，搜索是品牌行端的图标；崩溃，它领导图标。 */}
-          {collapsed ? null : <IconButton size="sm" label={t("sidebar.search")} title={`${t("sidebar.search")} ${shortcut("k")}`} onClick={openCommandMenu}>
-            <Search size="md" />
-          </IconButton>}
-          {mac || collapsed ? null : toggleButton}
-        </div>
-        {collapsed ? <div className="sidebar-group">
-          {!mac && !narrow ? <SidebarItem icon={<PanelToggle size="md" />} label={t("sidebar.expand")} onClick={toggle} /> : null}
-          <SidebarItem icon={<Search size="md" />} label={t("sidebar.search")} onClick={openCommandMenu} />
-        </div> : null}
         <div className="sidebar-group">
           {SECTIONS.map(({ page, label, icon: Icon, activeIcon: ActiveIcon }) => (
             <SidebarItem key={page} icon={active === page ? <ActiveIcon size="md" /> : <Icon size="md" />} label={label()} active={active === page}

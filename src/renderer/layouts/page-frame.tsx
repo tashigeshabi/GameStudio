@@ -1,3 +1,4 @@
+import { AppToolbar } from "./toolbar/app-toolbar.js";
 import type { ReactNode } from "react";
 import {
   AppSidebar,
@@ -29,7 +30,8 @@ export function PageFrame({
       style={onNavigate ? sidebar.style : undefined}
       inert={inert}
     >
-      {onNavigate ? <AppSidebar active={active} onNavigate={onNavigate} /> : null}
+      {onNavigate && <AppToolbar sidebar={sidebar} onHome={() => onNavigate("home")} />}
+      {onNavigate && !sidebar.hidden ? <AppSidebar active={active} onNavigate={onNavigate} /> : null}
       <div className={`page-sheet${aside ? " page-sheet-with-aside" : ""}`}>
         {aside ? <aside className="page-aside">{aside}</aside> : null}
         {children}

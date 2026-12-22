@@ -1,0 +1,112 @@
+/* 无导航的设置弹窗和游戏工作台保留自己的标题栏。 */
+.page-frame:not(.is-bare) {
+  grid-template-rows: 44px minmax(0, 1fr);
+  grid-template-areas: "toolbar toolbar" "rail sheet";
+  padding-top: 0;
+}
+.page-frame.is-sidebar-hidden {
+  --sidebar-width: 0px;
+}
+.page-frame:not(.is-bare) > .page-sheet {
+  margin: 0 var(--space-2) var(--space-2) 0;
+  padding-top: 0;
+}
+.page-frame.is-sidebar-hidden > .page-sheet {
+  margin-left: var(--space-2);
+}
+.page-frame:not(.is-bare) > .page-sheet .window-drag-region {
+  display: none;
+}
+.app-toolbar {
+  grid-area: toolbar;
+  display: grid;
+  grid-template-columns: 1fr min(40vw, 480px) 1fr;
+  align-items: center;
+  padding-inline: var(--space-3);
+  color: var(--color-text-secondary);
+  user-select: none;
+  -webkit-app-region: drag;
+  app-region: drag;
+}
+.app-toolbar-start,
+.app-toolbar-end {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+.app-toolbar-end {
+  justify-content: flex-end;
+  padding-right: var(--window-controls-width, 0px);
+}
+.desktop-macos .app-toolbar-start {
+  padding-left: 80px;
+}
+.app-toolbar button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  color: inherit;
+  background: transparent;
+  border: none;
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  -webkit-app-region: no-drag;
+  app-region: no-drag;
+}
+.app-toolbar .app-toolbar-search {
+  width: 100%;
+  min-width: 0;
+  height: 28px;
+  padding-inline: var(--space-3);
+  gap: var(--space-2);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  font: inherit;
+  font-size: var(--text-md);
+}
+.app-toolbar-search span {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.app-toolbar-search kbd {
+  margin-left: auto;
+  font: inherit;
+  font-size: var(--text-sm);
+  white-space: nowrap;
+}
+.app-toolbar button:hover {
+  background: var(--color-hover);
+  color: var(--color-text);
+}
+.app-toolbar button:focus-visible {
+  outline: 2px solid var(--color-accent);
+}
+@media (max-width: 840px) {
+  .app-toolbar .toolbar-history {
+    display: none;
+  }
+}
+@media (max-width: 580px) {
+  .app-toolbar {
+    display: flex;
+    gap: var(--space-1);
+    padding-inline: var(--space-2);
+  }
+  .app-toolbar .app-toolbar-search {
+    width: 30px;
+    padding: 0;
+    background: transparent;
+    border: none;
+  }
+  .app-toolbar-search span,
+  .app-toolbar-search kbd {
+    display: none;
+  }
+  .app-toolbar-end {
+    margin-left: auto;
+  }
+}

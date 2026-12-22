@@ -289,7 +289,7 @@ it("collapses to icons and resizes from its edge, remembering both", async () =>
   );
   expect(edge()?.getAttribute("aria-valuenow")).toBe("232");
 
-  await act(async () => button("Collapse sidebar")!.click());
+  await act(async () => { button("Hide sidebar")!.dispatchEvent(new MouseEvent("click",{bubbles:true,shiftKey:true})); });
   expect(frame().classList.contains("is-sidebar-collapsed")).toBe(true);
   expect(edge()).toBeNull();
   expect(localStorage.getItem("ohmygame-sidebar-collapsed")).toBe("true");
@@ -309,7 +309,7 @@ it("collapses to icons and resizes from its edge, remembering both", async () =>
     ),
   );
   expect(frame().classList.contains("is-sidebar-collapsed")).toBe(true);
-  await act(async () => button("Expand sidebar")!.click());
+  await act(async () => { button("Hide sidebar")!.dispatchEvent(new MouseEvent("click",{bubbles:true,shiftKey:true})); });
   expect(frame().classList.contains("is-sidebar-collapsed")).toBe(false);
 });
 
@@ -359,7 +359,7 @@ it("opens the command menu from Search, an icon by the brand that names its shor
   const opened = vi.fn();
   window.addEventListener("ohmygame:command-menu", opened);
   await render();
-  expect(button("Search")!.closest(".sidebar-head")).not.toBeNull();
+  expect(button("Search")!.closest(".app-toolbar")).not.toBeNull();
   expect(button("Search")!.title).toMatch(/^Search (⌘K|Ctrl\+K)$/);
   button("Search")!.click();
   window.removeEventListener("ohmygame:command-menu", opened);
@@ -576,4 +576,16 @@ describe("in a project", () => {
     expect(sidebar().querySelector(".sidebar-titlebar")).toBeNull();
     expect(sidebar().firstElementChild?.classList.contains("sidebar-head")).toBe(true);
   });
+});
+
+it("keeps search and restores navigation after hiding the sidebar",async()=>{
+  await render();
+  await act(async()=>button("Hide sidebar")!.click());
+  expect(document.querySelector(".page-frame > .sidebar")).toBeNull();
+  expect(localStorage.getItem("gamestudio-sidebar-hidden")).toBe("true");
+  expect(button("Search")).toBeTruthy();
+  expect(document.querySelectorAll(".app-toolbar")).toHaveLength(1);
+  expect(document.querySelector(".page-frame")?.classList.contains("is-sidebar-hidden")).toBe(true);
+  await act(async()=>button("Show sidebar")!.click());
+  expect(document.querySelector(".page-frame > .sidebar")).toBeTruthy();
 });

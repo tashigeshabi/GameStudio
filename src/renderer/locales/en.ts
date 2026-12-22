@@ -1253,6 +1253,12 @@ const en = {
     finished: "The agent finished. Open the project to see what changed.",
   },
   sidebar: {
+    hideNavigation: "Hide sidebar",
+    showNavigation: "Show sidebar",
+    compactHint: "Shift + click to toggle compact mode",
+    goBack: "Go back",
+    goForward: "Go forward",
+    searchAll: "Search projects, commands or settings",
     mainNavigation: "Main navigation",
     projectNavigation: "Project navigation",
     brandHome: "{{appName}} home",
