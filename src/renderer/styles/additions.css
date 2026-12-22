@@ -787,3 +787,5 @@ button.project-skill:hover strong,
     background: var(--color-border);
   }
 }
+
+.project-media-defaults.canvas-chip-menu { max-height: calc(100dvh - 16px); overflow-y: auto; }

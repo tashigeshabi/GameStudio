@@ -18,7 +18,7 @@ import {
 } from "./project-create-dialog.js";
 import { ProjectPromptCreator } from "./project-prompt-creator.js";
 import { createProject } from "@/renderer/api/api.js";
-import { createdProjectView, settingsHash } from "@/renderer/app/routes.js";
+import { settingsHash } from "@/renderer/app/routes.js";
 import { Button, Dialog } from "@/renderer/ui/index.js";
 import { leave, saveBeforeLeaving } from "@/renderer/app/app-navigation.js";
 import { t } from "@/renderer/i18n.js";
@@ -157,7 +157,7 @@ export function NewGameHost({
       const project = await createProject(creationInput(id));
       if (!mounted.current) return;
       setOpen(undefined);
-      onOpen(project.id, createdProjectView(project.type));
+      onOpen(project.id);
     } catch (cause) {
       if (mounted.current)
         setError(cause instanceof Error ? cause.message : String(cause));
@@ -214,7 +214,7 @@ export function NewGameHost({
                 start.mode,
                 start.attachments,
               );
-            } else onOpen(project.id, createdProjectView(project.type));
+            } else onOpen(project.id);
           }}
         />
       ) : null}

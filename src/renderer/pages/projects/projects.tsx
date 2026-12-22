@@ -10,7 +10,7 @@ import { hasTransferredFiles } from "@/renderer/utils/file-transfer.js";
 import { ProjectCard, ProjectRow, useProjectActions } from "@/renderer/features/project/project-card.js";
 import { useProjectsSelection } from "./projects-selection.js";
 import { pickProjectFolder, projectFolder, ProjectCreateDialog } from "@/renderer/features/project/project-create-dialog.js";
-import { createdProjectView, type AppNavigationTarget, type ProjectListFilters, type ProjectSort } from "@/renderer/app/routes.js";
+import { type AppNavigationTarget, type ProjectListFilters, type ProjectSort } from "@/renderer/app/routes.js";
 import { PROJECTS_CHANGED_EVENT, publishSidebarProjects } from "@/renderer/layouts/sidebar-projects.js";
 import { SidebarPageHeader, SidebarPageLayout } from "@/renderer/layouts/sidebar-page.js";
 import { useProjectActivity } from "@/renderer/hooks/use-project-activity.js";
@@ -270,7 +270,7 @@ export function ProjectsPage({ query = "", sort = "updated", onFiltersChange, on
         onOpenProject={(projectId) => { setCreating(undefined); onOpenProject(projectId); }}
         onCreated={(project) => {
           setCreating(undefined);
-          onOpenProject(project.id, createdProjectView(project.type));
+          onOpenProject(project.id);
         }}
       /> : null}
     </SidebarPageLayout>

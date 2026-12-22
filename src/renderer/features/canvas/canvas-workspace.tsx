@@ -5,7 +5,6 @@ import { useCanvasTables } from "@/renderer/hooks/use-canvas-tables.js";
 import { CanvasTableConflictNotice, ExpandedCanvasTable, type CanvasTables } from "./canvas-table-node.js";
 import { canvasTablePath } from "@/shared/canvas/canvas-table.js";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { createPortal } from "react-dom";
 import type { AssetCanvasNode, ProjectState, PromptContext } from "@/shared/contracts/contracts.js";
 import { canvasBoardPath } from "@/shared/canvas/canvas-workspace.js";
 import { canvasNodeTitle } from "@/shared/canvas/canvas-assets.js";
@@ -168,7 +167,7 @@ export function CanvasWorkspace({ project, documents, headerActionsTarget = null
       <div className="viewer-publish design-header-actions">
         {settingsButton}
       </div>
-    </header> : headerActionsTarget ? createPortal(settingsButton, headerActionsTarget) : null}
+    </header> : null}
     {/* 每份通知都浮在画布的顶端；板子也在这里添加了自己的。 */}
     <div className="canvas-notice-anchor"><div className="canvas-notices" ref={setNoticeStack}>
     {error && error !== docs.error && error !== docs.loadError && error !== tableStorage.error ? <CanvasNotice message={t("canvas.actionFailed")} detail={error} onDismiss={() => setError(undefined)} /> : null}

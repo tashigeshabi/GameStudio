@@ -28,6 +28,7 @@ type Placement =
   | "top-start"
   | "top"
   | "bottom"
+  | "left"
   | "right"
   | "right-start";
 
@@ -55,7 +56,7 @@ export function useAnchoredPosition(
     const { width, height } = fitSide ? {width:f.offsetWidth,height:f.offsetHeight} : f.getBoundingClientRect();
     let top = placement.startsWith("top")
       ? a.top - height - offset
-      : placement === "right"
+      : placement === "right" || placement === "left"
         ? a.top + a.height / 2 - height / 2
         : placement === "right-start"
           ? a.top
@@ -67,6 +68,7 @@ export function useAnchoredPosition(
         : placement.startsWith("right")
           ? a.right + offset
           : a.left;
+    if (placement === "left") left = a.left - width - offset;
     if (
       placement.startsWith("bottom") &&
       top + height > innerHeight - 8 &&

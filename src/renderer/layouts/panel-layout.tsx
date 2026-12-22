@@ -1,8 +1,8 @@
 import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type DragEvent, type HTMLAttributes, type ReactNode, type RefObject } from "react";
 import { createPortal } from "react-dom";
-import { ChevronDown, Maximize, Minimize, MoreHorizontal, Plus, X } from "@/renderer/icons.js";
+import { Box, ChevronDown, Maximize, Minimize, MoreHorizontal, Plus, X } from "@/renderer/icons.js";
 import { PanelTools, toolScopeOf, type ToolScope } from "@/renderer/features/workspace/panel-tools.js";
-import { ContextMenu, DropdownMenu, IconButton, type MenuEntry } from "@/renderer/ui/index.js";
+import { Tooltip, ContextMenu, DropdownMenu, IconButton, type MenuEntry } from "@/renderer/ui/index.js";
 import { t } from "@/renderer/i18n.js";
 import "./panel-layout.css";
 
@@ -183,7 +183,11 @@ export function visiblePanels(layout: Layout, known: ReadonlySet<string>): strin
   });
 }
 
-export function PanelLayout({ layout, panels, onChange, onActivate, onReset, overlay, empty, locked = false }: {
+export function PanelLayout({ chatOnly = false, onCollapse, floating = false, modelSettings, layout, panels, onChange, onActivate, onReset, overlay, empty, locked = false }: {
+  chatOnly?: boolean;
+  onCollapse?: () => void;
+  floating?: boolean;
+  modelSettings?: ReactNode;
   layout: Layout;
   /** 每个可以显示的面板；在布局中没有一个的ID会被跳过。 */
   panels: readonly PanelDef[];
@@ -204,6 +208,7 @@ export function PanelLayout({ layout, panels, onChange, onActivate, onReset, ove
   useEffect(() => () => {
     if (resizeDrag.current) document.documentElement.classList.remove("is-resizing-dock");
   }, []);
+  const [tabsVisible, setTabsVisible] = useState(false);
   const [dragging, setDragging] = useState<string>();
   // 一个区域可能会填补整个布局一段时间；它没有保存。
   const [maximized, setMaximized] = useState<AreaId>();
@@ -221,25 +226,27 @@ export function PanelLayout({ layout, panels, onChange, onActivate, onReset, ove
   };
   const byId = new Map(panels.map((panel) => [panel.id, panel]));
   const known = new Set(byId.keys());
-  const shown = (area: AreaId) => layout[area].panels.filter((id) => known.has(id));
+  const shown = (area: AreaId) => chatOnly && area === "left" ? ["chat"] : layout[area].panels.filter((id) => known.has(id) && (!chatOnly || id !== "chat"));
   const present = SIDES.filter((area) => shown(area).length);
   const exists = (area: AreaId) => area === "center" || present.includes(area as (typeof SIDES)[number]);
-  const max = maximized && exists(maximized) && present.length ? maximized : undefined;
+  const max = !chatOnly && maximized && exists(maximized) && present.length ? maximized : undefined;
   // 需要空间的：每个区域，或者只有最大一个区域。
-  const has = (area: AreaId) => max ? area === max : exists(area);
+  const has = (area: AreaId) => chatOnly ? area === "left" : max ? area === max : exists(area);
 
   // 中心旁边的侧面区域，区域堆叠和布局卷轴都太窄了。
   const width = useWidth(root);
   const sides = (has("left") ? 1 : 0) + (has("right") ? 1 : 0);
   // 宽度0表示尚未确定。
-  const stacked = !!width && width < CENTER_MIN + sides * (SIDE_MIN + GAP);
+  const stacked = !chatOnly && !!width && width < CENTER_MIN + sides * (SIDE_MIN + GAP);
   const leftSize = Math.max(SIDE_MIN, layout.left.size), rightSize = Math.max(SIDE_MIN, layout.right.size);
   const sizeOf = (area: (typeof SIDES)[number]) => area === "left" ? leftSize : area === "right" ? rightSize : layout.bottom.size;
   const left = has("left") ? `minmax(${SIDE_MIN}px, var(--drag-left, ${leftSize}px))` : "", right = has("right") ? `minmax(${SIDE_MIN}px, var(--drag-right, ${rightSize}px))` : "";
   const row = (middle: string) => [has("left") ? "left" : "", middle, has("right") ? "right" : ""].filter(Boolean).join(" ");
   const order = (["left", "center", "right", "bottom"] as const).filter(has);
   // 最大区域是唯一的单元格；其他单元格则不保留柱或行。
-  const style: CSSProperties = max ? {
+  const style: CSSProperties = chatOnly ? {
+    gridTemplateColumns: "minmax(0, 1fr)", gridTemplateRows: "minmax(0, 1fr)", gridTemplateAreas: '"left"',
+  } : max ? {
     gridTemplateColumns: "minmax(0, 1fr)",
     gridTemplateRows: "minmax(0, 1fr)",
     gridTemplateAreas: `"${max}"`,
@@ -274,7 +281,10 @@ export function PanelLayout({ layout, panels, onChange, onActivate, onReset, ove
     onChange({ ...layout, [area]: { ...layout[area], active: id } });
     onActivate?.(id);
   };
-  const close = (id: string) => onChange(closePanel(layout, id));
+  const close = (id: string) => {
+    if (floating && onCollapse && areaOf(layout, id) === "center" && shown("center").length === 1 && id !== "chat") onCollapse();
+    else onChange(closePanel(layout, id));
+  };
   const toggleMax = (area: AreaId) => setMaximized(max ? undefined : area);
   // +菜单：布局不包含的面板，在此区域打开。
   const closed = panels.filter((panel) => !areaOf(layout, panel.id));
@@ -305,14 +315,39 @@ export function PanelLayout({ layout, panels, onChange, onActivate, onReset, ove
     if (layout[drag.area].size !== drag.size) onChange({ ...layout, [drag.area]: { ...layout[drag.area], size: drag.size } });
   }
 
+  const rail = floating && !locked && has(chatOnly ? "left" : "center") && (!max || tabsVisible);
+  const railIds = shown(chatOnly ? "left" : "center");
+  const railActive = railIds.includes(layout.center.active ?? "") ? layout.center.active : railIds[0];
+
   return (
-    <div ref={root} className={`dock${dragging ? " is-dragging" : ""}${stacked ? " is-stacked" : ""}`} style={style}
+    <div ref={root} className={`dock${chatOnly ? " is-chat-only" : ""}${dragging ? " is-dragging" : ""}${stacked ? " is-stacked" : ""}`} style={style}
       onDragEnd={() => { setDragging(undefined); setTarget(undefined); }}>
+      {rail && <WorkspaceRail panels={panels} layout={layout} active={chatOnly ? undefined : railActive}
+        settings={modelSettings} tabsVisible={tabsVisible || railIds.includes("chat")}
+        toggleTabs={railIds.includes("chat") ? undefined : () => setTabsVisible(!tabsVisible)}
+        onSelect={(panel) => {
+          if (!chatOnly && railActive === panel.id && onCollapse) { onCollapse(); return; }
+          if (chatOnly) {
+            const withChat = areaOf(layout, "chat") === "left" ? showPanel(layout, "chat", "left") : movePanel(layout, "chat", "left");
+            const split = showPanel(withChat, panel.id, panel.home);
+            onChange(areaOf(split,panel.id)==="left" ? movePanel(split,panel.id,"center") : split);
+            onActivate?.(panel.id);
+            return;
+          }
+          const destination = areaOf(layout, panel.id) ?? panel.home;
+          if (max && destination !== max) setMaximized(undefined);
+          onChange(showPanel(layout, panel.id, panel.home));
+          onActivate?.(panel.id);
+        }}
+        onClose={onCollapse ?? close} onReset={onReset}
+        onMaximize={!chatOnly && present.length ? () => toggleMax("center") : undefined} maximized={!!max}
+      />}
       {(["left", "center", "right", "bottom"] as const).filter(exists).map((area) => {
         const ids = shown(area);
+        const compact = rail && !chatOnly && area === "center" && !tabsVisible && !dragging && !ids.includes("chat");
         const active = ids.includes(layout[area].active ?? "") ? layout[area].active : ids[0];
         return (
-          <section key={area} className={`dock-area dock-area-${area}${target?.area === area && !target.before ? " is-drop" : ""}${has(area) ? "" : " is-hidden"}`}
+          <section key={area} className={`dock-area dock-area-${area}${compact ? " has-floating-tools" : ""}${target?.area === area && !target.before ? " is-drop" : ""}${has(area) ? "" : " is-hidden"}`}
             style={{ gridArea: area }} aria-label={areaLabel(area)}
             onPointerDownCapture={(event) => {
               if (active && !(event.target as Element).closest(".dock-resizer")) onActivate?.(active);
@@ -323,6 +358,7 @@ export function PanelLayout({ layout, panels, onChange, onActivate, onReset, ove
               <div className="dock-tab-list" role="tablist" aria-label={t("panels.areaPanels", { area: areaLabel(area) })}
                 onKeyDown={(event) => {
                   // 箭头，家和尽头沿着标签移动打开他们降落的标签。
+                  if (chatOnly) return;
                   const at = ids.indexOf(active ?? "");
                   const next = { ArrowLeft: at - 1, ArrowRight: at + 1, Home: 0, End: ids.length - 1 }[event.key];
                   if (next === undefined || !(event.target as Element).matches(".dock-tab-button")) return;
@@ -360,10 +396,10 @@ export function PanelLayout({ layout, panels, onChange, onActivate, onReset, ove
                 ].filter((group) => group.length).flatMap((group, index): MenuEntry[] => index ? ["separator", ...group] : group);
                 const tab = (
                     <div key={id} className={`dock-tab${id === active ? " is-active" : ""}${dragging === id ? " is-dragged" : ""}${target?.area === area && target.before === id ? " is-drop-before" : ""}`}
-                      draggable={!locked} title={panel.source ? t("panels.fromPlugin", { title: panel.title, plugin: panel.source }) : panel.heading ?? panel.title}
+                      draggable={!locked && !chatOnly} title={panel.source ? t("panels.fromPlugin", { title: panel.title, plugin: panel.source }) : panel.heading ?? panel.title}
                       // 中键点击关闭标签，如浏览器。
                       onMouseDown={(event) => { if (event.button === 1) event.preventDefault(); }}
-                      onAuxClick={(event) => { if (event.button === 1 && !locked) close(id); }}
+                      onAuxClick={(event) => { if (event.button === 1 && !locked && !chatOnly) close(id); }}
                       onDragStart={(event) => {
                         event.dataTransfer.setData("text/plain", panel.title);
                         event.dataTransfer.effectAllowed = "move";
@@ -372,18 +408,18 @@ export function PanelLayout({ layout, panels, onChange, onActivate, onReset, ove
                       }}
                       onDragOver={(event) => over(event, area, id)} onDrop={(event) => drop(event, area, id)}>
                       <button type="button" role="tab" aria-selected={id === active} tabIndex={id === active ? 0 : -1} className="dock-tab-button"
-                        aria-label={panel.badge ? `${panel.title} (${panel.badge})` : panel.title} onClick={() => activate(area, id)}
-                        onDoubleClick={() => { if (present.length) toggleMax(area); }}>
+                        aria-label={panel.badge ? `${panel.title} (${panel.badge})` : panel.title} onClick={() => { if (!chatOnly) activate(area, id); }}
+                        onDoubleClick={() => { if (!chatOnly && present.length) toggleMax(area); }}>
                         <span className="dock-tab-icon" aria-hidden="true">{panel.icon}</span>
                         <span className="dock-tab-label">{panel.heading ?? panel.title}</span>
                         {panel.badge ? <span className="dock-tab-badge">{panel.badge}</span> : null}
                       </button>
-                      {locked ? null : <button type="button" className="dock-tab-close" aria-label={t("panels.close", { title: panel.title })} onClick={() => close(id)}>
+                      {locked || chatOnly ? null : <button type="button" className="dock-tab-close" aria-label={t("panels.close", { title: panel.title })} onClick={() => close(id)}>
                         <X size="xs" />
                       </button>}
                     </div>
                 );
-                return locked ? tab : (
+                return locked || chatOnly ? tab : (
                   <ContextMenu key={id} items={menu}>{tab}</ContextMenu>
                 );
               })}
@@ -396,14 +432,14 @@ export function PanelLayout({ layout, panels, onChange, onActivate, onReset, ove
                   return { label: panel.title, icon: panel.icon, checked: id === active, onSelect: () => activate(area, id) };
                 })} />
               ) : null}
-              {closed.length ? (
+              {!chatOnly && closed.length ? (
                 <DropdownMenu trigger={(props) => (
                   <IconButton {...props} size="sm" label={t("panels.add")} className="dock-add"><Plus size="sm" /></IconButton>
                 )} items={addMenu(area)} />
               ) : null}
               {ids.map((id) => <div key={id} ref={slotRef(id)} className="dock-toolbar" hidden={id !== active} />)}
               <DockToolsMenu />
-              {present.length ? (
+              {!chatOnly && present.length ? (
                 <IconButton size="sm" className="dock-maximize" label={t(max ? "panels.restore" : "panels.maximize")}
                   onClick={() => toggleMax(area)}>
                   {max ? <Minimize size="sm" /> : <Maximize size="sm" />}
@@ -424,7 +460,7 @@ export function PanelLayout({ layout, panels, onChange, onActivate, onReset, ove
               {ids.length ? null : empty}
               {area === "center" ? overlay : null}
             </div>
-            {area === "center" || stacked || max ? null : (
+            {chatOnly || area === "center" || stacked || max ? null : (
               <div className={`dock-resizer dock-resizer-${area}`} role="separator" tabIndex={0}
                 aria-orientation={area === "bottom" ? "horizontal" : "vertical"} aria-label={t("panels.resize", { area: areaLabel(area) })}
                 aria-valuenow={sizeOf(area)}
@@ -588,4 +624,33 @@ function DockToolsMenu() {
   return <DropdownMenu placement="bottom-end" items={items} trigger={(props) => (
     <IconButton {...props} size="sm" label={t("panels.moreTools")} className="dock-tools-more"><MoreHorizontal size="sm" /></IconButton>
   )} />;
+}
+
+const railGroups = [["game","canvas","design"],["code","assets","browser"]];
+function WorkspaceRail({panels,layout,active,settings,tabsVisible,toggleTabs,onSelect,onClose,onReset,onMaximize,maximized}:{
+  panels:readonly PanelDef[];layout:Layout;active?:string;settings:ReactNode;tabsVisible:boolean;
+  toggleTabs? :()=>void;onSelect:(panel:PanelDef)=>void;onClose:(id:string)=>void;
+  onReset?:()=>void;onMaximize?:()=>void;maximized:boolean;
+}) {
+  const groups=railGroups.map(ids=>ids.flatMap(id=>panels.filter(p=>p.id===id))).filter(group=>group.length);
+  const extra=panels.filter(p=>!groups.some(group=>group.includes(p)) && (p.id!=="chat"||!!active&&!areaOf(layout,p.id)));
+  const current=panels.find(p=>p.id===active);
+  const commands:MenuEntry[]=[];
+  if(toggleTabs) commands.push({label:t(tabsVisible?"panels.hideTabs":"panels.showTabs"),onSelect:toggleTabs});
+  if(onMaximize)commands.push({label:t(maximized?"panels.restore":"panels.maximize"),onSelect:onMaximize});
+  if(current)commands.push({label:t("panels.close",{title:current.title}),onSelect:()=>onClose(current.id)});
+  if(onReset)commands.push({label:t("panels.reset"),onSelect:onReset});
+  if(extra.length)commands.push("separator",...extra.map(p=>({label:p.title,icon:p.icon,onSelect:()=>onSelect(p)})));
+  return <nav className="workspace-rail" aria-label={t("panels.workspaceTools")}>
+    {groups.map(group=><div key={group[0]!.id} className="workspace-rail-group">
+      {group.map(panel=><Tooltip key={panel.id} placement="left" content={panel.title}>
+        <button type="button" aria-label={panel.title} aria-pressed={active===panel.id}
+          onClick={()=>onSelect(panel)}>{panel.icon??<Box size="md"/>}</button>
+      </Tooltip>)}
+    </div>)}
+    <div className="workspace-rail-group">
+      {settings}
+      <DropdownMenu placement="left" items={commands} trigger={props=><IconButton {...props} label={t("panels.moreTools")}><MoreHorizontal size="md"/></IconButton>}/>
+    </div>
+  </nav>
 }

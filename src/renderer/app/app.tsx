@@ -4,7 +4,7 @@ import { ProjectAttentionProvider } from "@/renderer/features/project/project-at
 import { Home } from "@/renderer/pages/home/home.js";
 // 只有懒惰路线使用此功能；加载后，将它和代码拆分前一样，急于保持在 styles.css 之前。
 import "@/renderer/pages/plugins/plugin-builder.css";
-import { communityHash, createdProjectView, conversationHash, DEFAULT_SETTINGS_SECTION, gameHash, parseAppRoute, pluginBuilderHash, pluginHash, pluginsTabHash, projectHash, projectsHash, settingsHash, sidebarHash, skillsHash, skillsTabHash, type AppNavigationTarget, type PluginListTab, type SettingsSection } from "./routes.js";
+import { communityHash, conversationHash, DEFAULT_SETTINGS_SECTION, gameHash, parseAppRoute, pluginBuilderHash, pluginHash, pluginsTabHash, projectHash, projectsHash, settingsHash, sidebarHash, skillsHash, skillsTabHash, type AppNavigationTarget, type PluginListTab, type SettingsSection } from "./routes.js";
 import { historyState, useAppNavigation } from "./app-navigation.js";
 import { PageFrame } from "@/renderer/layouts/page-frame.js";
 import { SidebarPageLayout } from "@/renderer/layouts/sidebar-page.js";
@@ -143,7 +143,7 @@ function AppRoute({ navigation }: { navigation: ReturnType<typeof useAppNavigati
   function openCreatedProject(project: ProjectState, conversationId: string, prompt: string, mentions: PluginMention[], images: PromptImage[], mode: PromptMode, attachments?: PromptAttachment[]): void {
     const connection = runtimeConnection();
     setInitialPrompt({ generation: connection.status === "ready" ? connection.generation : -1, conversationId, prompt, mentions, images, mode, attachments });
-    navigateToConversation(project.id, conversationId, false, createdProjectView(project.type));
+    navigateToConversation(project.id, conversationId, false);
   }
 
   function openProject(projectId: string, view?: "design"): void {
@@ -165,7 +165,7 @@ function AppRoute({ navigation }: { navigation: ReturnType<typeof useAppNavigati
         ...skillRequest ? { skillRequest } : {},
       },
     });
-    navigateToConversation(project.id, conversation.id, false, createdProjectView(project.type));
+    navigateToConversation(project.id, conversation.id, false);
   }
 
   function clearInitialPrompt(): void {

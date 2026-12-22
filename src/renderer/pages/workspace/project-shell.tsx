@@ -1,3 +1,4 @@
+import { ProjectMediaModelSettings } from "@/renderer/features/model/media-model-defaults.js";
 import {workbench} from "@/shared/project/workbench.js";
 import { WorkflowPanel } from "@/renderer/features/workflow/workflow-panel.js";
 import { features } from "@/shared/config/index.js";
@@ -337,7 +338,10 @@ export function ProjectShell({
   const opening = useMemo(() => state.project ? openingLayout(state.project.id, offered, homes, onRequest) : undefined, [!!state.project]);
   const current = saved ?? opening;
   const layout = state.project && current ? fitLayout(current, offered, presetLayout("default", offered, homes, onRequest), onRequest) : undefined;
-  const visible = layout ? visiblePanels(layout, new Set(offered)) : [];
+  // 仅控制本次进入工作台时的展示，不把收起状态写进用户的分屏布局。
+  const [toolsOpen, setToolsOpen] = useState(view === "design");
+  const chatOnly = listed.includes("canvas") && !toolsOpen;
+  const visible = chatOnly ? ["chat"] : layout ? visiblePanels(layout, new Set(offered)) : [];
   const chatShown = !layout || visible.includes("chat");
   const [nodes] = useState(() => Object.fromEntries(Object.keys(PANEL_ICONS).map((id) => [id, createPanelNodes()])) as Record<WorkspacePanel, PanelNodes>);
   // 插件页面一旦其面板被首次放置就获得其节点，并保留它们，所以移动或关闭面板永远不会重新加载页面。
@@ -357,7 +361,7 @@ export function ProjectShell({
   // 浏览器一旦在项目中被人首次打开便会启动其标签，并保存到项目关闭时。
   const [browserOpenedIn, setBrowserOpenedIn] = useState<string>();
   const [browserOpenRequests, setBrowserOpenRequests] = useState<Array<BrowserOpenRequest & { projectId: string }>>([]);
-  const browserPlaced = !!layout && !!areaOf(layout, "browser");
+  const browserPlaced = !chatOnly && !!layout && !!areaOf(layout, "browser");
   useEffect(() => { if (browserPlaced && state.project) setBrowserOpenedIn(state.project.id); }, [browserPlaced, state.project?.id]);
   useEffect(() => window.ohMyGameDesktop?.browser?.onCommand((id, command) => {
     if (command === "reveal" && id === state.project?.id) revealPanel("browser");
@@ -367,6 +371,7 @@ export function ProjectShell({
   function changeLayout(next: Layout): void {
     const { current, offered, layout } = latestLayout.current;
     if (!offered.length || !layout) return;
+    setToolsOpen(true);
     const value = keepLayout(current, next, offered);
     latestLayout.current = { ...latestLayout.current, current: value, layout: next };
     setSaved(value);
@@ -380,6 +385,7 @@ export function ProjectShell({
   }
   /** 带一个面板向前，如果关闭，打开它所属的地方。 */
   function revealPanel(id: PanelId): void {
+    if (id === "chat" && chatOnly) return;
     const { layout, offered, homes } = latestLayout.current;
     if (layout && offered.includes(id)) changeLayout(showPanel(layout, id, homeOf(id, homes)));
     // 游戏面板加入后会加入一次，然后在下一个渲染时显示。
@@ -530,9 +536,6 @@ export function ProjectShell({
   const coding = offered.includes("code") && !codeBeside;
   const panelled = offered.includes("code") && !codeBeside;
   const designShown = visible.includes("canvas");
-  useEffect(() => {
-    if (state.project?.unreal && panelled && !designShown) revealPanel("canvas");
-  }, [state.project?.id, panelled]);
   useEffect(() => { if (view === "design" && panelled && !designShown) revealPanel("canvas"); }, [view, panelled]);
   useEffect(() => {
     if (layout && panelled && designShown !== (view === "design")) onViewChange?.(designShown ? "design" : "workspace", { replace: true });
@@ -2001,7 +2004,10 @@ export function ProjectShell({
             disabled={publishButton.disabled} title={publishButton.label}>{t("workspace.publish")}</Button>
         )} /> : null}
       </ProjectTop>}>
-    {layout || !project ? <PanelLayout layout={layout ?? loadingLayout()} onChange={changeLayoutOrAddGame} onReset={project ? () => changeLayout(presetLayout("default", offered, homes, onRequest)) : undefined}
+    {layout || !project ? <PanelLayout chatOnly={chatOnly} onCollapse={() => setToolsOpen(false)} floating={!!project && listed.includes("canvas")}
+      modelSettings={project && listed.includes("canvas") ? <ProjectMediaModelSettings key={project.id} project={project}
+        onSaved={updated => dispatch({type:"project-updated", project:updated})} /> : null}
+      layout={layout ?? loadingLayout()} onChange={changeLayoutOrAddGame} onReset={project ? () => changeLayout(presetLayout("default", offered, homes, onRequest)) : undefined}
       panels={(project ? listed : ["chat" as const]).map((id) => {
         const { title, icon: Icon, source } = panelInfo(id);
         // 草稿的面板名称没有插件，但其页面是一个插件页，但都是相同的。

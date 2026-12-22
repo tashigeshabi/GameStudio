@@ -203,9 +203,17 @@
   min-height: 0;
   overflow-x: hidden;
   overflow-y: auto;
-  scrollbar-color: var(--scrollbar-thumb) transparent;
-  scrollbar-gutter: stable;
-  scrollbar-width: thin;
+}
+
+/* 保留消息列表的原生滚动行为，不显示滚动条或预留轨道。 */
+.agent-body,
+.floating-chat-thread.timeline {
+  scrollbar-width: none;
+}
+
+.agent-body::-webkit-scrollbar,
+.floating-chat-thread.timeline::-webkit-scrollbar {
+  display: none;
 }
 
 .conversation-popover {

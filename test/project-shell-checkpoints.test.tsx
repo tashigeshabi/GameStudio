@@ -268,6 +268,8 @@ async function answerDialog(name: string) {
 }
 /** 打开一个在+菜单中等待的面板，例如游戏代码。 */
 async function openPanel(name: string) {
+  const tool = container.querySelector<HTMLButtonElement>(`.workspace-rail button[aria-label="${name}"]`);
+  if (tool) { await act(async () => tool.click()); await settle(); return; }
   await act(async () => container.querySelector<HTMLButtonElement>(".dock-area-center .dock-add")!.click());
   const item = [...document.querySelectorAll<HTMLButtonElement>(".ui-menu-item")].find((candidate) => candidate.textContent?.trim() === name)!;
   await act(async () => item.click());
@@ -415,6 +417,37 @@ describe("project shell layout", () => {
     expect(container.textContent).not.toContain("three three");
   });
 
+  it("starts with centered chat, toggles a tool and keeps the same composer", async () => {
+    await openProject(() => undefined);
+    const composer = container.querySelector(".composer");
+    expect(composer).toBeTruthy();
+    const rail = container.querySelector(".workspace-rail");
+    expect(rail).toBeTruthy();
+    const centered = () => container.querySelector(".dock.is-chat-only .dock-area-center.is-hidden");
+    expect(centered()).toBeTruthy();
+    await openPanel("Code");
+    expect(centered()).toBeNull();
+    expect(container.querySelector(".workspace-rail")).toBe(rail);
+    expect(container.querySelector(".dock-area-left .composer")).toBe(composer);
+    await openPanel("Code");
+    expect(centered()).toBeTruthy();
+    expect(container.querySelector(".workspace-rail")).toBe(rail);
+    expect(container.querySelector(".composer")).toBe(composer);
+  });
+
+  it("switches workspace tools and keeps a single project model control", async () => {
+    await openProject(() => undefined, detail("live-turn"), { view: "design" });
+    const rail = () => container.querySelector(".workspace-rail")!;
+    const tool = (name: string) => rail().querySelector<HTMLButtonElement>(`button[aria-label="${name}"]`)!;
+    expect(tool("Canvas").getAttribute("aria-pressed")).toBe("true");
+    expect(container.querySelectorAll('[aria-label="Default models"]')).toHaveLength(1);
+    await act(async () => tool("Code").click());
+    expect(tool("Code").getAttribute("aria-pressed")).toBe("true");
+    expect(tool("Default models")).toBeTruthy();
+    await act(async () => tool("Canvas").click());
+    expect(tool("Canvas").getAttribute("aria-pressed")).toBe("true");
+  });
+
   it("opens the design route on the canvas panel and keeps a closed chat closed across project updates", async () => {
     // 虽然项目的设置是开放的，但工作区却在其中显示其标签。
     vi.doMock(CODING_WORKSPACE, () => ({ CodingWorkspace: ({ settingsSlot }: { settingsSlot?: { node: HTMLElement } }) =>
@@ -470,7 +503,7 @@ describe("project shell layout", () => {
     expect(button("Layout and panels")).toBeUndefined();
     expect(button("Project settings")).toBeUndefined();
     await act(async () => container.querySelector<HTMLButtonElement>(".project-name")!.click());
-    expect([...document.querySelectorAll(".ui-menu-item")].map((item) => item.textContent?.trim()).slice(0, 2)).toEqual(["Project settings", "Plugins"]);
+    expect([...document.querySelectorAll(".ui-menu-item")].map((item) => item.textContent?.trim()).slice(0, 3)).toEqual(["工作流与运行记录", "Project settings", "Plugins"]);
     await act(async () => menuItem("Project settings").click());
     expect([...document.querySelectorAll('.project-settings [role="tab"]')].map((tab) => tab.textContent)).toEqual(["General", "Preview"]);
     expect(document.querySelector(".project-settings .workspace-settings")).not.toBeNull();
@@ -540,6 +573,7 @@ describe("plugins in the project shell", () => {
     expect(container.querySelector(".composer-error")).toBeNull();
     expect(promptText(container)).toBe("Build my Maker game");
     expect(container.querySelector(".composer-attachment")?.textContent).toBe("sketch.txt");
+    await openPanel("Canvas");
     const tabs = () => [...container.querySelectorAll(".dock-area-right .dock-tab-label")].map((tab) => tab.textContent);
     expect(tabs()).toContain("Maker setup");
     // 关闭，面板回来时，消息再次被拒绝。
@@ -1239,6 +1273,7 @@ describe("plugins in the project shell", () => {
     await settle();
     const tabs = (area: string) => [...container.querySelectorAll(`.dock-area-${area} .dock-tab-label`)].map((tab) => tab.textContent);
     // 一块 `when` 不在这里的板子呆在外面。
+    await openPanel("Canvas");
     expect(tabs("right")).toEqual(["Maker preview"]);
     expect(tabs("bottom")).toEqual(["Tool log"]);
     const frame = container.querySelector<HTMLIFrameElement>(".dock-area-right iframe.plugin-frame")!;

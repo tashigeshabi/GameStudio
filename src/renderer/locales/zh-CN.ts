@@ -1839,6 +1839,7 @@ const zhCN: typeof en = {
     },
   },
   panels: {
+    showTabs: "显示标签栏", hideTabs: "隐藏标签栏", workspaceTools: "工作台工具",
     area: { left: "左侧", center: "中间", right: "右侧", bottom: "底部" },
     areaPanels: "{{area}}面板",
     moveTo: "移到{{area}}",

@@ -1858,6 +1858,7 @@ const en = {
     },
   },
   panels: {
+    showTabs: "Show tab bar", hideTabs: "Hide tab bar", workspaceTools: "Workspace tools",
     area: { left: "Left", center: "Center", right: "Right", bottom: "Bottom" },
     areaPanels: "{{area}} panels",
     moveTo: "Move to {{area}}",

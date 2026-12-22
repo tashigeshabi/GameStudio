@@ -175,7 +175,15 @@ export function ProjectMediaModelSettings({ project, onSaved }: {
     if (!open) { setPosition(undefined); return; }
     const anchor = trigger.current?.getBoundingClientRect();
     const bounds = popup?.getBoundingClientRect();
-    if (anchor && bounds) setPosition(menuPlacement(anchor, bounds, { width: window.innerWidth, height: window.innerHeight }));
+    if (anchor && bounds) {
+      const viewport = { width: window.innerWidth, height: window.innerHeight };
+      const position = menuPlacement(anchor, bounds, viewport);
+      if (trigger.current?.closest(".workspace-rail")) {
+        position.left = Math.max(8, anchor.left - bounds.width - 14);
+        position.top = Math.max(8, Math.min(anchor.top + (anchor.height - bounds.height) / 2, viewport.height - bounds.height - 8));
+      }
+      setPosition(position);
+    }
   }, [open, popup, loading, error, loadError]);
   useLayoutEffect(() => {
     if (open && position && document.activeElement === trigger.current) popup?.querySelector<HTMLButtonElement>(".canvas-chip")?.focus();
