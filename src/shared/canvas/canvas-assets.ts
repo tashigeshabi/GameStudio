@@ -1,5 +1,5 @@
-import type { AssetCanvasNode, MediaAsset } from "../contracts/contracts.js";
-import type { ProjectAsset } from "../project/project-assets.js";
+import type { AssetCanvasNode, MediaAsset } from "@/shared/contracts/contracts.js";
+import type { ProjectAsset } from "@/shared/project/project-assets.js";
 
 /** 一张画布上记录的素材以及档案上的内容。 */
 export interface CanvasAssetCatalogEntry extends ProjectAsset, Omit<MediaAsset, "name" | "prompt" | "model3d" | "origin" | "purpose" | "audio"> {}

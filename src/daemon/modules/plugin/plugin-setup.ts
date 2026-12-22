@@ -24,18 +24,18 @@ import {
   type PluginDraftRun,
   type PluginIconUpdate,
   type PluginSetupMode,
-} from "../../../shared/plugins/plugin-setup.js";
-import type { ProjectState, RuntimeEventData } from "../../../shared/contracts/contracts.js";
-import type { McpServerDefinition, PluginMcpResult } from "../../../shared/plugins/plugins.js";
-import { sessionDirectory } from "../chat/conversations.js";
+} from "@/shared/plugins/plugin-setup.js";
+import type { ProjectState, RuntimeEventData } from "@/shared/contracts/contracts.js";
+import type { McpServerDefinition, PluginMcpResult } from "@/shared/plugins/plugins.js";
+import { sessionDirectory } from "@/daemon/modules/chat/conversations.js";
 import type { PluginMcpHost } from "./plugin-mcp-host.js";
 import { entryPanels, type DraftRunTarget, type PluginServices, type ProjectPanel } from "./plugin-services.js";
-import { personalPluginId, projectPluginPrompt, writeProjectPluginCopy } from "../project/project-plugin-to-plugin.js";
+import { personalPluginId, projectPluginPrompt, writeProjectPluginCopy } from "@/daemon/modules/project/project-plugin-to-plugin.js";
 import { draftRunKey, draftUpdate, inspectPluginDraft, inspectPluginFiles, pluginDraftPath, readPluginDraftFile } from "./plugin-draft.js";
-import { isPluginIcon, PLUGIN_MANIFEST_PATH } from "../../../shared/plugins/plugins.js";
-import { PERSONAL_PUBLISHER } from "../../../shared/plugins/plugin-manifest.js";
+import { isPluginIcon, PLUGIN_MANIFEST_PATH } from "@/shared/plugins/plugins.js";
+import { PERSONAL_PUBLISHER } from "@/shared/plugins/plugin-manifest.js";
 import { indexPluginPackage, localizePluginString, type PluginIndexEntry, type PluginLocale } from "./plugin-index.js";
-import { PLUGIN_ICON_MAX_BYTES, PLUGIN_ICON_MEDIA_TYPES } from "../../../shared/plugins/plugin-icons.js";
+import { PLUGIN_ICON_MAX_BYTES, PLUGIN_ICON_MEDIA_TYPES } from "@/shared/plugins/plugin-icons.js";
 import { readPluginIconAsset, validatePluginIconImage } from "./plugin-icons.js";
 
 /** 工作区的保存；它的对话是它的项目。 */

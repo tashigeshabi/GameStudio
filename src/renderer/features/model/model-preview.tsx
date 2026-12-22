@@ -1,8 +1,8 @@
-import { Box, Spinner, Pause, Play, TriangleAlert } from "@/icons.js";
+import { Box, Spinner, Pause, Play, TriangleAlert } from "@/renderer/icons.js";
 import { createElement, useEffect, useLayoutEffect, useRef, useState } from "react";
-import { t } from "@/i18n.js";
-import { Button } from "@/ui/button.js";
-import { useSeenOnScreen } from "@/hooks/use-seen-on-screen.js";
+import { t } from "@/renderer/i18n.js";
+import { Button } from "@/renderer/ui/button.js";
+import { useSeenOnScreen } from "@/renderer/hooks/use-seen-on-screen.js";
 
 export interface ModelFrame {
   readonly isConnected: boolean;

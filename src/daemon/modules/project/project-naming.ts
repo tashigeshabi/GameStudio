@@ -1,4 +1,4 @@
-import type { AgentModelRef, ProjectState } from "../../../shared/contracts/contracts.js";
+import type { AgentModelRef, ProjectState } from "@/shared/contracts/contracts.js";
 import type { ProjectManager } from "./project.service.js";
 
 export type ProjectNameGenerator = (

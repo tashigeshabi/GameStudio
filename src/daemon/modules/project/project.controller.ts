@@ -1,15 +1,15 @@
-import {gameDescriptor} from "../../../shared/project/creation.js";
-import { prepareUnreal } from "../engines/unreal/unreal.service.js";
-import { createWeChatGame } from "../platforms/wechat/wechat.service.js";
+import {gameDescriptor} from "@/shared/project/creation.js";
+import { prepareUnreal } from "@/daemon/modules/engines/unreal/unreal.service.js";
+import { createWeChatGame } from "@/daemon/modules/platforms/wechat/wechat.service.js";
 import { readdir, mkdir, writeFile, lstat } from "node:fs/promises";
 import path from "node:path";
-import { type CreateProjectRequest } from "../../../shared/contracts/contracts.js";
-import { PLUGIN_PROJECT_KINDS, projectTypeForCreation } from "../../../shared/project/project-runtime.js";
+import { type CreateProjectRequest } from "@/shared/contracts/contracts.js";
+import { PLUGIN_PROJECT_KINDS, projectTypeForCreation } from "@/shared/project/project-runtime.js";
 import { projectFolderType, ProjectWorkspaceError } from "./project.service.js";
 import { ExampleError } from "./examples.js";
 import { readProjectFile } from "./project-plugins.js";
 import { adoptTypedProject, availableProjectTypes, createTypedProject, projectKind, projectKindAt, recognizeProjectTypes } from "./project-types.js";
-import type { AppServices } from "../../app-services.js";
+import type { AppServices } from "@/daemon/app-services.js";
 import type { FastifyRequest, FastifyReply } from "fastify";
 
 export type ProjectDependencies = Pick<AppServices,

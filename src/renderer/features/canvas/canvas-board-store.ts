@@ -1,5 +1,5 @@
-import { applyCanvasOps, type CanvasBoardContent, type CanvasOp } from "@shared/canvas-core/ops.js";
-import type { CanvasOpsEvent } from "@shared/canvas/canvas-workspace.js";
+import { applyCanvasOps, type CanvasBoardContent, type CanvasOp } from "@/shared/canvas-core/ops.js";
+import type { CanvasOpsEvent } from "@/shared/canvas/canvas-workspace.js";
 
 /** 板店怎么到达守护进程。 */
 export interface CanvasBoardTransport {

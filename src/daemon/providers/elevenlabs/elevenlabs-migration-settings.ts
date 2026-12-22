@@ -1,8 +1,8 @@
 import {
   inspectMediaMigration,
   type MediaMigrationMapping,
-} from "../../modules/media/media-migration-inspection.js";
-import { proposeMediaSettings } from "../../modules/media/media-settings-proposal.js";
+} from "@/daemon/modules/media/media-migration-inspection.js";
+import { proposeMediaSettings } from "@/daemon/modules/media/media-settings-proposal.js";
 import type { Snapshot } from "./elevenlabs-settings-snapshot.js";
 import { ElevenLabsSettingsStore } from "./elevenlabs-settings.js";
 

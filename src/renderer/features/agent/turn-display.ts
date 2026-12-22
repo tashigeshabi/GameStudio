@@ -1,5 +1,5 @@
-import { terminalAgentItemId } from "@shared/agent/turns.js";
-import type { ThreadItem, ToolArtifact, Turn } from "@shared/contracts/contracts.js";
+import { terminalAgentItemId } from "@/shared/agent/turns.js";
+import type { ThreadItem, ToolArtifact, Turn } from "@/shared/contracts/contracts.js";
 import { projectWorkItems, type WorkDisplayItem } from "./work-items.js";
 
 type AssistantItem = Extract<ThreadItem, { type: "agentMessage" }>;

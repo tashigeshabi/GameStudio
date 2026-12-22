@@ -6,20 +6,20 @@ import type {
   CheckpointHistory,
   CheckpointUndoRequest,
   ProjectState,
-} from "../../../shared/contracts/contracts.js";
-import type { RuntimeEventBus } from "../../../shared/contracts/events.js";
-import { CheckpointNotFoundError, type AgentManager } from "../agent/agent.js";
-import { workspaceMediaInfo } from "../project/workspace.js";
-import type { ConversationManager } from "../chat/conversations.js";
-import type { ProjectManager } from "../project/project.service.js";
-import type { PreviewManager } from "../preview/preview.js";
+} from "@/shared/contracts/contracts.js";
+import type { RuntimeEventBus } from "@/shared/contracts/events.js";
+import { CheckpointNotFoundError, type AgentManager } from "@/daemon/modules/agent/agent.js";
+import { workspaceMediaInfo } from "@/daemon/modules/project/workspace.js";
+import type { ConversationManager } from "@/daemon/modules/chat/conversations.js";
+import type { ProjectManager } from "@/daemon/modules/project/project.service.js";
+import type { PreviewManager } from "@/daemon/modules/preview/preview.js";
 import {
   CheckpointConflictError,
   CheckpointIncompleteError,
   CheckpointStore,
 } from "./checkpoints.js";
 import { CheckpointFileTooLargeError } from "./checkpoint-objects.js";
-import { ProjectWriteError, ProjectWrites } from "../project/project-writes.js";
+import { ProjectWriteError, ProjectWrites } from "@/daemon/modules/project/project-writes.js";
 import {
   turnRange,
   type StoredCheckpointUndone,
@@ -27,8 +27,8 @@ import {
 import {
   readWorkspaceNotice,
   writeWorkspaceNotice,
-} from "../project/workspace-notice.js";
-import { migrateProjectLayout } from "../project/project-layout.js";
+} from "@/daemon/modules/project/workspace-notice.js";
+import { migrateProjectLayout } from "@/daemon/modules/project/project-layout.js";
 
 export function registerCheckpointRoutes(
   app: FastifyInstance,

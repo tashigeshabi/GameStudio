@@ -1,13 +1,13 @@
 import { isUtf8 } from "node:buffer";
 import path from "node:path";
 import type { FastifyInstance, FastifyReply } from "fastify";
-import type { MediaAsset, LibrarySourceSearchRequest, LibraryUploadMediaType } from "../../../shared/contracts/contracts.js";
+import type { MediaAsset, LibrarySourceSearchRequest, LibraryUploadMediaType } from "@/shared/contracts/contracts.js";
 import { AssetSourceError, type LibrarySources, type SourceItemToAdd } from "./library-sources.js";
-import { ASSET_SOURCE_MEDIA } from "../../../shared/plugins/plugin-manifest.js";
-import { MEDIA_CONTENT_TYPES } from "../../../shared/media/media-files.js";
+import { ASSET_SOURCE_MEDIA } from "@/shared/plugins/plugin-manifest.js";
+import { MEDIA_CONTENT_TYPES } from "@/shared/media/media-files.js";
 import { sniffImageType } from "./image-format.js";
-import { ProjectAssetError, type ProjectManager } from "../project/project.service.js";
-import { getWorkspaceMedia, workspaceMediaInfo, WorkspaceError } from "../project/workspace.js";
+import { ProjectAssetError, type ProjectManager } from "@/daemon/modules/project/project.service.js";
+import { getWorkspaceMedia, workspaceMediaInfo, WorkspaceError } from "@/daemon/modules/project/workspace.js";
 
 /** 重命名项目中素材的请求机构。 */
 export const ASSET_NAME_BODY_SCHEMA = {

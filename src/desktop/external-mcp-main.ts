@@ -1,6 +1,6 @@
 import { spawn } from "node:child_process";
 import { createInterface } from "node:readline";
-import { EXTERNAL_MCP_DISABLED_ENV } from "../shared/contracts/external-mcp.js";
+import { EXTERNAL_MCP_DISABLED_ENV } from "@/shared/contracts/external-mcp.js";
 import {
   appStartCommand,
   ExternalMcpLauncher,

@@ -4,10 +4,10 @@ import { Readable, Transform } from "node:stream";
 import { pipeline } from "node:stream/promises";
 import { lstat, mkdir, open, readFile, readdir, rename, rm, stat, utimes, writeFile } from "node:fs/promises";
 import path from "node:path";
-import type { ConversationAttachment, PromptAttachment, PromptImage, ProjectState } from "../../../shared/contracts/contracts.js";
-import { MAX_ATTACHMENT_BATCH_BYTES, MAX_ATTACHMENT_BYTES, MAX_ATTACHMENT_FILES } from "../../../shared/utils/file-transfer.js";
-import { sniffImageType } from "../media/image-format.js";
-import { AGENT_ATTACHMENTS_DIRECTORY } from "../../../shared/project/project-layout.js";
+import type { ConversationAttachment, PromptAttachment, PromptImage, ProjectState } from "@/shared/contracts/contracts.js";
+import { MAX_ATTACHMENT_BATCH_BYTES, MAX_ATTACHMENT_BYTES, MAX_ATTACHMENT_FILES } from "@/shared/utils/file-transfer.js";
+import { sniffImageType } from "@/daemon/modules/media/image-format.js";
+import { AGENT_ATTACHMENTS_DIRECTORY } from "@/shared/project/project-layout.js";
 
 const ATTACHMENTS_DIRECTORY = AGENT_ATTACHMENTS_DIRECTORY;
 const FILES_DIRECTORY = "files";

@@ -3,9 +3,9 @@ import {
   findVolcengineTtsVoice,
   VOLCENGINE_TTS_VOICES,
   type VolcengineTtsVoice,
-} from "@shared/media/audio.js";
-import { language as uiLanguage, t } from "@/i18n.js";
-import { Spinner, Play, Stop } from "@/icons.js";
+} from "@/shared/media/audio.js";
+import { language as uiLanguage, t } from "@/renderer/i18n.js";
+import { Spinner, Play, Stop } from "@/renderer/icons.js";
 
 const languageNames = new Intl.DisplayNames([uiLanguage], { type: "language" });
 const voicesByLanguage = VOLCENGINE_TTS_VOICES.reduce((groups, voice) => {

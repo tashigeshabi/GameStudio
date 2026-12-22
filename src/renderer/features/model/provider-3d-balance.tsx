@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from "react";
-import type { Model3DBalance, Model3DModelRef } from "@shared/contracts/contracts.js";
-import { model3DBalance, MODELS_CHANGED_EVENT } from "@/api/api.js";
-import { RefreshCw } from "@/icons.js";
-import { language, t } from "@/i18n.js";
+import type { Model3DBalance, Model3DModelRef } from "@/shared/contracts/contracts.js";
+import { model3DBalance, MODELS_CHANGED_EVENT } from "@/renderer/api/api.js";
+import { RefreshCw } from "@/renderer/icons.js";
+import { language, t } from "@/renderer/i18n.js";
 
 const credits = (value: number) => value.toLocaleString(language, { maximumFractionDigits: 3 });
 

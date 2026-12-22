@@ -1,14 +1,14 @@
 import { Fragment, useEffect, useId, useLayoutEffect, useRef, useState, type RefObject } from "react";
 import { createPortal } from "react-dom";
-import type { AgentUsageLimit, ConversationCapabilities } from "@shared/contracts/contracts.js";
-import { AgentUsageInline } from "../agent/agent-usage.js";
-import { ClipboardList, Clock, FileText, Paperclip, Plug, Plus, Share2, Skill, Sparkles, WandSparkles } from "@/icons.js";
+import type { AgentUsageLimit, ConversationCapabilities } from "@/shared/contracts/contracts.js";
+import { AgentUsageInline } from "@/renderer/features/agent/agent-usage.js";
+import { ClipboardList, Clock, FileText, Paperclip, Plug, Plus, Share2, Skill, Sparkles, WandSparkles } from "@/renderer/icons.js";
 import { attachmentFiles, type ComposerAttachment } from "./composer-attachments.js";
 import { isEngineMention, matchingMentions, offersMention, mentionQuery, slashCommandQuery, skillDisplayName, type ComposerMention, type ComposerMentionQuery } from "./composer-mentions.js";
-import { t } from "@/i18n.js";
-import { PluginGlyph } from "../plugin/plugin-icons.js";
-import { DropdownMenu, Kbd, type MenuEntry } from "@/ui/index.js";
-import type { ProjectPluginCommand } from "@shared/plugins/plugins.js";
+import { t } from "@/renderer/i18n.js";
+import { PluginGlyph } from "@/renderer/features/plugin/plugin-icons.js";
+import { DropdownMenu, Kbd, type MenuEntry } from "@/renderer/ui/index.js";
+import type { ProjectPluginCommand } from "@/shared/plugins/plugins.js";
 import type { PromptInput } from "./prompt-editor.js";
 
 type ContextAction = "plan" | "compact" | "publish" | "later" | "skill";

@@ -2,8 +2,8 @@ import { randomUUID } from "node:crypto";
 import type {
   ApprovalDecision,
   ApprovalRequestDetails,
-} from "../../shared/agent/agent-runtimes.js";
-import type { NativeActivity, NativeTask } from "../../shared/contracts/contracts.js";
+} from "@/shared/agent/agent-runtimes.js";
+import type { NativeActivity, NativeTask } from "@/shared/contracts/contracts.js";
 
 interface Task extends Omit<NativeTask, "canCancel"> {
   cancelOffered: boolean;

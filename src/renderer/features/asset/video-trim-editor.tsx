@@ -6,8 +6,8 @@ import {
   type PointerEvent as ReactPointerEvent,
   type ReactNode,
 } from "react";
-import { Pause, Play } from "@/icons.js";
-import { t } from "@/i18n.js";
+import { Pause, Play } from "@/renderer/icons.js";
+import { t } from "@/renderer/i18n.js";
 import {
   clampVideoTrim,
   isWholeVideo,

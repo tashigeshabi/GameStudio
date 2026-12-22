@@ -2,22 +2,22 @@ import {
   DEFAULT_PREVIEW_IDLE_MINUTES,
   previewSettings,
   type PreviewMode,
-} from "@shared/preview/preview-settings.js";
-import { Spinner } from "@/icons.js";
-import { Button, Disclosure, Switch } from "@/ui/index.js";
+} from "@/shared/preview/preview-settings.js";
+import { Spinner } from "@/renderer/icons.js";
+import { Button, Disclosure, Switch } from "@/renderer/ui/index.js";
 import { useEffect, useState } from "react";
-import { isBuiltinPreviewViewport as isBuiltinViewport, PREVIEW_VIEWPORTS } from "@shared/contracts/contracts.js";
-import type { ProjectPreviewDevice } from "@shared/plugins/plugins.js";
+import { isBuiltinPreviewViewport as isBuiltinViewport, PREVIEW_VIEWPORTS } from "@/shared/contracts/contracts.js";
+import type { ProjectPreviewDevice } from "@/shared/plugins/plugins.js";
 import type {
   BuiltinPreviewViewport,
   PreviewViewport,
   ProjectPackageManager,
   ProjectRunSettings,
   ProjectState,
-} from "@shared/contracts/contracts.js";
-import { inspectProjectPreview, updateProjectRunSettings } from "@/api/api.js";
-import { buildsWebPreview, supportsWebPreview } from "@shared/project/project-runtime.js";
-import { t } from "@/i18n.js";
+} from "@/shared/contracts/contracts.js";
+import { inspectProjectPreview, updateProjectRunSettings } from "@/renderer/api/api.js";
+import { buildsWebPreview, supportsWebPreview } from "@/shared/project/project-runtime.js";
+import { t } from "@/renderer/i18n.js";
 
 const PREVIEW_VIEWPORT_LABEL_KEYS = {
   fit: "projectSettings.device.fit",

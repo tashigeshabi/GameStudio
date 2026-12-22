@@ -1,8 +1,8 @@
-import { apiUrl, projectRuntimeHeaders, runtimeHeaders } from "@/api/core/runtime.js";
-import { responseError } from "@/api/core/errors.js";
-import { t } from "@/i18n.js";
-import type { ProjectState } from "@shared/contracts/contracts.js";
-import { PROJECT_ARCHIVE_CONTENT_TYPE } from "@shared/project/project-archive.js";
+import { apiUrl, projectRuntimeHeaders, runtimeHeaders } from "@/renderer/api/core/runtime.js";
+import { responseError } from "@/renderer/api/core/errors.js";
+import { t } from "@/renderer/i18n.js";
+import type { ProjectState } from "@/shared/contracts/contracts.js";
+import { PROJECT_ARCHIVE_CONTENT_TYPE } from "@/shared/project/project-archive.js";
 
 /** 下载项目作为导入为新项目的档案。 */
 export async function exportProject(projectId: string, version?: string): Promise<Blob> {

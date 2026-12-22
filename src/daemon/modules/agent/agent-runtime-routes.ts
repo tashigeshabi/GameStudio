@@ -1,10 +1,10 @@
 import { realpath } from "node:fs/promises";
 import path from "node:path";
 import type { FastifyInstance } from "fastify";
-import { AGENT_PERMISSION_MODES, isAccountRuntimeId, isAgentRuntimeId, type UpdateAgentAccountProfileRequest, type UpdateAgentRuntimeRequest } from "../../../shared/agent/agent-runtimes.js";
+import { AGENT_PERMISSION_MODES, isAccountRuntimeId, isAgentRuntimeId, type UpdateAgentAccountProfileRequest, type UpdateAgentRuntimeRequest } from "@/shared/agent/agent-runtimes.js";
 import type { AgentManager } from "./agent.js";
-import type { AgentRuntimeService } from "../../agent-runtimes/service.js";
-import type { ProjectManager } from "../project/project.service.js";
+import type { AgentRuntimeService } from "@/daemon/agent-runtimes/service.js";
+import type { ProjectManager } from "@/daemon/modules/project/project.service.js";
 
 const updateAgentRuntimeSchema = {
   body: {

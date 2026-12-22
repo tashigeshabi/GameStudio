@@ -1,5 +1,5 @@
-import type { AudioKind, AudioModel } from "@shared/media/audio.js";
-import type { ModelRef } from "@shared/contracts/contracts.js";
+import type { AudioKind, AudioModel } from "@/shared/media/audio.js";
+import type { ModelRef } from "@/shared/contracts/contracts.js";
 
 export function audioModelsForKind(models: readonly AudioModel[], kind?: AudioKind): AudioModel[] {
   const fitting = models.filter((model) => kind ? model.capabilities.produces.includes(kind) : model.capabilities.produces.length);

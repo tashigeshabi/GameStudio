@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
-import { ChevronLeft } from "@/icons.js";
-import { IconButton, useContextMenu, type MenuEntry } from "@/ui/index.js";
-import { t } from "@/i18n.js";
+import { ChevronLeft } from "@/renderer/icons.js";
+import { IconButton, useContextMenu, type MenuEntry } from "@/renderer/ui/index.js";
+import { t } from "@/renderer/i18n.js";
 
 /** 一个设定：左边是什么，右边是控制。 */
 export function SettingsRow({

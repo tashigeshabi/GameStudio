@@ -1,4 +1,4 @@
-import { mediaMigrationPackageIssue } from "../../modules/media/media-migration-package.js";
+import { mediaMigrationPackageIssue } from "@/daemon/modules/media/media-migration-package.js";
 
 /** 审核的释放字节，不是预安装，许可或切换。 */
 export const DOUBAO_MIGRATION_PACKAGES = [

@@ -1,4 +1,4 @@
-import { t } from "@/i18n.js";
+import { t } from "@/renderer/i18n.js";
 export async function imageToWebP(file: File): Promise<Blob> {
   const image = await createImageBitmap(file);
   try {

@@ -7,7 +7,7 @@ import {
   isAgentPermissionMode,
   type ApprovalDecision,
   type ApprovalRequestDetails,
-} from "../../shared/agent/agent-runtimes.js";
+} from "@/shared/agent/agent-runtimes.js";
 import type {
   NativeDriver,
   NativeToolResult,
@@ -36,14 +36,14 @@ import {
 } from "./codex-server-pool.js";
 import { sealedCodexConfig } from "./codex-sealed.js";
 import { NativeSessionExpiredError, type NativeUsage } from "./native-session.js";
-import type { AgentContextUsage, NativeActivity, QuestionnaireInput } from "../../shared/contracts/contracts.js";
+import type { AgentContextUsage, NativeActivity, QuestionnaireInput } from "@/shared/contracts/contracts.js";
 import { CodexTasks, commandText, type CodexChild } from "./codex-tasks.js";
 import { NativeActivityStore } from "./native-activity.js";
 import { runtimeStartupError } from "./compatibility.js";
 import { importCodexImage } from "./codex-images.js";
 import { BRIDGE_SERVER_NAME } from "./tool-bridge.js";
 import { skillInstruction } from "./skills.js";
-import { EXTERNAL_MCP_SERVER_NAME } from "../../shared/contracts/external-mcp.js";
+import { EXTERNAL_MCP_SERVER_NAME } from "@/shared/contracts/external-mcp.js";
 
 /** 服务器的放行时间有多长，等待剩余子代理和命令停止。 */
 const STOP_TASKS_MS = 3_000;

@@ -1,5 +1,5 @@
-import { projectTypePlugin } from "../../../shared/project/project-file.js";
-import type { PluginGameRequest } from "../../../shared/contracts/extension-host-protocol.js";
+import { projectTypePlugin } from "@/shared/project/project-file.js";
+import type { PluginGameRequest } from "@/shared/contracts/extension-host-protocol.js";
 import {
   ACT_TOGETHER_MAX_PLAYERS,
   ACT_TOGETHER_MIN_PLAYERS,
@@ -9,9 +9,9 @@ import {
   type GameRuntimeAdapter,
   type GameUseOpenTarget,
   type GameUseOperation,
-} from "../../../shared/preview/playtest.js";
-import { OwnedPlaytestDriver } from "../preview/owned-playtest.js";
-import { checkedActions, previewUrl } from "../preview/playtest-tools.js";
+} from "@/shared/preview/playtest.js";
+import { OwnedPlaytestDriver } from "@/daemon/modules/preview/owned-playtest.js";
+import { checkedActions, previewUrl } from "@/daemon/modules/preview/playtest-tools.js";
 
 // 一个插件的 `context.game`：项目游戏作为智能体的 game_use 播放，通过相同的运行时间，等等在相同的限度内。
 // 每个插件的会话都是自己的，每个项目主机的启动时间，当主机停止或卸下插件时结束。

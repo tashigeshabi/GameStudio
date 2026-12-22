@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { mkdir, readFile, rename, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
-import type { ScheduledMessage } from "../../../shared/contracts/contracts.js";
+import type { ScheduledMessage } from "@/shared/contracts/contracts.js";
 
 /** 长相之间等待时间最长的信息，这也是应该再次尝试的时间。 */
 const CHECK_MS = 30_000;

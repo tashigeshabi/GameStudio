@@ -1,4 +1,4 @@
-import { getWorkspaceAsset } from "@/api/api.js";
+import { getWorkspaceAsset } from "@/renderer/api/api.js";
 
 interface FileRead {
   users: number;

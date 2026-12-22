@@ -1,6 +1,6 @@
 import { lstat } from "node:fs/promises";
 import path from "node:path";
-import { meshName, type Model } from "../../../shared/contracts/scene.js";
+import { meshName, type Model } from "@/shared/contracts/scene.js";
 import { buildModels } from "./blender-models.js";
 
 export async function convertModels(

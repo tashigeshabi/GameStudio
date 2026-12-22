@@ -7,24 +7,24 @@ import {
   writeFile,
 } from "node:fs/promises";
 import path from "node:path";
-import type { ProjectState, ProjectType } from "../../../shared/contracts/contracts.js";
-import { PLUGIN_PROJECT_KINDS } from "../../../shared/project/project-runtime.js";
-import type { WebBuild } from "../../../shared/contracts/extension-host-protocol.js";
-import type { PluginGameUseSpec } from "../../../shared/preview/playtest.js";
-import type { PluginGameHooks } from "../plugin/plugin-game-runtime.js";
+import type { ProjectState, ProjectType } from "@/shared/contracts/contracts.js";
+import { PLUGIN_PROJECT_KINDS } from "@/shared/project/project-runtime.js";
+import type { WebBuild } from "@/shared/contracts/extension-host-protocol.js";
+import type { PluginGameUseSpec } from "@/shared/preview/playtest.js";
+import type { PluginGameHooks } from "@/daemon/modules/plugin/plugin-game-runtime.js";
 import {
   CORE_PROJECT_TYPES,
   PROJECT_FILE_NAME,
   PROJECT_FILE_SCHEMA_URL,
   projectTypePlugin,
-} from "../../../shared/project/project-file.js";
-import { ExtensionHostError } from "../../extension-hosts.js";
+} from "@/shared/project/project-file.js";
+import { ExtensionHostError } from "@/daemon/extension-hosts.js";
 import {
   localizePluginString,
   type PluginIndexEntry,
   type PluginLocale,
-} from "../plugin/plugin-index.js";
-import type { PluginServices } from "../plugin/plugin-services.js";
+} from "@/daemon/modules/plugin/plugin-index.js";
+import type { PluginServices } from "@/daemon/modules/plugin/plugin-services.js";
 import {
   capabilityGrants,
   createProjectPlugins,

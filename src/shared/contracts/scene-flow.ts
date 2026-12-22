@@ -1,4 +1,4 @@
-import type { Step } from "../workflow/graph.js";
+import type { Step } from "@/shared/workflow/graph.js";
 export const sceneSteps: Step[] = [
   { id: "sources", type: "unreal.sources" },
   { id: "blender", type: "blender.convert", inputs: { models: ["sources"] } },

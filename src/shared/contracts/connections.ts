@@ -1,5 +1,5 @@
 import type { ProjectType } from "./contracts.js";
-import type { McpServerDefinition, PluginConfigurationField } from "../plugins/plugins.js";
+import type { McpServerDefinition, PluginConfigurationField } from "@/shared/plugins/plugins.js";
 
 /**
  * 个人自己添加的 MCP 服务器，提供给每个项目的智能体（或仅限于项目类型）。插件会带回自己的 MCP 服务器；连接是个人的。

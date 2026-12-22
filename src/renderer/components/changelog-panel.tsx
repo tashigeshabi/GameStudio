@@ -1,9 +1,9 @@
-import type { ChangelogEntry } from "@shared/changelog.js";
-import type { DesktopUpdateState } from "@shared/types/desktop-update.js";
+import type { ChangelogEntry } from "@/shared/changelog.js";
+import type { DesktopUpdateState } from "@/shared/types/desktop-update.js";
 import { MarkdownContent } from "./markdown-content.js";
-import { t } from "../i18n.js";
-import { SettingsGroup } from "../pages/settings/settings-parts.js";
-import { Collapsible } from "../ui/index.js";
+import { t } from "@/renderer/i18n.js";
+import { SettingsGroup } from "@/renderer/pages/settings/settings-parts.js";
+import { Collapsible } from "@/renderer/ui/index.js";
 
 const RELEASES_URL = "https://github.com/WhiteTowerAI/ohmygame/releases";
 /** 旧版在 GitHub 上。 */

@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from "react";
-import type { SavedToolApproval } from "@shared/plugins/plugin-hooks.js";
-import { readPluginToolAccess, revokePluginToolAccess } from "@/api/api.js";
-import { t } from "@/i18n.js";
-import { Button } from "@/ui/index.js";
+import type { SavedToolApproval } from "@/shared/plugins/plugin-hooks.js";
+import { readPluginToolAccess, revokePluginToolAccess } from "@/renderer/api/api.js";
+import { t } from "@/renderer/i18n.js";
+import { Button } from "@/renderer/ui/index.js";
 
 export function PluginToolAccess({
   id,

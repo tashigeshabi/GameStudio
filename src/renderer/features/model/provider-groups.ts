@@ -1,4 +1,4 @@
-import type { ProviderSummary } from "@shared/contracts/contracts.js";
+import type { ProviderSummary } from "@/shared/contracts/contracts.js";
 
 /** 供应商在设置和首运行设置中排在其余位置前，按显示顺序排列。 */
 const POPULAR_PROVIDER_IDS = [

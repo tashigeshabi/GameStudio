@@ -1,15 +1,15 @@
-import { creationIds, type CreationId } from "@shared/config/index.js";
+import { creationIds, type CreationId } from "@/shared/config/index.js";
 import {
   choices,
   engines,
   platforms,
   recipes,
   isGame,
-} from "@shared/project/creation.js";
-import type { BlueprintTemplate } from "@shared/contracts/unreal.js";
-import { Select, Field } from "@/ui/index.js";
+} from "@/shared/project/creation.js";
+import type { BlueprintTemplate } from "@/shared/contracts/unreal.js";
+import { Select, Field } from "@/renderer/ui/index.js";
 
-import { t } from "@/i18n.js";
+import { t } from "@/renderer/i18n.js";
 import { creationLabel } from "./project-types.js";
 import "./creation-picker.css";
 

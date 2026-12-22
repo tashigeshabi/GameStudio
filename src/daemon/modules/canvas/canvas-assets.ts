@@ -1,13 +1,13 @@
 import { stat } from "node:fs/promises";
 import path from "node:path";
-import type { CanvasAssetCatalogEntry, UnavailableCanvasAsset } from "../../../shared/canvas/canvas-assets.js";
-import type { ProjectAsset, ProjectAssets } from "../../../shared/project/project-assets.js";
-import type { ProjectManager } from "../project/project.service.js";
-import type { ProjectState } from "../../../shared/contracts/contracts.js";
-import { getWorkspaceMedia } from "../project/workspace.js";
-import { projectAssetAt, readProjectAssets, registerProjectAsset } from "../project/project-assets.js";
-import type { ToolMediaFiles } from "../../services/tools.js";
-import { readMediaDimensions } from "../media/media-dimensions.js";
+import type { CanvasAssetCatalogEntry, UnavailableCanvasAsset } from "@/shared/canvas/canvas-assets.js";
+import type { ProjectAsset, ProjectAssets } from "@/shared/project/project-assets.js";
+import type { ProjectManager } from "@/daemon/modules/project/project.service.js";
+import type { ProjectState } from "@/shared/contracts/contracts.js";
+import { getWorkspaceMedia } from "@/daemon/modules/project/workspace.js";
+import { projectAssetAt, readProjectAssets, registerProjectAsset } from "@/daemon/modules/project/project-assets.js";
+import type { ToolMediaFiles } from "@/daemon/services/tools.js";
+import { readMediaDimensions } from "@/daemon/modules/media/media-dimensions.js";
 import { CanvasError } from "./canvas-files.js";
 
 /** 一个项目的媒体文件作为工具读取，项目记录了3D模型的内容，比如它面对的是什么。 */

@@ -1,4 +1,4 @@
-import { appName } from "../config/index.js";
+import { appName } from "@/shared/config/index.js";
 import type { AgentNoticeKind } from "./agent-notices.js";
 
 /** 系统通知打开的对话，或者主窗口显示的对话。 */

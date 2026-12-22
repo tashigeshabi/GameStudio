@@ -1,6 +1,6 @@
-import { createPluginSetup, listArchivedConversations, listConversations, listPluginSetups, waitForRuntime } from "@/api/api.js";
-import { pluginBuilderHash } from "@/app/routes.js";
-import { NEW_PLUGIN_TITLE } from "@shared/plugins/plugin-setup.js";
+import { createPluginSetup, listArchivedConversations, listConversations, listPluginSetups, waitForRuntime } from "@/renderer/api/api.js";
+import { pluginBuilderHash } from "@/renderer/app/routes.js";
+import { NEW_PLUGIN_TITLE } from "@/shared/plugins/plugin-setup.js";
 
 let opening: Promise<void> | undefined;
 /** 提示在工作区的作曲者下次打开时，通过工作区进行。 */

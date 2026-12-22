@@ -1,4 +1,4 @@
-import type { AssetCanvasDocument } from "../contracts/contracts.js";
+import type { AssetCanvasDocument } from "@/shared/contracts/contracts.js";
 
 export interface AssetCanvasCoverSource {
   assetId: string;

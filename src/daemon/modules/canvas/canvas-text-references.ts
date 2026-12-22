@@ -1,11 +1,11 @@
 import { readFile, stat } from "node:fs/promises";
-import type { AssetCanvasTextGenerationSource } from "../../../shared/contracts/contracts.js";
-import { canvasNodeTitle } from "../../../shared/canvas/canvas-assets.js";
-import { resolveAssetCanvasImageAssetId } from "../../../shared/canvas/asset-canvas.js";
-import { readProjectAssets } from "../project/project-assets.js";
+import type { AssetCanvasTextGenerationSource } from "@/shared/contracts/contracts.js";
+import { canvasNodeTitle } from "@/shared/canvas/canvas-assets.js";
+import { resolveAssetCanvasImageAssetId } from "@/shared/canvas/asset-canvas.js";
+import { readProjectAssets } from "@/daemon/modules/project/project-assets.js";
 import { CanvasError, readCanvasBoard, readCanvasDocument } from "./canvas-workspace.js";
-import { getWorkspaceMedia } from "../project/workspace.js";
-import type { TextGenerationReference } from "../model/text-generation.js";
+import { getWorkspaceMedia } from "@/daemon/modules/project/workspace.js";
+import type { TextGenerationReference } from "@/daemon/modules/model/text-generation.js";
 
 /** 只解决直接依赖：一个引用使用一个节点的当前输出。 */
 export async function resolveCanvasTextReferences(workspace: string, source: AssetCanvasTextGenerationSource, documentId?: string): Promise<TextGenerationReference[]> {

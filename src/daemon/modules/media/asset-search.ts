@@ -3,10 +3,10 @@ import type {
   LibrarySource,
   LibrarySourceItem,
   LibrarySourceResults,
-} from "../../../shared/contracts/contracts.js";
+} from "@/shared/contracts/contracts.js";
 import { lstat, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
-import type { ApprovalRequestDetails } from "../../../shared/agent/agent-runtimes.js";
+import type { ApprovalRequestDetails } from "@/shared/agent/agent-runtimes.js";
 import type { LibrarySources, SourcedAsset, SourceItemToAdd } from "./library-sources.js";
 
 /** 经纪人问 `asset_search` 什么？ */

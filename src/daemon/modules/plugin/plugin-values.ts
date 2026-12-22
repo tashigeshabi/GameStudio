@@ -1,9 +1,9 @@
-import { parsePluginJson } from "../../../shared/plugins/plugin-json.js";
+import { parsePluginJson } from "@/shared/plugins/plugin-json.js";
 import { mkdir, readFile, rename, writeFile } from "node:fs/promises";
 import path from "node:path";
-import { SettingsWrites } from "../../storage/settings-writes.js";
-import type { PluginConfigurationValues } from "../../../shared/contracts/extension-host-protocol.js";
-import { configReferences, fillConfigReferences, mcpUrlIssue } from "../../../shared/plugins/plugin-manifest.js";
+import { SettingsWrites } from "@/daemon/storage/settings-writes.js";
+import type { PluginConfigurationValues } from "@/shared/contracts/extension-host-protocol.js";
+import { configReferences, fillConfigReferences, mcpUrlIssue } from "@/shared/plugins/plugin-manifest.js";
 import type { PluginIndexEntry } from "./plugin-index.js";
 
 // 人物对插件的 `configuration` 字段的值，每个插件一个文件，只有人物才能读（它拥有秘密）。

@@ -1,7 +1,7 @@
-import type { CheckpointChangeItem, ConversationSummary, ProjectState, ThreadItem } from "../../../shared/contracts/contracts.js";
-import type { UsageRow } from "../../../shared/contracts/usage-stats.js";
-import { conversationItems } from "../agent/agent.js";
-import type { ConversationManager } from "../chat/conversations.js";
+import type { CheckpointChangeItem, ConversationSummary, ProjectState, ThreadItem } from "@/shared/contracts/contracts.js";
+import type { UsageRow } from "@/shared/contracts/usage-stats.js";
+import { conversationItems } from "@/daemon/modules/agent/agent.js";
+import type { ConversationManager } from "@/daemon/modules/chat/conversations.js";
 
 // 插件页可能读到它的项目，每一个都背着它自己的能力：更改文件的转折（`project.history`） 和项目的对话用到的（`project.usage`）。两者都是只读的。
 

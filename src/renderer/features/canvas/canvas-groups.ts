@@ -1,5 +1,5 @@
-import type { AssetCanvasNode } from "@shared/contracts/contracts.js";
-import { isResizableCanvasNodeType, RESIZABLE_CANVAS_NODE_SIZES } from "@shared/canvas/canvas-node-layout.js";
+import type { AssetCanvasNode } from "@/shared/contracts/contracts.js";
+import { isResizableCanvasNodeType, RESIZABLE_CANVAS_NODE_SIZES } from "@/shared/canvas/canvas-node-layout.js";
 
 type Groupable = Pick<
   AssetCanvasNode,

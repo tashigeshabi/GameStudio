@@ -1,5 +1,5 @@
-import type { McpServerDefinition, PluginConfigurationField, PluginConfigurationValues } from "../../../shared/plugins/plugins.js";
-import { PluginConfigurationError } from "../plugin/plugin-configuration.js";
+import type { McpServerDefinition, PluginConfigurationField, PluginConfigurationValues } from "@/shared/plugins/plugins.js";
+import { PluginConfigurationError } from "@/daemon/modules/plugin/plugin-configuration.js";
 
 // MCP 服务器的定义作为人物的连接持有：配置商店中的秘密直播，定义保留一个 `${config.name}` 参考。
 

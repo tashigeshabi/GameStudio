@@ -1,17 +1,17 @@
 import { useEffect, useState, type ReactNode } from "react";
-import type { ProjectState } from "@shared/contracts/contracts.js";
-import { mediaFileInfo } from "@shared/media/media-files.js";
-import type { MarketSkill, MarketSkillCollection, SkillMarketListing } from "@shared/agent/skills.js";
-import { ApiError, installMarketSkill, readMarketAsset, type SkillTarget } from "@/api/api.js";
-import { formatBytes } from "@/utils/format-bytes.js";
-import { skillDisplayName } from "@/features/chat/composer-mentions.js";
-import { DiscoverDialog } from "@/components/discover-dialog.js";
-import { appliesToLabels } from "../plugins/plugin-catalog.js";
-import { t } from "@/i18n.js";
-import { Check, ChevronDown, ChevronLeft, ChevronRight, Skill } from "@/icons.js";
-import { useReadyRuntimeGeneration } from "@/features/desktop/runtime-connection.js";
+import type { ProjectState } from "@/shared/contracts/contracts.js";
+import { mediaFileInfo } from "@/shared/media/media-files.js";
+import type { MarketSkill, MarketSkillCollection, SkillMarketListing } from "@/shared/agent/skills.js";
+import { ApiError, installMarketSkill, readMarketAsset, type SkillTarget } from "@/renderer/api/api.js";
+import { formatBytes } from "@/renderer/utils/format-bytes.js";
+import { skillDisplayName } from "@/renderer/features/chat/composer-mentions.js";
+import { DiscoverDialog } from "@/renderer/components/discover-dialog.js";
+import { appliesToLabels } from "@/renderer/pages/plugins/plugin-catalog.js";
+import { t } from "@/renderer/i18n.js";
+import { Check, ChevronDown, ChevronLeft, ChevronRight, Skill } from "@/renderer/icons.js";
+import { useReadyRuntimeGeneration } from "@/renderer/features/desktop/runtime-connection.js";
 import { SkillIcon } from "./skill-media.js";
-import { Alert, Button, Dialog, DropdownMenu, Empty, Spinner, type MenuEntry } from "@/ui/index.js";
+import { Alert, Button, Dialog, DropdownMenu, Empty, Spinner, type MenuEntry } from "@/renderer/ui/index.js";
 
 /** 发现者已经打开了它的卡片。 */
 export type DiscoverOpen = { collection: string } | { skill: string };

@@ -1,4 +1,4 @@
-import { appName, wechat } from "../../../../shared/config/index.js";
+import { appName, wechat } from "@/shared/config/index.js";
 import { execFile } from "node:child_process";
 import {
   mkdir,

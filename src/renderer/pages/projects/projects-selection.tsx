@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import type { ProjectState } from "@shared/contracts/contracts.js";
-import { deleteProject, projectRemovalKeepsFiles } from "@/api/api.js";
-import { Download, Spinner, Trash2, X } from "@/icons.js";
-import { downloadProjectArchive, type ProjectSelection } from "@/features/project/project-card.js";
-import { Button, Dialog, IconButton, useToast } from "@/ui/index.js";
-import { t } from "@/i18n.js";
+import type { ProjectState } from "@/shared/contracts/contracts.js";
+import { deleteProject, projectRemovalKeepsFiles } from "@/renderer/api/api.js";
+import { Download, Spinner, Trash2, X } from "@/renderer/icons.js";
+import { downloadProjectArchive, type ProjectSelection } from "@/renderer/features/project/project-card.js";
+import { Button, Dialog, IconButton, useToast } from "@/renderer/ui/index.js";
+import { t } from "@/renderer/i18n.js";
 
 /**
  * 在项目页面上选择几个项目，以及可以立即对它们做什么：导出和删除。

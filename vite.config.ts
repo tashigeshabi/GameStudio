@@ -25,8 +25,8 @@ export default defineConfig({
   // 工作区包在开发和测试中解决他们的 TypeScript 源。
   resolve: {
     alias: [
-      { find: "@", replacement: path.resolve(import.meta.dirname, "src/renderer") },
-      { find: "@shared", replacement: path.resolve(import.meta.dirname, "src/shared") },
+      { find: "@config", replacement: path.resolve(import.meta.dirname, "config") },
+      { find: "@", replacement: path.resolve(import.meta.dirname, "src") },
       { find: /^@brand\/logo\.svg(?=\?|$)/, replacement: path.resolve(import.meta.dirname, "config", brand.logo.source) },
     ],
     conditions: ["ohmygame-source", ...defaultClientConditions],

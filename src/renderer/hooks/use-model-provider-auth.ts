@@ -4,16 +4,16 @@ import type {
   ModelAuthMethod,
   ModelAuthNotification,
   ModelAuthPrompt,
-} from "@shared/contracts/contracts.js";
+} from "@/shared/contracts/contracts.js";
 import {
   cancelModelAuth,
   notifyAgentModelsChanged,
   respondToModelAuth,
   startModelProviderLogin,
   subscribeToModelAuth,
-} from "@/api/api.js";
-import { t } from "../i18n.js";
-import { useExternalLink } from "../utils/external-link.js";
+} from "@/renderer/api/api.js";
+import { t } from "@/renderer/i18n.js";
+import { useExternalLink } from "@/renderer/utils/external-link.js";
 
 function externalTarget(notification: ModelAuthNotification | undefined) {
   if (notification?.type === "auth_url") return notification.url;

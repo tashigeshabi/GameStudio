@@ -1,12 +1,12 @@
 import { type FastifyReply } from "fastify";
 import { PluginSkillContentError, readPluginSkillContent, resolvePluginSkillFile } from "./plugin-runtime.js";
 import { localizePluginString, pluginAdds, pluginAppOnly } from "./plugin-index.js";
-import { isPluginId, PLUGIN_MEDIA_KINDS, pluginApiIssue, type PluginMediaKind, type PluginSave3DModel } from "../../../shared/plugins/plugin-manifest.js";
+import { isPluginId, PLUGIN_MEDIA_KINDS, pluginApiIssue, type PluginMediaKind, type PluginSave3DModel } from "@/shared/plugins/plugin-manifest.js";
 import { PluginMediaModelChoiceError } from "./plugin-media-models.js";
-import { capabilityGrants } from "../project/project-plugins.js";
-import { type PluginSourceUpdate, type PluginTheme, type StorePlugin } from "../../../shared/plugins/plugins.js";
-import { pluginSettingsView } from "../../../shared/plugins/plugin-settings.js";
-import type { AppServices } from "../../app-services.js";
+import { capabilityGrants } from "@/daemon/modules/project/project-plugins.js";
+import { type PluginSourceUpdate, type PluginTheme, type StorePlugin } from "@/shared/plugins/plugins.js";
+import { pluginSettingsView } from "@/shared/plugins/plugin-settings.js";
+import type { AppServices } from "@/daemon/app-services.js";
 import type { FastifyInstance } from "fastify";
 
 type Dependencies = Pick<AppServices,

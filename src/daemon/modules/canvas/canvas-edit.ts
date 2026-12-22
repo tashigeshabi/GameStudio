@@ -1,13 +1,13 @@
 import { randomUUID } from "node:crypto";
 import { Type, type Static } from "typebox";
-import type { AssetCanvasNode, AssetCanvasNodeType, AssetCanvasPosition } from "../../../shared/contracts/contracts.js";
-import { applyCanvasOps, mergePatch, type CanvasBoardContent, type CanvasOp } from "../../../shared/canvas-core/ops.js";
-import { createAssetGenerationNode } from "../../../shared/canvas/asset-canvas.js";
-import { RESIZABLE_CANVAS_NODE_SIZES, isResizableCanvasNodeType } from "../../../shared/canvas/canvas-node-layout.js";
-import { DEFAULT_CHARACTER_HEIGHT_METERS } from "../../../shared/media/generation-config.js";
-import { fitCanvasLayout } from "../../../shared/canvas/canvas-workspace.js";
-import { createCanvasDocument, type CanvasMarkdownDocument } from "../../../shared/canvas/canvas-document.js";
-import { canvasReadsAs, withCanvasSource, withoutCanvasSource } from "../../../shared/canvas-core/references.js";
+import type { AssetCanvasNode, AssetCanvasNodeType, AssetCanvasPosition } from "@/shared/contracts/contracts.js";
+import { applyCanvasOps, mergePatch, type CanvasBoardContent, type CanvasOp } from "@/shared/canvas-core/ops.js";
+import { createAssetGenerationNode } from "@/shared/canvas/asset-canvas.js";
+import { RESIZABLE_CANVAS_NODE_SIZES, isResizableCanvasNodeType } from "@/shared/canvas/canvas-node-layout.js";
+import { DEFAULT_CHARACTER_HEIGHT_METERS } from "@/shared/media/generation-config.js";
+import { fitCanvasLayout } from "@/shared/canvas/canvas-workspace.js";
+import { createCanvasDocument, type CanvasMarkdownDocument } from "@/shared/canvas/canvas-document.js";
+import { canvasReadsAs, withCanvasSource, withoutCanvasSource } from "@/shared/canvas-core/references.js";
 
 const NODE_TYPES = ["text", "image", "video", "audio", "model-3d", "animate-3d", "asset", "file", "document", "table", "group", "plugin"] as const;
 const id = Type.String({ minLength: 1, maxLength: 120 });

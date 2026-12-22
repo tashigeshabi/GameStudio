@@ -1,14 +1,14 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import type { LibraryAssetOrigin, LibraryAssetPurpose, WorkspaceFile } from "@shared/contracts/contracts.js";
-import { Box, Code2, ExternalLink, Film, Image as ImageIcon, Spinner, MoreHorizontal, Music2, Play, X } from "@/icons.js";
-import { useWorkspaceAssetUrl, useWorkspaceImagePreview } from "@/hooks/use-workspace-asset-url.js";
+import type { LibraryAssetOrigin, LibraryAssetPurpose, WorkspaceFile } from "@/shared/contracts/contracts.js";
+import { Box, Code2, ExternalLink, Film, Image as ImageIcon, Spinner, MoreHorizontal, Music2, Play, X } from "@/renderer/icons.js";
+import { useWorkspaceAssetUrl, useWorkspaceImagePreview } from "@/renderer/hooks/use-workspace-asset-url.js";
 import { AssetDialogShell, AssetMedia } from "./asset-gallery.js";
 import { useAssetThumbnailCache, type AssetThumbnailCache } from "./asset-thumbnail-cache.js";
-import { ModelThumbnail } from "../model/model-thumbnail.js";
+import { ModelThumbnail } from "@/renderer/features/model/model-thumbnail.js";
 import { VideoTrimmer } from "./video-trimmer.js";
 import type { VideoTrim } from "./video-trim.js";
 import { assetDateTime, assetShortDate, inAssetPeriod, type AssetPeriod, type AssetSort } from "./asset-sort.js";
-import { t } from "@/i18n.js";
+import { t } from "@/renderer/i18n.js";
 
 export type MediaFilter = "all" | NonNullable<WorkspaceFile["mediaType"]>;
 
@@ -20,7 +20,7 @@ export interface ProjectAssetFilters {
 
 export interface BrowsableAsset extends Omit<WorkspaceFile, "mediaType"> {
   mediaType: NonNullable<WorkspaceFile["mediaType"]>;
-  audio?: import("@shared/media/audio.js").AudioAssetData;
+  audio?: import("@/shared/media/audio.js").AudioAssetData;
   projectId?: string;
   assetId?: string;
   projectName?: string;

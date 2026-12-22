@@ -2,7 +2,7 @@ import { constants } from "node:fs";
 import { createHash } from "node:crypto";
 import { copyFile, lstat, mkdir, readFile, readdir, rename, writeFile } from "node:fs/promises";
 import path from "node:path";
-import type { ProjectState } from "../../../../shared/contracts/contracts.js";
+import type { ProjectState } from "@/shared/contracts/contracts.js";
 
 const level = "ThirdPerson/Lvl_ThirdPerson";
 type Inventory = Record<string, string>;

@@ -3,7 +3,7 @@ import { rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { BrowserWindow, ipcMain, session, webContents, type IpcMainEvent, type WebContents } from "electron";
-import { GAME_RECORDING_MAX_BYTES, type GameRecorderSettings, type GameRecorderStarted, type GameRecordingSaved } from "../../shared/contracts/game-recording.js";
+import { GAME_RECORDING_MAX_BYTES, type GameRecorderSettings, type GameRecorderStarted, type GameRecordingSaved } from "@/shared/contracts/game-recording.js";
 
 const PARTITION = "ohmygame-game-recorder";
 const SETTINGS: GameRecorderSettings = { bitrate: 4_000_000, frameRate: 30, maxEdge: 1280 };

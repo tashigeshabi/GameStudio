@@ -1,14 +1,14 @@
-import { type AgentModelRef, type MediaModelDefaults, type ProjectRunSettings, type ProjectState } from "../../../shared/contracts/contracts.js";
-import { supportsWebPreview, webPreviewSettingsChanged } from "../../../shared/project/project-runtime.js";
+import { type AgentModelRef, type MediaModelDefaults, type ProjectRunSettings, type ProjectState } from "@/shared/contracts/contracts.js";
+import { supportsWebPreview, webPreviewSettingsChanged } from "@/shared/project/project-runtime.js";
 import { ProjectWorkspaceError } from "./project.service.js";
-import { MEDIA_MODEL_USAGES, type MediaModelUsage } from "../../../shared/contracts/contracts.js";
-import { AUDIO_KINDS } from "../../../shared/media/audio.js";
-import { OpenEditorError } from "../preview/native-engine-sessions.js";
+import { MEDIA_MODEL_USAGES, type MediaModelUsage } from "@/shared/contracts/contracts.js";
+import { AUDIO_KINDS } from "@/shared/media/audio.js";
+import { OpenEditorError } from "@/daemon/modules/preview/native-engine-sessions.js";
 import { adoptTypedProject, recognizeProjectTypes } from "./project-types.js";
 import { importProjectArchive, ProjectArchiveError } from "./project-archive.js";
 import { renameProjectSchema, runSettingsSchema } from "./project.schema.js";
-import { modelRefSchema } from "../model/model.schema.js";
-import type { AppServices } from "../../app-services.js";
+import { modelRefSchema } from "@/daemon/modules/model/model.schema.js";
+import type { AppServices } from "@/daemon/app-services.js";
 import type { FastifyInstance } from "fastify";
 
 type Dependencies = Pick<AppServices,

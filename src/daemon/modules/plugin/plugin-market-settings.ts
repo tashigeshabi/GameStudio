@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { mkdir, readFile, rename, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
-import { PLUGIN_DOWNLOAD_SOURCES, type PluginDownloadSource, type PluginMarketSettings } from "../../../shared/plugins/plugins.js";
+import { PLUGIN_DOWNLOAD_SOURCES, type PluginDownloadSource, type PluginMarketSettings } from "@/shared/plugins/plugins.js";
 import { isIndexUrl, PLUGIN_MARKET_EXTRA_MAX, type PluginDownloadSettings, type PluginMarketSources } from "./plugin-market.js";
 
 export class PluginMarketSettingsError extends Error {

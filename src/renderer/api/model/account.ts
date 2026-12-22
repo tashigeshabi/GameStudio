@@ -1,6 +1,6 @@
-import type { AccountRuntimeId, AgentAccountProfileStatus, AgentAccountProfile, UpdateAgentAccountProfileRequest } from "@shared/agent/agent-runtimes.js";
-import { request } from "@/api/core/request.js";
-import { notifyAgentModelsChanged } from "@/pages/settings/model-settings-events.js";
+import type { AccountRuntimeId, AgentAccountProfileStatus, AgentAccountProfile, UpdateAgentAccountProfileRequest } from "@/shared/agent/agent-runtimes.js";
+import { request } from "@/renderer/api/core/request.js";
+import { notifyAgentModelsChanged } from "@/renderer/pages/settings/model-settings-events.js";
 
 export function listAccountProfiles(runtime: AccountRuntimeId, recheck = false): Promise<AgentAccountProfileStatus[]> {
   return request(`/agent-runtimes/${runtime}/profiles${recheck ? "?recheck=1" : ""}`);
@@ -27,4 +27,4 @@ export async function syncCloudSession(session: { accessToken: string; userId: s
   notifyAgentModelsChanged();
 }
 
-export async function getCloudQuotas(): Promise<import("@shared/media/cloud-models.js").CloudQuotaSnapshot | null> { return request("/cloud/quotas"); }
+export async function getCloudQuotas(): Promise<import("@/shared/media/cloud-models.js").CloudQuotaSnapshot | null> { return request("/cloud/quotas"); }

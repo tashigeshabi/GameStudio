@@ -4,7 +4,7 @@ import path from "node:path";
 import {
   AUDIO_VOICE_ID_MAX_LENGTH,
   AUDIO_VOICE_ID_PATTERN,
-} from "../../../shared/media/audio.js";
+} from "@/shared/media/audio.js";
 
 export type DoubaoService = "volcengine-tts" | "volcengine-seed-audio";
 interface Settings {

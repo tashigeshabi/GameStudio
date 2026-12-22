@@ -1,15 +1,15 @@
-import { useNearViewport } from "@/features/asset/asset-gallery.js";
-import { useListPage } from "@/hooks/use-list-page.js";
-import { language, t } from "@/i18n.js";
+import { useNearViewport } from "@/renderer/features/asset/asset-gallery.js";
+import { useListPage } from "@/renderer/hooks/use-list-page.js";
+import { language, t } from "@/renderer/i18n.js";
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import type { CommunityGame } from "@shared/contracts/contracts.js";
-import type { CommunityGameStats } from "@shared/contracts/publish-v1.js";
-import { ApiError, getExploreGameCover, setCommunityLike } from "@/api/api.js";
-import { useAuth } from "@/features/auth/auth.js";
-import { Eye, Gamepad2, Heart, Spinner } from "@/icons.js";
-import { communityProfileHash } from "@/app/routes.js";
-import { Button, Skeleton } from "@/ui/index.js";
-import { UserAvatar } from "@/features/auth/user-avatar.js";
+import type { CommunityGame } from "@/shared/contracts/contracts.js";
+import type { CommunityGameStats } from "@/shared/contracts/publish-v1.js";
+import { ApiError, getExploreGameCover, setCommunityLike } from "@/renderer/api/api.js";
+import { useAuth } from "@/renderer/features/auth/auth.js";
+import { Eye, Gamepad2, Heart, Spinner } from "@/renderer/icons.js";
+import { communityProfileHash } from "@/renderer/app/routes.js";
+import { Button, Skeleton } from "@/renderer/ui/index.js";
+import { UserAvatar } from "@/renderer/features/auth/user-avatar.js";
 import "./community.css";
 
 export function GameGrid<T extends CommunityGame>({

@@ -1,4 +1,4 @@
-import { ChevronDown, ChevronRight, CircleCheck, CirclePlus, Code2, ExternalLink, Spinner, Pencil, Plug, Server, RefreshCw, SettingsMinimal, Trash2, UserRound } from "@/icons.js";
+import { ChevronDown, ChevronRight, CircleCheck, CirclePlus, Code2, ExternalLink, Spinner, Pencil, Plug, Server, RefreshCw, SettingsMinimal, Trash2, UserRound } from "@/renderer/icons.js";
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import type {
   CustomProviderDetails,
@@ -10,7 +10,7 @@ import type {
   ProviderCapability,
   ProviderSummary,
   VideoModel,
-} from "@shared/contracts/contracts.js";
+} from "@/shared/contracts/contracts.js";
 import {
   getCustomProvider,
   getVolcengineTtsSettings,
@@ -38,40 +38,40 @@ import {
   listStorePlugins,
   setStorePluginEveryProject,
   listAgentRuntimes,
-} from "@/api/api.js";
-import type { AgentRuntimeId, AgentRuntimeStatus } from "@shared/agent/agent-runtimes.js";
+} from "@/renderer/api/api.js";
+import type { AgentRuntimeId, AgentRuntimeStatus } from "@/shared/agent/agent-runtimes.js";
 import { AgentMark, AgentSwitch, agentSummary } from "./coding-agents-settings.js";
-import { AUDIO_VOICE_ID_MAX_LENGTH, AUDIO_VOICE_ID_PATTERN, findVolcengineTtsVoice, type AudioModel } from "@shared/media/audio.js";
-import { DoubaoVoiceOptions, DoubaoVoiceSample } from "@/features/model/doubao-voices.js";
-import { PROVIDER_ICONS } from "@/features/model/provider-icons.js";
-import { usePluginIcon } from "@/features/plugin/plugin-mark-icon.js";
-import { CustomProviderDialog, PROVIDER_API_LABELS, type CustomProviderField } from "@/features/model/custom-provider-dialog.js";
-import { CustomProviderModels } from "@/features/model/custom-provider-model-list.js";
-import { ProviderModels } from "@/features/model/provider-models.js";
-import { PluginMediaModels } from "@/features/plugin/plugin-media-models.js";
-import { PLUGIN_MEDIA_KINDS } from "@shared/plugins/plugin-manifest.js";
-import { OpenAIImageModels } from "@/features/model/openai-image-models.js";
+import { AUDIO_VOICE_ID_MAX_LENGTH, AUDIO_VOICE_ID_PATTERN, findVolcengineTtsVoice, type AudioModel } from "@/shared/media/audio.js";
+import { DoubaoVoiceOptions, DoubaoVoiceSample } from "@/renderer/features/model/doubao-voices.js";
+import { PROVIDER_ICONS } from "@/renderer/features/model/provider-icons.js";
+import { usePluginIcon } from "@/renderer/features/plugin/plugin-mark-icon.js";
+import { CustomProviderDialog, PROVIDER_API_LABELS, type CustomProviderField } from "@/renderer/features/model/custom-provider-dialog.js";
+import { CustomProviderModels } from "@/renderer/features/model/custom-provider-model-list.js";
+import { ProviderModels } from "@/renderer/features/model/provider-models.js";
+import { PluginMediaModels } from "@/renderer/features/plugin/plugin-media-models.js";
+import { PLUGIN_MEDIA_KINDS } from "@/shared/plugins/plugin-manifest.js";
+import { OpenAIImageModels } from "@/renderer/features/model/openai-image-models.js";
 import { ProviderResponsesTransport } from "./responses-transport-settings.js";
-import { Provider3DBalance } from "@/features/model/provider-3d-balance.js";
-import { MODEL3D_CONNECTION_ID } from "@shared/media/model3d-operations.js";
-import { GlobalMediaModelDefaults } from "@/features/model/media-model-defaults.js";
-import { useModelProviderAuth } from "@/hooks/use-model-provider-auth.js";
-import { ExternalLinkFallback, useExternalLink } from "@/utils/external-link.js";
-import { Badge, Button, Dialog, Disclosure, IconButton, SearchInput, Switch, Tabs, type MenuEntry } from "@/ui/index.js";
+import { Provider3DBalance } from "@/renderer/features/model/provider-3d-balance.js";
+import { MODEL3D_CONNECTION_ID } from "@/shared/media/model3d-operations.js";
+import { GlobalMediaModelDefaults } from "@/renderer/features/model/media-model-defaults.js";
+import { useModelProviderAuth } from "@/renderer/hooks/use-model-provider-auth.js";
+import { ExternalLinkFallback, useExternalLink } from "@/renderer/utils/external-link.js";
+import { Badge, Button, Dialog, Disclosure, IconButton, SearchInput, Switch, Tabs, type MenuEntry } from "@/renderer/ui/index.js";
 import { SettingsDetailHead, SettingsGroup, SettingsNote, SettingsRow } from "./settings-parts.js";
-import { useAuth } from "@/features/auth/auth.js";
-import { accountCloudState, cloudQuotaSummary, CloudQuotaDetails } from "@/features/model/cloud-quota.js";
-import { getCloudQuotas } from "@/api/api.js";
+import { useAuth } from "@/renderer/features/auth/auth.js";
+import { accountCloudState, cloudQuotaSummary, CloudQuotaDetails } from "@/renderer/features/model/cloud-quota.js";
+import { getCloudQuotas } from "@/renderer/api/api.js";
 import { followProviderSettings } from "./model-settings-events.js";
-import { HYPER3D_CONNECTION_ID } from "@shared/media/cloud-models.js";
-import { isLocalModelProvider, LOCAL_MODEL_PROVIDERS, withLocalModelProviders, type LocalModelProviderId } from "@/features/model/local-model-providers.js";
-import { groupProviders, isGatewayProvider, sortGateways } from "@/features/model/provider-groups.js";
-import { useMarketImages } from "../plugins/plugin-catalog.js";
-import { isGatewayPlugin, pluginRoles } from "@shared/plugins/plugin-roles.js";
-import { VENDOR_PLUGINS } from "@shared/plugins/vendor-plugins.js";
-import type { MarketPlugin } from "@shared/plugins/plugins.js";
-import { pluginHash, pluginsSectionHash } from "@/app/routes.js";
-import { language, t } from "@/i18n.js";
+import { HYPER3D_CONNECTION_ID } from "@/shared/media/cloud-models.js";
+import { isLocalModelProvider, LOCAL_MODEL_PROVIDERS, withLocalModelProviders, type LocalModelProviderId } from "@/renderer/features/model/local-model-providers.js";
+import { groupProviders, isGatewayProvider, sortGateways } from "@/renderer/features/model/provider-groups.js";
+import { useMarketImages } from "@/renderer/pages/plugins/plugin-catalog.js";
+import { isGatewayPlugin, pluginRoles } from "@/shared/plugins/plugin-roles.js";
+import { VENDOR_PLUGINS } from "@/shared/plugins/vendor-plugins.js";
+import type { MarketPlugin } from "@/shared/plugins/plugins.js";
+import { pluginHash, pluginsSectionHash } from "@/renderer/app/routes.js";
+import { language, t } from "@/renderer/i18n.js";
 // 插件页面显示提供者时，可能还没有加载。
 import "./settings.css";
 

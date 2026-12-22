@@ -1,4 +1,4 @@
-import { isPluginSettingsCommand } from "../../../shared/plugins/plugin-settings.js";
+import { isPluginSettingsCommand } from "@/shared/plugins/plugin-settings.js";
 import { createHash, randomUUID } from "node:crypto";
 import { constants } from "node:fs";
 import {
@@ -18,8 +18,8 @@ import {
   PLUGIN_SKILL_CONTENT_MAX_BYTES,
   isNewerPluginVersion,
   type StorePlugin,
-} from "../../../shared/plugins/plugins.js";
-import { manifestHooks } from "../../../shared/plugins/plugin-hooks.js";
+} from "@/shared/plugins/plugins.js";
+import { manifestHooks } from "@/shared/plugins/plugin-hooks.js";
 import {
   agentToolName,
   PLUGIN_HOST_API_VERSION,
@@ -33,8 +33,8 @@ import {
   type PluginContributions,
   type PluginManifestIssue,
   type PluginManifestV2,
-} from "../../../shared/plugins/plugin-manifest.js";
-import { parseSkillMetadata } from "../skills/skill-metadata.js";
+} from "@/shared/plugins/plugin-manifest.js";
+import { parseSkillMetadata } from "@/daemon/modules/skills/skill-metadata.js";
 
 // 插件索引：每个安装的插件提供的东西，安装时一次就设计出来，保存在一个文件中，所以启动读了该文件，其他的则不读。
 // 没有插件代码运行来构建它。

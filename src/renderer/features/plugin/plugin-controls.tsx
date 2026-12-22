@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
-import type { PluginConfigurationValues, PluginConfigurationView } from "@shared/plugins/plugins.js";
-import { t } from "@/i18n.js";
-import { Button } from "@/ui/index.js";
+import type { PluginConfigurationValues, PluginConfigurationView } from "@/shared/plugins/plugins.js";
+import { t } from "@/renderer/i18n.js";
+import { Button } from "@/renderer/ui/index.js";
 
 export function PluginConfigurationPanel({
   owner,

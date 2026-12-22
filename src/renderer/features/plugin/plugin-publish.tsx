@@ -1,11 +1,11 @@
 import { useEffect, useState, type ReactNode } from "react";
-import type { GitHubAccountView, GitHubPublished } from "@shared/plugins/plugin-setup.js";
-import type { StorePlugin } from "@shared/plugins/plugins.js";
-import { publishStorePluginToGitHub, readGitHubAccount, signInToGitHub, signOutOfGitHub } from "@/api/api.js";
-import { ExternalLinkFallback, useExternalLink } from "@/utils/external-link.js";
-import { CircleCheck, ExternalLink, Spinner } from "@/icons.js";
-import { Alert, Avatar, Button, Dialog } from "@/ui/index.js";
-import { t } from "@/i18n.js";
+import type { GitHubAccountView, GitHubPublished } from "@/shared/plugins/plugin-setup.js";
+import type { StorePlugin } from "@/shared/plugins/plugins.js";
+import { publishStorePluginToGitHub, readGitHubAccount, signInToGitHub, signOutOfGitHub } from "@/renderer/api/api.js";
+import { ExternalLinkFallback, useExternalLink } from "@/renderer/utils/external-link.js";
+import { CircleCheck, ExternalLink, Spinner } from "@/renderer/icons.js";
+import { Alert, Avatar, Button, Dialog } from "@/renderer/ui/index.js";
+import { t } from "@/renderer/i18n.js";
 
 /**
  * 发布插件构建器中制作的插件到 GitHub，插件市场在与 GitHub 设备流签约后会找到插件。

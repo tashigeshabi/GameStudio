@@ -5,7 +5,7 @@ import {
   INITIAL_ONBOARDING_STATE,
   type OnboardingState,
   type UpdateOnboardingRequest,
-} from "../../shared/types/onboarding.js";
+} from "@/shared/types/onboarding.js";
 
 export class OnboardingStore {
   readonly #filePath: string;

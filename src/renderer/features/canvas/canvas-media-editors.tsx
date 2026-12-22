@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState, type ImgHTMLAttributes, type ReactNode } from "react";
-import { ChevronLeft, ChevronRight } from "@/icons.js";
-import { t } from "@/i18n.js";
-import { MAX_MEDIA_FRAMES } from "@shared/media/media-tools.js";
-import { useWorkspaceAssetUrl } from "@/hooks/use-workspace-asset-url.js";
+import { ChevronLeft, ChevronRight } from "@/renderer/icons.js";
+import { t } from "@/renderer/i18n.js";
+import { MAX_MEDIA_FRAMES } from "@/shared/media/media-tools.js";
+import { useWorkspaceAssetUrl } from "@/renderer/hooks/use-workspace-asset-url.js";
 
 export interface CanvasLayerSetting {
   assetId: string;

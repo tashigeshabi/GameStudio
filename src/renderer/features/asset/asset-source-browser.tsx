@@ -1,13 +1,13 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
-import type { LibrarySource, LibrarySourceItem } from "@shared/contracts/contracts.js";
-import { addSourceItemToProject, searchLibrarySource } from "@/api/api.js";
+import type { LibrarySource, LibrarySourceItem } from "@/shared/contracts/contracts.js";
+import { addSourceItemToProject, searchLibrarySource } from "@/renderer/api/api.js";
 import { cachedSourceBrowse, runSourceSearch, sourceMedia, sourceMediaKey, updateSourceBrowse } from "./library-source-searches.js";
 import { isPixelArt } from "./media-assets.js";
 import { mediaTypeLabel } from "./asset-browser.js";
-import { Box, Check, ExternalLink, Layers3, Spinner, Plus, RefreshCw } from "@/icons.js";
+import { Box, Check, ExternalLink, Layers3, Spinner, Plus, RefreshCw } from "@/renderer/icons.js";
 import { AudioTile, sourcePreviewAudio, useTileAudio } from "./library-tile-audio.js";
-import { Alert, Button, CategoryMark, Empty, MediaTile, Sheet, Skeleton, Tabs } from "@/ui/index.js";
-import { t } from "@/i18n.js";
+import { Alert, Button, CategoryMark, Empty, MediaTile, Sheet, Skeleton, Tabs } from "@/renderer/ui/index.js";
+import { t } from "@/renderer/i18n.js";
 
 type Media = LibrarySource["media"][number];
 

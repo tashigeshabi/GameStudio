@@ -1,5 +1,5 @@
-import { THEME_TOKENS } from "@shared/plugins/plugin-manifest.js";
-import type { PluginTheme } from "@shared/plugins/plugins.js";
+import { THEME_TOKENS } from "@/shared/plugins/plugin-manifest.js";
+import type { PluginTheme } from "@/shared/plugins/plugins.js";
 
 export type Appearance = "system" | "light" | "dark";
 type ResolvedAppearance = Exclude<Appearance, "system">;

@@ -1,4 +1,4 @@
-import { migrateMediaSettings } from "../../modules/media/media-settings-migration.js";
+import { migrateMediaSettings } from "@/daemon/modules/media/media-settings-migration.js";
 import { elevenlabsMigrationPackageIssue } from "./elevenlabs-migration-package.js";
 import {
   inspectElevenLabsMigration,

@@ -1,13 +1,13 @@
-import { workspaceImageThumbnail } from "../project/workspace-image-thumbnail.js";
+import { workspaceImageThumbnail } from "@/daemon/modules/project/workspace-image-thumbnail.js";
 import { createReadStream } from "node:fs";
-import { LIBRARY_UPLOAD_MAX_BYTES } from "../../../shared/media/media-files.js";
-import { CanvasError } from "../canvas/canvas-workspace.js";
-import { ProjectAssetError } from "../project/project.service.js";
-import { getWorkspaceMedia, listWorkspaceFiles, locateWorkspaceEntry, readWorkspaceFile, WorkspaceError } from "../project/workspace.js";
-import type { WorkspaceFile } from "../../../shared/contracts/contracts.js";
-import { listWorkspaceGitChanges, readWorkspaceGitFile } from "../project/workspace-git.js";
+import { LIBRARY_UPLOAD_MAX_BYTES } from "@/shared/media/media-files.js";
+import { CanvasError } from "@/daemon/modules/canvas/canvas-workspace.js";
+import { ProjectAssetError } from "@/daemon/modules/project/project.service.js";
+import { getWorkspaceMedia, listWorkspaceFiles, locateWorkspaceEntry, readWorkspaceFile, WorkspaceError } from "@/daemon/modules/project/workspace.js";
+import type { WorkspaceFile } from "@/shared/contracts/contracts.js";
+import { listWorkspaceGitChanges, readWorkspaceGitFile } from "@/daemon/modules/project/workspace-git.js";
 import { assetPathQuerySchema, renameAssetSchema } from "./asset.schema.js";
-import type { AppServices } from "../../app-services.js";
+import type { AppServices } from "@/daemon/app-services.js";
 import type { FastifyInstance } from "fastify";
 
 type Dependencies = Pick<AppServices,
@@ -146,7 +146,7 @@ export function registerAssetFilesRoutes(app: FastifyInstance, services: Depende
         if (request.query.thumbnail === "tile") {
           if (media.mediaType === "video") {
             if (media.size <= LIBRARY_UPLOAD_MAX_BYTES) {
-              const { workspaceVideoPoster } = await import("../media/media-tools.js");
+              const { workspaceVideoPoster } = await import("@/daemon/modules/media/media-tools.js");
               thumbnail = await workspaceVideoPoster(media.absolutePath, media.contentType, request.signal);
             }
             if (!thumbnail) return reply.code(204).header("cache-control", "no-store").send();

@@ -1,6 +1,6 @@
-import { publicationOf, withRename, type GameRename } from "@shared/contracts/publish-v1.js";
-import type { ConversationAgentSettings, ConversationAgentState, ConversationDetail, ConversationSummary, NativeActivity, PendingPrompt, ProjectState, PublicationState, PromptContextLabel, ScheduledMessage, RuntimeEvent, ThreadItem, Turn, TurnStatus } from "@shared/contracts/contracts.js";
-import { finalizeTurnItems } from "@shared/agent/turns.js";
+import { publicationOf, withRename, type GameRename } from "@/shared/contracts/publish-v1.js";
+import type { ConversationAgentSettings, ConversationAgentState, ConversationDetail, ConversationSummary, NativeActivity, PendingPrompt, ProjectState, PublicationState, PromptContextLabel, ScheduledMessage, RuntimeEvent, ThreadItem, Turn, TurnStatus } from "@/shared/contracts/contracts.js";
+import { finalizeTurnItems } from "@/shared/agent/turns.js";
 
 export type ConnectionStatus = "connecting" | "open" | "reconnecting";
 

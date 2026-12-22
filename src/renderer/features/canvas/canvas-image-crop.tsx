@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState, type PointerEvent } from "react";
 import { createPortal } from "react-dom";
 import { NodeToolbar, Position } from "@xyflow/react";
-import { Check, Spinner, X } from "@/icons.js";
-import { t } from "@/i18n.js";
+import { Check, Spinner, X } from "@/renderer/icons.js";
+import { t } from "@/renderer/i18n.js";
 
 type Point = { x: number; y: number };
 type Crop = { left: number; top: number; width: number; height: number };

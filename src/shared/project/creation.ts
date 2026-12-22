@@ -1,5 +1,5 @@
-import { creationIds, type CreationId } from "../config/index.js";
-import { blueprintTemplates, type UnrealProject } from "../contracts/unreal.js";
+import { creationIds, type CreationId } from "@/shared/config/index.js";
+import { blueprintTemplates, type UnrealProject } from "@/shared/contracts/unreal.js";
 
 export const engines = {
   javascript: { name: "JavaScript" },

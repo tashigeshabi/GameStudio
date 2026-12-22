@@ -1,11 +1,11 @@
-import type { ProjectPreviewSettings } from "../preview/preview-settings.js";
+import type { ProjectPreviewSettings } from "@/shared/preview/preview-settings.js";
 import type { PublishCommunityGame, PublishDeployment } from "./publish-v1.js";
 import type { MultiplayerManifestConfig } from "@ohmygame/game-sdk/protocol";
-import type { WebSearchToolMetadata } from "../types/web-search.js";
-import type { DiffHunk } from "../utils/line-diff.js";
+import type { WebSearchToolMetadata } from "@/shared/types/web-search.js";
+import type { DiffHunk } from "@/shared/utils/line-diff.js";
 import type { GameTuningState } from "./game-tuning.js";
-import type { MediaContentType } from "../media/media-files.js";
-import type { AccountProfileIds, AgentRuntimeAuthStatus, AgentRuntimeId, ApprovalRequestDetails, StoredApprovalDecision } from "../agent/agent-runtimes.js";
+import type { MediaContentType } from "@/shared/media/media-files.js";
+import type { AccountProfileIds, AgentRuntimeAuthStatus, AgentRuntimeId, ApprovalRequestDetails, StoredApprovalDecision } from "@/shared/agent/agent-runtimes.js";
 
 export type PreviewStatus = "waiting" | "stopped" | "starting" | "ready" | "error";
 export type AgentStatus = "idle" | "running" | "cancelling" | "error";
@@ -157,7 +157,7 @@ export interface ProviderSummary extends ModelProviderSummary {
   languageConfigured?: boolean;
   imageConfigured?: boolean;
   managed?: "free_cloud";
-  cloud?: import("../media/cloud-models.js").CloudConnectionState;
+  cloud?: import("@/shared/media/cloud-models.js").CloudConnectionState;
   status: ProviderStatus;
   capabilities: ProviderCapability[];
   enabled?: boolean;
@@ -412,7 +412,7 @@ export type ImageModelRef = ModelRef;
 
 /** 为什么一个连接的提供者不提供媒体模型，所以画布可以这么说而不是隐藏。 */
 export interface MediaProviderStatus {
-  cloud?: import("../media/cloud-models.js").CloudConnectionState;
+  cloud?: import("@/shared/media/cloud-models.js").CloudConnectionState;
   provider: string;
   providerName: string;
   state: "ready" | "empty" | "error";
@@ -479,7 +479,7 @@ export interface ImageModel extends ImageModelRef {
   /** 当没有文本提示时，参考图像可以提供主题（API 2.33）。 */
   promptOptionalWithReference?: boolean;
   /** 插件模型自己的设置，例如相机视图，用被请求的语言。 */
-  params?: import("../plugins/plugins.js").PluginParamView[];
+  params?: import("@/shared/plugins/plugins.js").PluginParamView[];
   /** 每个参考图片是用来，按顺序，用被问到的语言。 */
   referenceImageLabels?: string[];
   maxOutputs: ImageOutputCount;
@@ -527,8 +527,8 @@ export interface PreviewRuntimeState {
   status: PreviewStatus;
   url?: string;
   error?: string;
-  diagnostic?: import("../preview/preview-diagnostics.js").PreviewDiagnostic;
-  diagnostics?: import("../preview/preview-diagnostics.js").PreviewDiagnostic[];
+  diagnostic?: import("@/shared/preview/preview-diagnostics.js").PreviewDiagnostic;
+  diagnostics?: import("@/shared/preview/preview-diagnostics.js").PreviewDiagnostic[];
   phase?: "checking" | "building" | "installing" | "launching" | "connecting";
   startedAt?: string;
   logs?: string;
@@ -537,7 +537,7 @@ export interface PreviewRuntimeState {
   manager?: ProjectPackageManager;
   managerSource?: string;
   revision?: number;
-  pages?: { client: string; source: import("../preview/preview-page.js").PreviewPageSource; path: string }[];
+  pages?: { client: string; source: import("@/shared/preview/preview-page.js").PreviewPageSource; path: string }[];
   stopReason?: "manual" | "idle" | "settings" | "recovery";
   /** 当应用知道时，等待或失败的预览的内容是什么：目录没有网络项目。 */
   issue?: "no-web-project";
@@ -548,7 +548,7 @@ export type ProjectNameSource = "default" | "ai" | "manual";
 /** 项目如何在侧边栏及其卡片中显示，设置在项目设置中。 */
 export interface ProjectAppearance {
   /** 默认的库图标，替换从 ID 项目中选择的。 */
-  icon?: import("../project/project-appearance.js").ProjectIcon;
+  icon?: import("@/shared/project/project-appearance.js").ProjectIcon;
   /** 默认模板的背景语气，从0到3。 */
   tone?: number;
   /** 显示默认模板，而不是抓取或上传的封面。 */
@@ -682,7 +682,7 @@ export interface AssetCanvasTextGenerationResponse {
 /** 一个图像节点的大小和形状，然后模型自己的设置从默认的开始变化；模型不能给它们的 `resolution` 或 `aspectRatio` 命名。 */
 export type ImageNodeParams = { resolution: ImageResolution; aspectRatio: ImageAspectRatio } & ImageModelParams;
 /** 一个音频节点的设置用于它的模型。 */
-export type AudioNodeParams = import("../media/audio.js").AudioSettings & { durationSeconds?: number; loop?: boolean; instrumental?: boolean };
+export type AudioNodeParams = import("@/shared/media/audio.js").AudioSettings & { durationSeconds?: number; loop?: boolean; instrumental?: boolean };
 
 export type AssetCanvasNode = (
   | { id: string; type: "group"; position: AssetCanvasPosition; data: { name: string } }
@@ -728,7 +728,7 @@ export type AssetCanvasNode = (
   } }
   | { id: string; type: "audio"; position: AssetCanvasPosition; data: {
     /** 可选目的；缺位时保持已有的自由式音频节点不变。 */
-    kind?: import("../media/audio.js").AudioKind;
+    kind?: import("@/shared/media/audio.js").AudioKind;
     /** 读取文本的模型会说话，或者对音频的描述；链接的文本或文档节点会添加到其中。 */
     prompt: string;
     promptSource?: AssetCanvasTextReference;
@@ -1205,7 +1205,7 @@ export interface ConversationCapabilities {
     description: string;
     marketplaceId: string;
     marketplaceDisplayName: string;
-    icon?: import("../plugins/plugins.js").PluginIcon;
+    icon?: import("@/shared/plugins/plugins.js").PluginIcon;
     iconRevision?: string;
     projectTypes?: ProjectType[];
     /** 它在（`appliesTo`）中工作的项目类型；缺员意味着每一种类型。 */
@@ -1215,7 +1215,7 @@ export interface ConversationCapabilities {
     /** 打开它需要人先允许。 */
     asks?: string[];
     /** 是什么（`pluginRoles`）；@菜单提供引擎和工具，因为模型和智能体在别处被选中。 */
-    roles?: import("../plugins/plugin-roles.js").PluginRole[];
+    roles?: import("@/shared/plugins/plugin-roles.js").PluginRole[];
   }>;
   skills: Array<{
     name: string;
@@ -1247,7 +1247,7 @@ export type LibraryAssetPurpose = "asset" | "reference";
 
 /** 一个项目中的媒体文件，里面有已知的。 */
 export interface MediaAsset {
-  audio?: import("../media/audio.js").AudioAssetData;
+  audio?: import("@/shared/media/audio.js").AudioAssetData;
   model3d?: Model3DMetadata;
   id: string;
   name: string;
@@ -1476,7 +1476,7 @@ interface RunSizedImageToolRequest {
   image?: never;
   /** 由应用设定，由插件更改请求：请求的及时，以及谁更改了。 */
   requestedPrompt?: string;
-  pluginChanges?: import("../plugins/plugin-hooks.js").ImageHookRecord[];
+  pluginChanges?: import("@/shared/plugins/plugin-hooks.js").ImageHookRecord[];
 }
 
 interface RunConfiguredImageToolRequest {
@@ -1492,7 +1492,7 @@ interface RunConfiguredImageToolRequest {
   images?: PromptImage[];
   /** 由应用设定，由插件更改请求：请求的及时，以及谁更改了。 */
   requestedPrompt?: string;
-  pluginChanges?: import("../plugins/plugin-hooks.js").ImageHookRecord[];
+  pluginChanges?: import("@/shared/plugins/plugin-hooks.js").ImageHookRecord[];
 }
 
 export type RunImageToolRequest = RunSizedImageToolRequest | RunConfiguredImageToolRequest;
@@ -1542,7 +1542,7 @@ export interface RunBackgroundRemovalRequest {
 }
 
 export type RunToolRequest = RunBackgroundRemovalRequest | RunImageToolRequest | Run3DToolRequest | RunVideoToolRequest | RunAnimate3DToolRequest
-  | import("../media/audio.js").AudioGenerationRequest;
+  | import("@/shared/media/audio.js").AudioGenerationRequest;
 
 export interface ToolRunFile {
   role?: "audio" | "subtitles" | "metadata";
@@ -1551,7 +1551,7 @@ export interface ToolRunFile {
   /** 项目中曾经保存的文件名称：其提示的开始，如 `red-dragon-sprite.png`。 */
   title?: string;
   model3d?: Model3DMetadata;
-  audio?: import("../media/audio.js").AudioAssetData;
+  audio?: import("@/shared/media/audio.js").AudioAssetData;
   /** 画布一旦保存下来，它就成了画布素材。 */
   assetId?: string;
 }
@@ -1565,7 +1565,7 @@ export interface ToolRun {
   /** 图像在插件更改后，生成时会迅速。 */
   prompt?: string;
   requestedPrompt?: string;
-  pluginChanges?: import("../plugins/plugin-hooks.js").ImageHookRecord[];
+  pluginChanges?: import("@/shared/plugins/plugin-hooks.js").ImageHookRecord[];
 }
 
 export type ToolJobStatus = "running" | "succeeded" | "failed" | "cancelled";

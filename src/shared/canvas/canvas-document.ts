@@ -1,4 +1,4 @@
-import type { AgentModelRef, AssetCanvasTextGenerationRequest, ThreadItemErrorCode } from "../contracts/contracts.js";
+import type { AgentModelRef, AssetCanvasTextGenerationRequest, ThreadItemErrorCode } from "@/shared/contracts/contracts.js";
 
 export const CANVAS_INDEX_FILE = "canvas/index.json";
 export const canvasDocumentPath = (id: string) => `canvas/documents/${id}.md`;

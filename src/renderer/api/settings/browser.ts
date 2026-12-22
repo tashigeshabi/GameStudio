@@ -1,6 +1,6 @@
-import type { BrowserSettings, ProjectBrowser, SavedBrowserTab, PluginBrowserShortcut } from "@shared/contracts/browser.js";
-import { request } from "@/api/core/request.js";
-import { language } from "@/i18n.js";
+import type { BrowserSettings, ProjectBrowser, SavedBrowserTab, PluginBrowserShortcut } from "@/shared/contracts/browser.js";
+import { request } from "@/renderer/api/core/request.js";
+import { language } from "@/renderer/i18n.js";
 
 /** 浏览器设置了每个项目共享，以及为什么保存的共享无法使用。 */
 export async function getBrowserSettings(): Promise<BrowserSettings & { problem?: string }> {

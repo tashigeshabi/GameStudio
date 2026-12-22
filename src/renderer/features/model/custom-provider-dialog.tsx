@@ -1,16 +1,16 @@
-import { usesModel3DPresets } from "@shared/media/model3d-presets.js";
+import { usesModel3DPresets } from "@/shared/media/model3d-presets.js";
 import { useEffect, useId, useRef, useState, type FormEvent } from "react";
-import { AGENT_REASONING_LEVELS, CUSTOM_MODEL_APIS, type DiscoveredProviderModels, type DiscoveredProviderModel, type CustomModelUsages, type CustomProviderDetails, type CustomProviderModel, type SaveCustomProviderRequest, type CustomProviderPreset } from "@shared/contracts/contracts.js";
-import { defaultModel3DSettings, modelUsageList, modelUsages } from "@shared/media/custom-models.js";
+import { AGENT_REASONING_LEVELS, CUSTOM_MODEL_APIS, type DiscoveredProviderModels, type DiscoveredProviderModel, type CustomModelUsages, type CustomProviderDetails, type CustomProviderModel, type SaveCustomProviderRequest, type CustomProviderPreset } from "@/shared/contracts/contracts.js";
+import { defaultModel3DSettings, modelUsageList, modelUsages } from "@/shared/media/custom-models.js";
 import { CustomModelUsageFields } from "./custom-model-usage-fields.js";
-import { automaticThinkingLevelMap, supportedReasoningLevels } from "@shared/agent/reasoning.js";
-import { reasoningLabel } from "../agent/reasoning-label.js";
-import { discoverCustomProviderModels, saveCustomProvider } from "@/api/api.js";
-import { Spinner, Plus } from "@/icons.js";
+import { automaticThinkingLevelMap, supportedReasoningLevels } from "@/shared/agent/reasoning.js";
+import { reasoningLabel } from "@/renderer/features/agent/reasoning-label.js";
+import { discoverCustomProviderModels, saveCustomProvider } from "@/renderer/api/api.js";
+import { Spinner, Plus } from "@/renderer/icons.js";
 import { applyDiscoveredLanguageFields, initialCustomThinkingLevelMap, invalidateCustomModelCapabilities, mergeDiscoveredProviderModels, modelError, type ModelRow } from "./custom-provider-models.js";
 import { isLocalModelProvider } from "./local-model-providers.js";
-import { t } from "@/i18n.js";
-import { Button, Dialog, Disclosure, Select } from "@/ui/index.js";
+import { t } from "@/renderer/i18n.js";
+import { Button, Dialog, Disclosure, Select } from "@/renderer/ui/index.js";
 
 export const PROVIDER_API_LABELS: Record<string, string> = {
   "openai-completions": "OpenAI Chat Completions",

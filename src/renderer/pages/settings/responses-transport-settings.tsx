@@ -1,8 +1,8 @@
 import { useEffect, useId, useState } from "react";
-import type { ResponsesTransportMode } from "@shared/contracts/contracts.js";
-import { getResponsesTransport, updateResponsesTransport } from "@/api/api.js";
-import { t } from "@/i18n.js";
-import { Select } from "@/ui/index.js";
+import type { ResponsesTransportMode } from "@/shared/contracts/contracts.js";
+import { getResponsesTransport, updateResponsesTransport } from "@/renderer/api/api.js";
+import { t } from "@/renderer/i18n.js";
+import { Select } from "@/renderer/ui/index.js";
 
 export function ProviderResponsesTransport({
   providerId,

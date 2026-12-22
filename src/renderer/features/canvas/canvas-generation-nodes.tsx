@@ -1,9 +1,9 @@
 import { useContext, useMemo } from "react";
-import type { AssetCanvasNode, AssetCanvasTextReference } from "@shared/contracts/contracts.js";
-import { canvasNodeSourceIds } from "@shared/canvas/canvas-chains.js";
-import { canvasNodeTitle } from "@shared/canvas/canvas-assets.js";
-import { MODEL_3D_MAX_REFERENCE_IMAGES } from "@shared/media/generation-config.js";
-import { videoReferenceLimit } from "@shared/media/video-references.js";
+import type { AssetCanvasNode, AssetCanvasTextReference } from "@/shared/contracts/contracts.js";
+import { canvasNodeSourceIds } from "@/shared/canvas/canvas-chains.js";
+import { canvasNodeTitle } from "@/shared/canvas/canvas-assets.js";
+import { MODEL_3D_MAX_REFERENCE_IMAGES } from "@/shared/media/generation-config.js";
+import { videoReferenceLimit } from "@/shared/media/video-references.js";
 import { errorMessage, nodeModel3D, type AssetCanvasFlowData, type AssetCanvasFlowNode, type MediaNodeRuntime, type PluginNodeRuntime, type ReferenceMediaNodeRuntime, type TextNodeRuntime } from "./asset-canvas-flow.js";
 import { Animate3DNode, AudioNode, ImageNode, Model3DNode, TextNode, VideoNode, mediaAspectRatio } from "./asset-canvas-nodes.js";
 import { imageReferenceLimit, imageReferenceViews, model3DViewLabels, modelReferenceViews, resolveLinkedPrompt, selectedVideoModel, toFlowNode, videoReferenceViews } from "./canvas-node-flow.js";
@@ -15,7 +15,7 @@ import type { CanvasNodeReferencesRuntime } from "./canvas-node-references.js";
 import type { CanvasTextModels } from "./canvas-text-composer.js";
 import { PluginNode } from "./canvas-plugin-node.js";
 import { useItems, useSourceDocuments, type CanvasDocument } from "./canvas-content.js";
-import { t } from "@/i18n.js";
+import { t } from "@/renderer/i18n.js";
 
 export function useGeneration(): CanvasGeneration {
   const generation = useContext(CanvasGenerationContext);

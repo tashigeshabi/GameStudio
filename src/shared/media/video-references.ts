@@ -1,4 +1,4 @@
-import type { AssetCanvasReference, VideoModel, VideoReferenceMode } from "../contracts/contracts.js";
+import type { AssetCanvasReference, VideoModel, VideoReferenceMode } from "@/shared/contracts/contracts.js";
 
 export type VideoReferenceMentions = Record<string, AssetCanvasReference>;
 const mentionPattern = /@(Image[1-9][0-9]*)(?![\w])/g;

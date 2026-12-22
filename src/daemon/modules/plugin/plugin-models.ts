@@ -1,10 +1,10 @@
 import type { ModelRuntime } from "@earendil-works/pi-coding-agent";
-import type { RuntimeModel } from "../agent/agent.js";
-import { clampReasoningLevel, supportedReasoningLevels } from "../../../shared/agent/reasoning.js";
-import { PLUGIN_MODEL_LIMITS, type PluginModelInfo, type PluginModelRequest, type PluginModelResult } from "../../../shared/plugins/plugin-models.js";
-import { modelOptions, piMessage, type TextModel, type TextModels } from "../model/text-models.js";
-import type { AgentRunRequest, AgentRunResult } from "../../agent-runtimes/service.js";
-import type { AgentModel } from "../../../shared/contracts/contracts.js";
+import type { RuntimeModel } from "@/daemon/modules/agent/agent.js";
+import { clampReasoningLevel, supportedReasoningLevels } from "@/shared/agent/reasoning.js";
+import { PLUGIN_MODEL_LIMITS, type PluginModelInfo, type PluginModelRequest, type PluginModelResult } from "@/shared/plugins/plugin-models.js";
+import { modelOptions, piMessage, type TextModel, type TextModels } from "@/daemon/modules/model/text-models.js";
+import type { AgentRunRequest, AgentRunResult } from "@/daemon/agent-runtimes/service.js";
+import type { AgentModel } from "@/shared/contracts/contracts.js";
 import { PluginLimits } from "./plugin-limits.js";
 
 // 插件从一个页面或本地代码： Pi 's 和编码智能体来询问人物的模型（`capabilities.models`），并且将答案密封。每个请求都运行在人物的提供者上，并算数到它们的使用，所以一个插件一次得到几个，每个插件都用它所用的内容写在日志中。

@@ -3,7 +3,7 @@ import {
   type ManagedDaemon,
   type StartDaemonOptions,
 } from "./daemon-process.js";
-import type { DesktopRuntimeState } from "../../shared/contracts/desktop-runtime.js";
+import type { DesktopRuntimeState } from "@/shared/contracts/desktop-runtime.js";
 
 interface SupervisorOptions extends StartDaemonOptions {
   onState?: (state: DesktopRuntimeState) => void;

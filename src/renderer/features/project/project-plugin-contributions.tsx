@@ -1,15 +1,15 @@
 import { createContext, useContext, useEffect, useState, useSyncExternalStore } from "react";
-import type { ProjectState } from "@shared/contracts/contracts.js";
-import { matchesWhen, type WhenContext } from "@shared/plugins/plugin-when.js";
-import type { ProjectInputMap, ProjectPluginChange, ProjectPluginCommand, ProjectPluginPreview, ProjectPreviewDevice, ProjectPreviewFilter } from "@shared/plugins/plugins.js";
-import { getPluginPanels, getProjectPluginPreview, getProjectPlugins, listProjectPluginChanges, listProjectPluginCommands, undoProjectPluginChange, type PluginPanel } from "@/api/api.js";
-import { language, t } from "@/i18n.js";
-import { Spinner, MoreHorizontal } from "@/icons.js";
-import { useReadyRuntimeGeneration } from "../desktop/runtime-connection.js";
-import { Alert, Button, Empty, IconButton, Skeleton } from "@/ui/index.js";
-import { PanelTool, PanelToolsMenu } from "../workspace/panel-tools.js";
-import type { PanelId } from "@/layouts/workspace-layout.js";
-import "../plugin/plugin-frame.css";
+import type { ProjectState } from "@/shared/contracts/contracts.js";
+import { matchesWhen, type WhenContext } from "@/shared/plugins/plugin-when.js";
+import type { ProjectInputMap, ProjectPluginChange, ProjectPluginCommand, ProjectPluginPreview, ProjectPreviewDevice, ProjectPreviewFilter } from "@/shared/plugins/plugins.js";
+import { getPluginPanels, getProjectPluginPreview, getProjectPlugins, listProjectPluginChanges, listProjectPluginCommands, undoProjectPluginChange, type PluginPanel } from "@/renderer/api/api.js";
+import { language, t } from "@/renderer/i18n.js";
+import { Spinner, MoreHorizontal } from "@/renderer/icons.js";
+import { useReadyRuntimeGeneration } from "@/renderer/features/desktop/runtime-connection.js";
+import { Alert, Button, Empty, IconButton, Skeleton } from "@/renderer/ui/index.js";
+import { PanelTool, PanelToolsMenu } from "@/renderer/features/workspace/panel-tools.js";
+import type { PanelId } from "@/renderer/layouts/workspace-layout.js";
+import "@/renderer/features/plugin/plugin-frame.css";
 
 // 项目的插件会给其工作区添加什么：内置的外观板，在槽中命令其显示的列表名称，以及预览设备、 过滤器和游戏板地图。项目 shell 每当其插件可能改变时都会再次读取它们。
 

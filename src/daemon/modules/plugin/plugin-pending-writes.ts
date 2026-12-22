@@ -1,11 +1,11 @@
 import { randomUUID } from "node:crypto";
 import { lstat, mkdir, open, readdir, readFile, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
-import type { ProjectState } from "../../../shared/contracts/contracts.js";
-import { mediaFileInfo } from "../../../shared/media/media-files.js";
-import { writeAtomically } from "../history/checkpoint-objects.js";
+import type { ProjectState } from "@/shared/contracts/contracts.js";
+import { mediaFileInfo } from "@/shared/media/media-files.js";
+import { writeAtomically } from "@/daemon/modules/history/checkpoint-objects.js";
 import { checkPluginChange, PluginFileError, writablePath, type PluginFileEntry } from "./plugin-files.js";
-import { WorkspaceError } from "../project/workspace.js";
+import { WorkspaceError } from "@/daemon/modules/project/workspace.js";
 
 // 一个小组在项目中工作时会写给自己的目录。
 // 转动外的插件被拒绝，因此转动的反转永远不会收回一个面板的编辑，或者反之亦然；这样一面板就无法使用，只要智能体工作。

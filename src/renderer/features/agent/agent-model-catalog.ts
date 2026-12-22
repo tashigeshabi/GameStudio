@@ -1,9 +1,9 @@
 import { useCallback, useMemo, useSyncExternalStore } from "react";
-import { isAgentRuntimeId, type AccountProfileIds } from "@shared/agent/agent-runtimes.js";
-import type { AgentModelCatalog, AgentModelRef } from "@shared/contracts/contracts.js";
-import { listModels, waitForRuntime } from "@/api/api.js";
-import { subscribeAgentModelsChanged } from "@/pages/settings/model-settings-events.js";
-import { runtimeConnection, subscribeRuntimeConnection } from "../desktop/runtime-connection.js";
+import { isAgentRuntimeId, type AccountProfileIds } from "@/shared/agent/agent-runtimes.js";
+import type { AgentModelCatalog, AgentModelRef } from "@/shared/contracts/contracts.js";
+import { listModels, waitForRuntime } from "@/renderer/api/api.js";
+import { subscribeAgentModelsChanged } from "@/renderer/pages/settings/model-settings-events.js";
+import { runtimeConnection, subscribeRuntimeConnection } from "@/renderer/features/desktop/runtime-connection.js";
 
 export type AgentModelCatalogStatus = "loading" | "ready" | "error";
 export type AgentModelCatalogState = AgentModelCatalog & { status: AgentModelCatalogStatus };

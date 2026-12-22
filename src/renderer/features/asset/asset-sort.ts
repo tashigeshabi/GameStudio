@@ -1,4 +1,4 @@
-import { language } from "@/i18n.js";
+import { language } from "@/renderer/i18n.js";
 
 export const ASSET_SORTS = ["newest", "oldest", "largest", "smallest", "name"] as const;
 export type AssetSort = (typeof ASSET_SORTS)[number];

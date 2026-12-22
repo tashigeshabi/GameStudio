@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
-import { executeWeChatAction, getWeChatStatus, type WeChatActionRequest, type WeChatStatus } from "@/api/platforms/wechat.js";
-import { t } from "@/i18n.js";
-import { Button, Dialog, Field, Input } from "@/ui/index.js";
+import { executeWeChatAction, getWeChatStatus, type WeChatActionRequest, type WeChatStatus } from "@/renderer/api/platforms/wechat.js";
+import { t } from "@/renderer/i18n.js";
+import { Button, Dialog, Field, Input } from "@/renderer/ui/index.js";
 
 export function useWeChatStatus(id?: string,revision=0) {
   const [status, setStatus] = useState<WeChatStatus & { id: string }>();

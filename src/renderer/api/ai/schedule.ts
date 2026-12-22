@@ -1,5 +1,5 @@
-import { request } from "@/api/core/request.js";
-import { ScheduleMessageRequest } from "@shared/contracts/contracts.js";
+import { request } from "@/renderer/api/core/request.js";
+import { ScheduleMessageRequest } from "@/shared/contracts/contracts.js";
 
 export async function skipLimitResume(projectId: string, conversationId: string): Promise<void> {
   await request(`/projects/${projectId}/conversations/${conversationId}/limit-resume/skip`, { method: "POST" });

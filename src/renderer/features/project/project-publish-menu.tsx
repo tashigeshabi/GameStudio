@@ -1,8 +1,8 @@
 import { useState, type ComponentProps } from "react";
-import { Smartphone } from "@/icons.js";
-import { t } from "@/i18n.js";
-import { DropdownMenu, type MenuEntry } from "@/ui/index.js";
-import { WeChatPublish } from "../platforms/wechat/wechat-publish.js";
+import { Smartphone } from "@/renderer/icons.js";
+import { t } from "@/renderer/i18n.js";
+import { DropdownMenu, type MenuEntry } from "@/renderer/ui/index.js";
+import { WeChatPublish } from "@/renderer/features/platforms/wechat/wechat-publish.js";
 
 type Props = Pick<ComponentProps<typeof DropdownMenu>, "items" | "trigger"> & {
   wechat?: Omit<ComponentProps<typeof WeChatPublish>, "open" | "onClose">;

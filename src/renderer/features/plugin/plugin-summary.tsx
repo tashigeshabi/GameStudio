@@ -1,8 +1,8 @@
 import type { ReactNode } from "react";
-import type { StorePlugin } from "@shared/plugins/plugins.js";
-import { t } from "@/i18n.js";
+import type { StorePlugin } from "@/shared/plugins/plugins.js";
+import { t } from "@/renderer/i18n.js";
 import { hookLabel } from "./plugin-hook-labels.js";
-import "@/pages/plugins/plugins.css";
+import "@/renderer/pages/plugins/plugins.css";
 
 /** 插件页面的顶部，用于一个已安装的插件和一个草稿。 */
 export function PluginHead({ tile, title, badges, description, children }: {

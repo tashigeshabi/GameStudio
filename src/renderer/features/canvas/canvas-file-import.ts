@@ -1,16 +1,16 @@
-import { MAX_ASSET_CANVAS_NODES } from "@shared/canvas/asset-canvas-schema.js";
-import type { CanvasAssetCatalogEntry } from "@shared/canvas/canvas-assets.js";
-import { isResizableCanvasNodeType, RESIZABLE_CANVAS_NODE_SIZES } from "@shared/canvas/canvas-node-layout.js";
-import { importCanvasCsv } from "@shared/canvas/canvas-table.js";
-import type { AssetCanvasNode, AssetCanvasNodeType, LibraryUploadMediaType } from "@shared/contracts/contracts.js";
-import { fileExtension, mediaFileInfo } from "@shared/media/media-files.js";
-import { addCanvasMedia, createCanvasImportFolder, importCanvasFile } from "@/api/api.js";
+import { MAX_ASSET_CANVAS_NODES } from "@/shared/canvas/asset-canvas-schema.js";
+import type { CanvasAssetCatalogEntry } from "@/shared/canvas/canvas-assets.js";
+import { isResizableCanvasNodeType, RESIZABLE_CANVAS_NODE_SIZES } from "@/shared/canvas/canvas-node-layout.js";
+import { importCanvasCsv } from "@/shared/canvas/canvas-table.js";
+import type { AssetCanvasNode, AssetCanvasNodeType, LibraryUploadMediaType } from "@/shared/contracts/contracts.js";
+import { fileExtension, mediaFileInfo } from "@/shared/media/media-files.js";
+import { addCanvasMedia, createCanvasImportFolder, importCanvasFile } from "@/renderer/api/api.js";
 import { placeInOpenSpace, snapCanvasPosition } from "./canvas-alignment.js";
 import type { CanvasDocuments } from "./canvas-document-node.js";
 import type { CanvasTables } from "./canvas-table-node.js";
-import type { TransferredFile } from "@/utils/file-transfer.js";
+import type { TransferredFile } from "@/renderer/utils/file-transfer.js";
 import { errorMessage } from "./asset-canvas-flow.js";
-import { t } from "@/i18n.js";
+import { t } from "@/renderer/i18n.js";
 
 export type CanvasImportKind =
   | { kind: "document" }

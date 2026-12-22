@@ -1,8 +1,8 @@
 import { useRef, useState, type ReactNode } from "react";
-import { Spinner, X } from "@/icons.js";
+import { Spinner, X } from "@/renderer/icons.js";
 import "./canvas-notice.css";
-import { t } from "@/i18n.js";
-import { Disclosure, IconButton } from "@/ui/index.js";
+import { t } from "@/renderer/i18n.js";
+import { Disclosure, IconButton } from "@/renderer/ui/index.js";
 
 export function CanvasNotice({ message, detail, tone = "neutral", className = "", actionLabel, onAction, onDismiss, dismissible = true, children }: {
   message: string;

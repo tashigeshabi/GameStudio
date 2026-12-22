@@ -1,5 +1,5 @@
-import { snapshot as readSnapshot, same as sameSnapshot, type Snapshot as MediaSnapshot } from "../../modules/media/media-settings-snapshot.js";
-export { equal } from "../../modules/media/media-settings-snapshot.js";
+import { snapshot as readSnapshot, same as sameSnapshot, type Snapshot as MediaSnapshot } from "@/daemon/modules/media/media-settings-snapshot.js";
+export { equal } from "@/daemon/modules/media/media-settings-snapshot.js";
 
 export const FILES = [
   "minimax.json",

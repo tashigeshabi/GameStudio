@@ -1,7 +1,7 @@
 import { Component, type ErrorInfo, type ReactNode } from "react";
-import { t } from "../i18n.js";
-import { TriangleAlert } from "../icons.js";
-import { Button, Empty } from "../ui/index.js";
+import { t } from "@/renderer/i18n.js";
+import { TriangleAlert } from "@/renderer/icons.js";
+import { Button, Empty } from "@/renderer/ui/index.js";
 
 /** 一个失败的窗格会保持导航和对话输入的可用性。 */
 export class ErrorBoundary extends Component<

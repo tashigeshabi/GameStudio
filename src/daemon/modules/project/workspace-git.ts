@@ -1,14 +1,14 @@
 import { execFile } from "node:child_process";
 import { lstat, realpath } from "node:fs/promises";
 import path from "node:path";
-import type { CheckpointFile } from "../../../shared/contracts/contracts.js";
+import type { CheckpointFile } from "@/shared/contracts/contracts.js";
 import type {
   WorkspaceGitChange,
   WorkspaceGitChanges,
   WorkspaceGitFileView,
-} from "../../../shared/project/workspace-git.js";
-import { countLineChanges } from "../../../shared/utils/line-diff.js";
-import { changeText, MAX_CHANGE_BYTES } from "../history/file-line-changes.js";
+} from "@/shared/project/workspace-git.js";
+import { countLineChanges } from "@/shared/utils/line-diff.js";
+import { changeText, MAX_CHANGE_BYTES } from "@/daemon/modules/history/file-line-changes.js";
 import { readWorkspaceFile, WorkspaceError } from "./workspace.js";
 
 const DIFF_ARGS = [

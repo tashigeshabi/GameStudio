@@ -8,8 +8,8 @@ import {
   isAgentPermissionMode,
   type ApprovalDecision,
   type ApprovalRequestDetails,
-} from "../../shared/agent/agent-runtimes.js";
-import type { AgentUsageLimit } from "../../shared/contracts/contracts.js";
+} from "@/shared/agent/agent-runtimes.js";
+import type { AgentUsageLimit } from "@/shared/contracts/contracts.js";
 import type {
   NativeDriver,
   NativeTurnInput,
@@ -18,8 +18,8 @@ import type {
 } from "./native-session.js";
 import { AgentProcess, processFailure } from "./process.js";
 import { BRIDGE_SERVER_NAME } from "./tool-bridge.js";
-import { GENERATION_TOOL_NAMES } from "../modules/agent/agent-tools.js";
-import { EXTERNAL_MCP_SERVER_NAME } from "../../shared/contracts/external-mcp.js";
+import { GENERATION_TOOL_NAMES } from "@/daemon/modules/agent/agent-tools.js";
+import { EXTERNAL_MCP_SERVER_NAME } from "@/shared/contracts/external-mcp.js";
 import {
   BridgeResults,
   number,
@@ -30,7 +30,7 @@ import {
   type DriverContext,
 } from "./driver-context.js";
 import { skillInstruction, stageSkills, stagedSkillsRoot } from "./skills.js";
-import { skillMentionRanges } from "../../shared/agent/skill-mentions.js";
+import { skillMentionRanges } from "@/shared/agent/skill-mentions.js";
 import { NativeSessionExpiredError } from "./native-session.js";
 import { canonicalPath, inside } from "./paths.js";
 import { cliProbeError, runtimeStartupError } from "./compatibility.js";

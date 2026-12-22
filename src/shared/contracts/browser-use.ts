@@ -1,5 +1,5 @@
 import type { BrowserState } from "./browser.js";
-import type { PlaytestAction, PlaytestElement } from "../preview/playtest.js";
+import type { PlaytestAction, PlaytestElement } from "@/shared/preview/playtest.js";
 
 export type BrowserAction =
   | Extract<PlaytestAction, { type: "click" | "type" | "press" | "wait" }>

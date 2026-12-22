@@ -10,8 +10,8 @@ import {
   type Ref,
   type TextareaHTMLAttributes,
 } from "react";
-import { Check, ChevronDown, Search, X } from "../icons.js";
-import { t } from "../i18n.js";
+import { Check, ChevronDown, Search, X } from "@/renderer/icons.js";
+import { t } from "@/renderer/i18n.js";
 import { Popover } from "./overlay.js";
 import "./form.css";
 

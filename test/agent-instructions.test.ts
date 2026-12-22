@@ -1,5 +1,5 @@
 import { PluginServices } from "../src/daemon/modules/plugin/plugin-services.js";
-import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -22,6 +22,25 @@ async function folder(): Promise<string> {
 }
 
 describe("the person's own agent instructions", () => {
+  it("reloads the local limit without truncating saved instructions", async () => {
+    const dir = await folder();
+    await mkdir(path.join(dir, "config"));
+    const file = path.join(dir, "config", "agent.json");
+    const store = new AgentInstructionsStore(dir);
+    await store.set("hello");
+    await writeFile(file, '{"instructions":{"maxCharacters":3}}');
+    await expect(store.set("four")).rejects.toMatchObject({ statusCode: 400 });
+    expect(await store.get()).toBe("hello");
+    for (const invalid of ["{", '{"instructions":{"maxCharacters":-1}}']) {
+      await writeFile(file, invalid);
+      expect(await store.maxCharacters()).toBe(3);
+    }
+    await writeFile(file, '{"instructions":{"maxCharacters":20000}}');
+    await expect(store.set("x".repeat(17000))).resolves.toHaveLength(17000);
+    await rm(file);
+    expect(await store.maxCharacters()).toBe(USER_INSTRUCTIONS_MAX_CHARACTERS);
+  });
+
   it("are saved trimmed, kept across restarts, and cleared when blank", async () => {
     const dataDirectory = await folder();
     const store = new AgentInstructionsStore(dataDirectory);
@@ -119,7 +138,7 @@ describe("agent instructions API", () => {
   }
 
   it("shows OhMyGame's instructions for each kind of project and saves the person's", async () => {
-    const { call } = await start();
+    const { call, dataDirectory } = await start();
     const initial = (await call<AgentInstructionsView>("GET", "/settings/agent-instructions")).body;
     expect(initial.custom).toBe("");
     expect(initial.builtIn.map((entry) => entry.type)).toEqual(["web-game", "general", "asset-canvas", "plugin"]);
@@ -135,6 +154,10 @@ describe("agent instructions API", () => {
 
     expect((await call("PUT", "/settings/agent-instructions", { custom: "x".repeat(USER_INSTRUCTIONS_MAX_CHARACTERS + 1) })).status).toBe(400);
     expect((await call("PUT", "/settings/agent-instructions", { custom: 3 })).status).toBe(400);
+    await mkdir(path.join(dataDirectory, "config"), { recursive: true });
+    await writeFile(path.join(dataDirectory, "config", "agent.json"), '{"instructions":{"maxCharacters":20000}}');
+    expect((await call("GET", "/settings/agent-instructions/limit")).body).toEqual({ maxCharacters: 20000 });
+    expect((await call("PUT", "/settings/agent-instructions", { custom: "x".repeat(17000) })).status).toBe(200);
   });
 
   it("says why saved instructions can't be used and refuses to replace them", async () => {

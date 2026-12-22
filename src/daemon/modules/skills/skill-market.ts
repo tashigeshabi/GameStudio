@@ -2,10 +2,10 @@ import { createHash, createPublicKey, verify } from "node:crypto";
 import path from "node:path";
 import { Type, type Static } from "typebox";
 import { Check } from "typebox/value";
-import { MEDIA_FILE_TYPES, mediaFileInfo } from "../../../shared/media/media-files.js";
-import { isSkillName, SKILL_ARCHIVE_MAX_BYTES, type MarketSkill, type SkillMarketListing } from "../../../shared/agent/skills.js";
-import { indexImage, isIndexUrl, MarketSource, readLimited } from "../plugin/plugin-market.js";
-import type { PluginReleaseKeys } from "../plugin/plugin-releases.js";
+import { MEDIA_FILE_TYPES, mediaFileInfo } from "@/shared/media/media-files.js";
+import { isSkillName, SKILL_ARCHIVE_MAX_BYTES, type MarketSkill, type SkillMarketListing } from "@/shared/agent/skills.js";
+import { indexImage, isIndexUrl, MarketSource, readLimited } from "@/daemon/modules/plugin/plugin-market.js";
+import type { PluginReleaseKeys } from "@/daemon/modules/plugin/plugin-releases.js";
 
 // 技能市场： WhiteTowerAI/ohmygame-skills. 构建的指数
 // 每个技能有一个归档，用技能市场自己的键在自己发的讯息上签名，因此技能的签名不能通过插件。

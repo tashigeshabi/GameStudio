@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState, type DependencyList, type RefObject } from "react";
-import type { DesktopWebGamePreviewBridge, WebGamePlayerBridge, WebGamePreviewLayout } from "@shared/preview/web-game-player.js";
+import type { DesktopWebGamePreviewBridge, WebGamePlayerBridge, WebGamePreviewLayout } from "@/shared/preview/web-game-player.js";
 
 /** 被按下菜单的静态状态可以维持多久才能进入游戏。 */
 const STILL_REUSE_MS = 1500;

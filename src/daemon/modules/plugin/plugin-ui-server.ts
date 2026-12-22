@@ -4,9 +4,9 @@ import { lstat, realpath, stat } from "node:fs/promises";
 import { createServer } from "node:http";
 import type { AddressInfo } from "node:net";
 import path from "node:path";
-import { PLUGIN_UI_MAJORS, PLUGIN_UI_PREVIEW_MAJORS } from "../../../shared/plugins/plugin-ui-versions.js";
+import { PLUGIN_UI_MAJORS, PLUGIN_UI_PREVIEW_MAJORS } from "@/shared/plugins/plugin-ui-versions.js";
 import type { PluginIndex } from "./plugin-index.js";
-import { MIME } from "../preview/preview-static.js";
+import { MIME } from "@/daemon/modules/preview/preview-static.js";
 
 // 服务插件的页面到他们的沙盒框。
 // 它是自己的服务器，在自己的端口上，没有守护进程符号，所以一个页面即使作为同一来源的请求也无法到达守护进程路线。

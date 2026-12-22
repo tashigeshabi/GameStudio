@@ -1,5 +1,5 @@
-import type { LineChanges } from "@shared/contracts/contracts.js";
-import { t } from "@/i18n.js";
+import type { LineChanges } from "@/shared/contracts/contracts.js";
+import { t } from "@/renderer/i18n.js";
 
 export function ChangeCounts({ lines }: { lines: LineChanges }) {
   return (

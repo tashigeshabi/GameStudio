@@ -1,8 +1,8 @@
-import type { ImageModel, ImageOutputFormat, ImageProtocol } from "../../../shared/contracts/contracts.js";
-import { withOpenRouterAttribution } from "../../providers/openrouter-attribution.js";
-import { ImageGenerationError, OpenAIImageGenerator, type GeneratedImage, type GeneratedImageMediaType, type ImageGenerationInput } from "../../providers/openai/openai-image.js";
-import { seedreamModel } from "../../providers/volcengine/seedream-models.js";
-import { SeedreamProvider } from "../../providers/volcengine/seedream-provider.js";
+import type { ImageModel, ImageOutputFormat, ImageProtocol } from "@/shared/contracts/contracts.js";
+import { withOpenRouterAttribution } from "@/daemon/providers/openrouter-attribution.js";
+import { ImageGenerationError, OpenAIImageGenerator, type GeneratedImage, type GeneratedImageMediaType, type ImageGenerationInput } from "@/daemon/providers/openai/openai-image.js";
+import { seedreamModel } from "@/daemon/providers/volcengine/seedream-models.js";
+import { SeedreamProvider } from "@/daemon/providers/volcengine/seedream-provider.js";
 
 export interface ImageSource {
   baseUrl: string;

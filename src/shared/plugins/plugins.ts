@@ -1,9 +1,9 @@
 import { Type } from "typebox";
 import { Check } from "typebox/value";
-import type { PluginMention, ProviderCapability } from "../contracts/contracts.js";
+import type { PluginMention, ProviderCapability } from "@/shared/contracts/contracts.js";
 import type { PluginCategory } from "./plugin-manifest.js";
-import type { PreviewColorFilter } from "../preview/preview-filter.js";
-import type { GamepadKeyMap } from "../preview/preview-input.js";
+import type { PreviewColorFilter } from "@/shared/preview/preview-filter.js";
+import type { GamepadKeyMap } from "@/shared/preview/preview-input.js";
 
 /**
  * 插件的模型提供者可以制作什么，如Sets ~ 提供者命名：聊天（`language`），以及适配器制作的媒体类型。

@@ -1,5 +1,5 @@
-import type { ProjectType } from "../contracts/contracts.js";
-import type { GameRecordingSaved } from "../contracts/game-recording.js";
+import type { ProjectType } from "@/shared/contracts/contracts.js";
+import type { GameRecordingSaved } from "@/shared/contracts/game-recording.js";
 
 export interface PlaytestViewport {
   width: number;

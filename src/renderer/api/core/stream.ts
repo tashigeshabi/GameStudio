@@ -1,8 +1,8 @@
-import { subscribeRuntimeConnection, runtimeConnection } from "@/features/desktop/runtime-connection.js";
-import { t } from "@/i18n.js";
-import { apiUrl, runtimeHeaders } from "@/api/core/runtime.js";
-import { ApiError } from "@/api/core/errors.js";
-import { type ConversationDetail, type RuntimeEvent, type ModelAuthEvent, RUNTIME_EVENT_TYPES } from "@shared/contracts/contracts.js";
+import { subscribeRuntimeConnection, runtimeConnection } from "@/renderer/features/desktop/runtime-connection.js";
+import { t } from "@/renderer/i18n.js";
+import { apiUrl, runtimeHeaders } from "@/renderer/api/core/runtime.js";
+import { ApiError } from "@/renderer/api/core/errors.js";
+import { type ConversationDetail, type RuntimeEvent, type ModelAuthEvent, RUNTIME_EVENT_TYPES } from "@/shared/contracts/contracts.js";
 
 export async function streamSnapshots<T>(path: string, signal: AbortSignal, onSnapshot: (value: T) => void): Promise<void> {
   while (!signal.aborted) {

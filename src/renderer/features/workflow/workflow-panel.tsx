@@ -1,8 +1,8 @@
-import { t } from "@/i18n.js";
+import { t } from "@/renderer/i18n.js";
 import { useEffect, useState } from "react";
-import { request } from "@/api/core/request.js";
-import { Button, Dialog } from "@/ui/index.js";
-import type { WorkflowOverview, RunState } from "@shared/workflow/graph.js";
+import { request } from "@/renderer/api/core/request.js";
+import { Button, Dialog } from "@/renderer/ui/index.js";
+import type { WorkflowOverview, RunState } from "@/shared/workflow/graph.js";
 import "./workflow.css";
 
 const states: Record<RunState, string> = {

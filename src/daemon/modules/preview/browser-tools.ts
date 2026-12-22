@@ -1,7 +1,7 @@
 import { defineTool } from "@earendil-works/pi-coding-agent";
 import { Type } from "typebox";
 import { Check } from "typebox/value";
-import type { BrowserDriver } from "../../../shared/contracts/browser-use.js";
+import type { BrowserDriver } from "@/shared/contracts/browser-use.js";
 import { semanticTargetSchema, targetSchema } from "./playtest-tools.js";
 
 const parameters = Type.Object(

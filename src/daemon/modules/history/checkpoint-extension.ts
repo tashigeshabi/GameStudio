@@ -6,7 +6,7 @@ import type {
   ExtensionFactory,
   SessionEntry,
 } from "@earendil-works/pi-coding-agent";
-import type { CheckpointChangeItem } from "../../../shared/contracts/contracts.js";
+import type { CheckpointChangeItem } from "@/shared/contracts/contracts.js";
 
 /** 记录在用户消息之后所带工作区快照的会话项。 */
 export const CHECKPOINT_ENTRY = "ohmygame-checkpoint";

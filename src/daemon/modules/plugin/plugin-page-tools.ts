@@ -1,5 +1,5 @@
-import type { RuntimeEventData } from "../../../shared/contracts/contracts.js";
-import { WindowClaims } from "../project/window-claims.js";
+import type { RuntimeEventData } from "@/shared/contracts/contracts.js";
+import { WindowClaims } from "@/daemon/modules/project/window-claims.js";
 
 /** 项目的窗口需要多长时间才能接通电话，其中一个是声称要接。 */
 export const PAGE_TOOL_START_MS = 15_000;

@@ -1,17 +1,17 @@
-import { previewSettings, validPreviewSettings } from "../../../shared/preview/preview-settings.js";
+import { previewSettings, validPreviewSettings } from "@/shared/preview/preview-settings.js";
 import { randomUUID } from "node:crypto";
 import { lstat, readFile, readdir, rename, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
-import { isPreviewViewport, MEDIA_MODEL_USAGES } from "../../../shared/contracts/contracts.js";
-import { parseProjectAppearance } from "../../../shared/project/project-appearance.js";
-import type { MediaModelDefaults, MediaModelUsage, ProjectAppearance, ProjectOrigin, ProjectState, ProjectType, PublicationState } from "../../../shared/contracts/contracts.js";
-import { isProjectType, PLUGIN_PROJECT_KINDS } from "../../../shared/project/project-runtime.js";
+import { isPreviewViewport, MEDIA_MODEL_USAGES } from "@/shared/contracts/contracts.js";
+import { parseProjectAppearance } from "@/shared/project/project-appearance.js";
+import type { MediaModelDefaults, MediaModelUsage, ProjectAppearance, ProjectOrigin, ProjectState, ProjectType, PublicationState } from "@/shared/contracts/contracts.js";
+import { isProjectType, PLUGIN_PROJECT_KINDS } from "@/shared/project/project-runtime.js";
 import { type LegacyLibrary } from "./legacy-story-assets.js";
-import { isProjectPackageManager } from "../../services/package-manager.js";
-import { PROJECT_SETTING_KEYS, PROJECT_SETTING_KINDS, projectSettingKind, projectSettings, projectSettingsFileText, type ProjectSettingKind, type ProjectSettings } from "../../../shared/project/project-archive.js";
-import { projectTypePlugin } from "../../../shared/project/project-file.js";
+import { isProjectPackageManager } from "@/daemon/services/package-manager.js";
+import { PROJECT_SETTING_KEYS, PROJECT_SETTING_KINDS, projectSettingKind, projectSettings, projectSettingsFileText, type ProjectSettingKind, type ProjectSettings } from "@/shared/project/project-archive.js";
+import { projectTypePlugin } from "@/shared/project/project-file.js";
 import { readProjectFile, migrateStoryProjectFile, writeProjectFile } from "./project-plugins.js";
-import { PROJECT_SETTINGS_FILE, PROJECT_SETTINGS_VERSION } from "../../../shared/project/project-layout.js";
+import { PROJECT_SETTINGS_FILE, PROJECT_SETTINGS_VERSION } from "@/shared/project/project-layout.js";
 import { type ProjectMetadata, type SettingsSource, type MetadataChanges, type LoadedMetadata, ProjectWorkspaceError, settingsUnknown } from "./project.types.js";
 import { isValidStartupDirectory, normalizeStartupScript, normalizePreviewPath, normalizeStartupDirectory, isDirectory, ensureDirectory } from "./project.workspace.js";
 

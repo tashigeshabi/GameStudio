@@ -1,16 +1,16 @@
-import { useNearViewport } from "../asset/asset-gallery.js";
-import { Check, Download, FolderOpen, Spinner, MoreHorizontal, Pencil, Play, Trash2, Duplicate } from "@/icons.js";
+import { useNearViewport } from "@/renderer/features/asset/asset-gallery.js";
+import { Check, Download, FolderOpen, Spinner, MoreHorizontal, Pencil, Play, Trash2, Duplicate } from "@/renderer/icons.js";
 import { useState, type MouseEvent, type ReactNode } from "react";
-import type { ProjectAgentActivity, ProjectState } from "@shared/contracts/contracts.js";
-import { deleteProject, duplicateProject, renameProject, saveProjectDownload } from "@/api/api.js";
+import type { ProjectAgentActivity, ProjectState } from "@/shared/contracts/contracts.js";
+import { deleteProject, duplicateProject, renameProject, saveProjectDownload } from "@/renderer/api/api.js";
 import { ProjectTypeIcon, projectTypeLabel } from "./project-types.js";
 import { projectRemoval } from "./project-deletion.js";
 import { ProjectRenameDialog } from "./project-rename-dialog.js";
-import { Button, ContextMenu, Dialog, DropdownMenu, IconButton, Tooltip, type MenuEntry } from "@/ui/index.js";
-import { language, t } from "@/i18n.js";
+import { Button, ContextMenu, Dialog, DropdownMenu, IconButton, Tooltip, type MenuEntry } from "@/renderer/ui/index.js";
+import { language, t } from "@/renderer/i18n.js";
 import { attentionLabel, ProjectAttentionMark, useProjectAttention } from "./project-attention.js";
 import { ProjectPlaceholder } from "./project-placeholder.js";
-import { useProjectImagePreview } from "@/hooks/use-project-image-preview.js";
+import { useProjectImagePreview } from "@/renderer/hooks/use-project-image-preview.js";
 import "./project-card.css";
 
 export interface ProjectCardActions {

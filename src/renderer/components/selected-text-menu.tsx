@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { t } from "../i18n.js";
+import { t } from "@/renderer/i18n.js";
 
 interface SelectionState {
   text: string;

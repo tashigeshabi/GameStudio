@@ -1,7 +1,7 @@
 import { createHash, randomUUID } from "node:crypto";
 import { lstat, mkdir, open, readFile, readdir, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
-import { replaceFile } from "../../storage/replace-file.js";
+import { replaceFile } from "@/daemon/storage/replace-file.js";
 
 // 保留一个插件的媒体适配器，和它的供应商一起，在世代的恢复 ID 下，所以重试一代守护进程重新启动的检查，而不是支付新的任务。
 // 其写在 `start` 之前，并在每一个回答后，改变任务（或对于一个一次回答的供应商来说，结果），保存到视频被存储，一旦世代结束就永远删除。

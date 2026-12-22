@@ -9,9 +9,9 @@ import {
   writeFile,
 } from "node:fs/promises";
 import path from "node:path";
-import type { PluginManifestV2 } from "../../../shared/plugins/plugin-manifest.js";
-import { isAppWidePlugin, pluginApiIssue } from "../../../shared/plugins/plugin-manifest.js";
-import { appWidePluginSuits } from "../../../shared/project/project-runtime.js";
+import type { PluginManifestV2 } from "@/shared/plugins/plugin-manifest.js";
+import { isAppWidePlugin, pluginApiIssue } from "@/shared/plugins/plugin-manifest.js";
+import { appWidePluginSuits } from "@/shared/project/project-runtime.js";
 import {
   PROJECT_FILE_NAME,
   PROJECT_FILE_SCHEMA_URL,
@@ -19,8 +19,8 @@ import {
   validateProjectFile,
   type ProjectFile,
   type ProjectFileResult,
-} from "../../../shared/project/project-file.js";
-import { PROJECT_SETTINGS_FILE, PROJECT_SETTINGS_VERSION } from "../../../shared/project/project-layout.js";
+} from "@/shared/project/project-file.js";
+import { PROJECT_SETTINGS_FILE, PROJECT_SETTINGS_VERSION } from "@/shared/project/project-layout.js";
 import { realFolders } from "./project-layout.js";
 import { localizeStoryAssets, type LegacyLibrary } from "./legacy-story-assets.js";
 import { refreshStoryGuides } from "./story-guides.js";
@@ -28,7 +28,7 @@ import type {
   PluginIndex,
   PluginIndexEntry,
   PluginSkillSummary,
-} from "../plugin/plugin-index.js";
+} from "@/daemon/modules/plugin/plugin-index.js";
 
 // 哪些插件在项目中，哪些没有。
 //

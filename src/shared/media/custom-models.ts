@@ -4,7 +4,7 @@ import {
   type CustomImageModelSettings, type CustomModel3DSettings, type CustomModelUsages, type CustomProviderModel,
   type CustomProviderSettings, type CustomVideoModelSettings, type ImageModel, type ImageProtocol,
   type Model3DDefinition, type Model3DModel, type ProviderCapability, type VideoModel, type VideoProtocol,
-} from "../contracts/contracts.js";
+} from "@/shared/contracts/contracts.js";
 import { hyper3DCredits } from "./cloud-models.js";
 import { knownImageReferenceLimit } from "./image-reference-limits.js";
 

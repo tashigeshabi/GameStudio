@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
-import type { ConnectionSummary } from "@shared/contracts/connections.js";
-import type { McpServerDefinition, PluginMcpResult } from "@shared/plugins/plugins.js";
+import type { ConnectionSummary } from "@/shared/contracts/connections.js";
+import type { McpServerDefinition, PluginMcpResult } from "@/shared/plugins/plugins.js";
 import {
   createConnection,
   deleteConnection,
@@ -11,13 +11,13 @@ import {
   saveConnectionDefinition,
   testConnection,
   updateConnection,
-} from "@/api/api.js";
-import { t } from "@/i18n.js";
-import { CirclePlus, Plug, Spinner } from "@/icons.js";
-import { PluginConfigurationPanel } from "@/features/plugin/plugin-controls.js";
-import { useReadyRuntimeGeneration } from "@/features/desktop/runtime-connection.js";
+} from "@/renderer/api/api.js";
+import { t } from "@/renderer/i18n.js";
+import { CirclePlus, Plug, Spinner } from "@/renderer/icons.js";
+import { PluginConfigurationPanel } from "@/renderer/features/plugin/plugin-controls.js";
+import { useReadyRuntimeGeneration } from "@/renderer/features/desktop/runtime-connection.js";
 import { SettingsGroup, SettingsNote, SettingsRow } from "./settings-parts.js";
-import { Button, Dialog, Field, Input, Select, Switch, Textarea, useConfirm } from "@/ui/index.js";
+import { Button, Dialog, Field, Input, Select, Switch, Textarea, useConfirm } from "@/renderer/ui/index.js";
 
 /** 设置 ~ 连接：个人自己的 MCP 服务器，每个项目的智能体都可用。 */
 export function ConnectionsSettings() {

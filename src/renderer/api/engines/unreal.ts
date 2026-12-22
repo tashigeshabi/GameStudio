@@ -1,7 +1,7 @@
-import type { ScenePlan } from "@shared/contracts/scene.js";
-import type { ForestStatus, ForestRun, ForestPlan } from "@shared/contracts/forest.js";
-import type { UnrealEnvironment } from "@shared/contracts/unreal.js";
-import { request } from "@/api/core/request.js";
+import type { ScenePlan } from "@/shared/contracts/scene.js";
+import type { ForestStatus, ForestRun, ForestPlan } from "@/shared/contracts/forest.js";
+import type { UnrealEnvironment } from "@/shared/contracts/unreal.js";
+import { request } from "@/renderer/api/core/request.js";
 
 export function detectUnreal() {
   return request<UnrealEnvironment>("/engines/unreal");

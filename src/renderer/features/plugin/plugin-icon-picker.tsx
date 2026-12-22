@@ -2,12 +2,12 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import {
   PLUGIN_ICON_MEDIA_TYPES,
   PLUGIN_ICON_MAX_BYTES,
-} from "@shared/plugins/plugin-icons.js";
-import type { PluginDraftPlugin, PluginIconChange } from "@shared/plugins/plugin-setup.js";
+} from "@/shared/plugins/plugin-icons.js";
+import type { PluginDraftPlugin, PluginIconChange } from "@/shared/plugins/plugin-setup.js";
 import { PluginGlyph } from "./plugin-icons.js";
-import { Upload } from "@/icons.js";
-import { t } from "@/i18n.js";
-import { Button, Dialog } from "@/ui/index.js";
+import { Upload } from "@/renderer/icons.js";
+import { t } from "@/renderer/i18n.js";
+import { Button, Dialog } from "@/renderer/ui/index.js";
 
 const ICON_FILE = /\.(png|webp|svg)$/i;
 

@@ -1,15 +1,15 @@
 import { createContext, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
-import type { AgentModelRef, AssetCanvasNode, AssetCanvasNodeType, AssetCanvasReference, BackgroundRemovalModel, ImageModel, ImageModelRef, LibraryUploadMediaType, MediaProviderStatus, Model3DModel, ModelRef, ProjectState, TextEffort, ToolJob, VideoModel } from "@shared/contracts/contracts.js";
-import type { CanvasAssetCatalogEntry } from "@shared/canvas/canvas-assets.js";
-import type { CanvasNodeVersion } from "@shared/canvas/canvas-workspace.js";
-import type { ProjectCanvasNode } from "@shared/plugins/plugins.js";
-import { canvasDiffOps, type CanvasOp } from "@shared/canvas-core/ops.js";
-import { MODEL_3D_MAX_REFERENCE_IMAGES } from "@shared/media/generation-config.js";
-import { videoReferenceLimit } from "@shared/media/video-references.js";
-import { AUDIO_KINDS, type AudioKind, type AudioModel, type AudioProviderCatalogStatus } from "@shared/media/audio.js";
-import { sameJson } from "@shared/utils/same-json.js";
-import { addCanvasMedia, addCanvasMediaFromProject, getProjectPluginCanvas, listAudioModelCatalog, listImageModelCatalog, listModel3DCatalog, listModel3DOperations, listVideoModelCatalog, MODELS_CHANGED_EVENT } from "@/api/api.js";
-import { useTextModels, type AgentModelCatalogState } from "../agent/agent-model-catalog.js";
+import type { AgentModelRef, AssetCanvasNode, AssetCanvasNodeType, AssetCanvasReference, BackgroundRemovalModel, ImageModel, ImageModelRef, LibraryUploadMediaType, MediaProviderStatus, Model3DModel, ModelRef, ProjectState, TextEffort, ToolJob, VideoModel } from "@/shared/contracts/contracts.js";
+import type { CanvasAssetCatalogEntry } from "@/shared/canvas/canvas-assets.js";
+import type { CanvasNodeVersion } from "@/shared/canvas/canvas-workspace.js";
+import type { ProjectCanvasNode } from "@/shared/plugins/plugins.js";
+import { canvasDiffOps, type CanvasOp } from "@/shared/canvas-core/ops.js";
+import { MODEL_3D_MAX_REFERENCE_IMAGES } from "@/shared/media/generation-config.js";
+import { videoReferenceLimit } from "@/shared/media/video-references.js";
+import { AUDIO_KINDS, type AudioKind, type AudioModel, type AudioProviderCatalogStatus } from "@/shared/media/audio.js";
+import { sameJson } from "@/shared/utils/same-json.js";
+import { addCanvasMedia, addCanvasMediaFromProject, getProjectPluginCanvas, listAudioModelCatalog, listImageModelCatalog, listModel3DCatalog, listModel3DOperations, listVideoModelCatalog, MODELS_CHANGED_EVENT } from "@/renderer/api/api.js";
+import { useTextModels, type AgentModelCatalogState } from "@/renderer/features/agent/agent-model-catalog.js";
 import { errorMessage, nodeModel3D, type AssetCanvasFlowData } from "./asset-canvas-flow.js";
 import type { CanvasBoardStore } from "./canvas-board-store.js";
 import type { CanvasContent } from "./canvas-content.js";
@@ -17,13 +17,13 @@ import { cancelCanvasJob, generateCanvasMedia, generateCanvasText, getCanvasBoar
 import { checkReferenceImage, imageReferenceLimit, nodeGenerationSettings, selectedVideoModel, toAssetCanvasNode, toFlowNode, type RememberedSettings } from "./canvas-node-flow.js";
 import { followCanvasChanges } from "./canvas-sync.js";
 import { textEffortData } from "./canvas-text-composer.js";
-import { canvasMedia, type CanvasMedia } from "../asset/media-assets.js";
-import type { ProjectMedia } from "../asset/media-picker.js";
-import { prepareVideoReferenceFile } from "../asset/video-reference-files.js";
-import { workspaceVersion } from "../workspace/workspace-version.js";
-import { useProjectPluginsRevision } from "../project/project-plugin-contributions.js";
-import { useReadyRuntimeGeneration } from "../desktop/runtime-connection.js";
-import { t } from "@/i18n.js";
+import { canvasMedia, type CanvasMedia } from "@/renderer/features/asset/media-assets.js";
+import type { ProjectMedia } from "@/renderer/features/asset/media-picker.js";
+import { prepareVideoReferenceFile } from "@/renderer/features/asset/video-reference-files.js";
+import { workspaceVersion } from "@/renderer/features/workspace/workspace-version.js";
+import { useProjectPluginsRevision } from "@/renderer/features/project/project-plugin-contributions.js";
+import { useReadyRuntimeGeneration } from "@/renderer/features/desktop/runtime-connection.js";
+import { t } from "@/renderer/i18n.js";
 
 /** 模型中每种生成节点都提供，项目默认为新节点。 */
 export interface CanvasModelCatalogs {

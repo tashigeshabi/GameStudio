@@ -1,13 +1,13 @@
 import { createHash } from "node:crypto";
 import { lstat, readFile, readdir, realpath, stat } from "node:fs/promises";
 import path from "node:path";
-import type { PluginDraft, PluginDraftNative, PluginDraftPlugin, PluginDraftUpdate } from "../../../shared/plugins/plugin-setup.js";
-import { manifestHooks } from "../../../shared/plugins/plugin-hooks.js";
-import { isAppWidePlugin, PERSONAL_PUBLISHER } from "../../../shared/plugins/plugin-manifest.js";
-import { PLUGIN_ARCHIVE_MAX_BYTES, PLUGIN_ARCHIVE_MAX_ENTRIES, PLUGIN_SKILL_CONTENT_MAX_BYTES } from "../../../shared/plugins/plugins.js";
+import type { PluginDraft, PluginDraftNative, PluginDraftPlugin, PluginDraftUpdate } from "@/shared/plugins/plugin-setup.js";
+import { manifestHooks } from "@/shared/plugins/plugin-hooks.js";
+import { isAppWidePlugin, PERSONAL_PUBLISHER } from "@/shared/plugins/plugin-manifest.js";
+import { PLUGIN_ARCHIVE_MAX_BYTES, PLUGIN_ARCHIVE_MAX_ENTRIES, PLUGIN_SKILL_CONTENT_MAX_BYTES } from "@/shared/plugins/plugins.js";
 import { readPluginIconAsset } from "./plugin-icons.js";
 import { indexPluginPackage, localizePluginString, pluginDisplayNameIssues, pluginAdds, type PluginIndexEntry } from "./plugin-index.js";
-import { capabilityGrants } from "../project/project-plugins.js";
+import { capabilityGrants } from "@/daemon/modules/project/project-plugins.js";
 
 export async function pluginDraftPath(workspace: string, requested: string): Promise<string> {
   const [root, target] = await Promise.all([realpath(workspace), realpath(path.resolve(workspace, requested))]);

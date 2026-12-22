@@ -4,7 +4,7 @@ import path from "node:path";
 import {
   PROJECT_PACKAGE_MANAGERS,
   type ProjectPackageManager,
-} from "../../shared/contracts/contracts.js";
+} from "@/shared/contracts/contracts.js";
 
 const PACKAGE_MANAGER_FILES: ReadonlyArray<
   readonly [string, ProjectPackageManager]

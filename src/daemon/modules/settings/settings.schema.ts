@@ -1,5 +1,3 @@
-import { USER_INSTRUCTIONS_MAX_CHARACTERS } from "../../../shared/agent/agent-instructions.js";
-
 export const nullableSecretSchema = { anyOf: [{ type: "string", maxLength: 10_000 }, { type: "null" }] } as const;
 
 /** 指令设置的项目，按它显示的顺序排列。 */
@@ -8,8 +6,8 @@ export const BUILT_IN_INSTRUCTION_TYPES = ["web-game", "general", "asset-canvas"
 export const agentInstructionsSchema = {
   body: {
     type: "object", additionalProperties: false, required: ["custom"],
-    // 商店修剪并检查长度；计划只保留请求的大小。
-    properties: { custom: { type: "string", maxLength: USER_INSTRUCTIONS_MAX_CHARACTERS * 2 } },
+    // 请求体大小由 Fastify 限制，去除首尾空白后按当前配置校验字符数。
+    properties: { custom: { type: "string" } },
   },
 } as const;
 

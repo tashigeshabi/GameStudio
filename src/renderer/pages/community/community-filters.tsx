@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
-import { t } from "@/i18n.js";
-import type { CommunityGame } from "@shared/contracts/contracts.js";
-import { FilterChips, SearchInput, Select } from "@/ui/index.js";
+import { t } from "@/renderer/i18n.js";
+import type { CommunityGame } from "@/shared/contracts/contracts.js";
+import { FilterChips, SearchInput, Select } from "@/renderer/ui/index.js";
 
 export interface CommunityFilters {
   search: string;

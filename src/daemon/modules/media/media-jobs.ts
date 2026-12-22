@@ -1,12 +1,12 @@
-import { storageSaved } from "../../storage/storage-events.js";
+import { storageSaved } from "@/daemon/storage/storage-events.js";
 import { randomUUID } from "node:crypto";
 import { lstat, mkdir, readFile, readdir, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
-import type { RunToolRequest, ToolJob } from "../../../shared/contracts/contracts.js";
-import { MEDIA_JOBS_DIRECTORY } from "../../../shared/project/project-layout.js";
-import { migrateLegacyAudioJob } from "../../../shared/media/audio-legacy.js";
-import { CanvasError, canvasPath, readCanvasFile } from "../canvas/canvas-files.js";
-import { replaceFile } from "../../storage/replace-file.js";
+import type { RunToolRequest, ToolJob } from "@/shared/contracts/contracts.js";
+import { MEDIA_JOBS_DIRECTORY } from "@/shared/project/project-layout.js";
+import { migrateLegacyAudioJob } from "@/shared/media/audio-legacy.js";
+import { CanvasError, canvasPath, readCanvasFile } from "@/daemon/modules/canvas/canvas-files.js";
+import { replaceFile } from "@/daemon/storage/replace-file.js";
 
 // 生成历史： `.ohmygame/jobs/` 中每个任务一个文件，所以保存一个任务永远不会重写其他任务。项目目录中的工作就是该项目的。
 

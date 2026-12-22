@@ -1,4 +1,4 @@
-import type { CustomModel3DSettings, Model3DModel, Model3DOperation } from "../contracts/contracts.js";
+import type { CustomModel3DSettings, Model3DModel, Model3DOperation } from "@/shared/contracts/contracts.js";
 
 export const MODEL3D_OPERATIONS: readonly Model3DOperation[] = ["image", "text", "retexture", "remesh", "animate"];
 export function protocolOperations(protocol: CustomModel3DSettings["protocol"]): Model3DOperation[] {

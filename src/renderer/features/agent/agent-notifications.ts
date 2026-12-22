@@ -1,8 +1,8 @@
-import { appName } from "@shared/config/index.js";
+import { appName } from "@/shared/config/index.js";
 import { useEffect, useRef, useState } from "react";
-import type { AgentNotificationPermission, AgentNotificationTarget } from "@shared/agent/agent-notifications.js";
-import { readGeneralPreferences } from "@/pages/settings/general-preferences.js";
-import { t } from "@/i18n.js";
+import type { AgentNotificationPermission, AgentNotificationTarget } from "@/shared/agent/agent-notifications.js";
+import { readGeneralPreferences } from "@/renderer/pages/settings/general-preferences.js";
+import { t } from "@/renderer/i18n.js";
 
 const NOTIFICATIONS_STORAGE_KEY = "ohmygame:notifications";
 

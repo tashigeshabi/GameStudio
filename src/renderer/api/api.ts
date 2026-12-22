@@ -1,5 +1,5 @@
 // 现有渲染器导入的兼容性切入点。 API 模块直接导入其依赖性。
-export { MODELS_CHANGED_EVENT, notifyAgentModelsChanged } from "@/pages/settings/model-settings-events.js";
+export { MODELS_CHANGED_EVENT, notifyAgentModelsChanged } from "@/renderer/pages/settings/model-settings-events.js";
 export * from "./ai/agent.js";
 export * from "./ai/attachment.js";
 export * from "./ai/checkpoint.js";

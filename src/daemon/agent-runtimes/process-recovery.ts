@@ -2,7 +2,7 @@ import { execFile, type ChildProcess } from "node:child_process";
 import { unlinkSync } from "node:fs";
 import { mkdir, readdir, readFile, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
-import { signalProcessTree } from "../utils/process-lifecycle.js";
+import { signalProcessTree } from "@/daemon/utils/process-lifecycle.js";
 
 interface ProcessRecord {
   version: 1;

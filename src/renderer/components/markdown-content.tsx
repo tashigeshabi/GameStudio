@@ -2,13 +2,13 @@ import { createContext, isValidElement, memo, useContext, useEffect, useRef, use
 import { createPortal } from "react-dom";
 import ReactMarkdown, { defaultUrlTransform, type Components, type ExtraProps, type UrlTransform } from "react-markdown";
 import remarkGfm from "remark-gfm";
-import { isBrowserUrl } from "@shared/contracts/browser.js";
-import { mediaFileInfo } from "@shared/media/media-files.js";
-import { Box, Check, Copy, ExternalLink, FolderOpen, Globe2, FileCode2, FileText, Film, Image, Music2, TriangleAlert, type IconComponent } from "../icons.js";
-import { t } from "../i18n.js";
-import { ContextMenu, useAnchoredPosition, type MenuEntry } from "../ui/index.js";
-import { useWorkspaceAssetUrl, useWorkspaceImagePreview } from "../hooks/use-workspace-asset-url.js";
-import { ImagePreviewProvider } from "../features/asset/image-preview.js";
+import { isBrowserUrl } from "@/shared/contracts/browser.js";
+import { mediaFileInfo } from "@/shared/media/media-files.js";
+import { Box, Check, Copy, ExternalLink, FolderOpen, Globe2, FileCode2, FileText, Film, Image, Music2, TriangleAlert, type IconComponent } from "@/renderer/icons.js";
+import { t } from "@/renderer/i18n.js";
+import { ContextMenu, useAnchoredPosition, type MenuEntry } from "@/renderer/ui/index.js";
+import { useWorkspaceAssetUrl, useWorkspaceImagePreview } from "@/renderer/hooks/use-workspace-asset-url.js";
+import { ImagePreviewProvider } from "@/renderer/features/asset/image-preview.js";
 
 export type WorkspaceFileIconKind = "code" | "text" | "image" | "video" | "audio" | "model" | "file";
 

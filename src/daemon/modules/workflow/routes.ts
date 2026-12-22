@@ -1,16 +1,16 @@
 import { readFile } from "node:fs/promises";
 import path from "node:path";
-import { installations } from "../engines/unreal/unreal.service.js";
-import { findBlender } from "../tools/blender.js";
-import { wechatAction } from "../platforms/wechat/wechat.service.js";
-import type { Step } from "../../../shared/workflow/graph.js";
+import { installations } from "@/daemon/modules/engines/unreal/unreal.service.js";
+import { findBlender } from "@/daemon/modules/tools/blender.js";
+import { wechatAction } from "@/daemon/modules/platforms/wechat/wechat.service.js";
+import type { Step } from "@/shared/workflow/graph.js";
 import type { FastifyInstance } from "fastify";
-import type { BusinessStore } from "../../database/business-store.js";
-import type { ProjectState } from "../../../shared/contracts/contracts.js";
-import type { WorkflowOverview } from "../../../shared/workflow/graph.js";
+import type { BusinessStore } from "@/daemon/database/business-store.js";
+import type { ProjectState } from "@/shared/contracts/contracts.js";
+import type { WorkflowOverview } from "@/shared/workflow/graph.js";
 import type { WorkflowEngine } from "./engine.js";
-import { inspectWorkbench, addWechatTarget } from "../project/workbench.js";
-import { availableAdapters } from "../../../shared/project/workbench.js";
+import { inspectWorkbench, addWechatTarget } from "@/daemon/modules/project/workbench.js";
+import { availableAdapters } from "@/shared/project/workbench.js";
 
 export function registerWorkflowRoutes(
   app: FastifyInstance,

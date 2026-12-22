@@ -1,5 +1,5 @@
-import type { LibraryUploadMediaType } from "@shared/contracts/contracts.js";
-import { t } from "@/i18n.js";
+import type { LibraryUploadMediaType } from "@/shared/contracts/contracts.js";
+import { t } from "@/renderer/i18n.js";
 
 export interface PreparedVideoReferenceFile {
   file: File;

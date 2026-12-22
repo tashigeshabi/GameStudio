@@ -1,9 +1,9 @@
 import { useRef, useState } from "react";
-import type { AgentContextUsage } from "@shared/contracts/contracts.js";
-import { AgentUsageDetails } from "../agent/agent-usage.js";
-import { Database, Gauge } from "@/icons.js";
-import { Popover } from "@/ui/index.js";
-import { t } from "@/i18n.js";
+import type { AgentContextUsage } from "@/shared/contracts/contracts.js";
+import { AgentUsageDetails } from "@/renderer/features/agent/agent-usage.js";
+import { Database, Gauge } from "@/renderer/icons.js";
+import { Popover } from "@/renderer/ui/index.js";
+import { t } from "@/renderer/i18n.js";
 
 /** 托肯计算人们阅读的方式：812，11.2K，1M。 */
 export function formatTokens(value: number): string {

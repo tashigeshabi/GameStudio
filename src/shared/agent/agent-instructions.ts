@@ -1,11 +1,14 @@
-import type { ProjectType } from "../contracts/contracts.js";
+import type { ProjectType } from "@/shared/contracts/contracts.js";
 
-/** 此人自己的指示最长可能。 */
-export const USER_INSTRUCTIONS_MAX_CHARACTERS = 8000;
+import defaults from "@config/agent.json" with { type: "json" };
+
+/** 未设置本地覆盖值时使用的用户指令字符上限。 */
+export const USER_INSTRUCTIONS_MAX_CHARACTERS = defaults.instructions.maxCharacters;
 
 /** 显示什么设置：人物的指示，以及对于每类项目， OhMyGame 添加什么。 */
 export interface AgentInstructionsView {
   /** 个人的指令，在每个项目中 OhMyGame 's后添加。 */
+  maxCharacters: number;
   custom: string;
   /** 所救指示为何不能读或改，当其不能。 */
   problem?: string;

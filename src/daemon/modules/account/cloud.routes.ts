@@ -1,5 +1,5 @@
-import { Model3DGenerationError } from "../model3d/model3d.js";
-import type { AppServices } from "../../app-services.js";
+import { Model3DGenerationError } from "@/daemon/modules/model3d/model3d.js";
+import type { AppServices } from "@/daemon/app-services.js";
 import type { FastifyInstance } from "fastify";
 
 type Dependencies = Pick<AppServices,

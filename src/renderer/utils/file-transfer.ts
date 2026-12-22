@@ -1,5 +1,5 @@
 import type { KeyboardEvent } from "react";
-import { t } from "../i18n.js";
+import { t } from "@/renderer/i18n.js";
 
 export interface TransferredFile { file: File; relativePath?: string }
 

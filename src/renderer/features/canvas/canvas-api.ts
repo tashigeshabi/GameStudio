@@ -1,13 +1,13 @@
-import type { CanvasTableDetail, CanvasTableGenerationRequest, CanvasTableGenerationResponse } from "@shared/canvas/canvas-table.js";
-import type { AgentModelRef, AssetCanvasTextGenerationResponse, AssetCanvasTextGenerationSource, TextEffort, ToolJob } from "@shared/contracts/contracts.js";
-import type { CanvasDocumentDetail, CanvasDocumentGenerationRequest, CanvasDocumentGenerationResponse } from "@shared/canvas/canvas-document.js";
-import type { CanvasBoardDetail, CanvasNodeVersion, CanvasWorkspaceDetail, CanvasWorkspaceIndex } from "@shared/canvas/canvas-workspace.js";
-import type { CanvasAssetCatalogEntry } from "@shared/canvas/canvas-assets.js";
-import type { CanvasMediaOperation } from "@shared/media/media-tools.js";
-import type { CanvasOp } from "@shared/canvas-core/ops.js";
-import { request } from "@/api/api.js";
-import type { WorkspaceRequestInit } from "../workspace/workspace-version.js";
-import { t } from "@/i18n.js";
+import type { CanvasTableDetail, CanvasTableGenerationRequest, CanvasTableGenerationResponse } from "@/shared/canvas/canvas-table.js";
+import type { AgentModelRef, AssetCanvasTextGenerationResponse, AssetCanvasTextGenerationSource, TextEffort, ToolJob } from "@/shared/contracts/contracts.js";
+import type { CanvasDocumentDetail, CanvasDocumentGenerationRequest, CanvasDocumentGenerationResponse } from "@/shared/canvas/canvas-document.js";
+import type { CanvasBoardDetail, CanvasNodeVersion, CanvasWorkspaceDetail, CanvasWorkspaceIndex } from "@/shared/canvas/canvas-workspace.js";
+import type { CanvasAssetCatalogEntry } from "@/shared/canvas/canvas-assets.js";
+import type { CanvasMediaOperation } from "@/shared/media/media-tools.js";
+import type { CanvasOp } from "@/shared/canvas-core/ops.js";
+import { request } from "@/renderer/api/api.js";
+import type { WorkspaceRequestInit } from "@/renderer/features/workspace/workspace-version.js";
+import { t } from "@/renderer/i18n.js";
 
 const base = (projectId: string) => `/projects/${encodeURIComponent(projectId)}/canvas`;
 const query = (documentId?: string) => documentId ? `?documentId=${encodeURIComponent(documentId)}` : "";
@@ -42,7 +42,7 @@ export const generateCanvasMedia = (id: string, boardId: string, nodeId: string,
 export const cancelCanvasJob = (id: string, jobId: string): Promise<ToolJob> => canvasRequest(`${base(id)}/jobs/${encodeURIComponent(jobId)}/cancel`, { method: "POST" });
 export const generateCanvasText = (id: string, instruction: string, model: AgentModelRef, effort: TextEffort, referenceSource?: AssetCanvasTextGenerationSource, version?: string): Promise<AssetCanvasTextGenerationResponse> => request(`${base(id)}/text/generate`, { method: "POST", body: JSON.stringify({ instruction, model, ...effort, referenceSource }), workspaceVersion: version });
 export const generateCanvasDocument = (id: string, documentId: string, input: CanvasDocumentGenerationRequest, version?: string): Promise<CanvasDocumentGenerationResponse> => request(`${base(id)}/documents/${encodeURIComponent(documentId)}/generate`, { method: "POST", body: JSON.stringify(input), workspaceVersion: version });
-export type { CanvasMediaOperation } from "@shared/media/media-tools.js";
+export type { CanvasMediaOperation } from "@/shared/media/media-tools.js";
 export interface CanvasMediaRequest {
   boardId?: string;
   operation: CanvasMediaOperation;

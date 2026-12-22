@@ -4,11 +4,11 @@ import {
   type AudioGenerationRequest,
   type AudioModel,
   type GeneratedAudio,
-} from "../../../shared/media/audio.js";
-import type { AudioProviderAdapter } from "../../modules/media/audio-generation.js";
+} from "@/shared/media/audio.js";
+import type { AudioProviderAdapter } from "@/daemon/modules/media/audio-generation.js";
 import type { DoubaoService } from "./doubao-voice-settings.js";
-import { SEED_AUDIO_MODEL_ID, VolcengineSeedAudioProvider } from "../volcengine/volcengine-seed-audio-provider.js";
-import { VolcengineTtsProvider } from "../volcengine/volcengine-tts-provider.js";
+import { SEED_AUDIO_MODEL_ID, VolcengineSeedAudioProvider } from "@/daemon/providers/volcengine/volcengine-seed-audio-provider.js";
+import { VolcengineTtsProvider } from "@/daemon/providers/volcengine/volcengine-tts-provider.js";
 
 export interface DoubaoSpeechOptions {
   /** 一个服务的键；两者读取相同的键，除非旧的每个服务的键仍然保存。 */

@@ -14,9 +14,9 @@ import {
   InfoCircle,
   Spinner as SpinnerIcon,
   TriangleAlert,
-} from "../icons.js";
+} from "@/renderer/icons.js";
 import { IconButton } from "./button.js";
-import { t } from "../i18n.js";
+import { t } from "@/renderer/i18n.js";
 import "./display.css";
 
 /** tokens.css 中的类别色调；一个类别色调总是指同一类事物。 */

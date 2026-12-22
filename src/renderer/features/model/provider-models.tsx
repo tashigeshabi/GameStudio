@@ -1,12 +1,12 @@
 import { useEffect, useId, useRef, useState, type FormEvent } from "react";
-import { CUSTOM_MODEL_APIS, type CustomProviderModel, type ProviderModelSettings, type ModelRef } from "@shared/contracts/contracts.js";
-import { addCustomProviderModel, getCloudQuotas, getProviderModels, refreshProviderModels, listModels, notifyAgentModelsChanged, removeCustomProviderModel, resetProviderModel3D, setProviderModelVisibility, updateProviderModel3D } from "@/api/api.js";
+import { CUSTOM_MODEL_APIS, type CustomProviderModel, type ProviderModelSettings, type ModelRef } from "@/shared/contracts/contracts.js";
+import { addCustomProviderModel, getCloudQuotas, getProviderModels, refreshProviderModels, listModels, notifyAgentModelsChanged, removeCustomProviderModel, resetProviderModel3D, setProviderModelVisibility, updateProviderModel3D } from "@/renderer/api/api.js";
 import { ProviderModel3DForm } from "./provider-model3d-form.js";
-import { Check, ChevronDown, ExternalLink, Spinner, Pencil, Plus, RefreshCw, Search, Trash2, X } from "@/icons.js";
-import { SegmentedControl } from "@/components/segmented-control.js";
-import { Button, Disclosure } from "@/ui/index.js";
-import { hyper3DCredits } from "@shared/media/cloud-models.js";
-import { language, t } from "@/i18n.js";
+import { Check, ChevronDown, ExternalLink, Spinner, Pencil, Plus, RefreshCw, Search, Trash2, X } from "@/renderer/icons.js";
+import { SegmentedControl } from "@/renderer/components/segmented-control.js";
+import { Button, Disclosure } from "@/renderer/ui/index.js";
+import { hyper3DCredits } from "@/shared/media/cloud-models.js";
+import { language, t } from "@/renderer/i18n.js";
 
 const MODEL_FILTER_OPTIONS = [
   { value: "all", label: t("common.all") },

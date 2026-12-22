@@ -1,4 +1,4 @@
-import type { VideoAspectRatio, VideoModel, VideoResolution } from "../../../shared/contracts/contracts.js";
+import type { VideoAspectRatio, VideoModel, VideoResolution } from "@/shared/contracts/contracts.js";
 
 export const MINIMAX_PROVIDER_IDS = ["minimax-video-cn", "minimax-video-global"] as const;
 export type MinimaxProviderId = (typeof MINIMAX_PROVIDER_IDS)[number];

@@ -1,5 +1,5 @@
-import type { AgentUsageLimit, LimitResume } from "../../../shared/contracts/contracts.js";
-import { limitResumeAt } from "../../../shared/agent/limit-resume.js";
+import type { AgentUsageLimit, LimitResume } from "@/shared/contracts/contracts.js";
+import { limitResumeAt } from "@/shared/agent/limit-resume.js";
 
 /** 自动续接到期后，若其他会话仍占用项目，按此间隔重试。 */
 const PROJECT_BUSY_RETRY_MS = 30_000;

@@ -1,4 +1,4 @@
-import type { ThreadItem, Turn, TurnStatus } from "../contracts/contracts.js";
+import type { ThreadItem, Turn, TurnStatus } from "@/shared/contracts/contracts.js";
 
 export function terminalAgentItemId(turnId: string): string {
   return `${turnId}:status`;

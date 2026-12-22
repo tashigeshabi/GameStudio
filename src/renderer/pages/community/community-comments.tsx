@@ -1,12 +1,12 @@
 import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
-import type { CommunityGame } from "@shared/contracts/contracts.js";
-import { COMMUNITY_COMMENT_MAX_LENGTH, type CommunityComment } from "@shared/contracts/publish-v1.js";
-import { addCommunityComment, ApiError, deleteCommunityComment, getCommunityComments } from "@/api/api.js";
-import { useAuth } from "@/features/auth/auth.js";
-import { language, t } from "@/i18n.js";
-import { Spinner, Trash2 } from "@/icons.js";
-import { Button, IconButton, Textarea } from "@/ui/index.js";
-import { UserAvatar } from "@/features/auth/user-avatar.js";
+import type { CommunityGame } from "@/shared/contracts/contracts.js";
+import { COMMUNITY_COMMENT_MAX_LENGTH, type CommunityComment } from "@/shared/contracts/publish-v1.js";
+import { addCommunityComment, ApiError, deleteCommunityComment, getCommunityComments } from "@/renderer/api/api.js";
+import { useAuth } from "@/renderer/features/auth/auth.js";
+import { language, t } from "@/renderer/i18n.js";
+import { Spinner, Trash2 } from "@/renderer/icons.js";
+import { Button, IconButton, Textarea } from "@/renderer/ui/index.js";
+import { UserAvatar } from "@/renderer/features/auth/user-avatar.js";
 
 /** 计数器显示一个评论接近极限后。 */
 const SHOW_LENGTH_FROM = COMMUNITY_COMMENT_MAX_LENGTH - 100;

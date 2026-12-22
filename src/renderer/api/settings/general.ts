@@ -1,11 +1,11 @@
-import type { OnboardingState, UpdateOnboardingRequest } from "@shared/types/onboarding.js";
-import { request } from "@/api/core/request.js";
-import type { NetworkSettingsState, NetworkSettings, NetworkConnectionTest } from "@shared/types/network-settings.js";
-import type { WebSearchSettings, UpdateWebSearchSettings } from "@shared/types/web-search.js";
-import type { UsageStats } from "@shared/contracts/usage-stats.js";
-import { apiUrl, runtimeHeaders } from "@/api/core/runtime.js";
-import { responseError } from "@/api/core/errors.js";
-import { diagnosticsFileName } from "@shared/utils/diagnostics.js";
+import type { OnboardingState, UpdateOnboardingRequest } from "@/shared/types/onboarding.js";
+import { request } from "@/renderer/api/core/request.js";
+import type { NetworkSettingsState, NetworkSettings, NetworkConnectionTest } from "@/shared/types/network-settings.js";
+import type { WebSearchSettings, UpdateWebSearchSettings } from "@/shared/types/web-search.js";
+import type { UsageStats } from "@/shared/contracts/usage-stats.js";
+import { apiUrl, runtimeHeaders } from "@/renderer/api/core/runtime.js";
+import { responseError } from "@/renderer/api/core/errors.js";
+import { diagnosticsFileName } from "@/shared/utils/diagnostics.js";
 
 export function getOnboardingState(): Promise<OnboardingState> {
   return request("/settings/onboarding");

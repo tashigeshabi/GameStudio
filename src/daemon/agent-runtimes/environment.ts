@@ -6,8 +6,8 @@ import {
   type AccountRuntimeId,
   type AgentRuntimeId,
   type BuiltInAgentRuntimeId,
-} from "../../shared/agent/agent-runtimes.js";
-import { EXTERNAL_MCP_DISABLED_ENV } from "../../shared/contracts/external-mcp.js";
+} from "@/shared/agent/agent-runtimes.js";
+import { EXTERNAL_MCP_DISABLED_ENV } from "@/shared/contracts/external-mcp.js";
 
 /**
  * 编码智能体 CLI 的变量可能继承。环境是从此列表中构建而不是复制的，因此守护进程符号、 不相关的秘密，以及最重要的是，将 CLI 从个人订阅的计费账户中默默移动的 API 密钥。

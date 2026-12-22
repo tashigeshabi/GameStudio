@@ -1,15 +1,15 @@
 import { useEffect, useState } from "react";
-import { Spinner } from "@/icons.js";
+import { Spinner } from "@/renderer/icons.js";
 import {
   externalClientAddArguments,
   type ExternalAgentClientId,
   type ExternalAgentSettings,
   type ExternalMcpClientActivity,
   type ExternalMcpLauncher,
-} from "@shared/contracts/external-mcp.js";
-import { getExternalAgentSettings, updateExternalAgentSettings } from "@/api/api.js";
-import { language, t } from "@/i18n.js";
-import { Badge, CodeBlock, Switch } from "@/ui/index.js";
+} from "@/shared/contracts/external-mcp.js";
+import { getExternalAgentSettings, updateExternalAgentSettings } from "@/renderer/api/api.js";
+import { language, t } from "@/renderer/i18n.js";
+import { Badge, CodeBlock, Switch } from "@/renderer/ui/index.js";
 import { SettingsGroup, SettingsNote, SettingsRow } from "./settings-parts.js";
 
 /**

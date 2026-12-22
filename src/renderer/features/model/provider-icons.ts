@@ -35,7 +35,7 @@ import byteDance from "@lobehub/icons-static-svg/icons/bytedance-color.svg";
 import xAI from "@lobehub/icons-static-svg/icons/xai.svg";
 import xiaomi from "@lobehub/icons-static-svg/icons/xiaomimimo.svg";
 import zai from "@lobehub/icons-static-svg/icons/zai.svg";
-import hyper3d from "@/assets/providers/hyper3d.png";
+import hyper3d from "@/renderer/assets/providers/hyper3d.png";
 
 export interface ProviderIcon {
   src: string;

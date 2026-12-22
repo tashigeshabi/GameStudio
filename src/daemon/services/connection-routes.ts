@@ -1,8 +1,8 @@
 import type { FastifyInstance, FastifyReply } from "fastify";
-import type { CreateConnectionRequest, UpdateConnectionRequest } from "../../shared/contracts/connections.js";
-import type { McpServerDefinition, PluginConfigurationValues } from "../../shared/plugins/plugins.js";
+import type { CreateConnectionRequest, UpdateConnectionRequest } from "@/shared/contracts/connections.js";
+import type { McpServerDefinition, PluginConfigurationValues } from "@/shared/plugins/plugins.js";
 import { ConnectionError, type ConnectionService } from "./connections.js";
-import { PluginConfigurationError } from "../modules/plugin/plugin-configuration.js";
+import { PluginConfigurationError } from "@/daemon/modules/plugin/plugin-configuration.js";
 
 const configurationValues = {
   type: "object",

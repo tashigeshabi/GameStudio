@@ -1,12 +1,12 @@
-import { assertWorkspaceVersion, workspaceVersion } from "../workspace/workspace-version.js";
-import type { AssetCanvasDocument, ToolJob } from "@shared/contracts/contracts.js";
-import { isAssetCanvasDocument, withoutContentNodeSizes } from "@shared/canvas/asset-canvas.js";
-import { normalizeLegacyCharacterModes } from "@shared/canvas/canvas-character-tools.js";
-import { migrateSavedNodes } from "@shared/canvas/canvas-preset-fields.js";
-import { mergeCanvasDocument, type CanvasBoardDetail } from "@shared/canvas/canvas-workspace.js";
-import { sameJson } from "@shared/utils/same-json.js";
+import { assertWorkspaceVersion, workspaceVersion } from "@/renderer/features/workspace/workspace-version.js";
+import type { AssetCanvasDocument, ToolJob } from "@/shared/contracts/contracts.js";
+import { isAssetCanvasDocument, withoutContentNodeSizes } from "@/shared/canvas/asset-canvas.js";
+import { normalizeLegacyCharacterModes } from "@/shared/canvas/canvas-character-tools.js";
+import { migrateSavedNodes } from "@/shared/canvas/canvas-preset-fields.js";
+import { mergeCanvasDocument, type CanvasBoardDetail } from "@/shared/canvas/canvas-workspace.js";
+import { sameJson } from "@/shared/utils/same-json.js";
 import { cancelCanvasJob, generateCanvasMedia, regenerateCanvasFrom, getCanvasBoard, listCanvasJobs, saveCanvasBoard } from "./canvas-api.js";
-import { t } from "@/i18n.js";
+import { t } from "@/renderer/i18n.js";
 
 export interface CanvasBoardStorage {
   key: string;

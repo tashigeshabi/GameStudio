@@ -1,4 +1,4 @@
-import type { AgentModelRef } from "@shared/contracts/contracts.js";
+import type { AgentModelRef } from "@/shared/contracts/contracts.js";
 
 /** 上次使用的模型：如果它有一个，它的思维水平，以及是否快速模式已经启用。 */
 export interface RecentModel extends AgentModelRef {

@@ -5,7 +5,7 @@ import { setTimeout as delay } from "node:timers/promises";
 import type {
   ApprovalDecision,
   ApprovalRequestDetails,
-} from "../../shared/agent/agent-runtimes.js";
+} from "@/shared/agent/agent-runtimes.js";
 import type {
   NativeDriver,
   NativeToolResult,

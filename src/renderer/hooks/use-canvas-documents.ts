@@ -1,15 +1,15 @@
-import type { CanvasAssetCatalogEntry } from "@shared/canvas/canvas-assets.js";
-import { followCanvasChanges } from "../features/canvas/canvas-sync.js";
-import { workspaceVersion } from "../features/workspace/workspace-version.js";
+import type { CanvasAssetCatalogEntry } from "@/shared/canvas/canvas-assets.js";
+import { followCanvasChanges } from "@/renderer/features/canvas/canvas-sync.js";
+import { workspaceVersion } from "@/renderer/features/workspace/workspace-version.js";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { AGENT_REASONING_LEVELS, type AgentModelRef, type AgentReasoningLevel, type AssetCanvasTextGenerationSource, type TextEffort } from "@shared/contracts/contracts.js";
-import type { CanvasWorkspaceDetail } from "@shared/canvas/canvas-workspace.js";
+import { AGENT_REASONING_LEVELS, type AgentModelRef, type AgentReasoningLevel, type AssetCanvasTextGenerationSource, type TextEffort } from "@/shared/contracts/contracts.js";
+import type { CanvasWorkspaceDetail } from "@/shared/canvas/canvas-workspace.js";
 import {
   canvasDocumentPath,
   mergeCanvasDocumentContent,
   type CanvasDocumentDetail,
   type CanvasMarkdownDocument,
-} from "@shared/canvas/canvas-document.js";
+} from "@/shared/canvas/canvas-document.js";
 import {
   createCanvasDocument,
   generateCanvasDocument,
@@ -18,12 +18,12 @@ import {
   insertCanvasImage,
   saveCanvasDocument,
   setMainCanvasDocument,
-} from "../features/canvas/canvas-api.js";
-import { isCanvasDocument } from "@shared/canvas/canvas-document-schema.js";
-import { useDesktopClosing } from "../features/desktop/desktop-close-guard.js";
-import { isDesktopClosing } from "../features/desktop/desktop-save.js";
-import { t } from "../i18n.js";
-import { modelFailureText } from "../features/agent/agent-error-presentation.js";
+} from "@/renderer/features/canvas/canvas-api.js";
+import { isCanvasDocument } from "@/shared/canvas/canvas-document-schema.js";
+import { useDesktopClosing } from "@/renderer/features/desktop/desktop-close-guard.js";
+import { isDesktopClosing } from "@/renderer/features/desktop/desktop-save.js";
+import { t } from "@/renderer/i18n.js";
+import { modelFailureText } from "@/renderer/features/agent/agent-error-presentation.js";
 
 export interface DocumentGenerationState {
   instruction: string;

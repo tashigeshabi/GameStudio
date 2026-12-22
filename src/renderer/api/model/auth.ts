@@ -1,6 +1,6 @@
-import type { ModelAuthMethod, ModelAuthEvent } from "@shared/contracts/contracts.js";
-import { request } from "@/api/core/request.js";
-import { streamModelAuthEvents } from "@/api/core/stream.js";
+import type { ModelAuthMethod, ModelAuthEvent } from "@/shared/contracts/contracts.js";
+import { request } from "@/renderer/api/core/request.js";
+import { streamModelAuthEvents } from "@/renderer/api/core/stream.js";
 
 export async function startModelProviderLogin(providerId: string, method: ModelAuthMethod): Promise<string> {
   const result = await request<{ operationId: string }>(`/settings/models/providers/${encodeURIComponent(providerId)}/login`, {

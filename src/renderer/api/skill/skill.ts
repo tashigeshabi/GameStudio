@@ -5,10 +5,10 @@ import type {
   InstallSkillsResult,
   InstalledSkill,
   SkillFileEntry,
-} from "@shared/agent/skills.js";
-import { request } from "@/api/core/request.js";
-import { apiUrl, runtimeHeaders } from "@/api/core/runtime.js";
-import { responseError } from "@/api/core/errors.js";
+} from "@/shared/agent/skills.js";
+import { request } from "@/renderer/api/core/request.js";
+import { apiUrl, runtimeHeaders } from "@/renderer/api/core/runtime.js";
+import { responseError } from "@/renderer/api/core/errors.js";
 
 /** 安装技能：每个项目，以及每个项目自己的。请参看 docs/skills.md. */
 export function listSkills(): Promise<SkillsView> {

@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { writeFile, rename, rm } from "node:fs/promises";
-import { audioCompanionFiles, type AudioAssetData } from "../../../shared/media/audio.js";
+import { audioCompanionFiles, type AudioAssetData } from "@/shared/media/audio.js";
 
 /** 同伴住在实际化的音频旁边，所以项目档案保留了这些音频。 */
 export async function writeAudioCompanions(

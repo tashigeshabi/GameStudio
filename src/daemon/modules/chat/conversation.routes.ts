@@ -1,13 +1,13 @@
 import { randomUUID } from "node:crypto";
 import { type SessionEntry } from "@earendil-works/pi-coding-agent";
-import { type AgentModelRef, type ConversationCapabilities, type ConversationDetail, type CreateConversationRequest, type RenameConversationRequest, type SetConversationFastModeRequest, type SetConversationModelRequest, type SetConversationReasoningRequest } from "../../../shared/contracts/contracts.js";
-import { groupThreadItems } from "../../../shared/agent/turns.js";
-import { supportedReasoningLevels } from "../../../shared/agent/reasoning.js";
-import { conversationItems, type RuntimeModel } from "../agent/agent.js";
-import { CHECKPOINT_UNDONE_ENTRY, TURN_END_ENTRY } from "../history/checkpoint-extension.js";
-import { ACCOUNT_RUNTIME_IDS, isAccountRuntimeId, isAgentRuntimeId, nativeEffort } from "../../../shared/agent/agent-runtimes.js";
+import { type AgentModelRef, type ConversationCapabilities, type ConversationDetail, type CreateConversationRequest, type RenameConversationRequest, type SetConversationFastModeRequest, type SetConversationModelRequest, type SetConversationReasoningRequest } from "@/shared/contracts/contracts.js";
+import { groupThreadItems } from "@/shared/agent/turns.js";
+import { supportedReasoningLevels } from "@/shared/agent/reasoning.js";
+import { conversationItems, type RuntimeModel } from "@/daemon/modules/agent/agent.js";
+import { CHECKPOINT_UNDONE_ENTRY, TURN_END_ENTRY } from "@/daemon/modules/history/checkpoint-extension.js";
+import { ACCOUNT_RUNTIME_IDS, isAccountRuntimeId, isAgentRuntimeId, nativeEffort } from "@/shared/agent/agent-runtimes.js";
 import { renameConversationSchema, setConversationModelSchema, setConversationReasoningSchema, setConversationFastModeSchema } from "./conversation.schema.js";
-import type { AppServices } from "../../app-services.js";
+import type { AppServices } from "@/daemon/app-services.js";
 import type { FastifyInstance } from "fastify";
 
 type Dependencies = Pick<AppServices,

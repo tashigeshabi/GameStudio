@@ -6,7 +6,7 @@ import {
   type Graph,
   type RunState,
   type Step,
-} from "../../../shared/workflow/graph.js";
+} from "@/shared/workflow/graph.js";
 import { adapters } from "./adapters.js";
 
 export interface WorkflowEvent {

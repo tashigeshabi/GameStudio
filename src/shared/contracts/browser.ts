@@ -1,4 +1,4 @@
-import type { WebGamePreviewLayout } from "../preview/web-game-player.js";
+import type { WebGamePreviewLayout } from "@/shared/preview/web-game-player.js";
 
 export const PLUGIN_BROWSER_LIMIT = 5;
 export const PLUGIN_BROWSER_WINDOW_MS = 10_000;

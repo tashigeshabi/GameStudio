@@ -1,10 +1,10 @@
 import { useEffect, useState, type FormEvent } from "react";
-import { PLUGIN_DOWNLOAD_SOURCES, type PluginDownloadSource, type PluginMarketListing, type PluginMarketSettings } from "@shared/plugins/plugins.js";
-import { getPluginMarketSettings, setPluginMarketSettings } from "@/api/api.js";
-import { t } from "@/i18n.js";
-import { Plus, Trash2 } from "@/icons.js";
-import { useReadyRuntimeGeneration } from "../desktop/runtime-connection.js";
-import { Alert, Badge, Button, Dialog, Disclosure, Field, IconButton, Input, Select } from "@/ui/index.js";
+import { PLUGIN_DOWNLOAD_SOURCES, type PluginDownloadSource, type PluginMarketListing, type PluginMarketSettings } from "@/shared/plugins/plugins.js";
+import { getPluginMarketSettings, setPluginMarketSettings } from "@/renderer/api/api.js";
+import { t } from "@/renderer/i18n.js";
+import { Plus, Trash2 } from "@/renderer/icons.js";
+import { useReadyRuntimeGeneration } from "@/renderer/features/desktop/runtime-connection.js";
+import { Alert, Badge, Button, Dialog, Disclosure, Field, IconButton, Input, Select } from "@/renderer/ui/index.js";
 
 /** 索引之外，如守护进程允许（`PLUGIN_MARKET_EXTRA_MAX`）。 */
 const EXTRA_MAX = 5;

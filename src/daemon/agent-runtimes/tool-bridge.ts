@@ -1,4 +1,4 @@
-import { notifyToolResult, toolHookResult, type HostedToolHooks } from "../modules/agent/tool-hooks.js";
+import { notifyToolResult, toolHookResult, type HostedToolHooks } from "@/daemon/modules/agent/tool-hooks.js";
 import type { ToolDefinition } from "@earendil-works/pi-coding-agent";
 import { Check, Errors } from "typebox/value";
 import type { NativeToolResult } from "./native-session.js";

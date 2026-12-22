@@ -1,7 +1,7 @@
 import { useCallback, useState } from "react";
-import { SettingsNote } from "../pages/settings/settings-parts.js";
+import { SettingsNote } from "@/renderer/pages/settings/settings-parts.js";
 import { CommandText } from "./command-text.js";
-import { t } from "../i18n.js";
+import { t } from "@/renderer/i18n.js";
 
 /** 在个人浏览器中打开链接；当系统没有应用打开时拒绝。 */
 async function openExternalUrl(url: string): Promise<void> {

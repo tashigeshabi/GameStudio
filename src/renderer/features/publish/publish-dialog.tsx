@@ -1,14 +1,14 @@
 import { useEffect, useId, useRef, useState, type FormEvent } from "react";
-import type { ProjectCoverMode, ProjectState, PublicationState } from "@shared/contracts/contracts.js";
-import { ApiError, communityGameNameAvailability, getExploreGameCover, getMyCommunityGames, getProjectCover, getProjectCoverState, getPublishContents, setCommunityGameName, setProjectCoverMode, setProjectCover } from "@/api/api.js";
-import { GAME_NAME_MAX_LENGTH, GAME_NAME_PATTERN, gameShareUrl, hasGamePage, normalizeGameName, PUBLISH_ARTIFACT_MAX_BYTES, readableUrl, withRename, type GameNameAvailability, type GameRename, type PublishContents } from "@shared/contracts/publish-v1.js";
-import { formatBytes } from "@/utils/format-bytes.js";
-import { imageToWebP } from "../asset/image.js";
-import { Check, ChevronRight, Copy, ExternalLink, Image, InfoCircle, Spinner, Pencil, Upload, X } from "@/icons.js";
-import { Button, Field, IconButton, Input, Switch, Textarea } from "@/ui/index.js";
-import { localDebug, useOptionalAuth } from "../auth/auth.js";
-import { gameHash } from "@/app/routes.js";
-import { language, t } from "@/i18n.js";
+import type { ProjectCoverMode, ProjectState, PublicationState } from "@/shared/contracts/contracts.js";
+import { ApiError, communityGameNameAvailability, getExploreGameCover, getMyCommunityGames, getProjectCover, getProjectCoverState, getPublishContents, setCommunityGameName, setProjectCoverMode, setProjectCover } from "@/renderer/api/api.js";
+import { GAME_NAME_MAX_LENGTH, GAME_NAME_PATTERN, gameShareUrl, hasGamePage, normalizeGameName, PUBLISH_ARTIFACT_MAX_BYTES, readableUrl, withRename, type GameNameAvailability, type GameRename, type PublishContents } from "@/shared/contracts/publish-v1.js";
+import { formatBytes } from "@/renderer/utils/format-bytes.js";
+import { imageToWebP } from "@/renderer/features/asset/image.js";
+import { Check, ChevronRight, Copy, ExternalLink, Image, InfoCircle, Spinner, Pencil, Upload, X } from "@/renderer/icons.js";
+import { Button, Field, IconButton, Input, Switch, Textarea } from "@/renderer/ui/index.js";
+import { localDebug, useOptionalAuth } from "@/renderer/features/auth/auth.js";
+import { gameHash } from "@/renderer/app/routes.js";
+import { language, t } from "@/renderer/i18n.js";
 
 export interface PublishDetails {
   title: string;

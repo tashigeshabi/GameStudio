@@ -6,7 +6,7 @@ import os from "node:os";
 import path from "node:path";
 import sharp from "sharp";
 import yazl from "yazl";
-import { MAX_MEDIA_FRAMES, MAX_MEDIA_OUTPUT_BYTES, MAX_MEDIA_TOTAL_PIXELS } from "../../../shared/media/media-tools.js";
+import { MAX_MEDIA_FRAMES, MAX_MEDIA_OUTPUT_BYTES, MAX_MEDIA_TOTAL_PIXELS } from "@/shared/media/media-tools.js";
 import { readMediaDimensions } from "./media-dimensions.js";
 
 // libvips 保持最近读取的文件打开， Windows 无法删除或移动打开的文件。媒体工具读取了此人下一步可能删除的工作区素材。

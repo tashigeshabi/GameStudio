@@ -1,9 +1,9 @@
-import type { CreateProjectRequest, ProjectState, ProjectRunSettings } from "@shared/contracts/contracts.js";
-import { request } from "@/api/core/request.js";
-import { saveNewGameLayout } from "@/layouts/workspace-layout.js";
-import { ipcError } from "@/api/core/errors.js";
-import { composerDrafts } from "@/features/chat/composer-drafts.js";
-import { forgetLastProject } from "@/pages/settings/general-preferences.js";
+import type { CreateProjectRequest, ProjectState, ProjectRunSettings } from "@/shared/contracts/contracts.js";
+import { request } from "@/renderer/api/core/request.js";
+import { saveNewGameLayout } from "@/renderer/layouts/workspace-layout.js";
+import { ipcError } from "@/renderer/api/core/errors.js";
+import { composerDrafts } from "@/renderer/features/chat/composer-drafts.js";
+import { forgetLastProject } from "@/renderer/pages/settings/general-preferences.js";
 
 export async function createProject(input: CreateProjectRequest = {}): Promise<ProjectState> {
   const project = await request<ProjectState>("/projects", { method: "POST", body: JSON.stringify(input) });

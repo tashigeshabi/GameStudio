@@ -5,8 +5,8 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import { Spinner, Pause, Play } from "@/icons.js";
-import { t } from "@/i18n.js";
+import { Spinner, Pause, Play } from "@/renderer/icons.js";
+import { t } from "@/renderer/i18n.js";
 
 export type TileAudioState = "loading" | "playing" | "paused";
 

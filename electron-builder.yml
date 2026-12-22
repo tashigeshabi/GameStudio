@@ -17,6 +17,7 @@ releaseInfo:
 
 files:
   - config/brand.json
+  - config/agent.json
   - config/features.json
   - config/project-types.json
   - config/platforms/wechat.json

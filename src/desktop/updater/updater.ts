@@ -1,7 +1,7 @@
-import { appName } from "../../shared/config/index.js";
+import { appName } from "@/shared/config/index.js";
 import { app, autoUpdater as nativeUpdater } from "electron";
 import electronUpdater, { type UpdateInfo } from "electron-updater";
-import type { DesktopUpdateErrorCode, DesktopUpdatePhase, DesktopUpdateRetry, DesktopUpdateState, DesktopUpdateStatus } from "../../shared/types/desktop-update.js";
+import type { DesktopUpdateErrorCode, DesktopUpdatePhase, DesktopUpdateRetry, DesktopUpdateState, DesktopUpdateStatus } from "@/shared/types/desktop-update.js";
 
 const { autoUpdater } = electronUpdater;
 

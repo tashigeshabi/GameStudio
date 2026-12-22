@@ -1,9 +1,9 @@
 import { useState } from "react";
-import type { PluginMcpResult, StorePlugin } from "@shared/plugins/plugins.js";
-import { testPluginMcpServer } from "@/api/api.js";
-import { language, t } from "@/i18n.js";
-import { ExternalLink } from "@/icons.js";
-import { Button } from "@/ui/index.js";
+import type { PluginMcpResult, StorePlugin } from "@/shared/plugins/plugins.js";
+import { testPluginMcpServer } from "@/renderer/api/api.js";
+import { language, t } from "@/renderer/i18n.js";
+import { ExternalLink } from "@/renderer/icons.js";
+import { Button } from "@/renderer/ui/index.js";
 
 /**
  * 插件的 MCP 服务器在其设置中：如何运行每个服务器，以及一个测试，与保存的设置连接，并按代理服务器会话的顺序列出其工具。无法启动的服务器会说明原因。

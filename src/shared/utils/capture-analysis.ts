@@ -1,4 +1,4 @@
-import type { PlaytestCapture } from "../preview/playtest.js";
+import type { PlaytestCapture } from "@/shared/preview/playtest.js";
 
 /**
  * 捕获是否可能是空白的：几乎没有不透明，或者几乎没有亮度的变化。读取了大约10，000像素的每像素位图， BGRA 和 Electron 给出的，或者 RGBA 和尖锐读取的。

@@ -2,18 +2,18 @@ import { open, readdir, stat } from "node:fs/promises";
 import path from "node:path";
 import { setImmediate } from "node:timers/promises";
 import type { FastifyInstance } from "fastify";
-import type { ProjectState } from "../../shared/contracts/contracts.js";
+import type { ProjectState } from "@/shared/contracts/contracts.js";
 import {
   localDate,
   type UsageRow,
   type UsageStats,
-} from "../../shared/contracts/usage-stats.js";
+} from "@/shared/contracts/usage-stats.js";
 import {
   NATIVE_USAGE_ENTRY,
   type StoredNativeUsage,
-} from "../agent-runtimes/native-session.js";
-import { NATIVE_API } from "../agent-runtimes/replay.js";
-import { sessionDirectory } from "../modules/chat/conversations.js";
+} from "@/daemon/agent-runtimes/native-session.js";
+import { NATIVE_API } from "@/daemon/agent-runtimes/replay.js";
+import { sessionDirectory } from "@/daemon/modules/chat/conversations.js";
 
 /** 将一个答复、请求或轮次都按下，因为会议文件记录了这些答复。 */
 interface TokenRecord {

@@ -1,7 +1,7 @@
 import { createHash, randomUUID } from "node:crypto";
 import { mkdir, readFile, rename, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
-import { object, wireImages, type Json, type WireImage } from "../../modules/agent/session-images.js";
+import { object, wireImages, type Json, type WireImage } from "@/daemon/modules/agent/session-images.js";
 
 const FILE_TTL_SECONDS = 7 * 24 * 60 * 60;
 const VERIFICATION_MS = 5 * 60 * 1000;

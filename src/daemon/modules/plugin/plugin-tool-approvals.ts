@@ -3,7 +3,7 @@ import path from "node:path";
 import type {
   SavedToolApproval,
   ToolApprovalScope,
-} from "../../../shared/plugins/plugin-hooks.js";
+} from "@/shared/plugins/plugin-hooks.js";
 
 /** 单个守护进程拥有此商店。插件无法通过插件 API 写入。 */
 export class PluginToolApprovals {

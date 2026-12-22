@@ -3,14 +3,14 @@ import type {
   OnboardingState,
   OnboardingStep,
   UpdateOnboardingRequest,
-} from "@shared/types/onboarding.js";
-import { INITIAL_ONBOARDING_STATE } from "@shared/types/onboarding.js";
+} from "@/shared/types/onboarding.js";
+import { INITIAL_ONBOARDING_STATE } from "@/shared/types/onboarding.js";
 import {
   getOnboardingState,
   updateOnboardingState,
   waitForRuntime,
-} from "@/api/api.js";
-import { useReadyRuntimeGeneration } from "../features/desktop/runtime-connection.js";
+} from "@/renderer/api/api.js";
+import { useReadyRuntimeGeneration } from "@/renderer/features/desktop/runtime-connection.js";
 
 export function useOnboarding(eligible: boolean) {
   const generation = useReadyRuntimeGeneration();

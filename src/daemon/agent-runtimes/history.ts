@@ -1,7 +1,7 @@
 import { defineTool } from "@earendil-works/pi-coding-agent";
 import { Type } from "typebox";
-import type { ThreadItem } from "../../shared/contracts/contracts.js";
-import { redactCredentials } from "../modules/plugin/plugin-logs.js";
+import type { ThreadItem } from "@/shared/contracts/contracts.js";
+import { redactCredentials } from "@/daemon/modules/plugin/plugin-logs.js";
 import { filePath } from "./handoff.js";
 import { historicalText, replyReferenceKey } from "./replay.js";
 

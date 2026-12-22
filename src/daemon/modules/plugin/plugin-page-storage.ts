@@ -1,8 +1,8 @@
 import { mkdir, readFile } from "node:fs/promises";
 import path from "node:path";
-import type { ProjectState } from "../../../shared/contracts/contracts.js";
-import { PLUGIN_UI_STORAGE_MAX_BYTES } from "../../../shared/plugins/plugin-ui-protocol.js";
-import { writeAtomically } from "../history/checkpoint-objects.js";
+import type { ProjectState } from "@/shared/contracts/contracts.js";
+import { PLUGIN_UI_STORAGE_MAX_BYTES } from "@/shared/plugins/plugin-ui-protocol.js";
+import { writeAtomically } from "@/daemon/modules/history/checkpoint-objects.js";
 
 // 插件页面在项目中自有存储。页面运行时来源不透明，因此没有浏览器存储； `storage.get` 和 `storage.set` 访问到此。它与项目的数据共存，而不是在文件里，所以它不是检查站的一部分，也不与项目有关。
 

@@ -1,10 +1,10 @@
 import { Errors } from "typebox/value";
-import type { AssetCanvasEdge, AssetCanvasNode } from "../contracts/contracts.js";
-import { ASSET_CANVAS_SCHEMA } from "../canvas/asset-canvas-schema.js";
-import { validateAssetCanvasDocument } from "../canvas/asset-canvas.js";
-import { boardContentValidator } from "../canvas/canvas-validators.js";
-import { canvasNodeLayout } from "../canvas/canvas-node-layout.js";
-import { sameJson } from "../utils/same-json.js";
+import type { AssetCanvasEdge, AssetCanvasNode } from "@/shared/contracts/contracts.js";
+import { ASSET_CANVAS_SCHEMA } from "@/shared/canvas/asset-canvas-schema.js";
+import { validateAssetCanvasDocument } from "@/shared/canvas/asset-canvas.js";
+import { boardContentValidator } from "@/shared/canvas/canvas-validators.js";
+import { canvasNodeLayout } from "@/shared/canvas/canvas-node-layout.js";
+import { sameJson } from "@/shared/utils/same-json.js";
 
 /** 一块板子作为文件存储它：每个节点都有它的所在，没有这个计算机的视图。 */
 export interface CanvasBoardContent {

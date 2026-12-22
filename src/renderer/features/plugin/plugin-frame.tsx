@@ -1,8 +1,8 @@
-import type { PluginAssistantEvent } from "@shared/plugins/plugin-assistant.js";
-import { PLUGIN_MODEL_IMAGE_MAX_BYTES, PLUGIN_MODEL_LIMITS } from "@shared/plugins/plugin-models.js";
-import { PLUGIN_GENERATION_IMAGE_MAX_BYTES } from "@shared/plugins/plugin-generation.js";
-import { IMAGE_MAX_REFERENCE_IMAGES } from "@shared/contracts/contracts.js";
-import { blobBase64 } from "../preview/page-capture.js";
+import type { PluginAssistantEvent } from "@/shared/plugins/plugin-assistant.js";
+import { PLUGIN_MODEL_IMAGE_MAX_BYTES, PLUGIN_MODEL_LIMITS } from "@/shared/plugins/plugin-models.js";
+import { PLUGIN_GENERATION_IMAGE_MAX_BYTES } from "@/shared/plugins/plugin-generation.js";
+import { IMAGE_MAX_REFERENCE_IMAGES } from "@/shared/contracts/contracts.js";
+import { blobBase64 } from "@/renderer/features/preview/page-capture.js";
 import { useEffect, useRef, useState } from "react";
 import {
   accentTokens,
@@ -21,11 +21,11 @@ import {
   type PluginUiRequest,
   type PluginUiToastTone,
   type PluginUiAttachment,
-} from "@shared/plugins/plugin-ui-protocol.js";
-import { PLUGIN_BROWSER_LIMIT, PLUGIN_BROWSER_WINDOW_MS } from "@shared/contracts/browser.js";
-import { authorizePluginBrowserOpen, authorizePluginPanelOpen } from "@/api/api.js";
-import { t } from "@/i18n.js";
-import { Button, Dialog } from "@/ui/index.js";
+} from "@/shared/plugins/plugin-ui-protocol.js";
+import { PLUGIN_BROWSER_LIMIT, PLUGIN_BROWSER_WINDOW_MS } from "@/shared/contracts/browser.js";
+import { authorizePluginBrowserOpen, authorizePluginPanelOpen } from "@/renderer/api/api.js";
+import { t } from "@/renderer/i18n.js";
+import { Button, Dialog } from "@/renderer/ui/index.js";
 import "./plugin-frame.css";
 
 export { accentTokens, PAGE_TOKENS, PLUGIN_ACCENT_MIN_CONTRAST };

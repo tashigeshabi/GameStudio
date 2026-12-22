@@ -1,11 +1,11 @@
 import { createContext, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
-import type { ProjectState } from "@shared/contracts/contracts.js";
-import { editableTarget, isMac } from "@/app/command-menu.js";
-import { ChevronDown, PanelToggle } from "@/icons.js";
-import { place } from "@/layouts/panel-layout.js";
-import { DropdownMenu, IconButton, type MenuEntry } from "@/ui/index.js";
-import { t } from "@/i18n.js";
+import type { ProjectState } from "@/shared/contracts/contracts.js";
+import { editableTarget, isMac } from "@/renderer/app/command-menu.js";
+import { ChevronDown, PanelToggle } from "@/renderer/icons.js";
+import { place } from "@/renderer/layouts/panel-layout.js";
+import { DropdownMenu, IconButton, type MenuEntry } from "@/renderer/ui/index.js";
+import { t } from "@/renderer/i18n.js";
 import "./project-frame.css";
 
 const RAIL_HIDDEN_KEY = "ohmygame-project-rail-hidden";

@@ -2,8 +2,8 @@ import { copyFile, lstat, mkdir, readdir, readFile, rename } from "node:fs/promi
 import path from "node:path";
 import packlist from "npm-packlist";
 import { ZipFile } from "yazl";
-import { PLUGIN_ARCHIVE_MAX_BYTES, PLUGIN_ARCHIVE_MAX_ENTRIES } from "../../../shared/plugins/plugins.js";
-import { extractTarball } from "../../storage/archive-extraction.js";
+import { PLUGIN_ARCHIVE_MAX_BYTES, PLUGIN_ARCHIVE_MAX_ENTRIES } from "@/shared/plugins/plugins.js";
+import { extractTarball } from "@/daemon/storage/archive-extraction.js";
 import { indexPluginPackage } from "./plugin-index.js";
 
 // 一个插件目录所出版的，按照 npm 自己的规则（`files`， `.npmignore`，其他 `.gitignore`，以及 npm 总是遗漏的），所以从这个计算机中添加的，开发中或不开发的目录是 `npm publish` 会发送的。

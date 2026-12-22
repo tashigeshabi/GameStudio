@@ -1,9 +1,9 @@
-import type { BackgroundRemovalModel, TextEffort } from "@shared/contracts/contracts.js";
+import type { BackgroundRemovalModel, TextEffort } from "@/shared/contracts/contracts.js";
 import { followCanvasChanges } from "./canvas-sync.js";
 import { CanvasImageCrop } from "./canvas-image-crop.js";
-import { MEDIA_TOOL_GROUPS, isMultiImageOperation, type CanvasMediaToolbarAction } from "@shared/media/media-tools.js";
+import { MEDIA_TOOL_GROUPS, isMultiImageOperation, type CanvasMediaToolbarAction } from "@/shared/media/media-tools.js";
 import { CanvasLayerEditor, CanvasVideoFrameEditor, type CanvasLayerSetting } from "./canvas-media-editors.js";
-import { workspaceVersion } from "../workspace/workspace-version.js";
+import { workspaceVersion } from "@/renderer/features/workspace/workspace-version.js";
 import { CanvasTableNode, type CanvasTables } from "./canvas-table-node.js";
 import {
   ArrowLeft,
@@ -27,7 +27,7 @@ import {
   type IconComponent,
   Type,
   TriangleAlert,
-} from "@/icons.js";
+} from "@/renderer/icons.js";
 import { Fragment, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ClipboardEvent, type FormEvent, type ReactNode, type RefObject } from "react";
 import { createPortal, flushSync } from "react-dom";
 import {
@@ -45,11 +45,11 @@ import {
 } from "@xyflow/react";
 import { CANVAS_GRID_SIZE, placeInOpenSpace, snapCanvasPosition } from "./canvas-alignment.js";
 import { clampCanvasGroupResize, canvasAbsolutePosition, canvasDescendantIds, canvasDropGroup, canvasGroupExecutionPlan, canvasSelectionRoots, expandCanvasGroups, findCanvasFreeArea, orderedCanvasNodes, reparentCanvasNode } from "./canvas-groups.js";
-import { RESIZABLE_CANVAS_NODE_SIZES, canvasNodeLayout, isResizableCanvasNodeType } from "@shared/canvas/canvas-node-layout.js";
-import { MAX_ASSET_CANVAS_NODES, MAX_TEXT_NODE_REFERENCES } from "@shared/canvas/asset-canvas-schema.js";
+import { RESIZABLE_CANVAS_NODE_SIZES, canvasNodeLayout, isResizableCanvasNodeType } from "@/shared/canvas/canvas-node-layout.js";
+import { MAX_ASSET_CANVAS_NODES, MAX_TEXT_NODE_REFERENCES } from "@/shared/canvas/asset-canvas-schema.js";
 import { canvasBatchCopies, canvasClipboardOutside, createCanvasClipboard, duplicateAssetCanvasNode, duplicateCanvasSelection, lastCanvasClipboard, parseCanvasClipboard, readCanvasClipboard, rememberCanvasClipboard, writeCanvasClipboard, writeImageClipboard, type CanvasClipboard } from "./asset-canvas-clipboard.js";
-import { pngBlob } from "../asset/image-viewer.js";
-import { clipboardFiles, hasTransferredFiles, pasteNativeFiles, transferredFiles, type TransferredFile } from "@/utils/file-transfer.js";
+import { pngBlob } from "@/renderer/features/asset/image-viewer.js";
+import { clipboardFiles, hasTransferredFiles, pasteNativeFiles, transferredFiles, type TransferredFile } from "@/renderer/utils/file-transfer.js";
 import { CanvasContextMenu, EditorCanvas, isTextEntry, ownsCanvasKeys, undoShortcut, type CanvasContextMenuState } from "./editor-canvas.js";
 import {
   type AssetCanvasDocument,
@@ -67,45 +67,45 @@ import {
   type ProjectState,
   type ToolJob,
   type VideoModel,
-} from "@shared/contracts/contracts.js";
-import { isTextGenerationReferenceNode, validateAssetCanvasDocument } from "@shared/canvas/asset-canvas.js";
-import { AUDIO_KINDS, type AudioKind, type AudioModel, type AudioProviderCatalogStatus } from "@shared/media/audio.js";
-import { getProjectPluginCanvas, addCanvasMedia, addCanvasMediaFromProject, getWorkspaceAsset, getProjectCover, getProjectCoverState, listAudioModelCatalog, listImageModelCatalog, listModel3DOperations, listModel3DCatalog, listVideoModelCatalog, MODELS_CHANGED_EVENT, setProjectCover } from "@/api/api.js";
-import { canvasAssetDownloadName, downloadAssetBlob, canvasMedia, type CanvasMedia } from "../asset/media-assets.js";
-import { SendToProjectDialog } from "../project/send-to-project-dialog.js";
-import { useTextModels } from "../model/model-selector.js";
-import { useCanvasAssetSources, useWorkspaceAssetUrl } from "@/hooks/use-workspace-asset-url.js";
-import { canvasNodeTitle } from "@shared/canvas/canvas-assets.js";
-import type { CanvasAssetCatalogEntry } from "@shared/canvas/canvas-assets.js";
-import { prepareVideoReferenceFile } from "../asset/video-reference-files.js";
-import { findAssetCanvasCoverSource, type AssetCanvasCoverSource } from "@shared/canvas/asset-canvas-cover.js";
-import { MediaPicker, type ProjectMedia } from "../asset/media-picker.js";
-import { useProjectPluginsRevision } from "../project/project-plugin-contributions.js";
-import { AssetDialogShell, AssetMedia, type AssetMediaType } from "../asset/asset-gallery.js";
-import { MODEL_3D_MAX_REFERENCE_IMAGES } from "@shared/media/generation-config.js";
-import { mergeCanvasDocument } from "@shared/canvas/canvas-workspace.js";
+} from "@/shared/contracts/contracts.js";
+import { isTextGenerationReferenceNode, validateAssetCanvasDocument } from "@/shared/canvas/asset-canvas.js";
+import { AUDIO_KINDS, type AudioKind, type AudioModel, type AudioProviderCatalogStatus } from "@/shared/media/audio.js";
+import { getProjectPluginCanvas, addCanvasMedia, addCanvasMediaFromProject, getWorkspaceAsset, getProjectCover, getProjectCoverState, listAudioModelCatalog, listImageModelCatalog, listModel3DOperations, listModel3DCatalog, listVideoModelCatalog, MODELS_CHANGED_EVENT, setProjectCover } from "@/renderer/api/api.js";
+import { canvasAssetDownloadName, downloadAssetBlob, canvasMedia, type CanvasMedia } from "@/renderer/features/asset/media-assets.js";
+import { SendToProjectDialog } from "@/renderer/features/project/send-to-project-dialog.js";
+import { useTextModels } from "@/renderer/features/model/model-selector.js";
+import { useCanvasAssetSources, useWorkspaceAssetUrl } from "@/renderer/hooks/use-workspace-asset-url.js";
+import { canvasNodeTitle } from "@/shared/canvas/canvas-assets.js";
+import type { CanvasAssetCatalogEntry } from "@/shared/canvas/canvas-assets.js";
+import { prepareVideoReferenceFile } from "@/renderer/features/asset/video-reference-files.js";
+import { findAssetCanvasCoverSource, type AssetCanvasCoverSource } from "@/shared/canvas/asset-canvas-cover.js";
+import { MediaPicker, type ProjectMedia } from "@/renderer/features/asset/media-picker.js";
+import { useProjectPluginsRevision } from "@/renderer/features/project/project-plugin-contributions.js";
+import { AssetDialogShell, AssetMedia, type AssetMediaType } from "@/renderer/features/asset/asset-gallery.js";
+import { MODEL_3D_MAX_REFERENCE_IMAGES } from "@/shared/media/generation-config.js";
+import { mergeCanvasDocument } from "@/shared/canvas/canvas-workspace.js";
 import { CanvasDocumentNode, ExpandedCanvasDocument, type CanvasDocuments } from "./canvas-document-node.js";
 import { generateCanvasText, getCanvasWorkspace, runCanvasMedia, type CanvasMediaOperation } from "./canvas-api.js";
-import { trimmedVideoFile, VideoTrimmer } from "../asset/video-trimmer.js";
-import type { VideoTrim } from "../asset/video-trim.js";
+import { trimmedVideoFile, VideoTrimmer } from "@/renderer/features/asset/video-trimmer.js";
+import type { VideoTrim } from "@/renderer/features/asset/video-trim.js";
 import type { CanvasBoardStorage } from "./canvas-board-storage.js";
 import { CanvasNotice } from "./canvas-notice.js";
-import { useDesktopClosing } from "../desktop/desktop-close-guard.js";
-import { isDesktopClosing } from "../desktop/desktop-save.js";
-import { Button, Dialog, Empty, IconButton, Loading, useToast } from "@/ui/index.js";
+import { useDesktopClosing } from "@/renderer/features/desktop/desktop-close-guard.js";
+import { isDesktopClosing } from "@/renderer/features/desktop/desktop-save.js";
+import { Button, Dialog, Empty, IconButton, Loading, useToast } from "@/renderer/ui/index.js";
 import { CanvasInteractions, CANVAS_REFERENCE_EDGE_TYPES, CANVAS_CONNECTION_DRAG_THRESHOLD, type CanvasPortType } from "./canvas-node-interactions.js";
 import { CanvasTextarea, textEffort, textEffortData } from "./canvas-text-composer.js";
-import { videoReferenceLimit } from "@shared/media/video-references.js";
+import { videoReferenceLimit } from "@/shared/media/video-references.js";
 import type { CanvasNodeReferencesRuntime } from "./canvas-node-references.js";
-import { t } from "@/i18n.js";
+import { t } from "@/renderer/i18n.js";
 import { importCanvasFiles, type DroppedFolder } from "./canvas-file-import.js";
 import { applyRememberedSettings, checkReferenceImage, createFlowNode, imageReferenceLimit, nodeGenerationSettings, type RememberedSettings, imageReferenceViews, model3DViewLabels, modelReferenceViews, resolveLinkedPrompt, selectedVideoModel, toAssetCanvasNode, toFlowNode, videoReferenceType, videoReferenceViews } from "./canvas-node-flow.js";
 import { MEDIA_NODE_MAX_WIDTH, type AssetCanvasFlowNode, errorMessage, type AssetCanvasFlowData, OUTPUT_HANDLE, titleCase, nodeModel3D, type Animate3DNodeRuntime, type AudioNodeRuntime, type PluginNodeRuntime, type MediaNodeRuntime, type ReferenceMediaNodeRuntime, type ImageNodeRuntime, type VideoNodeRuntime, sameModel, modelRef } from "./asset-canvas-flow.js";
 import { PluginNode } from "./canvas-plugin-node.js";
-import { useReadyRuntimeGeneration } from "../desktop/runtime-connection.js";
+import { useReadyRuntimeGeneration } from "@/renderer/features/desktop/runtime-connection.js";
 import { AssetCanvasAddControl, AssetCanvasContextMenu, canvasCreationGroups, canvasNodeTarget, isCanvasNodeCreationLeaf, type CanvasNodeCreationLeaf } from "./canvas-menus.js";
-import type { ProjectCanvasNode, ProjectPluginCanvas } from "@shared/plugins/plugins.js";
-import { canvasChainHasCycle, canvasChainRuns, canvasChainTextStep, canvasDownstream, canvasNodeRuns, staleCanvasNodes } from "@shared/canvas/canvas-chains.js";
+import type { ProjectCanvasNode, ProjectPluginCanvas } from "@/shared/plugins/plugins.js";
+import { canvasChainHasCycle, canvasChainRuns, canvasChainTextStep, canvasDownstream, canvasNodeRuns, staleCanvasNodes } from "@/shared/canvas/canvas-chains.js";
 import { CanvasAssetRecovery, CanvasGroupNode, TextNode, ImageNode, VideoNode, AudioNode, Model3DNode, Animate3DNode, AssetNode, FileNode, canvasHistoryKey, mediaAspectRatio, FolderImportDialog } from "./asset-canvas-nodes.js";
 export { canvasHistoryKey } from "./asset-canvas-nodes.js";
 

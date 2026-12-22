@@ -1,8 +1,8 @@
 import { randomUUID } from "node:crypto";
 import { lstat, readFile, realpath, rename, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
-import type { ProjectState } from "../../../shared/contracts/contracts.js";
-import { GAME_TUNING_FILES, gameTuningValue, type GameTuningItem, type GameTuningScalar, type GameTuningState } from "../../../shared/contracts/game-tuning.js";
+import type { ProjectState } from "@/shared/contracts/contracts.js";
+import { GAME_TUNING_FILES, gameTuningValue, type GameTuningItem, type GameTuningScalar, type GameTuningState } from "@/shared/contracts/game-tuning.js";
 
 // 该文件是唯一持久的值复制。草稿会在这里存在，而不是在页面中，这样它才能在游戏重新开始并到达游戏的每一页。页面只收到ID和值；除了它正在听外，任何一页都无法存储。
 

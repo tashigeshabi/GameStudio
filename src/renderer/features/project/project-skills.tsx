@@ -1,18 +1,18 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import type { ProjectState } from "@shared/contracts/contracts.js";
-import type { ProjectPluginItem } from "@shared/plugins/plugins.js";
-import type { SkillsView } from "@shared/agent/skills.js";
-import { listProjects, listProjectSkills, setProjectSkillOn } from "@/api/api.js";
-import { leave } from "@/app/app-navigation.js";
-import { skillDisplayName } from "../chat/composer-mentions.js";
-import { t } from "@/i18n.js";
-import { CirclePlus, Skill } from "@/icons.js";
-import { PluginIcon } from "../plugin/plugin-icons.js";
-import { skillsHash } from "@/app/routes.js";
-import { SkillAddDialog } from "@/pages/skills/skill-add-dialog.js";
-import { SkillIcon } from "@/pages/skills/skill-media.js";
-import { Alert, Button, Skeleton, Switch } from "@/ui/index.js";
-import "@/pages/skills/skills.css";
+import type { ProjectState } from "@/shared/contracts/contracts.js";
+import type { ProjectPluginItem } from "@/shared/plugins/plugins.js";
+import type { SkillsView } from "@/shared/agent/skills.js";
+import { listProjects, listProjectSkills, setProjectSkillOn } from "@/renderer/api/api.js";
+import { leave } from "@/renderer/app/app-navigation.js";
+import { skillDisplayName } from "@/renderer/features/chat/composer-mentions.js";
+import { t } from "@/renderer/i18n.js";
+import { CirclePlus, Skill } from "@/renderer/icons.js";
+import { PluginIcon } from "@/renderer/features/plugin/plugin-icons.js";
+import { skillsHash } from "@/renderer/app/routes.js";
+import { SkillAddDialog } from "@/renderer/pages/skills/skill-add-dialog.js";
+import { SkillIcon } from "@/renderer/pages/skills/skill-media.js";
+import { Alert, Button, Skeleton, Switch } from "@/renderer/ui/index.js";
+import "@/renderer/pages/skills/skills.css";
 
 /**
  * 项目插件和技能表的技巧标签：项目本身的技能，每个项目的技能，每个打开或关闭这里，以及此处插件带来的技能标签，这些技术标签跟随其插件。参见 docs/skills.md.

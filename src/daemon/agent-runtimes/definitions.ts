@@ -5,7 +5,7 @@ import {
   type AgentRuntimeId,
   type BuiltInAgentRuntimeId,
   type PluginAgentRuntimeId,
-} from "../../shared/agent/agent-runtimes.js";
+} from "@/shared/agent/agent-runtimes.js";
 
 /**
  * OhMyGame 在运行前知道什么是编码智能体 CLI：如何找到它，读其版本并签名。

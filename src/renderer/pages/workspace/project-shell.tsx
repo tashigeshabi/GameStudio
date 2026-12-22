@@ -1,13 +1,13 @@
-import {workbench} from "@shared/project/workbench.js";
-import { WorkflowPanel } from "@/features/workflow/workflow-panel.js";
-import { features } from "@shared/config/index.js";
-import { ProjectPublishMenu } from "@/features/project/project-publish-menu.js";
-import { UnrealLauncher } from "@/features/engines/unreal/unreal.js";
-import { useWeChatStatus } from "@/features/platforms/wechat/wechat-publish.js";
-import type { GameTuningState } from "@shared/contracts/game-tuning.js";
-import { HOOK_FILES_MAX } from "@shared/plugins/plugin-hooks.js";
-import { isAccountRuntimeId, isAgentRuntimeId, type ApprovalDecision, type AgentAccountProfileStatus } from "@shared/agent/agent-runtimes.js";
-import { parseReasoningLevel } from "@shared/agent/reasoning.js";
+import {workbench} from "@/shared/project/workbench.js";
+import { WorkflowPanel } from "@/renderer/features/workflow/workflow-panel.js";
+import { features } from "@/shared/config/index.js";
+import { ProjectPublishMenu } from "@/renderer/features/project/project-publish-menu.js";
+import { UnrealLauncher } from "@/renderer/features/engines/unreal/unreal.js";
+import { useWeChatStatus } from "@/renderer/features/platforms/wechat/wechat-publish.js";
+import type { GameTuningState } from "@/shared/contracts/game-tuning.js";
+import { HOOK_FILES_MAX } from "@/shared/plugins/plugin-hooks.js";
+import { isAccountRuntimeId, isAgentRuntimeId, type ApprovalDecision, type AgentAccountProfileStatus } from "@/shared/agent/agent-runtimes.js";
+import { parseReasoningLevel } from "@/shared/agent/reasoning.js";
 import {
   Play,
   Plug,
@@ -33,10 +33,10 @@ import {
   WindowFrame,
   UsersGroupRounded,
   Trash2,
-} from "@/icons.js";
+} from "@/renderer/icons.js";
 import { createPortal } from "react-dom";
-import { observeWorkspaceVersion, workspaceVersion } from "@/features/workspace/workspace-version.js";
-import { scrollMotion } from "@/ui/motion.js";
+import { observeWorkspaceVersion, workspaceVersion } from "@/renderer/features/workspace/workspace-version.js";
+import { scrollMotion } from "@/renderer/ui/motion.js";
 import {
   Activity,
   useEffect,
@@ -50,13 +50,13 @@ import {
   Suspense,
   type ReactNode,
 } from "react";
-import { previewElementContext } from "@shared/preview/preview-element-context.js";
-import { isProgressLink } from "@shared/contracts/extension-host-protocol.js";
-import { publicationOf } from "@shared/contracts/publish-v1.js";
-import { isAppProjectType } from "@/features/project/project-types.js";
-import type { AgentContextUsage, AgentModel, AgentReasoningLevel, CheckpointChangeItem, ConversationCapabilities, ConversationDetail, ConversationSummary, LimitResume, PendingPrompt, PluginMention, PromptAttachment, PromptContext, PromptImage, PromptMode, PromptReference, QuestionnaireResponse, RuntimeEvent, RuntimeEventData, ThreadItem } from "@shared/contracts/contracts.js";
-import { findAgentModel, preferredAgentModel } from "@shared/agent/agent-models.js";
-import { isWebRuntimeProjectType, supportsWebPreview } from "@shared/project/project-runtime.js";
+import { previewElementContext } from "@/shared/preview/preview-element-context.js";
+import { isProgressLink } from "@/shared/contracts/extension-host-protocol.js";
+import { publicationOf } from "@/shared/contracts/publish-v1.js";
+import { isAppProjectType } from "@/renderer/features/project/project-types.js";
+import type { AgentContextUsage, AgentModel, AgentReasoningLevel, CheckpointChangeItem, ConversationCapabilities, ConversationDetail, ConversationSummary, LimitResume, PendingPrompt, PluginMention, PromptAttachment, PromptContext, PromptImage, PromptMode, PromptReference, QuestionnaireResponse, RuntimeEvent, RuntimeEventData, ThreadItem } from "@/shared/contracts/contracts.js";
+import { findAgentModel, preferredAgentModel } from "@/shared/agent/agent-models.js";
+import { isWebRuntimeProjectType, supportsWebPreview } from "@/shared/project/project-runtime.js";
 import {
   ApiError,
   acquirePreview,
@@ -139,60 +139,60 @@ import {
   answerPluginPageTool,
   runDraftPageCommand,
   listProjectSkills,
-} from "@/api/api.js";
-import type { SkillRequestKind } from "@shared/agent/skill-request.js";
-import { skillDisplayName } from "@/features/chat/composer-mentions.js";
-import { AgentAccountMenu } from "@/features/agent/agent-account-menu.js";
-import { PluginLogDialog } from "@/features/plugin/plugin-log.js";
-import { ConversationMenu, conversationTitle } from "@/features/chat/conversation-menu.js";
-import { ConversationInstructionsDialog } from "@/features/chat/conversation-instructions-dialog.js";
-import { ProjectPluginsSheet } from "@/features/project/project-plugins-sheet.js";
-import { ProjectSettings, type ProjectSettingsSlot, type ProjectSettingsTab } from "../settings/project-settings.js";
-import { AgentTimeline } from "@/features/agent/agent-timeline.js";
-import type { TurnChangesControls } from "@/features/agent/turn-changes.js";
+} from "@/renderer/api/api.js";
+import type { SkillRequestKind } from "@/shared/agent/skill-request.js";
+import { skillDisplayName } from "@/renderer/features/chat/composer-mentions.js";
+import { AgentAccountMenu } from "@/renderer/features/agent/agent-account-menu.js";
+import { PluginLogDialog } from "@/renderer/features/plugin/plugin-log.js";
+import { ConversationMenu, conversationTitle } from "@/renderer/features/chat/conversation-menu.js";
+import { ConversationInstructionsDialog } from "@/renderer/features/chat/conversation-instructions-dialog.js";
+import { ProjectPluginsSheet } from "@/renderer/features/project/project-plugins-sheet.js";
+import { ProjectSettings, type ProjectSettingsSlot, type ProjectSettingsTab } from "@/renderer/pages/settings/project-settings.js";
+import { AgentTimeline } from "@/renderer/features/agent/agent-timeline.js";
+import type { TurnChangesControls } from "@/renderer/features/agent/turn-changes.js";
 import { AssetsPanel, CodingWorkspace, WorkspaceCodeView } from "./coding-workspace.js";
-import { Composer, type ComposerDraft } from "@/features/chat/composer.js";
-import { useViewedProjectResult } from "@/features/project/project-attention.js";
-import { FloatingChat } from "@/features/chat/floating-chat.js";
-import { composerDrafts } from "@/features/chat/composer-drafts.js";
-import { appendAttachments, attachmentFiles, imageAttachment } from "@/features/chat/composer-attachments.js";
-import { canvasDocumentPath } from "@shared/canvas/canvas-document.js";
-import { QuestionnaireCard } from "@/features/agent/questionnaire-card.js";
-import { ApprovalCard } from "@/features/agent/approval-card.js";
-import { notifyPromptSent, useNotificationView } from "@/features/agent/agent-notifications.js";
-import { initialRendererState, rendererReducer } from "@/app/state.js";
-import { useAgentModels } from "@/features/model/model-selector.js";
-import { useAuth } from "@/features/auth/auth.js";
-import { forgetPendingPublish, rememberPendingPublish, takePendingPublish } from "@/features/publish/pending-publish.js";
-import type { PluginUiConfirm } from "@shared/plugins/plugin-ui-protocol.js";
-import type { PublishDetails } from "@/features/publish/publish-dialog.js";
-import { useRuntimeConnection } from "@/features/desktop/runtime-connection.js";
-import { ErrorBoundary } from "@/app/error-boundary.js";
-import { createPanelNodes, PanelLayout, PanelMount, place, releasePanelNodes, showPanel, visiblePanels, areaOf, type Layout, type PanelNodes } from "@/layouts/panel-layout.js";
-import { PanelTool, PanelTools } from "@/features/workspace/panel-tools.js";
-import { fitLayout, gamePanelAddable, homeOf, keepLayout, panelTitle, loadingLayout, openingLayout, panelsOf, presetLayout, presetsFor, saveLayout, typeOnRequest, type OnRequestPanels, type PanelHomes, type PanelId, type SavedLayout, type WorkspacePanel } from "@/layouts/workspace-layout.js";
-import { announceProjectPluginsChanged, commandPrompt, commandsForSlot, pageCommand, type PluginCommandTarget, pluginPanelId, PluginPanelToolbar, PluginSlotsContext, slashCommands, useProjectPluginContributions } from "@/features/project/project-plugin-contributions.js";
-import { currentTheme, PluginFrame, PLUGIN_TOAST_LIMIT, PLUGIN_TOAST_WINDOW_MS, rateLimit, type CommandProgress, type PageToolHost, type PluginToolbarRun } from "@/features/plugin/plugin-frame.js";
-import { draftSetupId, PANEL_SCREENSHOT_CAPTURE_MS, type PanelCapture } from "@shared/plugins/plugin-setup.js";
-import { blobBase64, captureElement, nextPaint } from "@/features/preview/page-capture.js";
+import { Composer, type ComposerDraft } from "@/renderer/features/chat/composer.js";
+import { useViewedProjectResult } from "@/renderer/features/project/project-attention.js";
+import { FloatingChat } from "@/renderer/features/chat/floating-chat.js";
+import { composerDrafts } from "@/renderer/features/chat/composer-drafts.js";
+import { appendAttachments, attachmentFiles, imageAttachment } from "@/renderer/features/chat/composer-attachments.js";
+import { canvasDocumentPath } from "@/shared/canvas/canvas-document.js";
+import { QuestionnaireCard } from "@/renderer/features/agent/questionnaire-card.js";
+import { ApprovalCard } from "@/renderer/features/agent/approval-card.js";
+import { notifyPromptSent, useNotificationView } from "@/renderer/features/agent/agent-notifications.js";
+import { initialRendererState, rendererReducer } from "@/renderer/app/state.js";
+import { useAgentModels } from "@/renderer/features/model/model-selector.js";
+import { useAuth } from "@/renderer/features/auth/auth.js";
+import { forgetPendingPublish, rememberPendingPublish, takePendingPublish } from "@/renderer/features/publish/pending-publish.js";
+import type { PluginUiConfirm } from "@/shared/plugins/plugin-ui-protocol.js";
+import type { PublishDetails } from "@/renderer/features/publish/publish-dialog.js";
+import { useRuntimeConnection } from "@/renderer/features/desktop/runtime-connection.js";
+import { ErrorBoundary } from "@/renderer/app/error-boundary.js";
+import { createPanelNodes, PanelLayout, PanelMount, place, releasePanelNodes, showPanel, visiblePanels, areaOf, type Layout, type PanelNodes } from "@/renderer/layouts/panel-layout.js";
+import { PanelTool, PanelTools } from "@/renderer/features/workspace/panel-tools.js";
+import { fitLayout, gamePanelAddable, homeOf, keepLayout, panelTitle, loadingLayout, openingLayout, panelsOf, presetLayout, presetsFor, saveLayout, typeOnRequest, type OnRequestPanels, type PanelHomes, type PanelId, type SavedLayout, type WorkspacePanel } from "@/renderer/layouts/workspace-layout.js";
+import { announceProjectPluginsChanged, commandPrompt, commandsForSlot, pageCommand, type PluginCommandTarget, pluginPanelId, PluginPanelToolbar, PluginSlotsContext, slashCommands, useProjectPluginContributions } from "@/renderer/features/project/project-plugin-contributions.js";
+import { currentTheme, PluginFrame, PLUGIN_TOAST_LIMIT, PLUGIN_TOAST_WINDOW_MS, rateLimit, type CommandProgress, type PageToolHost, type PluginToolbarRun } from "@/renderer/features/plugin/plugin-frame.js";
+import { draftSetupId, PANEL_SCREENSHOT_CAPTURE_MS, type PanelCapture } from "@/shared/plugins/plugin-setup.js";
+import { blobBase64, captureElement, nextPaint } from "@/renderer/features/preview/page-capture.js";
 
-import { pluginHash, skillsHash } from "@/app/routes.js";
-import type { ProjectPluginCommand } from "@shared/plugins/plugins.js";
+import { pluginHash, skillsHash } from "@/renderer/app/routes.js";
+import type { ProjectPluginCommand } from "@/shared/plugins/plugins.js";
 import type { CodingView } from "./coding-workspace.js";
-import { ProjectRail, reloadProjectLists, type RailConversations } from "@/layouts/app-sidebar.js";
-import { refreshSidebarProject } from "@/layouts/sidebar-projects.js";
-import { ProjectRemovalDialog } from "@/features/project/project-card.js";
-import { desktopSave } from "@/features/desktop/desktop-save.js";
-import { ProjectFrame, ProjectTop, publishAction } from "@/features/project/project-frame.js";
-import { Button, Dialog, Empty, IconButton, Loading, useConfirm, useToast, type Command, type MenuEntry } from "@/ui/index.js";
-import { openPluginWorkspace } from "../plugins/plugin-builder-navigation.js";
-import { leave, useLeaveGuard } from "@/app/app-navigation.js";
-import { useCommands } from "@/app/command-menu.js";
-import type { IconComponent } from "@/icons.js";
-import { BrowserPanel, type BrowserOpenRequest } from "@/features/preview/browser-panel.js";
-import type { AppNavigationTarget } from "@/app/routes.js";
-import { language, t } from "@/i18n.js";
-import { SKILLS_ENTRY_VISIBLE } from "../skills/skills-entry.js";
+import { ProjectRail, reloadProjectLists, type RailConversations } from "@/renderer/layouts/app-sidebar.js";
+import { refreshSidebarProject } from "@/renderer/layouts/sidebar-projects.js";
+import { ProjectRemovalDialog } from "@/renderer/features/project/project-card.js";
+import { desktopSave } from "@/renderer/features/desktop/desktop-save.js";
+import { ProjectFrame, ProjectTop, publishAction } from "@/renderer/features/project/project-frame.js";
+import { Button, Dialog, Empty, IconButton, Loading, useConfirm, useToast, type Command, type MenuEntry } from "@/renderer/ui/index.js";
+import { openPluginWorkspace } from "@/renderer/pages/plugins/plugin-builder-navigation.js";
+import { leave, useLeaveGuard } from "@/renderer/app/app-navigation.js";
+import { useCommands } from "@/renderer/app/command-menu.js";
+import type { IconComponent } from "@/renderer/icons.js";
+import { BrowserPanel, type BrowserOpenRequest } from "@/renderer/features/preview/browser-panel.js";
+import type { AppNavigationTarget } from "@/renderer/app/routes.js";
+import { language, t } from "@/renderer/i18n.js";
+import { SKILLS_ENTRY_VISIBLE } from "@/renderer/pages/skills/skills-entry.js";
 
 /** 插件面板显示后，智能体抓取它之前，需要绘制多长时间。 */
 const PANEL_CAPTURE_SETTLE_MS = 600;
@@ -251,7 +251,7 @@ export interface ProjectWorkspaceView {
   panel: PanelNodes;
 }
 
-const CanvasWorkspace = lazy(() => import("@/features/canvas/canvas-workspace.js").then((module) => ({ default: module.CanvasWorkspace })));
+const CanvasWorkspace = lazy(() => import("@/renderer/features/canvas/canvas-workspace.js").then((module) => ({ default: module.CanvasWorkspace })));
 const PANEL_ICONS: Record<WorkspacePanel, IconComponent> = {
   chat: ChatSquare,
   game: Gamepad2,

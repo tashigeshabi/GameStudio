@@ -1,7 +1,7 @@
 import { createHash, randomUUID } from "node:crypto";
 import { mkdir, readFile, rename, rm, stat, writeFile } from "node:fs/promises";
 import path from "node:path";
-import type { PromptImage, RuntimeEvent, ThreadItem } from "../../../shared/contracts/contracts.js";
+import type { PromptImage, RuntimeEvent, ThreadItem } from "@/shared/contracts/contracts.js";
 
 const EXTENSIONS = { "image/png": "png", "image/jpeg": "jpg", "image/webp": "webp", "image/gif": "gif" } as const;
 

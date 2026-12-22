@@ -1,8 +1,8 @@
 import { useState } from "react";
 import type { ProjectAssetFilters, BrowsableAsset } from "./asset-browser.js";
 import { ASSET_SORTS, type AssetPeriod, type AssetSort } from "./asset-sort.js";
-import { t } from "@/i18n.js";
-import { Select } from "@/ui/index.js";
+import { t } from "@/renderer/i18n.js";
+import { Select } from "@/renderer/ui/index.js";
 
 /** 列表的顺序是此设备上的最后排序。 */
 export function useAssetSort(storageKey: string): readonly [AssetSort, (sort: AssetSort) => void] {

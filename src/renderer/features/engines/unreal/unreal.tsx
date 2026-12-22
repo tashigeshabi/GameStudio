@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
-import type { BlueprintTemplate, UnrealEnvironment } from "@shared/contracts/unreal.js";
-import { detectUnreal, openUnrealProject } from "@/api/engines/unreal.js";
-import { Button, Dialog, Field, Input, Select } from "@/ui/index.js";
-import { t } from "@/i18n.js";
+import type { BlueprintTemplate, UnrealEnvironment } from "@/shared/contracts/unreal.js";
+import { detectUnreal, openUnrealProject } from "@/renderer/api/engines/unreal.js";
+import { Button, Dialog, Field, Input, Select } from "@/renderer/ui/index.js";
+import { t } from "@/renderer/i18n.js";
 
 export function useUnrealOptions(active: boolean, name: string, disabled: boolean, initialTemplate:BlueprintTemplate="third-person") {
   const [env, setEnv] = useState<UnrealEnvironment>();

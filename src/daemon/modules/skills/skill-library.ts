@@ -18,13 +18,13 @@ import {
   type SkillScope,
   type SkillSource,
   type SkillsView,
-} from "../../../shared/agent/skills.js";
-import { extractArchive, extractTarball } from "../../storage/archive-extraction.js";
-import { copySkills, PluginConversionError } from "../plugin/plugin-conversion.js";
-import { listPluginFiles, openPluginFile } from "../plugin/plugin-files.js";
-import type { PluginSkillRegistration } from "../plugin/plugin-runtime.js";
-import { appWidePluginSuits } from "../../../shared/project/project-runtime.js";
-import { projectFolderKey, readProjectFile, writeProjectFile, type ProjectKind } from "../project/project-plugins.js";
+} from "@/shared/agent/skills.js";
+import { extractArchive, extractTarball } from "@/daemon/storage/archive-extraction.js";
+import { copySkills, PluginConversionError } from "@/daemon/modules/plugin/plugin-conversion.js";
+import { listPluginFiles, openPluginFile } from "@/daemon/modules/plugin/plugin-files.js";
+import type { PluginSkillRegistration } from "@/daemon/modules/plugin/plugin-runtime.js";
+import { appWidePluginSuits } from "@/shared/project/project-runtime.js";
+import { projectFolderKey, readProjectFile, writeProjectFile, type ProjectKind } from "@/daemon/modules/project/project-plugins.js";
 import { parseSkillMetadata } from "./skill-metadata.js";
 import { RETIRED_SKILL_PLUGINS } from "./preinstalled-skills.js";
 

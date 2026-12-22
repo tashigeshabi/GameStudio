@@ -10,11 +10,11 @@ import {
   realpath,
 } from "node:fs/promises";
 import path from "node:path";
-import type { ProjectPackageManager } from "../../../shared/contracts/contracts.js";
+import type { ProjectPackageManager } from "@/shared/contracts/contracts.js";
 import {
   packageManagerCommand,
   packageManagerInstallArguments,
-} from "../../services/package-manager.js";
+} from "@/daemon/services/package-manager.js";
 
 const PENDING_INSTALL = ".ohmygame-install-pending";
 const installs = new Map<string, Promise<void>>();

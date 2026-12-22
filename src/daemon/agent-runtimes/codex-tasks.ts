@@ -1,5 +1,5 @@
-import type { ApprovalDecision, ApprovalRequestDetails } from "../../shared/agent/agent-runtimes.js";
-import type { NativeActivity, NativeTask } from "../../shared/contracts/contracts.js";
+import type { ApprovalDecision, ApprovalRequestDetails } from "@/shared/agent/agent-runtimes.js";
+import type { NativeActivity, NativeTask } from "@/shared/contracts/contracts.js";
 import { record } from "./driver-context.js";
 import type { NativeActivityStore } from "./native-activity.js";
 

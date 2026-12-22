@@ -4,8 +4,8 @@ import { mkdtemp, open, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import sharp from "sharp";
-import { analyzeBitmap } from "../../../shared/utils/capture-analysis.js";
-import type { GameUseHookInput, GameUseHookResults } from "../../../shared/contracts/extension-host-protocol.js";
+import { analyzeBitmap } from "@/shared/utils/capture-analysis.js";
+import type { GameUseHookInput, GameUseHookResults } from "@/shared/contracts/extension-host-protocol.js";
 import {
   supportsGameUseOperation,
   type GameUseCapabilities,
@@ -17,7 +17,7 @@ import {
   type PlaytestResult,
   type PlaytestViewport,
   type PluginGameUseSpec,
-} from "../../../shared/preview/playtest.js";
+} from "@/shared/preview/playtest.js";
 
 // 一个插件运行在 OhMyGame 外的游戏，正如 `game_use` 所看到的。
 // 该插件的项目类型声明它支持什么（`gameUse`），其原生的 `gameUse` 钩子完成工作。

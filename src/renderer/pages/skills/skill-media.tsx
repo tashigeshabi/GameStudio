@@ -1,12 +1,12 @@
 import { useEffect, useState, type ReactNode } from "react";
-import { mediaFileInfo } from "@shared/media/media-files.js";
-import type { InstalledSkill, SkillSource } from "@shared/agent/skills.js";
-import { readSkillFile } from "@/api/api.js";
-import { t } from "@/i18n.js";
-import { Skill } from "@/icons.js";
-import { ModelPreview } from "@/features/model/model-preview.js";
-import { useReadyRuntimeGeneration } from "@/features/desktop/runtime-connection.js";
-import "../plugins/plugins.css";
+import { mediaFileInfo } from "@/shared/media/media-files.js";
+import type { InstalledSkill, SkillSource } from "@/shared/agent/skills.js";
+import { readSkillFile } from "@/renderer/api/api.js";
+import { t } from "@/renderer/i18n.js";
+import { Skill } from "@/renderer/icons.js";
+import { ModelPreview } from "@/renderer/features/model/model-preview.js";
+import { useReadyRuntimeGeneration } from "@/renderer/features/desktop/runtime-connection.js";
+import "@/renderer/pages/plugins/plugins.css";
 
 /** 安装的Skill，与项目它在一个项目中的自己。 */
 export interface SkillRef {

@@ -1,12 +1,12 @@
 import { useEffect, useState } from "react";
-import type { CustomProviderDetails, CustomProviderModel, DiscoveredProviderModels, ModelRef } from "@shared/contracts/contracts.js";
-import { modelUsageList } from "@shared/media/custom-models.js";
-import { discoverCustomProviderModels, listModels, saveCustomProvider } from "@/api/api.js";
+import type { CustomProviderDetails, CustomProviderModel, DiscoveredProviderModels, ModelRef } from "@/shared/contracts/contracts.js";
+import { modelUsageList } from "@/shared/media/custom-models.js";
+import { discoverCustomProviderModels, listModels, saveCustomProvider } from "@/renderer/api/api.js";
 import { addTypedModel, ModelFields, typedModel, usageTags } from "./custom-provider-dialog.js";
 import { mergeDiscoveredProviderModels, modelError, type ModelRow } from "./custom-provider-models.js";
-import { ChevronDown, Pencil, Plus, RefreshCw } from "@/icons.js";
-import { t } from "@/i18n.js";
-import { Button, IconButton, Input, SearchInput } from "@/ui/index.js";
+import { ChevronDown, Pencil, Plus, RefreshCw } from "@/renderer/icons.js";
+import { t } from "@/renderer/i18n.js";
+import { Button, IconButton, Input, SearchInput } from "@/renderer/ui/index.js";
 
 /**
  * 自定义提供者的模型，设置为内置提供者的模型：显示的模型，然后是其他模型。刷新列出隐藏的新模型；每个模型的铅笔打开其使用、 名称和限制。每一次更改都会拯救提供者。

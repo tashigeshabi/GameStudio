@@ -13,12 +13,12 @@ import type {
   VideoModel,
   Model3DModel,
   Model3DAnimationAction,
-} from "@shared/contracts/contracts.js";
-import { request } from "@/api/core/request.js";
-import { notifyAgentModelsChanged } from "@/pages/settings/model-settings-events.js";
-import type { PluginMediaKind, PluginMediaModelList, PluginSave3DModel } from "@shared/plugins/plugin-manifest.js";
-import { language } from "@/i18n.js";
-import type { AudioModelCatalog } from "@shared/media/audio.js";
+} from "@/shared/contracts/contracts.js";
+import { request } from "@/renderer/api/core/request.js";
+import { notifyAgentModelsChanged } from "@/renderer/pages/settings/model-settings-events.js";
+import type { PluginMediaKind, PluginMediaModelList, PluginSave3DModel } from "@/shared/plugins/plugin-manifest.js";
+import { language } from "@/renderer/i18n.js";
+import type { AudioModelCatalog } from "@/shared/media/audio.js";
 
 export async function recheckCodexImages(): Promise<ProviderSummary> {
   return request("/settings/models/providers/codex-cli/images/recheck", { method: "POST" });
@@ -133,7 +133,7 @@ export async function listModel3DCatalog(): Promise<MediaModelCatalog<Model3DMod
 }
 
 /** 预设操作为操纵的人体；空到3D 提供者建立为止。 */
-export async function listModel3DAnimations(model?: AgentModelRef, options?: import("@shared/contracts/contracts.js").Model3DOptions): Promise<Model3DAnimationAction[]> {
+export async function listModel3DAnimations(model?: AgentModelRef, options?: import("@/shared/contracts/contracts.js").Model3DOptions): Promise<Model3DAnimationAction[]> {
   const query = new URLSearchParams({ ...(model ? { provider: model.provider, id: model.id } : {}),
     ...(options?.rigModel ? { rigModel: options.rigModel } : {}), ...(options?.rigType ? { rigType: options.rigType } : {}) });
   return request(`/model3d-animations?${query}`);
@@ -141,6 +141,6 @@ export async function listModel3DAnimations(model?: AgentModelRef, options?: imp
 
 export async function listModel3DOperations(): Promise<Model3DModel[]> { return request("/model3d-operations"); }
 
-export async function model3DBalance(model: AgentModelRef): Promise<import("@shared/contracts/contracts.js").Model3DBalance> {
+export async function model3DBalance(model: AgentModelRef): Promise<import("@/shared/contracts/contracts.js").Model3DBalance> {
   return request(`/model3d-balance?${new URLSearchParams({ provider: model.provider, id: model.id })}`);
 }

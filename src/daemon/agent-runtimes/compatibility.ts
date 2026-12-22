@@ -1,4 +1,4 @@
-import type { AgentRuntimeId } from "../../shared/agent/agent-runtimes.js";
+import type { AgentRuntimeId } from "@/shared/agent/agent-runtimes.js";
 import { versionAtLeast } from "./definitions.js";
 
 /** 前缀在原生的转折记录和会话重放中存活下来，而重放则存储错误文本。 */

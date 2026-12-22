@@ -1,12 +1,12 @@
-import { storageSaved } from "../../storage/storage-events.js";
+import { storageSaved } from "@/daemon/storage/storage-events.js";
 import { randomUUID } from "node:crypto";
 import { lstat, mkdir, readFile, rename, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { Check, Errors } from "typebox/value";
-import type { LibraryAssetOrigin, LibraryAssetPurpose } from "../../../shared/contracts/contracts.js";
-import { ASSET_METADATA_FILE, ASSET_PREVIEWS_DIRECTORY } from "../../../shared/project/project-layout.js";
-import { PROJECT_ASSETS_SCHEMA, type ProjectAsset, type ProjectAssets } from "../../../shared/project/project-assets.js";
-import { CanvasError, canvasPath, readCanvasFile } from "../canvas/canvas-files.js";
+import type { LibraryAssetOrigin, LibraryAssetPurpose } from "@/shared/contracts/contracts.js";
+import { ASSET_METADATA_FILE, ASSET_PREVIEWS_DIRECTORY } from "@/shared/project/project-layout.js";
+import { PROJECT_ASSETS_SCHEMA, type ProjectAsset, type ProjectAssets } from "@/shared/project/project-assets.js";
+import { CanvasError, canvasPath, readCanvasFile } from "@/daemon/modules/canvas/canvas-files.js";
 
 // `.ohmygame/assets.json` 是项目媒体的单项记录：每个文件都叫什么，是如何制作的，画布上的id也用它来称呼。
 

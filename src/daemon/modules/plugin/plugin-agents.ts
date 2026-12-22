@@ -1,5 +1,5 @@
-import { pluginAgentRuntimeId, type PluginAgentRuntimeId } from "../../../shared/agent/agent-runtimes.js";
-import type { AgentRuntimeDefinition } from "../../agent-runtimes/definitions.js";
+import { pluginAgentRuntimeId, type PluginAgentRuntimeId } from "@/shared/agent/agent-runtimes.js";
+import type { AgentRuntimeDefinition } from "@/daemon/agent-runtimes/definitions.js";
 import { localizePluginString, type PluginIndexEntry } from "./plugin-index.js";
 
 // 安装的编码智能体器添加（`contributes.agents`）。

@@ -1,6 +1,6 @@
-import type { RuntimeModel } from "../agent/agent.js";
-import { AGENT_REASONING_LEVELS, type CustomReasoningCapabilities, type CustomThinkingLevelMap } from "../../../shared/contracts/contracts.js";
-import { compatibleReasoningProtocols } from "../../../shared/agent/reasoning.js";
+import type { RuntimeModel } from "@/daemon/modules/agent/agent.js";
+import { AGENT_REASONING_LEVELS, type CustomReasoningCapabilities, type CustomThinkingLevelMap } from "@/shared/contracts/contracts.js";
+import { compatibleReasoningProtocols } from "@/shared/agent/reasoning.js";
 
 export type CustomModelCatalog = ReadonlyMap<string, readonly RuntimeModel[]>;
 

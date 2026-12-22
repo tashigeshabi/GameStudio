@@ -1,7 +1,7 @@
-import brand from "../../../config/brand.json" with { type: "json" };
-import features from "../../../config/features.json" with { type: "json" };
-import projectTypes from "../../../config/project-types.json" with { type: "json" };
-import wechat from "../../../config/platforms/wechat.json" with { type: "json" };
+import brand from "@config/brand.json" with { type: "json" };
+import features from "@config/features.json" with { type: "json" };
+import projectTypes from "@config/project-types.json" with { type: "json" };
+import wechat from "@config/platforms/wechat.json" with { type: "json" };
 
 export { brand, features, wechat };
 export const appName = brand.displayName.trim() || brand.name;

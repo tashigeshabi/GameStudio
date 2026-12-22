@@ -1,8 +1,8 @@
 import path from "node:path";
 import { createHash } from "node:crypto";
 import { lstat, readFile, writeFile, rename } from "node:fs/promises";
-import type { ProjectState } from "../../../../shared/contracts/contracts.js";
-import { sceneIds } from "../../../../shared/contracts/scene-flow.js";
+import type { ProjectState } from "@/shared/contracts/contracts.js";
+import { sceneIds } from "@/shared/contracts/scene-flow.js";
 import { checkSceneSnapshot } from "./scene-backup.js";
 export interface Progress {
   completed: number;

@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { mkdir, readFile, rename, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
-import { SettingsWrites } from "../../storage/settings-writes.js";
+import { SettingsWrites } from "@/daemon/storage/settings-writes.js";
 import type { MinimaxProviderId } from "./minimax-models.js";
 
 interface StoredMinimaxSettings extends Record<string, unknown> {

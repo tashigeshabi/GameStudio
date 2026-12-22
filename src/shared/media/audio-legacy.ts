@@ -1,5 +1,5 @@
 import { DOUBAO_SPEECH_PROVIDER_ID, type AudioKind } from "./audio.js";
-import type { ModelRef } from "../contracts/contracts.js";
+import type { ModelRef } from "@/shared/contracts/contracts.js";
 
 // compat：自β.5.6起，从β.7和2026-12-12中去除。
 // 语音，音效，音乐和音频空间节点和生成-声波，生成-声效和生成-音乐工具，合并为音频节点和生成-音频。

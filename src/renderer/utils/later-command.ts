@@ -1,5 +1,5 @@
-import type { ScheduledMessage } from "@shared/contracts/contracts.js";
-import { LIMIT_RESUME_PROMPT } from "@shared/agent/limit-resume.js";
+import type { ScheduledMessage } from "@/shared/contracts/contracts.js";
+import { LIMIT_RESUME_PROMPT } from "@/shared/agent/limit-resume.js";
 
 const COMMAND = /^\/later(?:\s+(\S+)(?:\s+([\s\S]*))?)?\s*$/i;
 const DURATION = /^(\d+(?:\.\d+)?)([mhd]?)$/i;

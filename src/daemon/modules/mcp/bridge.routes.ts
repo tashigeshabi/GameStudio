@@ -1,6 +1,6 @@
-import { EXTERNAL_MCP_PATH, EXTERNAL_MCP_ROOTS_HEADER } from "../../../shared/contracts/external-mcp.js";
+import { EXTERNAL_MCP_PATH, EXTERNAL_MCP_ROOTS_HEADER } from "@/shared/contracts/external-mcp.js";
 import { AGENT_RUNTIME_BRIDGE_PATH } from "./bridge-path.js";
-import type { AppServices } from "../../app-services.js";
+import type { AppServices } from "@/daemon/app-services.js";
 import type { FastifyInstance } from "fastify";
 
 type Dependencies = Pick<AppServices,

@@ -1,9 +1,9 @@
-import type { WorkflowEngine } from "../../workflow/engine.js";
-import type { BusinessStore } from "../../../database/business-store.js";
+import type { WorkflowEngine } from "@/daemon/modules/workflow/engine.js";
+import type { BusinessStore } from "@/daemon/database/business-store.js";
 import { wechatAction, wechatStatus, wechatTarget } from "./wechat.service.js";
 import { wechatActionSchema } from "./wechat.schema.js";
 import type { FastifyInstance } from "fastify";
-import type { ProjectState } from "../../../../shared/contracts/contracts.js";
+import type { ProjectState } from "@/shared/contracts/contracts.js";
 
 export function registerWeChat(
   app: FastifyInstance,

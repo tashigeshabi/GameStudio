@@ -1,15 +1,15 @@
 import { useState } from "react";
-import type { PluginDraft, PluginDraftRun } from "@shared/plugins/plugin-setup.js";
-import { runPluginDraft } from "@/api/api.js";
-import type { StorePlugin } from "@shared/plugins/plugins.js";
-import { Bell, Check, CircleX, Spinner, Play, Plug, Terminal, Toolbox } from "@/icons.js";
-import { t } from "@/i18n.js";
-import { NativeCodeWarning, PluginCapabilityList } from "@/features/plugin/plugin-consent-dialog.js";
-import { PluginGlyph } from "@/features/plugin/plugin-icons.js";
+import type { PluginDraft, PluginDraftRun } from "@/shared/plugins/plugin-setup.js";
+import { runPluginDraft } from "@/renderer/api/api.js";
+import type { StorePlugin } from "@/shared/plugins/plugins.js";
+import { Bell, Check, CircleX, Spinner, Play, Plug, Terminal, Toolbox } from "@/renderer/icons.js";
+import { t } from "@/renderer/i18n.js";
+import { NativeCodeWarning, PluginCapabilityList } from "@/renderer/features/plugin/plugin-consent-dialog.js";
+import { PluginGlyph } from "@/renderer/features/plugin/plugin-icons.js";
 import { StorePluginSettings, storePluginEnabled, useStorePluginTry, type useEveryProjectSwitch } from "./plugin-store.js";
-import type { TryPlugin } from "@/features/plugin/plugin-try.js";
-import { PluginAddsList, pluginAddRows, PluginHead, type PluginAddRow } from "@/features/plugin/plugin-summary.js";
-import { Alert, Badge, Button, Dialog, Disclosure, Field, Switch, Textarea } from "@/ui/index.js";
+import type { TryPlugin } from "@/renderer/features/plugin/plugin-try.js";
+import { PluginAddsList, pluginAddRows, PluginHead, type PluginAddRow } from "@/renderer/features/plugin/plugin-summary.js";
+import { Alert, Badge, Button, Dialog, Disclosure, Field, Switch, Textarea } from "@/renderer/ui/index.js";
 
 type DraftCheck = "failed" | "untested" | "passed";
 

@@ -5,8 +5,8 @@ import path from "node:path";
 import type { Readable } from "node:stream";
 import type { FastifyInstance } from "fastify";
 import { ZipFile } from "yazl";
-import { diagnosticsFileName } from "../shared/utils/diagnostics.js";
-import { createLogRedactor } from "../shared/utils/log-redaction.js";
+import { diagnosticsFileName } from "@/shared/utils/diagnostics.js";
+import { createLogRedactor } from "@/shared/utils/log-redaction.js";
 
 const APP_VERSION: string = createRequire(import.meta.url)(
   "../../package.json",

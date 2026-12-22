@@ -1,6 +1,6 @@
 import { mkdir, readFile, rename, writeFile } from "node:fs/promises";
 import path from "node:path";
-import { PLUGIN_MEDIA_KINDS, pluginMediaModelProblem, type PluginMediaKind, type PluginMediaModels } from "../../../shared/plugins/plugin-manifest.js";
+import { PLUGIN_MEDIA_KINDS, pluginMediaModelProblem, type PluginMediaKind, type PluginMediaModels } from "@/shared/plugins/plugin-manifest.js";
 
 // 个人在设置（docs/media-provider-plugins.md） 中打开或关闭的每个插件提供者的哪些媒体模型。一个列出的适配器一旦打开，就会保持完整，所以它可以继续使用，而不再列出供应商的模型；除非关闭，否则会有一个模型开始运行。
 

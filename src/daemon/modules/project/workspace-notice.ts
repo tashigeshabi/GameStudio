@@ -1,8 +1,8 @@
 import path from "node:path";
 import { randomUUID } from "node:crypto";
 import { mkdir, readFile } from "node:fs/promises";
-import type { ProjectState } from "../../../shared/contracts/contracts.js";
-import { writeAtomically } from "../history/checkpoint-objects.js";
+import type { ProjectState } from "@/shared/contracts/contracts.js";
+import { writeAtomically } from "@/daemon/modules/history/checkpoint-objects.js";
 
 type Project = Pick<ProjectState, "workspacePath" | "storagePath">;
 const noticePath = (project: Project) =>

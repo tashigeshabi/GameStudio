@@ -1,10 +1,10 @@
-import { AGENT_REASONING_LEVELS, IMAGE_MAX_REFERENCE_IMAGES, type DiscoveredLanguageField, type DiscoveredProviderModel, type CustomThinkingLevelMap, type DiscoveredProviderModels, type CustomProviderPreset, type CustomModelUsages } from "../../../shared/contracts/contracts.js";
-import { defaultImageSettings, defaultModel3DSettings, defaultVideoSettings } from "../../../shared/media/custom-models.js";
-import { listOpenRouterImageModels, listOpenRouterVideoModels } from "../../providers/openrouter-media.js";
+import { AGENT_REASONING_LEVELS, IMAGE_MAX_REFERENCE_IMAGES, type DiscoveredLanguageField, type DiscoveredProviderModel, type CustomThinkingLevelMap, type DiscoveredProviderModels, type CustomProviderPreset, type CustomModelUsages } from "@/shared/contracts/contracts.js";
+import { defaultImageSettings, defaultModel3DSettings, defaultVideoSettings } from "@/shared/media/custom-models.js";
+import { listOpenRouterImageModels, listOpenRouterVideoModels } from "@/daemon/providers/openrouter-media.js";
 import { normalizeCustomProvider } from "./provider-model-settings.js";
 import { automaticCustomReasoning, knownCustomModel, normalizeThinkingLevelMap, type CustomModelCatalog } from "./custom-model-capabilities.js";
-import { imageModelDefinition } from "../media/image-models.js";
-import { MODEL_3D_PRESETS, model3DPreset, usesModel3DPresets, type Native3DProviderId } from "../../../shared/media/model3d-presets.js";
+import { imageModelDefinition } from "@/daemon/modules/media/image-models.js";
+import { MODEL_3D_PRESETS, model3DPreset, usesModel3DPresets, type Native3DProviderId } from "@/shared/media/model3d-presets.js";
 
 const MAX_MODELS = 2_000;
 const MAX_PAGES = 20;

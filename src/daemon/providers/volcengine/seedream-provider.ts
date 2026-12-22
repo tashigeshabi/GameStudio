@@ -1,5 +1,5 @@
-import type { ImageModel } from "../../../shared/contracts/contracts.js";
-import { ImageGenerationError, openAIImageSize, type GeneratedImage, type ImageGenerationInput } from "../openai/openai-image.js";
+import type { ImageModel } from "@/shared/contracts/contracts.js";
+import { ImageGenerationError, openAIImageSize, type GeneratedImage, type ImageGenerationInput } from "@/daemon/providers/openai/openai-image.js";
 import { SEEDREAM_BASE_URL, seedreamRequestOptions } from "./seedream-models.js";
 
 const REQUEST_TIMEOUT_MS = 180_000;

@@ -1,6 +1,6 @@
-import { type RuntimeEvent } from "../../../shared/contracts/contracts.js";
-import { ModelAuthError } from "../model/model-auth.js";
-import type { AppServices } from "../../app-services.js";
+import { type RuntimeEvent } from "@/shared/contracts/contracts.js";
+import { ModelAuthError } from "@/daemon/modules/model/model-auth.js";
+import type { AppServices } from "@/daemon/app-services.js";
 import type { FastifyInstance } from "fastify";
 
 type Dependencies = Pick<AppServices,

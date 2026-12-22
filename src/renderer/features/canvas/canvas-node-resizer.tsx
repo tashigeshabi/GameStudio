@@ -1,6 +1,6 @@
 import { NodeResizer, useStore } from "@xyflow/react";
-import { Maximize, RefreshCw } from "@/icons.js";
-import { t } from "@/i18n.js";
+import { Maximize, RefreshCw } from "@/renderer/icons.js";
+import { t } from "@/renderer/i18n.js";
 
 export interface CanvasNodeResizeRuntime {
   start?(): void;

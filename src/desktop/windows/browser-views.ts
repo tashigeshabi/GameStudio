@@ -20,9 +20,9 @@ import {
   type BrowserState,
   type BrowserTab,
   type ProjectBrowser,
-} from "../../shared/contracts/browser.js";
-import type { WebGamePreviewLayout } from "../../shared/preview/web-game-player.js";
-import { installZoomShortcuts } from "../menus/application-menu.js";
+} from "@/shared/contracts/browser.js";
+import type { WebGamePreviewLayout } from "@/shared/preview/web-game-player.js";
+import { installZoomShortcuts } from "@/desktop/menus/application-menu.js";
 
 /** 页面共享此会话，除了应用和游戏预览，并保持整个重启。 */
 export const BROWSER_PARTITION = "persist:ohmygame-browser";

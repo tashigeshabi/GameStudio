@@ -3,7 +3,7 @@ import type {
   BrowserDriver,
   BrowserUseRequest,
   BrowserUseResult,
-} from "../../../shared/contracts/browser-use.js";
+} from "@/shared/contracts/browser-use.js";
 
 type BrowserIpcMessage =
   | {

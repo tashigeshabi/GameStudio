@@ -1,5 +1,5 @@
-import type { PluginHook } from "@shared/plugins/plugin-hooks.js";
-import { t } from "@/i18n.js";
+import type { PluginHook } from "@/shared/plugins/plugin-hooks.js";
+import { t } from "@/renderer/i18n.js";
 
 const KEYS = {
   "asset.added": "assetAdded",

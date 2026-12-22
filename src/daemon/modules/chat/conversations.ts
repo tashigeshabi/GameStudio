@@ -1,10 +1,10 @@
-import { mapConcurrent } from "../../utils/map-concurrent.js";
-import { isAccountRuntimeId, type AccountRuntimeId, type AccountProfileIds } from "../../../shared/agent/agent-runtimes.js";
+import { mapConcurrent } from "@/daemon/utils/map-concurrent.js";
+import { isAccountRuntimeId, type AccountRuntimeId, type AccountProfileIds } from "@/shared/agent/agent-runtimes.js";
 import path from "node:path";
 import { mkdir, readdir, rename, rm } from "node:fs/promises";
 import { SessionManager } from "@earendil-works/pi-coding-agent";
-import type { AgentModelRef, AgentReasoningLevel, AgentResponseStats, ConversationSummary, ProjectState } from "../../../shared/contracts/contracts.js";
-import { parseReasoningLevel } from "../../../shared/agent/reasoning.js";
+import type { AgentModelRef, AgentReasoningLevel, AgentResponseStats, ConversationSummary, ProjectState } from "@/shared/contracts/contracts.js";
+import { parseReasoningLevel } from "@/shared/agent/reasoning.js";
 import { ConversationCache, type ConversationInfo } from "./conversation-cache.js";
 import type { ConversationImageStore } from "./conversation-images.js";
 

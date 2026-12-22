@@ -6,10 +6,10 @@ import {
   PLUGIN_ICON_MEDIA_TYPES,
   PLUGIN_ICON_MAX_BYTES,
   PLUGIN_ICON_MAX_DIMENSION,
-} from "../../../shared/plugins/plugin-icons.js";
-import { PLUGIN_SCREENSHOT_MAX_BYTES } from "../../../shared/plugins/plugin-manifest.js";
-import { isPluginIcon, type PluginIcon } from "../../../shared/plugins/plugins.js";
-import { sniffImageType } from "../media/image-format.js";
+} from "@/shared/plugins/plugin-icons.js";
+import { PLUGIN_SCREENSHOT_MAX_BYTES } from "@/shared/plugins/plugin-manifest.js";
+import { isPluginIcon, type PluginIcon } from "@/shared/plugins/plugins.js";
+import { sniffImageType } from "@/daemon/modules/media/image-format.js";
 import { validatePluginSvg } from "./plugin-svg.js";
 
 // 内容缓存验证成功。读取仍然检查路径和当前字节。

@@ -1,11 +1,11 @@
 import { migratedMediaModel } from "./media-model-migration.js";
-import { type AgentModelRef } from "../../../shared/contracts/contracts.js";
-import { MEDIA_MODEL_USAGES } from "../../../shared/contracts/contracts.js";
-import { ToolRunError } from "../../services/tools.js";
+import { type AgentModelRef } from "@/shared/contracts/contracts.js";
+import { MEDIA_MODEL_USAGES } from "@/shared/contracts/contracts.js";
+import { ToolRunError } from "@/daemon/services/tools.js";
 import { AudioGenerationError } from "./audio-generation.js";
-import { AUDIO_KINDS } from "../../../shared/media/audio.js";
-import { modelRefSchema } from "../model/model.schema.js";
-import type { AppServices } from "../../app-services.js";
+import { AUDIO_KINDS } from "@/shared/media/audio.js";
+import { modelRefSchema } from "@/daemon/modules/model/model.schema.js";
+import type { AppServices } from "@/daemon/app-services.js";
 import type { FastifyInstance } from "fastify";
 
 type Dependencies = Pick<AppServices,
@@ -90,8 +90,8 @@ export function registerMediaCatalogRoutes(app: FastifyInstance, services: Depen
     if ((provider && !id) || (!provider && id)) return reply.code(400).send({ error: "Specify provider and model ID together" });
     try {
       return await tools.animationActions(provider && id ? { provider, id } : undefined, {
-        ...(rigModel ? { rigModel: rigModel as import("../../../shared/contracts/contracts.js").Model3DOptions["rigModel"] } : {}),
-        ...(rigType ? { rigType: rigType as import("../../../shared/contracts/contracts.js").Model3DOptions["rigType"] } : {}),
+        ...(rigModel ? { rigModel: rigModel as import("@/shared/contracts/contracts.js").Model3DOptions["rigModel"] } : {}),
+        ...(rigType ? { rigType: rigType as import("@/shared/contracts/contracts.js").Model3DOptions["rigType"] } : {}),
       });
     } catch (cause) {
       if (cause instanceof ToolRunError) return reply.code(cause.statusCode).send({ error: cause.message });

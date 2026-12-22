@@ -1,4 +1,4 @@
-import type { ProjectType } from "../contracts/contracts.js";
+import type { ProjectType } from "@/shared/contracts/contracts.js";
 
 export const EXAMPLE_ID_PATTERN = "^[a-z0-9]+(?:-[a-z0-9]+)*$";
 export const EXAMPLE_ARCHIVE_MAX_BYTES = 256 * 1024 * 1024;

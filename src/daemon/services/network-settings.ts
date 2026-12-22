@@ -16,7 +16,7 @@ import {
   type NetworkConnectionTest,
   type NetworkSettings,
   type NetworkSettingsState,
-} from "../../shared/types/network-settings.js";
+} from "@/shared/types/network-settings.js";
 import {
   createNetworkDispatcher,
   normalizeProxyUrl,

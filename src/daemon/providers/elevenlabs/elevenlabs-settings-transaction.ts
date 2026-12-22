@@ -1,4 +1,4 @@
-import { createSettingsTransaction } from "../../modules/media/media-settings-transaction.js";
+import { createSettingsTransaction } from "@/daemon/modules/media/media-settings-transaction.js";
 import { FILES } from "./elevenlabs-settings-snapshot.js";
 
 // 单独的收据保留了本地音频设置的所有权。

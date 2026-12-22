@@ -9,9 +9,9 @@ import { Errors } from "typebox/value";
 import {
   PLUGIN_ARCHIVE_MAX_BYTES,
   PLUGIN_ARCHIVE_MAX_ENTRIES,
-} from "../../../shared/plugins/plugins.js";
-import { isNewerPluginVersion, isPluginVersion } from "../../../shared/plugins/plugins.js";
-import { extractArchive } from "../../storage/archive-extraction.js";
+} from "@/shared/plugins/plugins.js";
+import { isNewerPluginVersion, isPluginVersion } from "@/shared/plugins/plugins.js";
+import { extractArchive } from "@/daemon/storage/archive-extraction.js";
 import { indexPluginPackage, type PluginIndex, type PluginIndexEntry } from "./plugin-index.js";
 import type { PluginServices } from "./plugin-services.js";
 

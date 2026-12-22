@@ -69,3 +69,18 @@ node --import tsx scripts/business-db.mjs restore .data .runtime/studio-backup.s
 - shared 存放跨进程复用的契约、数据结构与工具。全局声明放 src/types。
 
 使用仓库现有的相对导入规则。移动文件时同步检查 test、scripts 和 docs 下的路径。
+
+## 模块路径
+
+同目录和子目录使用 `./`。向上跨目录导入时，使用以下别名。
+
+| 别名 | 仓库目录 |
+| --- | --- |
+| `@/` | src |
+| `@config/` | config |
+
+例如 `@/renderer/api/api.js` 和 `@/shared/config/index.js`。别名不改变模块边界。渲染器通过 API 或 IPC 访问后端和桌面功能。
+在 TypeScript 中保留已有的 .js 和 .cjs 导入扩展名。
+运行 `bun run lint` 检查路径，运行 `node scripts/import-paths.mjs --write` 自动修正 src 内可替换的上级引用。
+使用 `bun run build:host` 构建宿主，生成的 JS 和声明文件会转换为 Node.js 可加载的相对路径。
+Vite 和 Vitest 使用 Bun 原生加载配置，避免配置初始化阶段提前打包别名依赖。

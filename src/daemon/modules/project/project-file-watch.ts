@@ -1,5 +1,5 @@
 import { watch, type FSWatcher } from "node:fs";
-import { HOOK_FILES_MAX } from "../../../shared/plugins/plugin-hooks.js";
+import { HOOK_FILES_MAX } from "@/shared/plugins/plugin-hooks.js";
 
 // 监视想要知道文件何时更改的插件的项目目录：本地的 `files.changed` 钩，或者读取项目文件的页面。在 `DEBOUNCE_MS` 内部的更改会一起发送。
 

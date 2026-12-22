@@ -1,20 +1,20 @@
 import {readProgress} from "./scene-progress.js";
-import {sceneIds} from "../../../../shared/contracts/scene-flow.js";
-import type { WorkflowEngine } from "../../workflow/engine.js";
-import type { CanvasStore } from "../../canvas/canvas-workspace.js";
+import {sceneIds} from "@/shared/contracts/scene-flow.js";
+import type { WorkflowEngine } from "@/daemon/modules/workflow/engine.js";
+import type { CanvasStore } from "@/daemon/modules/canvas/canvas-workspace.js";
 import { ensureSceneBoard } from "./scene-init.js";
 import { boardPlan, planOps, sceneBoardId, sceneSources } from "./scene-board.js";
-import { sameScene, normalizeScene, sceneCount, validScene, type ScenePlan } from "../../../../shared/contracts/scene.js";
+import { sameScene, normalizeScene, sceneCount, validScene, type ScenePlan } from "@/shared/contracts/scene.js";
 import { restoreScene, snapshotDir } from "./scene-backup.js";
 import path from "node:path";
 import { access, readFile, writeFile } from "node:fs/promises";
-import type { BusinessStore } from "../../../database/business-store.js";
-import { validForest, type ForestPlan, type ForestRun, type ForestStage } from "../../../../shared/contracts/forest.js";
-import { applyCanvasOps } from "../../../../shared/canvas-core/ops.js";
+import type { BusinessStore } from "@/daemon/database/business-store.js";
+import { validForest, type ForestPlan, type ForestRun, type ForestStage } from "@/shared/contracts/forest.js";
+import { applyCanvasOps } from "@/shared/canvas-core/ops.js";
 import { checkEditor, forestId, generateForest, readPlan } from "./forest.js";
 import type { FastifyInstance } from "fastify";
-import type { ProjectState } from "../../../../shared/contracts/contracts.js";
-import { findBlender } from "../../tools/blender.js";
+import type { ProjectState } from "@/shared/contracts/contracts.js";
+import { findBlender } from "@/daemon/modules/tools/blender.js";
 import { installations, openUnreal } from "./unreal.service.js";
 
 export function registerUnreal(app: FastifyInstance, get: (id: string) => ProjectState | undefined,

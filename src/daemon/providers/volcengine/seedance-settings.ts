@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { mkdir, readFile, rename, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
-import { SettingsWrites } from "../../storage/settings-writes.js";
+import { SettingsWrites } from "@/daemon/storage/settings-writes.js";
 import type { SeedanceProviderId } from "./seedance-models.js";
 
 interface StoredSeedanceSettings extends Record<string, unknown> {

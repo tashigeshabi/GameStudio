@@ -1,7 +1,7 @@
-import { request } from "@/api/core/request.js";
-import { apiUrl, runtimeHeaders } from "@/api/core/runtime.js";
-import { workspaceVersion } from "@/features/workspace/workspace-version.js";
-import { responseError } from "@/api/core/errors.js";
+import { request } from "@/renderer/api/core/request.js";
+import { apiUrl, runtimeHeaders } from "@/renderer/api/core/runtime.js";
+import { workspaceVersion } from "@/renderer/features/workspace/workspace-version.js";
+import { responseError } from "@/renderer/api/core/errors.js";
 
 /** 人物的语言模型带有 `models` 的页面可能会问。 */
 export async function listPluginModels(projectId: string, plugin: string): Promise<unknown> {
@@ -37,7 +37,7 @@ export async function completePluginModel(projectId: string, plugin: string, bod
 /**
  * 运行一个带有 `models` 的面板助手：守护进程每一次事件作为 JSON 线，然后结果或为什么失败。
  */
-export async function runPluginAssistant(projectId: string, plugin: string, panel: string, body: Record<string, unknown>, onEvent: (event: import("@shared/plugins/plugin-assistant.js").PluginAssistantEvent) => void, signal: AbortSignal): Promise<import("@shared/plugins/plugin-assistant.js").PluginAssistantResult> {
+export async function runPluginAssistant(projectId: string, plugin: string, panel: string, body: Record<string, unknown>, onEvent: (event: import("@/shared/plugins/plugin-assistant.js").PluginAssistantEvent) => void, signal: AbortSignal): Promise<import("@/shared/plugins/plugin-assistant.js").PluginAssistantResult> {
   const response = await fetch(apiUrl(`/projects/${encodeURIComponent(projectId)}/plugin-assistant/${plugin}`), {
     method: "POST",
     headers: { "content-type": "application/json", ...runtimeHeaders(), "x-workspace-version": workspaceVersion(projectId) },
@@ -54,7 +54,7 @@ export async function runPluginAssistant(projectId: string, plugin: string, pane
     text = done ? "" : lines.pop()!;
     for (const line of lines) {
       if (!line.trim()) continue;
-      const read = JSON.parse(line) as { event?: import("@shared/plugins/plugin-assistant.js").PluginAssistantEvent; result?: import("@shared/plugins/plugin-assistant.js").PluginAssistantResult; error?: string };
+      const read = JSON.parse(line) as { event?: import("@/shared/plugins/plugin-assistant.js").PluginAssistantEvent; result?: import("@/shared/plugins/plugin-assistant.js").PluginAssistantResult; error?: string };
       if (read.event) onEvent(read.event);
       else if (read.result) return read.result;
       else throw new Error(read.error ?? "The assistant couldn't answer");

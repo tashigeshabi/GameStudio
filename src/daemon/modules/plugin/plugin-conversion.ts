@@ -1,12 +1,12 @@
 // 制作一个来自 Agent 技能库的插件包，用于应用从其他寄存器（scripts/prepare-preinstalled-plugins.ts） 带来的插件。
 import { copyFile, lstat, mkdir, readdir, readFile, realpath, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
-import { PLUGIN_MANIFEST_SCHEMA_URL, type PluginCategory } from "../../../shared/plugins/plugin-manifest.js";
-import type { ProjectType } from "../../../shared/contracts/contracts.js";
-import type { PluginIcon } from "../../../shared/plugins/plugins.js";
+import { PLUGIN_MANIFEST_SCHEMA_URL, type PluginCategory } from "@/shared/plugins/plugin-manifest.js";
+import type { ProjectType } from "@/shared/contracts/contracts.js";
+import type { PluginIcon } from "@/shared/plugins/plugins.js";
 import { indexPluginPackage, type PluginIndexEntry } from "./plugin-index.js";
 import { Document, isMap, parseDocument } from "yaml";
-import { parseSkillMetadata } from "../skills/skill-metadata.js";
+import { parseSkillMetadata } from "@/daemon/modules/skills/skill-metadata.js";
 
 /** 技能的存储器被包装成什么。 */
 export interface SkillsSource {

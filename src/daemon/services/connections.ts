@@ -5,18 +5,18 @@ import { Check } from "typebox/value";
 import { randomUUID } from "node:crypto";
 import { mkdir, readFile, rename, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
-import type { ProjectType } from "../../shared/contracts/contracts.js";
-import type { ConnectionSummary, CreateConnectionRequest, UpdateConnectionRequest } from "../../shared/contracts/connections.js";
+import type { ProjectType } from "@/shared/contracts/contracts.js";
+import type { ConnectionSummary, CreateConnectionRequest, UpdateConnectionRequest } from "@/shared/contracts/connections.js";
 import {
   type McpServerDefinition,
   type PluginConfigurationField,
   type PluginConfigurationValues,
   type PluginConfigurationView,
   type PluginMcpResult,
-} from "../../shared/plugins/plugins.js";
-import { PluginConfigurationError, type ConfigurationOwner, type PluginConfigurationStore } from "../modules/plugin/plugin-configuration.js";
-import { isMcpServerDefinition, protectDefinitions, substitute } from "../modules/mcp/mcp-definitions.js";
-import type { EffectiveMcpConfig, PluginMcpHost } from "../modules/plugin/plugin-mcp-host.js";
+} from "@/shared/plugins/plugins.js";
+import { PluginConfigurationError, type ConfigurationOwner, type PluginConfigurationStore } from "@/daemon/modules/plugin/plugin-configuration.js";
+import { isMcpServerDefinition, protectDefinitions, substitute } from "@/daemon/modules/mcp/mcp-definitions.js";
+import type { EffectiveMcpConfig, PluginMcpHost } from "@/daemon/modules/plugin/plugin-mcp-host.js";
 
 /** 每个连接的模板都作为拥有者的这个服务器存储。 */
 const SERVER = "server";

@@ -1,12 +1,12 @@
-import { mapConcurrent } from "../../utils/map-concurrent.js";
+import { mapConcurrent } from "@/daemon/utils/map-concurrent.js";
 import type { Dirent } from "node:fs";
 import { open, readdir, realpath, stat } from "node:fs/promises";
 import path from "node:path";
-import type { WorkspaceFile, WorkspaceFileContent } from "../../../shared/contracts/contracts.js";
-import { mediaFileInfo as workspaceMediaInfo } from "../../../shared/media/media-files.js";
-import { CONVERSATION_REFERENCES_DIRECTORY, PROJECT_DATA_DIRECTORY, PROJECT_MEDIA_DIRECTORY, PROJECT_PLUGINS_DIRECTORY } from "../../../shared/project/project-layout.js";
+import type { WorkspaceFile, WorkspaceFileContent } from "@/shared/contracts/contracts.js";
+import { mediaFileInfo as workspaceMediaInfo } from "@/shared/media/media-files.js";
+import { CONVERSATION_REFERENCES_DIRECTORY, PROJECT_DATA_DIRECTORY, PROJECT_MEDIA_DIRECTORY, PROJECT_PLUGINS_DIRECTORY } from "@/shared/project/project-layout.js";
 import { readProjectAssets } from "./project-assets.js";
-import type { ProjectAsset } from "../../../shared/project/project-assets.js";
+import type { ProjectAsset } from "@/shared/project/project-assets.js";
 
 const IGNORED_DIRECTORIES = new Set([".git", PROJECT_DATA_DIRECTORY, "build", "dist", "node_modules", "out"]);
 const MAX_FILE_BYTES = 256 * 1024;

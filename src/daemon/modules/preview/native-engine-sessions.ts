@@ -3,9 +3,9 @@ import { spawn } from "node:child_process";
 import { realpath } from "node:fs/promises";
 import path from "node:path";
 import { once } from "node:events";
-import type { NativeEngineStart } from "../../../shared/contracts/extension-host-protocol.js";
-import { registerProjectProcess, terminateProjectProcess } from "../../utils/process-lifecycle.js";
-import { projectProcessEnvironment } from "../project/project-process.js";
+import type { NativeEngineStart } from "@/shared/contracts/extension-host-protocol.js";
+import { registerProjectProcess, terminateProjectProcess } from "@/daemon/utils/process-lifecycle.js";
+import { projectProcessEnvironment } from "@/daemon/modules/project/project-process.js";
 
 // 每个主机实例都识别出一代，即使一个替换者使用相同的范围。
 type Owner = { hold(): () => void };

@@ -1,20 +1,20 @@
 import { useState, type FormEvent } from "react";
-import { MODEL_3D_MIN_POLYCOUNT } from "@shared/contracts/contracts.js";
+import { MODEL_3D_MIN_POLYCOUNT } from "@/shared/contracts/contracts.js";
 import {
   pluginMediaModelProblem,
   type PluginEditable3DModel,
   type PluginMediaModelList,
   type PluginMediaModels,
   type PluginSave3DModel,
-} from "@shared/plugins/plugin-manifest.js";
+} from "@/shared/plugins/plugin-manifest.js";
 import {
   ChoiceFields,
   NumberField,
   NumberListField,
-} from "../model/custom-model-usage-fields.js";
-import { Spinner } from "@/icons.js";
-import { t } from "@/i18n.js";
-import { Button, Disclosure } from "@/ui/index.js";
+} from "@/renderer/features/model/custom-model-usage-fields.js";
+import { Spinner } from "@/renderer/icons.js";
+import { t } from "@/renderer/i18n.js";
+import { Button, Disclosure } from "@/renderer/ui/index.js";
 
 /** 保留省略的能力；预设编辑不得重写适配器的合同。 */
 function editable(model: PluginMediaModels["3d"]): PluginEditable3DModel {

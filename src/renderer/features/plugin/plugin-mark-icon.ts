@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { MODELS_CHANGED_EVENT, readPluginAgentIcon, readPluginProviderIcon } from "@/api/api.js";
+import { MODELS_CHANGED_EVENT, readPluginAgentIcon, readPluginProviderIcon } from "@/renderer/api/api.js";
 
 interface IconEntry {
   read: Promise<string | null>;

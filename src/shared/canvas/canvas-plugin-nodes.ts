@@ -1,5 +1,5 @@
-import { pluginParamOptionValue, type PluginContributions, type PluginParamDefinition } from "../plugins/plugin-manifest.js";
-import type { PluginParamView } from "../plugins/plugins.js";
+import { pluginParamOptionValue, type PluginContributions, type PluginParamDefinition } from "@/shared/plugins/plugin-manifest.js";
+import type { PluginParamView } from "@/shared/plugins/plugins.js";
 
 // 规则一个插件的画布节点持有它的设置和输入，由节点的形式和运行它的程序守护进程共享。一个媒体模型的设置遵循同样的规则。
 

@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState } from "react";
-import type { StorePlugin } from "@shared/plugins/plugins.js";
-import type { PluginSettingsStatus } from "@shared/plugins/plugin-settings.js";
-import { readPluginSettingsStatus, runPluginSettingsAction } from "@/api/api.js";
-import { language, t } from "@/i18n.js";
-import { Copy } from "@/icons.js";
-import { Button } from "@/ui/index.js";
+import type { StorePlugin } from "@/shared/plugins/plugins.js";
+import type { PluginSettingsStatus } from "@/shared/plugins/plugin-settings.js";
+import { readPluginSettingsStatus, runPluginSettingsAction } from "@/renderer/api/api.js";
+import { language, t } from "@/renderer/i18n.js";
+import { Copy } from "@/renderer/icons.js";
+import { Button } from "@/renderer/ui/index.js";
 
 /** 插件拥有对齐。此视图只遵守它，并发布明确的本地动作。 */
 export function PluginSettingsActions({

@@ -1,21 +1,21 @@
-import { useListPage } from "@/hooks/use-list-page.js";
-import { GameIcon } from "@/components/game-icon.js";
-import { useReadyRuntimeGeneration } from "@/features/desktop/runtime-connection.js";
-import { Archive, FilePlus, Import, LayoutGrid, List, Spinner, Plus, RefreshCw, Search, TriangleAlert } from "@/icons.js";
+import { useListPage } from "@/renderer/hooks/use-list-page.js";
+import { GameIcon } from "@/renderer/components/game-icon.js";
+import { useReadyRuntimeGeneration } from "@/renderer/features/desktop/runtime-connection.js";
+import { Archive, FilePlus, Import, LayoutGrid, List, Spinner, Plus, RefreshCw, Search, TriangleAlert } from "@/renderer/icons.js";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import type { ProjectState, ProjectType } from "@shared/contracts/contracts.js";
-import { importProject, listProjects, waitForRuntime } from "@/api/api.js";
-import { PROJECT_ARCHIVE_MAX_BYTES } from "@shared/project/project-archive.js";
-import { hasTransferredFiles } from "@/utils/file-transfer.js";
-import { ProjectCard, ProjectRow, useProjectActions } from "@/features/project/project-card.js";
+import type { ProjectState, ProjectType } from "@/shared/contracts/contracts.js";
+import { importProject, listProjects, waitForRuntime } from "@/renderer/api/api.js";
+import { PROJECT_ARCHIVE_MAX_BYTES } from "@/shared/project/project-archive.js";
+import { hasTransferredFiles } from "@/renderer/utils/file-transfer.js";
+import { ProjectCard, ProjectRow, useProjectActions } from "@/renderer/features/project/project-card.js";
 import { useProjectsSelection } from "./projects-selection.js";
-import { pickProjectFolder, projectFolder, ProjectCreateDialog } from "@/features/project/project-create-dialog.js";
-import { createdProjectView, type AppNavigationTarget, type ProjectListFilters, type ProjectSort } from "@/app/routes.js";
-import { PROJECTS_CHANGED_EVENT, publishSidebarProjects } from "@/layouts/sidebar-projects.js";
-import { SidebarPageHeader, SidebarPageLayout } from "@/layouts/sidebar-page.js";
-import { useProjectActivity } from "@/hooks/use-project-activity.js";
-import { Button, DropdownMenu, Empty, SearchInput, SegmentedControl, Select, Tooltip, type MenuEntry } from "@/ui/index.js";
-import { t } from "@/i18n.js";
+import { pickProjectFolder, projectFolder, ProjectCreateDialog } from "@/renderer/features/project/project-create-dialog.js";
+import { createdProjectView, type AppNavigationTarget, type ProjectListFilters, type ProjectSort } from "@/renderer/app/routes.js";
+import { PROJECTS_CHANGED_EVENT, publishSidebarProjects } from "@/renderer/layouts/sidebar-projects.js";
+import { SidebarPageHeader, SidebarPageLayout } from "@/renderer/layouts/sidebar-page.js";
+import { useProjectActivity } from "@/renderer/hooks/use-project-activity.js";
+import { Button, DropdownMenu, Empty, SearchInput, SegmentedControl, Select, Tooltip, type MenuEntry } from "@/renderer/ui/index.js";
+import { t } from "@/renderer/i18n.js";
 import "./projects.css";
 
 interface ProjectsPageProps {

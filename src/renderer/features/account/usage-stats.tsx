@@ -18,14 +18,14 @@ import {
   type UsageRange,
   type UsageStats,
   type UsageSummary,
-} from "@shared/contracts/usage-stats.js";
-import { getUsageStats } from "@/api/api.js";
-import { language, t } from "@/i18n.js";
-import { Copy, Download, Share2 } from "@/icons.js";
-import { downloadAssetBlob } from "../asset/media-assets.js";
-import { ProviderMark } from "../model/model-selector.js";
-import { SettingsGroup } from "@/pages/settings/settings-parts.js";
-import { useAuth } from "../auth/auth.js";
+} from "@/shared/contracts/usage-stats.js";
+import { getUsageStats } from "@/renderer/api/api.js";
+import { language, t } from "@/renderer/i18n.js";
+import { Copy, Download, Share2 } from "@/renderer/icons.js";
+import { downloadAssetBlob } from "@/renderer/features/asset/media-assets.js";
+import { ProviderMark } from "@/renderer/features/model/model-selector.js";
+import { SettingsGroup } from "@/renderer/pages/settings/settings-parts.js";
+import { useAuth } from "@/renderer/features/auth/auth.js";
 import {
   Button,
   Checkbox,
@@ -34,7 +34,7 @@ import {
   Spinner,
   Stat,
   useToast,
-} from "@/ui/index.js";
+} from "@/renderer/ui/index.js";
 import {
   CARD_LAYOUTS,
   formatDay,

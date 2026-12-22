@@ -1,14 +1,14 @@
-import { CheckpointConflictError } from "../history/checkpoints.js";
+import { CheckpointConflictError } from "@/daemon/modules/history/checkpoints.js";
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import { assertBuildable, PublishError } from "../../publish/archive.js";
+import { assertBuildable, PublishError } from "@/daemon/publish/archive.js";
 import { localizePluginString } from "./plugin-index.js";
-import { isPluginId } from "../../../shared/plugins/plugin-manifest.js";
+import { isPluginId } from "@/shared/plugins/plugin-manifest.js";
 import { PluginConfigurationError } from "./plugin-values.js";
-import { projectFolderKey } from "../project/project-plugins.js";
-import { type PluginMcpResult } from "../../../shared/plugins/plugins.js";
-import type { AppServices } from "../../app-services.js";
+import { projectFolderKey } from "@/daemon/modules/project/project-plugins.js";
+import { type PluginMcpResult } from "@/shared/plugins/plugins.js";
+import type { AppServices } from "@/daemon/app-services.js";
 import type { FastifyInstance } from "fastify";
 
 type Dependencies = Pick<AppServices,

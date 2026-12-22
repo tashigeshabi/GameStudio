@@ -9,8 +9,8 @@ import {
   type AudioGenerationRequest,
   type AudioModel,
   type GeneratedAudio,
-} from "../../../shared/media/audio.js";
-import { AudioGenerationError } from "../../modules/media/audio-generation.js";
+} from "@/shared/media/audio.js";
+import { AudioGenerationError } from "@/daemon/modules/media/audio-generation.js";
 import {
   audioRequestSignal,
   decodeAudioBase64,
@@ -19,7 +19,7 @@ import {
   MAX_AUDIO_BYTES,
   audioHttpError,
   validateControl,
-} from "../../modules/media/audio-media.js";
+} from "@/daemon/modules/media/audio-media.js";
 
 const DEFAULT_ENDPOINT =
   "https://openspeech.bytedance.com/api/v3/tts/unidirectional";

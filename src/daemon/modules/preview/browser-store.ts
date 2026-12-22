@@ -12,8 +12,8 @@ import {
   type BrowserVisit,
   type ProjectBrowser,
   type SavedBrowserTab,
-} from "../../../shared/contracts/browser.js";
-import { isPluginId } from "../../../shared/plugins/plugin-manifest.js";
+} from "@/shared/contracts/browser.js";
+import { isPluginId } from "@/shared/plugins/plugin-manifest.js";
 
 // 浏览器面板的记录，在 app 的数据目录中：设置 `browser-settings.json` 中每个项目共享，以及每个项目的标签和访问 `browser.json` 中的其他记录，从未在它的目录中。
 // 此版本无法读取的文件是原样留下的：浏览器没有它打开，不会保存在它上。

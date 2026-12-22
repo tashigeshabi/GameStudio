@@ -1,8 +1,8 @@
 import { useCallback } from "react";
-import type { ProjectState } from "@shared/contracts/contracts.js";
-import { getProjectCover, getProjectLogo } from "@/api/api.js";
-import { ImagePreviews, useImagePreview } from "../features/asset/image-preview.js";
-import { useReadyRuntimeGeneration } from "../features/desktop/runtime-connection.js";
+import type { ProjectState } from "@/shared/contracts/contracts.js";
+import { getProjectCover, getProjectLogo } from "@/renderer/api/api.js";
+import { ImagePreviews, useImagePreview } from "@/renderer/features/asset/image-preview.js";
+import { useReadyRuntimeGeneration } from "@/renderer/features/desktop/runtime-connection.js";
 
 // 侧边栏和项目卡可以同时使用相同的图像。
 const images = new ImagePreviews();

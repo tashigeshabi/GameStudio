@@ -4,8 +4,8 @@ import path from "node:path";
 import type { ImageContent, Model, Api, TranscriptContext, Message } from "@earendil-works/pi-ai";
 import { defineTool, type SessionManager } from "@earendil-works/pi-coding-agent";
 import { Type } from "typebox";
-import { isDeepSeekFileModel } from "../../providers/deepseek-image-files.js";
-import { PNG_SIGNATURE } from "../media/image-format.js";
+import { isDeepSeekFileModel } from "@/daemon/providers/deepseek-image-files.js";
+import { PNG_SIGNATURE } from "@/daemon/modules/media/image-format.js";
 
 export const IMAGE_OFFLOAD_ENTRY = "ohmygame-image-offload-v1";
 export const INLINE_IMAGE_HIGH_BYTES = 20 * 1024 * 1024;

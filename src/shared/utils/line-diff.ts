@@ -1,4 +1,4 @@
-import type { LineChanges } from "../contracts/contracts.js";
+import type { LineChanges } from "@/shared/contracts/contracts.js";
 
 export interface DiffLine {
   kind: "same" | "added" | "removed";

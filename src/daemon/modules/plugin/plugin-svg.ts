@@ -1,5 +1,5 @@
 import { DOMParser, type Element } from "@xmldom/xmldom";
-import { PLUGIN_ICON_MAX_DIMENSION } from "../../../shared/plugins/plugin-icons.js";
+import { PLUGIN_ICON_MAX_DIMENSION } from "@/shared/plugins/plugin-icons.js";
 
 const SVG_NAMESPACE = "http://www.w3.org/2000/svg";
 const XLINK_NAMESPACE = "http://www.w3.org/1999/xlink";

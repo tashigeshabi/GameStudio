@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import { mkdir, rm, stat } from "node:fs/promises";
 import path from "node:path";
-import type { AgentContextUsage } from "../../shared/contracts/contracts.js";
+import type { AgentContextUsage } from "@/shared/contracts/contracts.js";
 import { CodexAppServer } from "./codex-app-server.js";
 import { record } from "./driver-context.js";
 import {

@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from "react";
-import type { DesktopUpdateState } from "@shared/types/desktop-update.js";
-import { t } from "../i18n.js";
+import type { DesktopUpdateState } from "@/shared/types/desktop-update.js";
+import { t } from "@/renderer/i18n.js";
 
 // 桌面更新器的订阅一次，由侧边栏和About共享，因此两者都显示相同的状态，桥只被问一次。
 let current: DesktopUpdateState | null = null;

@@ -1,7 +1,7 @@
 import { movePanel, type AreaId, type AreaState, type Layout } from "./panel-layout.js";
-import type { ProjectState, ProjectType } from "@shared/contracts/contracts.js";
-import { supportsWebPreview } from "@shared/project/project-runtime.js";
-import { t } from "../i18n.js";
+import type { ProjectState, ProjectType } from "@/shared/contracts/contracts.js";
+import { supportsWebPreview } from "@/shared/project/project-runtime.js";
+import { t } from "@/renderer/i18n.js";
 
 // 每个项目都保持自己的布局。
 // 一个项目类型只命名它提供的面板，按打开顺序（插件的 `projectTypes[].panels` 形状）；由主机决定它们去向。

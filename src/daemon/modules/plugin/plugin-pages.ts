@@ -1,14 +1,14 @@
 import { lstat, mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
-import { networkCovers } from "../../../shared/plugins/plugin-manifest.js";
+import { networkCovers } from "@/shared/plugins/plugin-manifest.js";
 import {
   fetchHost,
   PLUGIN_UI_FETCH_RESPONSE_MAX_BYTES,
   PLUGIN_UI_FETCH_TIMEOUT_MS,
   type PluginUiFetchResponse,
-} from "../../../shared/plugins/plugin-ui-protocol.js";
-import { PROJECT_PLUGIN_ERRORS_DIRECTORY } from "../../../shared/project/project-layout.js";
-import { realFolders } from "../project/project-layout.js";
+} from "@/shared/plugins/plugin-ui-protocol.js";
+import { PROJECT_PLUGIN_ERRORS_DIRECTORY } from "@/shared/project/project-layout.js";
+import { realFolders } from "@/daemon/modules/project/project-layout.js";
 
 // 插件的页面询问了项目文件以外的应用：网络，在主机的列表，对于项目所携带的插件，则在项目中为它没有发现的错误设置一个位置。
 

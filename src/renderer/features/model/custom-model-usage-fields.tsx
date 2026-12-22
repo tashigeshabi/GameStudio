@@ -1,13 +1,13 @@
-import { protocolOperations } from "@shared/media/model3d-operations.js";
+import { protocolOperations } from "@/shared/media/model3d-operations.js";
 import { useState } from "react";
 import {
   IMAGE_ASPECT_RATIOS, IMAGE_MAX_REFERENCE_IMAGES, IMAGE_RESOLUTIONS, IMAGE_OUTPUT_COUNTS, IMAGE_OUTPUT_FORMATS, VIDEO_ASPECT_RATIOS, VIDEO_RESOLUTIONS,
   type CustomModel3DSettings, type CustomModelUsages, type CustomProviderPreset, type ImageOutputFormat, type ImageProtocol, type VideoProtocol,
-} from "@shared/contracts/contracts.js";
-import { defaultImageSettings, defaultModel3DSettings, defaultVideoSettings, IMAGE_PROTOCOL_LABELS, VIDEO_PROTOCOL_LABELS } from "@shared/media/custom-models.js";
-import { knownImageReferenceLimit } from "@shared/media/image-reference-limits.js";
-import { t } from "@/i18n.js";
-import { Button, Disclosure } from "@/ui/index.js";
+} from "@/shared/contracts/contracts.js";
+import { defaultImageSettings, defaultModel3DSettings, defaultVideoSettings, IMAGE_PROTOCOL_LABELS, VIDEO_PROTOCOL_LABELS } from "@/shared/media/custom-models.js";
+import { knownImageReferenceLimit } from "@/shared/media/image-reference-limits.js";
+import { t } from "@/renderer/i18n.js";
+import { Button, Disclosure } from "@/renderer/ui/index.js";
 
 export function CustomModelUsageFields({ usages, preset, modelId, onChange }: {
   usages: CustomModelUsages; preset?: CustomProviderPreset; modelId: string; onChange: (usages: CustomModelUsages) => void;

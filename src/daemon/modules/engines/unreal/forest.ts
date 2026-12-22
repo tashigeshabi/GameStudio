@@ -1,19 +1,19 @@
-import {sceneRange} from "../../../../shared/contracts/scene-flow.js";
+import {sceneRange} from "@/shared/contracts/scene-flow.js";
 import {digest,hashes,saveProgress,validateProgress,type Progress} from "./scene-progress.js";
-import type { WorkflowEngine } from "../../workflow/engine.js";
-import { convertModels } from "../../tools/blender-convert.js";
+import type { WorkflowEngine } from "@/daemon/modules/workflow/engine.js";
+import { convertModels } from "@/daemon/modules/tools/blender-convert.js";
 import { backupScene } from "./scene-backup.js";
-import { meshName, normalizeScene, validScene, sceneCount, type ScenePlan, type Model } from "../../../../shared/contracts/scene.js";
+import { meshName, normalizeScene, validScene, sceneCount, type ScenePlan, type Model } from "@/shared/contracts/scene.js";
 import { randomUUID } from "node:crypto";
 import { spawn, execFile } from "node:child_process";
 import { promisify } from "node:util";
 import { lstat, mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import type { ProjectState } from "../../../../shared/contracts/contracts.js";
-import { validForest, type ForestPlan, type ForestStage } from "../../../../shared/contracts/forest.js";
+import type { ProjectState } from "@/shared/contracts/contracts.js";
+import { validForest, type ForestPlan, type ForestStage } from "@/shared/contracts/forest.js";
 import { installations } from "./unreal.service.js";
-import { findBlender } from "../../tools/blender.js";
+import { findBlender } from "@/daemon/modules/tools/blender.js";
 import { placeForest, verifyForest } from "./forest-scripts.js";
 
 export async function readPlan(workspace: string) {

@@ -1,12 +1,12 @@
 import { Fragment, useEffect, useRef, useState } from "react";
-import type { AssetCanvasNodeType, ProjectState } from "@shared/contracts/contracts.js";
-import type { ProjectPluginCanvas } from "@shared/plugins/plugins.js";
-import { isMac, shortcut } from "@/app/command-menu.js";
+import type { AssetCanvasNodeType, ProjectState } from "@/shared/contracts/contracts.js";
+import type { ProjectPluginCanvas } from "@/shared/plugins/plugins.js";
+import { isMac, shortcut } from "@/renderer/app/command-menu.js";
 import { CanvasContextMenu, useCanvasCenter, type CanvasContextMenuState } from "./editor-canvas.js";
-import { MediaPicker, type ProjectMedia } from "../asset/media-picker.js";
-import { type PluginCommandTarget, usePluginSlot } from "../project/project-plugin-contributions.js";
-import { Box, ChevronRight, Clipboard, Copy, Database, Download, Duplicate, FileText, Film, Folder, FolderPlus, Headphones, Image as ImageIcon, Layers3, Maximize, Pencil, Plug, Plus, Redo2, RefreshCw, Running, Skill, Trash2, Type, Undo2, Upload, type IconComponent } from "@/icons.js";
-import { t } from "@/i18n.js";
+import { MediaPicker, type ProjectMedia } from "@/renderer/features/asset/media-picker.js";
+import { type PluginCommandTarget, usePluginSlot } from "@/renderer/features/project/project-plugin-contributions.js";
+import { Box, ChevronRight, Clipboard, Copy, Database, Download, Duplicate, FileText, Film, Folder, FolderPlus, Headphones, Image as ImageIcon, Layers3, Maximize, Pencil, Plug, Plus, Redo2, RefreshCw, Running, Skill, Trash2, Type, Undo2, Upload, type IconComponent } from "@/renderer/icons.js";
+import { t } from "@/renderer/i18n.js";
 
 /** 新旧板编辑器添加菜单和上下文菜单，以及插件画布命令得到的。 */
 export type CanvasNodeCreationAction = { kind: "node"; type: Exclude<AssetCanvasNodeType, "asset" | "plugin" | "group" | "file"> } | { kind: "plugin"; node: string };

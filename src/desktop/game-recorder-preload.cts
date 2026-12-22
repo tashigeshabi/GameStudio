@@ -1,5 +1,5 @@
 import { contextBridge, ipcRenderer } from "electron";
-import type { GameRecorderHostBridge } from "../shared/contracts/game-recording.js";
+import type { GameRecorderHostBridge } from "@/shared/contracts/game-recording.js";
 
 // 隐藏的录制器页面只交出它记录的内容。
 contextBridge.exposeInMainWorld("ohMyGameRecorder", Object.freeze({

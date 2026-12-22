@@ -1,30 +1,30 @@
-import { DOUBAO_RETIRED_PROVIDER, ELEVENLABS_RETIRED_PROVIDER, MINIMAX_RETIRED_PROVIDER, SEEDANCE_RETIRED_PROVIDER, MODEL3D_RETIRED_PROVIDER } from "../../../shared/media/media-migration-errors.js";
+import { DOUBAO_RETIRED_PROVIDER, ELEVENLABS_RETIRED_PROVIDER, MINIMAX_RETIRED_PROVIDER, SEEDANCE_RETIRED_PROVIDER, MODEL3D_RETIRED_PROVIDER } from "@/shared/media/media-migration-errors.js";
 import { randomUUID } from "node:crypto";
 import type { ModelRuntime } from "@earendil-works/pi-coding-agent";
 import type { FastifyInstance } from "fastify";
-import { AUDIO_VOICE_ID_MAX_LENGTH, AUDIO_VOICE_ID_PATTERN, DOUBAO_SPEECH_PROVIDER_ID } from "../../../shared/media/audio.js";
-import { RESPONSES_TRANSPORT_MODES, type DiscoverProviderModelsRequest, type ModelAuthMethod, type ProviderModelSettings, type ResponsesTransportSettings } from "../../../shared/contracts/contracts.js";
-import { modelUsageList, modelUsages } from "../../../shared/media/custom-models.js";
-import { isNative3DProvider, model3DPreset, normalizeNativeModel3D, MODEL_3D_CATALOG_DOCS, MODEL_3D_CATALOG_REVIEWED } from "../../../shared/media/model3d-presets.js";
-import { supportedReasoningLevels } from "../../../shared/agent/reasoning.js";
-import type { AgentManager } from "../agent/agent.js";
-import { AudioGenerationError, type AudioProviderAdapter } from "../media/audio-generation.js";
-import type { CloudModelsClient } from "../../clients/cloud-models.js";
+import { AUDIO_VOICE_ID_MAX_LENGTH, AUDIO_VOICE_ID_PATTERN, DOUBAO_SPEECH_PROVIDER_ID } from "@/shared/media/audio.js";
+import { RESPONSES_TRANSPORT_MODES, type DiscoverProviderModelsRequest, type ModelAuthMethod, type ProviderModelSettings, type ResponsesTransportSettings } from "@/shared/contracts/contracts.js";
+import { modelUsageList, modelUsages } from "@/shared/media/custom-models.js";
+import { isNative3DProvider, model3DPreset, normalizeNativeModel3D, MODEL_3D_CATALOG_DOCS, MODEL_3D_CATALOG_REVIEWED } from "@/shared/media/model3d-presets.js";
+import { supportedReasoningLevels } from "@/shared/agent/reasoning.js";
+import type { AgentManager } from "@/daemon/modules/agent/agent.js";
+import { AudioGenerationError, type AudioProviderAdapter } from "@/daemon/modules/media/audio-generation.js";
+import type { CloudModelsClient } from "@/daemon/clients/cloud-models.js";
 import { customModelCatalog } from "./custom-model-capabilities.js";
-import type { MediaProviderKeyStore } from "../media/media-provider-settings.js";
-import { isMinimaxProviderId } from "../../providers/minimax/minimax-models.js";
-import type { MinimaxSettingsStore } from "../../providers/minimax/minimax-settings.js";
+import type { MediaProviderKeyStore } from "@/daemon/modules/media/media-provider-settings.js";
+import { isMinimaxProviderId } from "@/daemon/providers/minimax/minimax-models.js";
+import type { MinimaxSettingsStore } from "@/daemon/providers/minimax/minimax-settings.js";
 import { ModelAuthError, type ModelAuthManager } from "./model-auth.js";
 import { MODEL_CATALOG_REFRESH_ERROR, type ModelCatalogRefresh } from "./model-catalog-refresh.js";
 import type { ModelEndpointSettingsStore } from "./model-endpoint-settings.js";
-import type { OpenAIImageSettingsStore } from "../../providers/openai/openai-image-settings.js";
-import type { ProjectManager } from "../project/project.service.js";
+import type { OpenAIImageSettingsStore } from "@/daemon/providers/openai/openai-image-settings.js";
+import type { ProjectManager } from "@/daemon/modules/project/project.service.js";
 import { discoverProviderModels } from "./provider-model-discovery.js";
-import type { PluginModelProviders } from "../plugin/plugin-model-providers.js";
+import type { PluginModelProviders } from "@/daemon/modules/plugin/plugin-model-providers.js";
 import { normalizeCustomProvider, normalizeCustomProviderModel, type ProviderModelSettingsStore } from "./provider-model-settings.js";
-import { isSeedanceProviderId } from "../../providers/volcengine/seedance-models.js";
-import type { SeedanceSettingsStore } from "../../providers/volcengine/seedance-settings.js";
-import type { DoubaoVoiceSettingsStore } from "../../providers/doubao/doubao-voice-settings.js";
+import { isSeedanceProviderId } from "@/daemon/providers/volcengine/seedance-models.js";
+import type { SeedanceSettingsStore } from "@/daemon/providers/volcengine/seedance-settings.js";
+import type { DoubaoVoiceSettingsStore } from "@/daemon/providers/doubao/doubao-voice-settings.js";
 
 const modelAuthLoginSchema = {
   body: {

@@ -1,15 +1,15 @@
-import { useReadyRuntimeGeneration } from "../features/desktop/runtime-connection.js";
+import { useReadyRuntimeGeneration } from "@/renderer/features/desktop/runtime-connection.js";
 import { GameIcon } from "./game-icon.js";
-import { Check, Copy, Gamepad2, Spinner, Maximize, Play, Search, Share2 } from "../icons.js";
+import { Check, Copy, Gamepad2, Spinner, Maximize, Play, Search, Share2 } from "@/renderer/icons.js";
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import type { CommunityGame } from "@shared/contracts/contracts.js";
-import { gameShareUrl, readableUrl, type CommunityGameStats } from "@shared/contracts/publish-v1.js";
-import { CreatorLink, GameGrid, GameGridSkeleton, GameStats, publishedDay } from "../pages/community/community-game-card.js";
-import { CommunityGameActions } from "../pages/community/community-game-actions.js";
-import { GameComments } from "../pages/community/community-comments.js";
-import { CommunitySearch, CommunityToolbar, DEFAULT_COMMUNITY_FILTERS, filterCommunityGames, type CommunityFilters } from "../pages/community/community-filters.js";
-import { CommunityPage, CommunityState } from "../pages/community/community-page.js";
-import { GameLoader } from "../pages/community/community-game-loader.js";
+import type { CommunityGame } from "@/shared/contracts/contracts.js";
+import { gameShareUrl, readableUrl, type CommunityGameStats } from "@/shared/contracts/publish-v1.js";
+import { CreatorLink, GameGrid, GameGridSkeleton, GameStats, publishedDay } from "@/renderer/pages/community/community-game-card.js";
+import { CommunityGameActions } from "@/renderer/pages/community/community-game-actions.js";
+import { GameComments } from "@/renderer/pages/community/community-comments.js";
+import { CommunitySearch, CommunityToolbar, DEFAULT_COMMUNITY_FILTERS, filterCommunityGames, type CommunityFilters } from "@/renderer/pages/community/community-filters.js";
+import { CommunityPage, CommunityState } from "@/renderer/pages/community/community-page.js";
+import { GameLoader } from "@/renderer/pages/community/community-game-loader.js";
 import {
   cachedGame,
   cachedGames,
@@ -22,12 +22,12 @@ import {
   keepGames,
   keepListFilters,
   updateCachedGame,
-} from "../pages/community/community-cache.js";
-import { useAuth } from "../features/auth/auth.js";
-import { ApiError, getExploreGame, listExploreGames, waitForRuntime } from "@/api/api.js";
-import { communityProfileHash, type AppNavigationTarget } from "../app/routes.js";
-import { Button, Dialog, IconButton, Input, Skeleton } from "../ui/index.js";
-import { t } from "../i18n.js";
+} from "@/renderer/pages/community/community-cache.js";
+import { useAuth } from "@/renderer/features/auth/auth.js";
+import { ApiError, getExploreGame, listExploreGames, waitForRuntime } from "@/renderer/api/api.js";
+import { communityProfileHash, type AppNavigationTarget } from "@/renderer/app/routes.js";
+import { Button, Dialog, IconButton, Input, Skeleton } from "@/renderer/ui/index.js";
+import { t } from "@/renderer/i18n.js";
 
 const RELATED_GAMES_LIMIT = 10;
 /** 列表在窗口返回前可能要多久重新加载。 */

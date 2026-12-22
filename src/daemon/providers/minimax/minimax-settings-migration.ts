@@ -1,4 +1,4 @@
-import { migrateMediaSettings } from "../../modules/media/media-settings-migration.js";
+import { migrateMediaSettings } from "@/daemon/modules/media/media-settings-migration.js";
 import { minimaxMigrationPackageIssue } from "./minimax-migration-package.js";
 import {
   inspectMinimaxMigration,

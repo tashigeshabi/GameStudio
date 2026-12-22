@@ -1,8 +1,8 @@
 // 仅读设置飞行前共享，由启动的迁移和检查。
 import type { Snapshot } from "./minimax-settings-snapshot.js";
 import { MinimaxSettingsStore } from "./minimax-settings.js";
-import { proposeMediaSettings } from "../../modules/media/media-settings-proposal.js";
-import { inspectMediaMigration } from "../../modules/media/media-migration-inspection.js";
+import { proposeMediaSettings } from "@/daemon/modules/media/media-settings-proposal.js";
+import { inspectMediaMigration } from "@/daemon/modules/media/media-migration-inspection.js";
 
 // 可选的β适配器当前合同。激活时重新检查完整性固定包；释放锁住此文件旁边。
 export const MINIMAX_MIGRATION_REGIONS = [

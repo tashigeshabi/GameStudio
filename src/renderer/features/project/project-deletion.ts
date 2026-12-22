@@ -1,6 +1,6 @@
-import type { ProjectState } from "@shared/contracts/contracts.js";
-import { projectRemovalKeepsFiles } from "@/api/api.js";
-import { t } from "@/i18n.js";
+import type { ProjectState } from "@/shared/contracts/contracts.js";
+import { projectRemovalKeepsFiles } from "@/renderer/api/api.js";
+import { t } from "@/renderer/i18n.js";
 
 /**
  * 将项目从 OhMyGame 中取出确认，及其文件发生的情况：个人选择的目录会保留；在桌面应用中， OhMyGame 存储中的项目会转到回收站；其它地方会被删除。

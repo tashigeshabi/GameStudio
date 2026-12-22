@@ -7,9 +7,9 @@ import type {
   PromptContext,
   PromptResponse,
   AnswerQuestionnaireRequest,
-} from "@shared/contracts/contracts.js";
-import { request } from "@/api/core/request.js";
-import { language } from "@/i18n.js";
+} from "@/shared/contracts/contracts.js";
+import { request } from "@/renderer/api/core/request.js";
+import { language } from "@/renderer/i18n.js";
 
 export async function sendPrompt(
   projectId: string,

@@ -1,13 +1,13 @@
 import { lstat, mkdtemp, realpath, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import { canvasNodeInputs, pluginParams } from "../../../shared/canvas/canvas-plugin-nodes.js";
-import { mediaFileInfo } from "../../../shared/media/media-files.js";
-import type { ProjectManager } from "../project/project.service.js";
+import { canvasNodeInputs, pluginParams } from "@/shared/canvas/canvas-plugin-nodes.js";
+import { mediaFileInfo } from "@/shared/media/media-files.js";
+import type { ProjectManager } from "@/daemon/modules/project/project.service.js";
 import { CanvasError } from "./canvas-files.js";
 import type { CanvasPluginRunner } from "./canvas-workspace.js";
-import type { NativePlugins } from "../plugin/native-plugins.js";
-import { localizePluginString } from "../plugin/plugin-index.js";
+import type { NativePlugins } from "@/daemon/modules/plugin/native-plugins.js";
+import { localizePluginString } from "@/daemon/modules/plugin/plugin-index.js";
 
 /** 画布节点可能制作的最大文件。 */
 export const CANVAS_NODE_OUTPUT_MAX_BYTES = 512 * 1024 * 1024;

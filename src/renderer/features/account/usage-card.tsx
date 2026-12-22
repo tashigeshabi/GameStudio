@@ -1,4 +1,4 @@
-import { appName } from "@shared/config/index.js";
+import { appName } from "@/shared/config/index.js";
 import type { CSSProperties, Ref } from "react";
 import {
   cacheHitPercent,
@@ -7,10 +7,10 @@ import {
   type HeatmapCell,
   type UsageRange,
   type UsageSummary,
-} from "@shared/contracts/usage-stats.js";
-import { BrandLogoArt } from "@/components/brand-logo.js";
-import { initials } from "../auth/user-avatar.js";
-import { language, t } from "@/i18n.js";
+} from "@/shared/contracts/usage-stats.js";
+import { BrandLogoArt } from "@/renderer/components/brand-logo.js";
+import { initials } from "@/renderer/features/auth/user-avatar.js";
+import { language, t } from "@/renderer/i18n.js";
 
 export type UsageColor =
   "blue" | "green" | "orange" | "purple" | "pink" | "mono";

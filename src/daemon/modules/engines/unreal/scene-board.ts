@@ -1,13 +1,13 @@
-import { getWorkspaceMedia } from "../../project/workspace.js";
-import { readProjectAssets } from "../../project/project-assets.js";
+import { getWorkspaceMedia } from "@/daemon/modules/project/workspace.js";
+import { readProjectAssets } from "@/daemon/modules/project/project-assets.js";
 import { mkdir, writeFile, readFile, lstat } from "node:fs/promises";
 import path from "node:path";
 import { createHash, randomUUID } from "node:crypto";
 import previews from "./scene-previews.json" with { type: "json" };
-import type { CanvasBoard } from "../../../../shared/canvas/canvas-workspace.js";
-import type { CanvasBoardContent, CanvasOp } from "../../../../shared/canvas-core/ops.js";
-import { models, isSceneKey, sceneLabels, validScene, type Model, type ScenePlan } from "../../../../shared/contracts/scene.js";
-import { registerProjectAsset } from "../../project/project-assets.js";
+import type { CanvasBoard } from "@/shared/canvas/canvas-workspace.js";
+import type { CanvasBoardContent, CanvasOp } from "@/shared/canvas-core/ops.js";
+import { models, isSceneKey, sceneLabels, validScene, type Model, type ScenePlan } from "@/shared/contracts/scene.js";
+import { registerProjectAsset } from "@/daemon/modules/project/project-assets.js";
 
 
 // 现有项目中的预色 GLBs 仍可导入。

@@ -1,9 +1,9 @@
-import { MINIMAX_RETIRED_PROVIDER, SEEDANCE_RETIRED_PROVIDER } from "../../../shared/media/media-migration-errors.js";
+import { MINIMAX_RETIRED_PROVIDER, SEEDANCE_RETIRED_PROVIDER } from "@/shared/media/media-migration-errors.js";
 import { readFile } from "node:fs/promises";
 import type { ModelRuntime } from "@earendil-works/pi-coding-agent";
-import type { CustomProviderDetails, MediaModelCatalog, VideoModel, VideoModelRef } from "../../../shared/contracts/contracts.js";
-import { customVideoModel } from "../../../shared/media/custom-models.js";
-import { customMediaSource } from "../media/custom-media-source.js";
+import type { CustomProviderDetails, MediaModelCatalog, VideoModel, VideoModelRef } from "@/shared/contracts/contracts.js";
+import { customVideoModel } from "@/shared/media/custom-models.js";
+import { customMediaSource } from "@/daemon/modules/media/custom-media-source.js";
 import {
   VideoGenerationError,
   type GeneratedVideo,
@@ -11,18 +11,18 @@ import {
   type VideoGenerationOptions,
   type VideoGenerator,
   type VideoReferenceAsset,
-} from "../media/video-generation.js";
+} from "@/daemon/modules/media/video-generation.js";
 import {
   listOpenRouterVideoModels,
   openRouterHeaders,
   resolveOpenRouterMediaSource,
   type OpenRouterMediaSource,
-} from "../../providers/openrouter-media.js";
-import { SeedanceProvider } from "../../providers/volcengine/seedance-provider.js";
-import { isSeedanceProviderId, SEEDANCE_PROVIDER_IDS, SEEDANCE_PROVIDERS, seedanceModel, seedanceModels, type SeedanceProviderId } from "../../providers/volcengine/seedance-models.js";
-import { MinimaxProvider } from "../../providers/minimax/minimax-provider.js";
-import { isMinimaxProviderId, MINIMAX_PROVIDER_IDS, MINIMAX_PROVIDERS, minimaxModel, minimaxModels, type MinimaxProviderId } from "../../providers/minimax/minimax-models.js";
-import type { PluginMediaProviders } from "../plugin/plugin-media-providers.js";
+} from "@/daemon/providers/openrouter-media.js";
+import { SeedanceProvider } from "@/daemon/providers/volcengine/seedance-provider.js";
+import { isSeedanceProviderId, SEEDANCE_PROVIDER_IDS, SEEDANCE_PROVIDERS, seedanceModel, seedanceModels, type SeedanceProviderId } from "@/daemon/providers/volcengine/seedance-models.js";
+import { MinimaxProvider } from "@/daemon/providers/minimax/minimax-provider.js";
+import { isMinimaxProviderId, MINIMAX_PROVIDER_IDS, MINIMAX_PROVIDERS, minimaxModel, minimaxModels, type MinimaxProviderId } from "@/daemon/providers/minimax/minimax-models.js";
+import type { PluginMediaProviders } from "@/daemon/modules/plugin/plugin-media-providers.js";
 
 const MAX_WAIT_MS = 15 * 60_000;
 const POLL_INTERVAL_MS = 5_000;

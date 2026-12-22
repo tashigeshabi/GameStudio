@@ -1,8 +1,8 @@
 import type { Message, TranscriptContext, UserMessage } from "@earendil-works/pi-ai";
-import { isAgentRuntimeId } from "../../shared/agent/agent-runtimes.js";
+import { isAgentRuntimeId } from "@/shared/agent/agent-runtimes.js";
 import { findAgentRuntimeDefinition } from "./definitions.js";
 import { collapseSystemMessages } from "@earendil-works/pi-ai/utils/transcript";
-import { normalizeAssistantText } from "../modules/agent/assistant-thinking.js";
+import { normalizeAssistantText } from "@/daemon/modules/agent/assistant-thinking.js";
 import { record } from "./driver-context.js";
 
 /** 编码智能体的助理消息的 `api` 在共享会话中录制。 */

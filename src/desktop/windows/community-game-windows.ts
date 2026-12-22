@@ -1,4 +1,4 @@
-import { appName } from "../../shared/config/index.js";
+import { appName } from "@/shared/config/index.js";
 import { BrowserWindow, screen } from "electron";
 import {
   GAME_SIGN_IN_WINDOW_OPTIONS,
@@ -6,7 +6,7 @@ import {
   isGameSignInRequest,
 } from "./game-sign-in.js";
 import { openInBrowser } from "./open-in-browser.js";
-import { installZoomShortcuts } from "../menus/application-menu.js";
+import { installZoomShortcuts } from "@/desktop/menus/application-menu.js";
 
 /**
  * 社区游戏人从应用中搬出进入自己的窗口，每场游戏一个，这样他们就可以在浏览时继续玩。

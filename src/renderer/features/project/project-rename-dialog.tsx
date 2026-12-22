@@ -1,6 +1,6 @@
 import { useId, useRef, useState } from "react";
-import { t } from "@/i18n.js";
-import { Button, Dialog, Input } from "@/ui/index.js";
+import { t } from "@/renderer/i18n.js";
+import { Button, Dialog, Input } from "@/renderer/ui/index.js";
 
 export function ProjectRenameDialog({ name, title = t("projects.rename"), onClose, onConfirm }: {
   name: string;

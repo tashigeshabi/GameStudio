@@ -8,12 +8,12 @@ import type {
   ImageResolution,
   VideoAspectRatio,
   VideoModelRef,
-} from "../contracts/contracts.js";
+} from "@/shared/contracts/contracts.js";
 import {
   DEFAULT_IMAGE_NODE_CONFIG,
   DEFAULT_MODEL_3D_CONFIG,
   DEFAULT_VIDEO_NODE_CONFIG,
-} from "../media/generation-config.js";
+} from "@/shared/media/generation-config.js";
 import { boardContentValidator, layoutValidator } from "./canvas-validators.js";
 import { contentNodeSizeIssue, isResizableCanvasNodeType, withoutContentNodeSize } from "./canvas-node-layout.js";
 import { withPixelArtStyle } from "./canvas-pixel-style.js";

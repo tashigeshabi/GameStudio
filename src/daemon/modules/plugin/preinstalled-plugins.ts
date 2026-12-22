@@ -3,9 +3,9 @@ import { copyFile, mkdir, mkdtemp, readFile, rename, rm, writeFile } from "node:
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { isDeepStrictEqual } from "node:util";
-import { isPreparedPluginIndex, type PreparedPluginRelease } from "../../../shared/plugins/preinstalled-plugins.js";
-import { PLUGIN_ARCHIVE_MAX_BYTES, PLUGIN_ARCHIVE_MAX_ENTRIES, type PluginOrigin } from "../../../shared/plugins/plugins.js";
-import { extractArchive } from "../../storage/archive-extraction.js";
+import { isPreparedPluginIndex, type PreparedPluginRelease } from "@/shared/plugins/preinstalled-plugins.js";
+import { PLUGIN_ARCHIVE_MAX_BYTES, PLUGIN_ARCHIVE_MAX_ENTRIES, type PluginOrigin } from "@/shared/plugins/plugins.js";
+import { extractArchive } from "@/daemon/storage/archive-extraction.js";
 import { restoreTemplateGitignores, unpackPlugin } from "./plugin-pack.js";
 import { indexPluginPackage, matchesPluginPackageDigest } from "./plugin-index.js";
 import { unpackRelease } from "./plugin-releases.js";

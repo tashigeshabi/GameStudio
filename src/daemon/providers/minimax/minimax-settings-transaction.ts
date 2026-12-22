@@ -1,4 +1,4 @@
-import { createSettingsTransaction } from "../../modules/media/media-settings-transaction.js";
+import { createSettingsTransaction } from "@/daemon/modules/media/media-settings-transaction.js";
 import { FILES } from "./minimax-settings-snapshot.js";
 
 // 保存现有的版本-1接收路径和字节，以重新启动恢复。

@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from "react";
-import type { DesktopRuntimeState } from "@shared/contracts/desktop-runtime.js";
+import type { DesktopRuntimeState } from "@/shared/contracts/desktop-runtime.js";
 
 const WEB_RUNTIME: DesktopRuntimeState = {
   status: "ready",

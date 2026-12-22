@@ -6,21 +6,21 @@ import {
   Plug,
   RefreshCw,
   Terminal,
-} from "@/icons.js";
+} from "@/renderer/icons.js";
 import {
   agentPermissionModes,
   fullAccessPermissionMode,
   isAccountRuntimeId,
   isBuiltInAgentRuntimeId,
-} from "@shared/agent/agent-runtimes.js";
+} from "@/shared/agent/agent-runtimes.js";
 import type {
   AgentPermissionMode,
   AgentRuntimeDiagnostic,
   AgentRuntimeId,
   AgentRuntimeStatus,
   BuiltInAgentRuntimeId,
-} from "@shared/agent/agent-runtimes.js";
-import type { AgentModel } from "@shared/contracts/contracts.js";
+} from "@/shared/agent/agent-runtimes.js";
+import type { AgentModel } from "@/shared/contracts/contracts.js";
 import {
   listAgentRuntimes,
   loginAgentRuntime,
@@ -28,17 +28,17 @@ import {
   notifyAgentModelsChanged,
   recheckAgentRuntime,
   updateAgentRuntime,
-} from "@/api/api.js";
-import { PROVIDER_ICONS } from "@/features/model/provider-icons.js";
-import { CommandText } from "@/utils/command-text.js";
-import { ExternalLinkFallback, useExternalLink } from "@/utils/external-link.js";
-import { Badge, Button, Dialog, Field, IconButton, Input, RadioGroup, Switch } from "@/ui/index.js";
+} from "@/renderer/api/api.js";
+import { PROVIDER_ICONS } from "@/renderer/features/model/provider-icons.js";
+import { CommandText } from "@/renderer/utils/command-text.js";
+import { ExternalLinkFallback, useExternalLink } from "@/renderer/utils/external-link.js";
+import { Badge, Button, Dialog, Field, IconButton, Input, RadioGroup, Switch } from "@/renderer/ui/index.js";
 import { SettingsDetailHead, SettingsGroup, SettingsNote, SettingsRow } from "./settings-parts.js";
-import { AgentUsageDetails, AgentUsageInline } from "@/features/agent/agent-usage.js";
-import { t } from "@/i18n.js";
-import { AgentAccountProfiles } from "@/features/agent/agent-account-profiles.js";
-import { pluginHash, pluginsSectionHash } from "@/app/routes.js";
-import { usePluginIcon } from "@/features/plugin/plugin-mark-icon.js";
+import { AgentUsageDetails, AgentUsageInline } from "@/renderer/features/agent/agent-usage.js";
+import { t } from "@/renderer/i18n.js";
+import { AgentAccountProfiles } from "@/renderer/features/agent/agent-account-profiles.js";
+import { pluginHash, pluginsSectionHash } from "@/renderer/app/routes.js";
+import { usePluginIcon } from "@/renderer/features/plugin/plugin-mark-icon.js";
 
 type PermissionModeKey =
   | "claudeDefault"

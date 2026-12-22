@@ -1,6 +1,6 @@
 import { lstat, readFile } from "node:fs/promises";
 import path from "node:path";
-import { PLUGIN_SKILL_CONTENT_MAX_BYTES } from "../../../shared/plugins/plugins.js";
+import { PLUGIN_SKILL_CONTENT_MAX_BYTES } from "@/shared/plugins/plugins.js";
 
 /** 一个技能智能体会话在他们自己旁边加载：一个插件的，或者每个项目安装的人的一个。 */
 export interface PluginSkillRegistration {

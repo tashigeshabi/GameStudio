@@ -6,9 +6,9 @@ import {
   type AudioTranscriptionRequest,
   type AudioVoicePage,
   type GeneratedAudio,
-} from "../../../shared/media/audio.js";
-import { AudioGenerationError, validateAudioOutputFormat, type AudioProviderAdapter } from "../../modules/media/audio-generation.js";
-import { audioRequestSignal, inspectAudio, MAX_AUDIO_BYTES } from "../../modules/media/audio-media.js";
+} from "@/shared/media/audio.js";
+import { AudioGenerationError, validateAudioOutputFormat, type AudioProviderAdapter } from "@/daemon/modules/media/audio-generation.js";
+import { audioRequestSignal, inspectAudio, MAX_AUDIO_BYTES } from "@/daemon/modules/media/audio-media.js";
 
 export const ELEVENLABS_PROVIDER_ID = "elevenlabs";
 export const ELEVENLABS_PROVIDER_NAME = "ElevenLabs";

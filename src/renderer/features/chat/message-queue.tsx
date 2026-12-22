@@ -1,7 +1,7 @@
-import { Clock, CornerDownRight, Pencil, Trash2 } from "@/icons.js";
-import type { PendingPrompt, ScheduledMessage } from "@shared/contracts/contracts.js";
-import { t } from "@/i18n.js";
-import { scheduleTime } from "@/utils/later-command.js";
+import { Clock, CornerDownRight, Pencil, Trash2 } from "@/renderer/icons.js";
+import type { PendingPrompt, ScheduledMessage } from "@/shared/contracts/contracts.js";
+import { t } from "@/renderer/i18n.js";
+import { scheduleTime } from "@/renderer/utils/later-command.js";
 
 interface MessageQueueProps {
   items: PendingPrompt[];

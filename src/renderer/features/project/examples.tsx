@@ -1,12 +1,12 @@
-import { useReadyRuntimeGeneration } from "../desktop/runtime-connection.js";
+import { useReadyRuntimeGeneration } from "@/renderer/features/desktop/runtime-connection.js";
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import type { ExampleSummary } from "@shared/types/examples.js";
-import { EXAMPLE_DOWNLOAD_UNAVAILABLE } from "@shared/types/examples.js";
-import { ApiError, createProject, getExampleCover, listExamples, playExample, waitForRuntime } from "@/api/api.js";
-import { Spinner, Maximize, Pencil, Play, X } from "@/icons.js";
+import type { ExampleSummary } from "@/shared/types/examples.js";
+import { EXAMPLE_DOWNLOAD_UNAVAILABLE } from "@/shared/types/examples.js";
+import { ApiError, createProject, getExampleCover, listExamples, playExample, waitForRuntime } from "@/renderer/api/api.js";
+import { Spinner, Maximize, Pencil, Play, X } from "@/renderer/icons.js";
 import { projectTypeLabel } from "./project-types.js";
-import { t } from "@/i18n.js";
-import { Button } from "@/ui/index.js";
+import { t } from "@/renderer/i18n.js";
+import { Button } from "@/renderer/ui/index.js";
 
 function exampleActionError(cause: unknown): string {
   if (cause instanceof ApiError && cause.code === EXAMPLE_DOWNLOAD_UNAVAILABLE) {

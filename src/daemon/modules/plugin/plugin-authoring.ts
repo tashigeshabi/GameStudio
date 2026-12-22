@@ -1,7 +1,7 @@
 import { readFile } from "node:fs/promises";
 import path from "node:path";
-import { PLUGIN_HOST_API_VERSION, PluginManifestV2Schema } from "../../../shared/plugins/plugin-manifest.js";
-import { pluginPackageFiles, type PluginTemplatePart } from "../../../shared/plugins/plugin-template.js";
+import { PLUGIN_HOST_API_VERSION, PluginManifestV2Schema } from "@/shared/plugins/plugin-manifest.js";
+import { pluginPackageFiles, type PluginTemplatePart } from "@/shared/plugins/plugin-template.js";
 
 // 插件- 刻录器 Skill，插件构建器和游戏对话会与之制作插件。
 // SKILL.md 持有每个插件需要的；每个部分的细节都是智能体器只有在插件有该部分时才会读取的参考。

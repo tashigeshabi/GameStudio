@@ -1,7 +1,7 @@
-import type { ImageAspectRatio, ImageModelRef, ImageOutputFormat, ImageResolution, ImageSize, PromptImage } from "../../../shared/contracts/contracts.js";
+import type { ImageAspectRatio, ImageModelRef, ImageOutputFormat, ImageResolution, ImageSize, PromptImage } from "@/shared/contracts/contracts.js";
 import sharp from "sharp";
-import { sniffImageType } from "../../modules/media/image-format.js";
-import type { MediaTaskJournal } from "../../modules/media/media-task-journal.js";
+import { sniffImageType } from "@/daemon/modules/media/image-format.js";
+import type { MediaTaskJournal } from "@/daemon/modules/media/media-task-journal.js";
 
 /** GIF 只来自插件图像提供者（API .230），例如动画的图案。 */
 export type GeneratedImageMediaType = "image/png" | "image/jpeg" | "image/webp" | "image/gif";
@@ -22,7 +22,7 @@ export interface ImageGenerationInput {
   /** 请求并验证 sprite/effect 素材的真实的α背景。 */
   transparentBackground?: boolean;
   /** 插件模型自身设置的值。 */
-  params?: import("../../../shared/contracts/contracts.js").ImageModelParams;
+  params?: import("@/shared/contracts/contracts.js").ImageModelParams;
 }
 
 export interface ImageGenerationRecovery {
@@ -31,7 +31,7 @@ export interface ImageGenerationRecovery {
 }
 
 export interface ImageGenerator {
-  backgroundRemovalModels?(): Promise<import("../../../shared/contracts/contracts.js").BackgroundRemovalModel[]>;
+  backgroundRemovalModels?(): Promise<import("@/shared/contracts/contracts.js").BackgroundRemovalModel[]>;
   removeBackground?(model: ImageModelRef, bytes: Buffer, signal: AbortSignal | undefined, journal: MediaTaskJournal): Promise<GeneratedImage>;
   generate(input: ImageGenerationInput, signal?: AbortSignal, recovery?: ImageGenerationRecovery): Promise<GeneratedImage>;
 }

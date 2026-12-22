@@ -1,14 +1,14 @@
 import { inspectPreviewConfiguration } from "./preview-configuration.js";
-import { GameTuningError } from "../project/game-tuning.js";
-import type { GameTuningScalar } from "../../../shared/contracts/game-tuning.js";
-import { validatePreviewSettings } from "../../../shared/preview/preview-settings.js";
-import { isGamepadKeyMap } from "../../../shared/preview/preview-input.js";
-import { type ProjectRunSettings } from "../../../shared/contracts/contracts.js";
-import { buildsWebPreview, isWebRuntimeProjectType, projectEngaged } from "../../../shared/project/project-runtime.js";
+import { GameTuningError } from "@/daemon/modules/project/game-tuning.js";
+import type { GameTuningScalar } from "@/shared/contracts/game-tuning.js";
+import { validatePreviewSettings } from "@/shared/preview/preview-settings.js";
+import { isGamepadKeyMap } from "@/shared/preview/preview-input.js";
+import { type ProjectRunSettings } from "@/shared/contracts/contracts.js";
+import { buildsWebPreview, isWebRuntimeProjectType, projectEngaged } from "@/shared/project/project-runtime.js";
 import { PreviewCancelledError } from "./preview.js";
-import { ProjectWorkspaceError } from "../project/project.service.js";
-import { runSettingsSchema } from "../project/project.schema.js";
-import type { AppServices } from "../../app-services.js";
+import { ProjectWorkspaceError } from "@/daemon/modules/project/project.service.js";
+import { runSettingsSchema } from "@/daemon/modules/project/project.schema.js";
+import type { AppServices } from "@/daemon/app-services.js";
 import type { FastifyInstance } from "fastify";
 
 type Dependencies = Pick<AppServices,

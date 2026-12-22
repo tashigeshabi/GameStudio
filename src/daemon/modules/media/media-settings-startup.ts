@@ -1,13 +1,13 @@
-import { migrateDoubaoSettings } from "../../providers/doubao/doubao-settings-migration.js";
-import { recoverInterruptedDoubaoSettings } from "../../providers/doubao/doubao-settings-transaction.js";
-import { migrateElevenLabsSettings } from "../../providers/elevenlabs/elevenlabs-settings-migration.js";
-import { recoverInterruptedElevenLabsSettings } from "../../providers/elevenlabs/elevenlabs-settings-transaction.js";
-import { migrateModel3DSettings } from "../model3d/model3d-settings-migration.js";
-import { model3DSettingsTransaction } from "../model3d/model3d-settings-transaction.js";
-import { migrateMinimaxSettings } from "../../providers/minimax/minimax-settings-migration.js";
-import { recoverInterruptedMinimaxSettings } from "../../providers/minimax/minimax-settings-transaction.js";
-import { migrateSeedanceSettings } from "../../providers/volcengine/seedance-settings-migration.js";
-import { recoverInterruptedSeedanceSettings } from "../../providers/volcengine/seedance-settings-transaction.js";
+import { migrateDoubaoSettings } from "@/daemon/providers/doubao/doubao-settings-migration.js";
+import { recoverInterruptedDoubaoSettings } from "@/daemon/providers/doubao/doubao-settings-transaction.js";
+import { migrateElevenLabsSettings } from "@/daemon/providers/elevenlabs/elevenlabs-settings-migration.js";
+import { recoverInterruptedElevenLabsSettings } from "@/daemon/providers/elevenlabs/elevenlabs-settings-transaction.js";
+import { migrateModel3DSettings } from "@/daemon/modules/model3d/model3d-settings-migration.js";
+import { model3DSettingsTransaction } from "@/daemon/modules/model3d/model3d-settings-transaction.js";
+import { migrateMinimaxSettings } from "@/daemon/providers/minimax/minimax-settings-migration.js";
+import { recoverInterruptedMinimaxSettings } from "@/daemon/providers/minimax/minimax-settings-transaction.js";
+import { migrateSeedanceSettings } from "@/daemon/providers/volcengine/seedance-settings-migration.js";
+import { recoverInterruptedSeedanceSettings } from "@/daemon/providers/volcengine/seedance-settings-transaction.js";
 
 /** 在新迁移触及到共享配置之前，恢复所有先前的尝试。 */
 export async function migrateMediaSettingsAtStartup(

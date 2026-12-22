@@ -1,9 +1,9 @@
-import { appName } from "@shared/config/index.js";
+import { appName } from "@/shared/config/index.js";
 import { useEffect, useRef } from "react";
-import { streamProjectActivity } from "@/api/api.js";
-import { GENERAL_PREFERENCES_EVENT, readGeneralPreferences } from "@/pages/settings/general-preferences.js";
-import { t } from "@/i18n.js";
-import { parseAppRoute } from "@/app/routes.js";
+import { streamProjectActivity } from "@/renderer/api/api.js";
+import { GENERAL_PREFERENCES_EVENT, readGeneralPreferences } from "@/renderer/pages/settings/general-preferences.js";
+import { t } from "@/renderer/i18n.js";
+import { parseAppRoute } from "@/renderer/app/routes.js";
 
 /**
  * 设置 → 普通，当应用打开时：智能体工作时没有系统睡眠，当一个任务完成时没有通知和声音：背景有窗口，或者在另一个页面或项目上。

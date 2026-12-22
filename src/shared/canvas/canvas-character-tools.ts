@@ -1,4 +1,4 @@
-import type { AssetCanvasDocument } from "../contracts/contracts.js";
+import type { AssetCanvasDocument } from "@/shared/contracts/contracts.js";
 import { PIXEL_SPRITE_SEQUENCE_REQUIREMENTS, pixelPromptWithRequest, withPixelArtStyle, withCharacterPixelArtStyle } from "./canvas-pixel-style.js";
 
 export function characterAssetPrompt(description: string): string {

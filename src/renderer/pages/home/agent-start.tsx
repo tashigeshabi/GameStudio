@@ -4,10 +4,10 @@ import {
   defaultCreation,
   creationKind,
   type CreationId,
-} from "@shared/config/index.js";
-import { choices, recipes, isGame } from "@shared/project/creation.js";
-import type { BlueprintTemplate } from "@shared/contracts/unreal.js";
-import { BrandLogo } from "@/components/brand-logo.js";
+} from "@/shared/config/index.js";
+import { choices, recipes, isGame } from "@/shared/project/creation.js";
+import type { BlueprintTemplate } from "@/shared/contracts/unreal.js";
+import { BrandLogo } from "@/renderer/components/brand-logo.js";
 import {
   Box,
   Monitor,
@@ -21,18 +21,18 @@ import {
   Gamepad2,
   Layers3,
   X,
-} from "@/icons.js";
-import { getProjectLocation } from "@/api/api.js";
-import { settingsHash } from "@/app/routes.js";
+} from "@/renderer/icons.js";
+import { getProjectLocation } from "@/renderer/api/api.js";
+import { settingsHash } from "@/renderer/app/routes.js";
 import {
   engineIds,
   engineLabel,
   targetLabel,
-} from "@/features/project/creation-picker.js";
-import { openNewGame } from "@/features/project/new-game.js";
-import { ProjectPromptCreator } from "@/features/project/project-prompt-creator.js";
-import { Popover, Button } from "@/ui/index.js";
-import { t } from "@/i18n.js";
+} from "@/renderer/features/project/creation-picker.js";
+import { openNewGame } from "@/renderer/features/project/new-game.js";
+import { ProjectPromptCreator } from "@/renderer/features/project/project-prompt-creator.js";
+import { Popover, Button } from "@/renderer/ui/index.js";
+import { t } from "@/renderer/i18n.js";
 import "./agent-start.css";
 
 export function AgentStart() {

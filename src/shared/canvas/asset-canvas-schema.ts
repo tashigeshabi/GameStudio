@@ -5,11 +5,11 @@ import {
   IMAGE_RESOLUTIONS,
   VIDEO_ASPECT_RATIOS,
   VIDEO_RESOLUTIONS,
-} from "../contracts/contracts.js";
-import { AUDIO_KINDS, AUDIO_PROMPT_MAX_LENGTH } from "../media/audio.js";
-import { AUDIO_SETTINGS_PROPERTIES } from "../media/audio-schema.js";
+} from "@/shared/contracts/contracts.js";
+import { AUDIO_KINDS, AUDIO_PROMPT_MAX_LENGTH } from "@/shared/media/audio.js";
+import { AUDIO_SETTINGS_PROPERTIES } from "@/shared/media/audio-schema.js";
 import { EDITOR_LAYOUT_SCHEMA } from "./editor-layout-schema.js";
-import { MAX_ANIMATION_ACTIONS, MODEL_3D_MAX_POLYCOUNT, MODEL_3D_MAX_REFERENCE_IMAGES } from "../media/generation-config.js";
+import { MAX_ANIMATION_ACTIONS, MODEL_3D_MAX_POLYCOUNT, MODEL_3D_MAX_REFERENCE_IMAGES } from "@/shared/media/generation-config.js";
 
 export const MAX_ASSET_CANVAS_NODES = 2_000;
 export const MAX_TEXT_NODE_REFERENCES = 14;

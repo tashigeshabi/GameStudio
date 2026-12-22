@@ -1,8 +1,8 @@
 import type { KeyboardEvent, ReactNode } from "react";
 import { createPortal } from "react-dom";
-import { t } from "../i18n.js";
-import { ChevronLeft, ChevronRight, X } from "../icons.js";
-import { IconButton, useModal } from "../ui/index.js";
+import { t } from "@/renderer/i18n.js";
+import { ChevronLeft, ChevronRight, X } from "@/renderer/icons.js";
+import { IconButton, useModal } from "@/renderer/ui/index.js";
 import "./discover-dialog.css";
 
 /** 箭头键属于什么有焦点，而不是在牌之间踩。 */

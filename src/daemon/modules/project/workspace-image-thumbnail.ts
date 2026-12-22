@@ -1,5 +1,5 @@
 import { open } from "node:fs/promises";
-import { sniffImageType } from "../media/image-format.js";
+import { sniffImageType } from "@/daemon/modules/media/image-format.js";
 
 const EDGE = 320;
 const SMALL_ORIGINAL_BYTES = 32 * 1024;

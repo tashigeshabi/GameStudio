@@ -1,7 +1,7 @@
 import { readdir, readFile, stat } from "node:fs/promises";
 import path from "node:path";
 import { parseFrontmatter } from "@earendil-works/pi-coding-agent";
-import { isBuiltInAgentRuntimeId, type AgentRuntimeId, type BuiltInAgentRuntimeId } from "../../shared/agent/agent-runtimes.js";
+import { isBuiltInAgentRuntimeId, type AgentRuntimeId, type BuiltInAgentRuntimeId } from "@/shared/agent/agent-runtimes.js";
 
 /** 由项目本身的目录中一个编码智能体自己加载的Skill，或一个命令。 */
 export interface ProjectSkill {

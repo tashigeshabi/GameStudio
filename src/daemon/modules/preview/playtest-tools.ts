@@ -21,7 +21,7 @@ import {
   type PlaytestSnapshot,
   type PlaytestStateSample,
   type PlaytestTogetherTiming,
-} from "../../../shared/preview/playtest.js";
+} from "@/shared/preview/playtest.js";
 
 const viewportSchema = Type.Object({
   width: Type.Integer({ minimum: 240, maximum: 4096 }),

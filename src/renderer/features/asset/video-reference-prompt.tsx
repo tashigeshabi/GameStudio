@@ -1,7 +1,7 @@
 import { useEffect, useId, useRef, useState } from "react";
-import { useWorkspaceAssetUrl } from "@/hooks/use-workspace-asset-url.js";
-import { submitCanvasPrompt } from "../canvas/canvas-text-composer.js";
-import { t } from "@/i18n.js";
+import { useWorkspaceAssetUrl } from "@/renderer/hooks/use-workspace-asset-url.js";
+import { submitCanvasPrompt } from "@/renderer/features/canvas/canvas-text-composer.js";
+import { t } from "@/renderer/i18n.js";
 
 export interface VideoMentionOption {
   alias: string;

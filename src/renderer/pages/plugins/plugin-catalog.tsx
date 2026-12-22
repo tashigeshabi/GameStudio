@@ -1,19 +1,19 @@
 import { useEffect, useState, type ReactNode } from "react";
-import { PROJECT_TYPE_IDS, type ProjectType } from "@shared/contracts/contracts.js";
-import { OHMYGAME_PUBLISHER, PLUGIN_CATEGORIES, type PluginCategory } from "@shared/plugins/plugin-manifest.js";
-import type { MarketPlugin } from "@shared/plugins/plugins.js";
-import { PLUGIN_PROJECT_KINDS } from "@shared/project/project-runtime.js";
-import { readPluginMarketAvatar, readPluginMarketImage } from "@/api/api.js";
-import { language, t } from "@/i18n.js";
-import { ExternalLink } from "@/icons.js";
-import { PluginMonogram } from "@/features/plugin/plugin-icons.js";
-import { formatBytes } from "@/utils/format-bytes.js";
-import { PluginMarks } from "@/features/plugin/plugin-marks.js";
-import { PluginCapabilityList } from "@/features/plugin/plugin-consent-dialog.js";
-import { PluginAddsList, PluginHead, type PluginAddRow } from "@/features/plugin/plugin-summary.js";
-import { projectTypeLabel } from "@/features/project/project-types.js";
-import { useReadyRuntimeGeneration } from "@/features/desktop/runtime-connection.js";
-import { Button, Chip, Dialog } from "@/ui/index.js";
+import { PROJECT_TYPE_IDS, type ProjectType } from "@/shared/contracts/contracts.js";
+import { OHMYGAME_PUBLISHER, PLUGIN_CATEGORIES, type PluginCategory } from "@/shared/plugins/plugin-manifest.js";
+import type { MarketPlugin } from "@/shared/plugins/plugins.js";
+import { PLUGIN_PROJECT_KINDS } from "@/shared/project/project-runtime.js";
+import { readPluginMarketAvatar, readPluginMarketImage } from "@/renderer/api/api.js";
+import { language, t } from "@/renderer/i18n.js";
+import { ExternalLink } from "@/renderer/icons.js";
+import { PluginMonogram } from "@/renderer/features/plugin/plugin-icons.js";
+import { formatBytes } from "@/renderer/utils/format-bytes.js";
+import { PluginMarks } from "@/renderer/features/plugin/plugin-marks.js";
+import { PluginCapabilityList } from "@/renderer/features/plugin/plugin-consent-dialog.js";
+import { PluginAddsList, PluginHead, type PluginAddRow } from "@/renderer/features/plugin/plugin-summary.js";
+import { projectTypeLabel } from "@/renderer/features/project/project-types.js";
+import { useReadyRuntimeGeneration } from "@/renderer/features/desktop/runtime-connection.js";
+import { Button, Chip, Dialog } from "@/renderer/ui/index.js";
 
 // 插件页显示市场的内容：类别插件名称，以及市场的卡片和页。Discover 的章节在 plugin-discover.tsx 中。
 

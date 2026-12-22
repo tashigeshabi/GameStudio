@@ -1,5 +1,5 @@
-import type { Native3DProviderId } from "../../../shared/media/model3d-presets.js";
-import { checkMediaMigrationPackage } from "../media/media-migration-package.js";
+import type { Native3DProviderId } from "@/shared/media/model3d-presets.js";
+import { checkMediaMigrationPackage } from "@/daemon/modules/media/media-migration-package.js";
 
 // compat：自β.5.8起，一旦本地设置迁移和有偿任务恢复，就从β.7和2026-12-18中删除，不再需要该供应商审查的一揽子计划。
 export const MODEL3D_MIGRATION_PACKAGES = [

@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { readPluginSkill } from "@/api/api.js";
-import { t } from "@/i18n.js";
-import { ChevronRight, FolderOpen } from "@/icons.js";
-import { MarkdownContent } from "@/components/markdown-content.js";
-import { Alert, Button, IconButton, Spinner } from "@/ui/index.js";
+import { readPluginSkill } from "@/renderer/api/api.js";
+import { t } from "@/renderer/i18n.js";
+import { ChevronRight, FolderOpen } from "@/renderer/icons.js";
+import { MarkdownContent } from "@/renderer/components/markdown-content.js";
+import { Alert, Button, IconButton, Spinner } from "@/renderer/ui/index.js";
 
 /** SKILL.md 的元数据，其内容之上的行已经显示。 */
 const FRONTMATTER = /^---[ \t]*\r?\n(?:[\s\S]*?\r?\n)??---[ \t]*(?:\r?\n|$)/;

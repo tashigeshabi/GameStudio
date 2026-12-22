@@ -1,4 +1,4 @@
-import type { CustomProviderPreset, Model3DDefinition } from "../contracts/contracts.js";
+import type { CustomProviderPreset, Model3DDefinition } from "@/shared/contracts/contracts.js";
 import { defaultModel3DSettings, normalizeModelUsages } from "./custom-models.js";
 import { HYPER3D_MODELS } from "./cloud-models.js";
 

@@ -1,12 +1,12 @@
-import book from "../assets/game-icons/book.svg";
-import controller from "../assets/game-icons/controller.svg";
-import ghost from "../assets/game-icons/ghost.svg";
-import internet from "../assets/game-icons/internet.svg";
-import palette from "../assets/game-icons/palette.svg";
-import puzzle01 from "../assets/game-icons/puzzle-01.svg";
-import puzzle02 from "../assets/game-icons/puzzle-02.svg";
-import randomDice from "../assets/game-icons/random-dice.svg";
-import rocket from "../assets/game-icons/rocket.svg";
+import book from "@/renderer/assets/game-icons/book.svg";
+import controller from "@/renderer/assets/game-icons/controller.svg";
+import ghost from "@/renderer/assets/game-icons/ghost.svg";
+import internet from "@/renderer/assets/game-icons/internet.svg";
+import palette from "@/renderer/assets/game-icons/palette.svg";
+import puzzle01 from "@/renderer/assets/game-icons/puzzle-01.svg";
+import puzzle02 from "@/renderer/assets/game-icons/puzzle-02.svg";
+import randomDice from "@/renderer/assets/game-icons/random-dice.svg";
+import rocket from "@/renderer/assets/game-icons/rocket.svg";
 import "./game-icon.css";
 
 /** 游戏图标包的图标用于应用；参见 assets/game-icons/README.md. */

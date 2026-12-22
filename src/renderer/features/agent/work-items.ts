@@ -1,7 +1,7 @@
-import type { ConversationCapabilities, ThreadItem } from "@shared/contracts/contracts.js";
+import type { ConversationCapabilities, ThreadItem } from "@/shared/contracts/contracts.js";
 import { humanizeIdentifier, mcpServerName } from "./mcp-tool-presentation.js";
 import { builtInTool, pluginTool } from "./tool-presentation.js";
-import { t } from "@/i18n.js";
+import { t } from "@/renderer/i18n.js";
 
 export type ToolItem = Extract<ThreadItem, { type: "dynamicToolCall" | "mcpToolCall" }>;
 type ThinkingItem = Extract<ThreadItem, { type: "reasoning" }>;

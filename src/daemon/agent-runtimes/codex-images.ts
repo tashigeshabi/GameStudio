@@ -1,12 +1,12 @@
 import { createHash } from "node:crypto";
 import { open, realpath } from "node:fs/promises";
 import path from "node:path";
-import { sniffImageType } from "../modules/media/image-format.js";
+import { sniffImageType } from "@/daemon/modules/media/image-format.js";
 import type { DriverContext } from "./driver-context.js";
 import { systemConfigDirectory } from "./environment.js";
 import type { NativeToolResult } from "./native-session.js";
 import { inside } from "./paths.js";
-import type { GeneratedImage } from "../providers/openai/openai-image.js";
+import type { GeneratedImage } from "@/daemon/providers/openai/openai-image.js";
 
 const MAX_IMAGE_BYTES = 32 * 1024 * 1024;
 

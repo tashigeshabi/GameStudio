@@ -1,6 +1,6 @@
 // 使用已安装的实现； Bun 的内置 undici sim 省略了调度器生命周期 APIs。
 import { Agent, EnvHttpProxyAgent, setGlobalDispatcher, type Dispatcher } from "undici/index.js";
-import type { EffectiveNetworkProxy, NetworkSettings } from "../../shared/types/network-settings.js";
+import type { EffectiveNetworkProxy, NetworkSettings } from "@/shared/types/network-settings.js";
 
 const PROXY_VARIABLES = ["HTTP_PROXY", "http_proxy", "HTTPS_PROXY", "https_proxy", "ALL_PROXY", "all_proxy", "NO_PROXY", "no_proxy"];
 

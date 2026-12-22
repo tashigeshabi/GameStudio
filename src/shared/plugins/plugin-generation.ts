@@ -1,6 +1,6 @@
 // 一个插件使用 OhMyGame ( `capabilities.media`， API 2.38.0)中设定的人的图像和音频模型，一个页面用 `host.media` 来询问； `src/daemon/modules/plugin/plugin-generation.ts` 运行每个请求，与应用自己生成的方式一样，用 `readPluginGenerationRequest` 来检查。
 
-import { AUDIO_KINDS, AUDIO_PROMPT_MAX_LENGTH, AUDIO_VOICE_ID_MAX_LENGTH, type AudioKind } from "../media/audio.js";
+import { AUDIO_KINDS, AUDIO_PROMPT_MAX_LENGTH, AUDIO_VOICE_ID_MAX_LENGTH, type AudioKind } from "@/shared/media/audio.js";
 import {
   IMAGE_ASPECT_RATIOS,
   IMAGE_MAX_REFERENCE_IMAGES,
@@ -10,7 +10,7 @@ import {
   type ImageModelParams,
   type ImageOutputCount,
   type ImageResolution,
-} from "../contracts/contracts.js";
+} from "@/shared/contracts/contracts.js";
 
 export type PluginGenerationKind = "image" | "audio";
 

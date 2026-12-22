@@ -1,12 +1,12 @@
 import type { ModelRuntime, ProviderModelConfig } from "@earendil-works/pi-coding-agent";
-import type { PluginProviderInfo } from "../../../shared/contracts/contracts.js";
-import { anthropicThinkingCompat, customModelCatalog, customThinkingLevelMap, knownCustomModel, type CustomModelCatalog } from "../model/custom-model-capabilities.js";
-import { automaticThinkingLevelMap } from "../../../shared/agent/reasoning.js";
+import type { PluginProviderInfo } from "@/shared/contracts/contracts.js";
+import { anthropicThinkingCompat, customModelCatalog, customThinkingLevelMap, knownCustomModel, type CustomModelCatalog } from "@/daemon/modules/model/custom-model-capabilities.js";
+import { automaticThinkingLevelMap } from "@/shared/agent/reasoning.js";
 import { localizePluginString, type PluginIndexEntry, type PluginLocale } from "./plugin-index.js";
 import type { PluginServices } from "./plugin-services.js";
-import { discoverProviderModels } from "../model/provider-model-discovery.js";
-import { namedNotForChat } from "../../../shared/media/custom-models.js";
-import { isGatewayPlugin } from "../../../shared/plugins/plugin-roles.js";
+import { discoverProviderModels } from "@/daemon/modules/model/provider-model-discovery.js";
+import { namedNotForChat } from "@/shared/media/custom-models.js";
+import { isGatewayPlugin } from "@/shared/plugins/plugin-roles.js";
 
 // 模型提供者安装了插件添加（`contributes.providers`）。
 // 每个模式运行时间都作为自己的提供者加入，就像个人在Sets → 提供者中添加的一位，而其插件安装了，而不是在任何地方被禁用；每个项目的开关都不应用。

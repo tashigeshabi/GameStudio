@@ -1,11 +1,11 @@
 import { useLayoutEffect, useRef, type ReactNode } from "react";
 import { cachedScrollTop, keepScrollTop } from "./community-cache.js";
-import { t } from "@/i18n.js";
-import { ChevronLeft, TriangleAlert } from "@/icons.js";
-import { PageFrame } from "@/layouts/page-frame.js";
-import type { AppNavigationTarget } from "@/app/routes.js";
-import { Button, Empty } from "@/ui/index.js";
-import { WindowDragRegion } from "@/layouts/window-drag-region.js";
+import { t } from "@/renderer/i18n.js";
+import { ChevronLeft, TriangleAlert } from "@/renderer/icons.js";
+import { PageFrame } from "@/renderer/layouts/page-frame.js";
+import type { AppNavigationTarget } from "@/renderer/app/routes.js";
+import { Button, Empty } from "@/renderer/ui/index.js";
+import { WindowDragRegion } from "@/renderer/layouts/window-drag-region.js";
 import "./community.css";
 
 /**

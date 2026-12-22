@@ -1,5 +1,5 @@
 import { Type } from "typebox";
-import type { LibraryAssetOrigin, LibraryAssetPurpose, MediaAsset, Model3DMetadata } from "../contracts/contracts.js";
+import type { LibraryAssetOrigin, LibraryAssetPurpose, MediaAsset, Model3DMetadata } from "@/shared/contracts/contracts.js";
 
 /** 一张 OhMyGame 文件保存了 `.ohmygame/assets.json` 中的记录，在一张画布上提到的id下。 */
 export interface ProjectAsset {

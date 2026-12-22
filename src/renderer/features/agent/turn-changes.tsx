@@ -1,4 +1,4 @@
-import { ChevronRight, Pencil } from "@/icons.js";
+import { ChevronRight, Pencil } from "@/renderer/icons.js";
 import {
   createContext,
   useCallback,
@@ -15,10 +15,10 @@ import type {
   CheckpointFileView,
   CheckpointUndoRequest,
   TurnChanges,
-} from "@shared/contracts/contracts.js";
-import { t } from "@/i18n.js";
-import { ChangeCounts } from "../workspace/change-counts.js";
-import { FileComparison } from "../workspace/file-diff.js";
+} from "@/shared/contracts/contracts.js";
+import { t } from "@/renderer/i18n.js";
+import { ChangeCounts } from "@/renderer/features/workspace/change-counts.js";
+import { FileComparison } from "@/renderer/features/workspace/file-diff.js";
 
 type FileAction = "undo" | "reapply";
 

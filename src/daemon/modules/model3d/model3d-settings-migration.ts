@@ -1,6 +1,6 @@
 import path from "node:path";
 import { lstat, realpath } from "node:fs/promises";
-import type { Native3DProviderId } from "../../../shared/media/model3d-presets.js";
+import type { Native3DProviderId } from "@/shared/media/model3d-presets.js";
 import { checkModel3DMigrationPackage } from "./model3d-migration-package.js";
 import {
   model3DSettingsTransaction,
@@ -8,7 +8,7 @@ import {
   proposeModel3DTransaction,
   type CommittedModel3DMigration,
 } from "./model3d-settings-transaction.js";
-import { snapshot } from "../media/media-settings-snapshot.js";
+import { snapshot } from "@/daemon/modules/media/media-settings-snapshot.js";
 
 type Result =
   | { status: "unchanged" | "deferred"; reasons: string[] }

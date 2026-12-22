@@ -2,7 +2,7 @@ import type {
   Adapter,
   Definition,
   Port,
-} from "../../../shared/workflow/graph.js";
+} from "@/shared/workflow/graph.js";
 
 const node = (
   type: string,

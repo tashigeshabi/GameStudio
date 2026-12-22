@@ -1,7 +1,7 @@
-import type { PluginMention, PromptAttachment, PromptContext, PromptReference } from "@shared/contracts/contracts.js";
+import type { PluginMention, PromptAttachment, PromptContext, PromptReference } from "@/shared/contracts/contracts.js";
 import type { ChatReference } from "./chat-reference.js";
 import type { ComposerAttachment } from "./composer-attachments.js";
-import type { SkillRequestKind } from "@shared/agent/skill-request.js";
+import type { SkillRequestKind } from "@/shared/agent/skill-request.js";
 import { formatSkillInvocation } from "./composer-mentions.js";
 
 export interface ComposerDraft {

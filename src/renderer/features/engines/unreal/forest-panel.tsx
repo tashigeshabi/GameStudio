@@ -1,15 +1,15 @@
 import {SceneFlow,StageList,label} from "./scene-flow.js";
-import {sceneIds} from "@shared/contracts/scene-flow.js";
+import {sceneIds} from "@/shared/contracts/scene-flow.js";
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 import { useNodeId, useReactFlow } from "@xyflow/react";
-import { generateCanvasText } from "@/features/canvas/canvas-api.js";
-import { getForestStatus, saveScenePlan, startForest, undoScene } from "@/api/engines/unreal.js";
-import { testPluginMcpServer } from "@/api/plugin/settings.js";
-import { isSceneKey, validScene, sceneCount, type Model, type ScenePlan } from "@shared/contracts/scene.js";
-import type { AgentModelRef } from "@shared/contracts/contracts.js";
-import type { ForestStatus } from "@shared/contracts/forest.js";
-import { Button } from "@/ui/index.js";
-import { t } from "@/i18n.js";
+import { generateCanvasText } from "@/renderer/features/canvas/canvas-api.js";
+import { getForestStatus, saveScenePlan, startForest, undoScene } from "@/renderer/api/engines/unreal.js";
+import { testPluginMcpServer } from "@/renderer/api/plugin/settings.js";
+import { isSceneKey, validScene, sceneCount, type Model, type ScenePlan } from "@/shared/contracts/scene.js";
+import type { AgentModelRef } from "@/shared/contracts/contracts.js";
+import type { ForestStatus } from "@/shared/contracts/forest.js";
+import { Button } from "@/renderer/ui/index.js";
+import { t } from "@/renderer/i18n.js";
 import "./forest-panel.css";
 
 interface SceneContext {

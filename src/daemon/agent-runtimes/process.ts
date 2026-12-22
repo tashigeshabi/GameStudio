@@ -5,7 +5,7 @@ import { trackAgentProcess } from "./process-recovery.js";
 import {
   registerProjectProcess,
   terminateProjectProcess,
-} from "../utils/process-lifecycle.js";
+} from "@/daemon/utils/process-lifecycle.js";
 
 export interface AgentProcessOptions {
   binaryPath: string;

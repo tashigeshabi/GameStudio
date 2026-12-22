@@ -1,4 +1,4 @@
-import { appName } from "@shared/config/index.js";
+import { appName } from "@/shared/config/index.js";
 import { useEffect, useRef, useState } from "react";
 
 import kiwi from "@brand/logo.svg";

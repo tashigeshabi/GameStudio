@@ -1,4 +1,4 @@
-import type { AccountRuntimeId } from "@shared/agent/agent-runtimes.js";
+import type { AccountRuntimeId } from "@/shared/agent/agent-runtimes.js";
 import type {
   AgentModelRef,
   ConversationSummary,
@@ -7,10 +7,10 @@ import type {
   ConversationAgentSettings,
   AgentContextUsage,
   ConversationCapabilities,
-} from "@shared/contracts/contracts.js";
-import { request } from "@/api/core/request.js";
-import { modelRef } from "@/api/model/model.js";
-import { language } from "@/i18n.js";
+} from "@/shared/contracts/contracts.js";
+import { request } from "@/renderer/api/core/request.js";
+import { modelRef } from "@/renderer/api/model/model.js";
+import { language } from "@/renderer/i18n.js";
 
 /** 模式在选中的账户不提供聊天模式，聊天移动到它做的模式时会回来。 */
 export function setConversationAccountProfile(projectId: string, conversationId: string, runtime: AccountRuntimeId, profileId: string): Promise<{ profileId: string; model?: AgentModelRef; nativeReasoningLevel?: string; fastMode?: boolean }> {

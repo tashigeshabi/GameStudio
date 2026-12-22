@@ -1,8 +1,8 @@
 import { setTimeout as delay } from "node:timers/promises";
-import type { CustomModel3DSettings, Model3DBalance } from "../../shared/contracts/contracts.js";
-import { model3DPreset } from "../../shared/media/model3d-presets.js";
-import type { ImageSource } from "../modules/media/image-adapters.js";
-import { Model3DGenerationError, Model3DRequestNotSent, readModel3DResult, type Model3DGenerator, type Model3DGenerationInput } from "../modules/model3d/model3d.js";
+import type { CustomModel3DSettings, Model3DBalance } from "@/shared/contracts/contracts.js";
+import { model3DPreset } from "@/shared/media/model3d-presets.js";
+import type { ImageSource } from "@/daemon/modules/media/image-adapters.js";
+import { Model3DGenerationError, Model3DRequestNotSent, readModel3DResult, type Model3DGenerator, type Model3DGenerationInput } from "@/daemon/modules/model3d/model3d.js";
 
 const API = "https://api.hyper3d.com/api/v2";
 

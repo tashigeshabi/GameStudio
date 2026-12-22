@@ -1,30 +1,30 @@
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
-import { NEW_PLUGIN_TITLE, type PluginDraft, type PluginSetupSummary } from "@shared/plugins/plugin-setup.js";
+import { NEW_PLUGIN_TITLE, type PluginDraft, type PluginSetupSummary } from "@/shared/plugins/plugin-setup.js";
 import { allowPluginDraftRun, deletePluginSetup, installPluginDraft, readPluginLog, listPluginSetups, listStorePlugins, readPluginDraft, readPluginSetup, testPluginDraft,
-  uninstallStorePlugin, updatePluginDraftIcon, waitForRuntime } from "@/api/api.js";
-import { AppRail, RailConversationsItem, type RailConversations } from "@/layouts/app-sidebar.js";
-import type { AppNavigationTarget } from "@/app/routes.js";
-import { PluginGlyph } from "@/features/plugin/plugin-icons.js";
-import { PluginIconPicker } from "@/features/plugin/plugin-icon-picker.js";
+  uninstallStorePlugin, updatePluginDraftIcon, waitForRuntime } from "@/renderer/api/api.js";
+import { AppRail, RailConversationsItem, type RailConversations } from "@/renderer/layouts/app-sidebar.js";
+import type { AppNavigationTarget } from "@/renderer/app/routes.js";
+import { PluginGlyph } from "@/renderer/features/plugin/plugin-icons.js";
+import { PluginIconPicker } from "@/renderer/features/plugin/plugin-icon-picker.js";
 import { groupStorePlugins, PluginExportDialog, useEveryProjectSwitch } from "./plugin-store.js";
 import { draftCheck, draftCheckLabel, PluginOverview } from "./plugin-builder-overview.js";
-import { ProjectFrame, ProjectTop } from "@/features/project/project-frame.js";
-import { ProjectShell, type ProjectWorkspaceView } from "../workspace/project-shell.js";
-import { pluginBuilderHash, pluginHash, pluginsTabHash } from "@/app/routes.js";
-import { useReadyRuntimeGeneration } from "@/features/desktop/runtime-connection.js";
+import { ProjectFrame, ProjectTop } from "@/renderer/features/project/project-frame.js";
+import { ProjectShell, type ProjectWorkspaceView } from "@/renderer/pages/workspace/project-shell.js";
+import { pluginBuilderHash, pluginHash, pluginsTabHash } from "@/renderer/app/routes.js";
+import { useReadyRuntimeGeneration } from "@/renderer/features/desktop/runtime-connection.js";
 import { openPluginBuilder, takePendingBuilderPrompt } from "./plugin-builder-navigation.js";
-import { PluginLogDialog } from "@/features/plugin/plugin-log.js";
-import { PluginAddsList, pluginAddRows, PluginHead, type PluginAddRow } from "@/features/plugin/plugin-summary.js";
-import { PluginPublishDialog } from "@/features/plugin/plugin-publish.js";
-import { NativeCodeWarning, PluginCapabilityList } from "@/features/plugin/plugin-consent-dialog.js";
-import type { TryPlugin } from "@/features/plugin/plugin-try.js";
+import { PluginLogDialog } from "@/renderer/features/plugin/plugin-log.js";
+import { PluginAddsList, pluginAddRows, PluginHead, type PluginAddRow } from "@/renderer/features/plugin/plugin-summary.js";
+import { PluginPublishDialog } from "@/renderer/features/plugin/plugin-publish.js";
+import { NativeCodeWarning, PluginCapabilityList } from "@/renderer/features/plugin/plugin-consent-dialog.js";
+import type { TryPlugin } from "@/renderer/features/plugin/plugin-try.js";
 import { Bell, Check, CirclePlus, ExternalLink, FileText, FolderPlus, Palette, LayoutGrid, Spinner, Package,
-  MoreHorizontal, Pencil, Plug, RefreshCw, Share2, Sparkles, Toolbox, Trash2, Upload, WandSparkles } from "@/icons.js";
-import { Alert, Button, Dialog, DropdownMenu, Empty, IconButton, Tooltip, useContextMenu, type MenuEntry } from "@/ui/index.js";
+  MoreHorizontal, Pencil, Plug, RefreshCw, Share2, Sparkles, Toolbox, Trash2, Upload, WandSparkles } from "@/renderer/icons.js";
+import { Alert, Button, Dialog, DropdownMenu, Empty, IconButton, Tooltip, useContextMenu, type MenuEntry } from "@/renderer/ui/index.js";
 import "./plugin-builder.css";
-import { language, t } from "@/i18n.js";
-import { SKILLS_ENTRY_VISIBLE } from "../skills/skills-entry.js";
+import { language, t } from "@/renderer/i18n.js";
+import { SKILLS_ENTRY_VISIBLE } from "@/renderer/pages/skills/skills-entry.js";
 
 const RECENT_LIMIT = 8;
 

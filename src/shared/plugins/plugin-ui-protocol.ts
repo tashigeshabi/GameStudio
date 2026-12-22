@@ -3,11 +3,11 @@
 // 一旦加载，主机会将 MessageChannel 的一端转移给它；每一个请求都会回到那个端口，所以只有这个框才能制造，并且每个端口在运行前都会根据插件的能力进行检查。
 import { isSlug, THEME_TOKENS } from "./plugin-manifest.js";
 import { panelStateIssue } from "./plugin-panel-state.js";
-import { AUDIO_KINDS } from "../media/audio.js";
-import { isBrowserUrl } from "../contracts/browser.js";
-import { LIBRARY_UPLOAD_MAX_BYTES } from "../media/media-files.js";
+import { AUDIO_KINDS } from "@/shared/media/audio.js";
+import { isBrowserUrl } from "@/shared/contracts/browser.js";
+import { LIBRARY_UPLOAD_MAX_BYTES } from "@/shared/media/media-files.js";
 import type { PluginAssistantEvent } from "./plugin-assistant.js";
-import { PROJECT_MEDIA_DIRECTORY } from "../project/project-layout.js";
+import { PROJECT_MEDIA_DIRECTORY } from "@/shared/project/project-layout.js";
 
 export const PLUGIN_UI_PROTOCOL_VERSION = 1;
 

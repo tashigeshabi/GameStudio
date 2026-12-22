@@ -8,10 +8,10 @@ import {
   type OpenAIImageConnectionMode,
   type OpenAIImageModelConfiguration,
   type SaveOpenAIImageConnectionRequest,
-} from "../../../shared/contracts/contracts.js";
-import { normalizeEndpoint } from "../../../shared/media/custom-models.js";
-import { imageModelDefinition } from "../../modules/media/image-models.js";
-import type { ImageSource } from "../../modules/media/image-adapters.js";
+} from "@/shared/contracts/contracts.js";
+import { normalizeEndpoint } from "@/shared/media/custom-models.js";
+import { imageModelDefinition } from "@/daemon/modules/media/image-models.js";
+import type { ImageSource } from "@/daemon/modules/media/image-adapters.js";
 
 export const OPENAI_IMAGE_BASE_URL = "https://api.openai.com/v1";
 

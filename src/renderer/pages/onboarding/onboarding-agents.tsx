@@ -1,16 +1,16 @@
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
-import type { AgentModel } from "@shared/contracts/contracts.js";
+import type { AgentModel } from "@/shared/contracts/contracts.js";
 import type {
   AgentRuntimeId,
   AgentRuntimeStatus,
-} from "@shared/agent/agent-runtimes.js";
+} from "@/shared/agent/agent-runtimes.js";
 import {
   listAgentRuntimes,
   loginAgentRuntime,
   notifyAgentModelsChanged,
   recheckAgentRuntime,
   updateAgentRuntime,
-} from "@/api/api.js";
+} from "@/renderer/api/api.js";
 import {
   Check,
   ChevronRight,
@@ -18,12 +18,12 @@ import {
   RefreshCw,
   Spinner,
   Terminal,
-} from "@/icons.js";
-import { PROVIDER_ICONS } from "@/features/model/provider-icons.js";
-import { useExternalLink } from "@/utils/external-link.js";
-import { t } from "@/i18n.js";
-import { Button } from "@/ui/index.js";
-import { useReadyRuntimeGeneration } from "@/features/desktop/runtime-connection.js";
+} from "@/renderer/icons.js";
+import { PROVIDER_ICONS } from "@/renderer/features/model/provider-icons.js";
+import { useExternalLink } from "@/renderer/utils/external-link.js";
+import { t } from "@/renderer/i18n.js";
+import { Button } from "@/renderer/ui/index.js";
+import { useReadyRuntimeGeneration } from "@/renderer/features/desktop/runtime-connection.js";
 import { FluidList } from "./onboarding-list.js";
 import brandMark from "@brand/logo.svg";
 

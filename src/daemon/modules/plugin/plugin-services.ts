@@ -1,8 +1,8 @@
-import type { SettingsWrites } from "../../storage/settings-writes.js";
-import type { PluginConfigurationValues } from "../../../shared/contracts/extension-host-protocol.js";
-import { isPluginSettingsCommand } from "../../../shared/plugins/plugin-settings.js";
+import type { SettingsWrites } from "@/daemon/storage/settings-writes.js";
+import type { PluginConfigurationValues } from "@/shared/contracts/extension-host-protocol.js";
+import { isPluginSettingsCommand } from "@/shared/plugins/plugin-settings.js";
 import { createHash, randomUUID } from "node:crypto";
-import { pluginParamViews } from "../../../shared/canvas/canvas-plugin-nodes.js";
+import { pluginParamViews } from "@/shared/canvas/canvas-plugin-nodes.js";
 import { watch, type FSWatcher } from "node:fs";
 import { cp, lstat, mkdir, readdir, rename, rm } from "node:fs/promises";
 import path from "node:path";
@@ -12,20 +12,20 @@ import type {
 } from "@earendil-works/pi-coding-agent";
 import type { TSchema } from "typebox";
 import { Check, Errors } from "typebox/value";
-import { agentToolName, configReferences, fillConfigReferences, isPluginId, mcpServerSyntaxIssue, PERSONAL_PUBLISHER, mcpUrlIssue, OHMYGAME_PUBLISHER, RESERVED_PUBLISHERS, PLUGIN_DATA_ENV, pluginApiIssue, type PluginManifestV2 } from "../../../shared/plugins/plugin-manifest.js";
-import { isPluginVersion, isOfficialRepository, type McpServerDefinition, type PluginLogView, type PluginOrigin, type PluginUninstallPreview, type ProjectPluginCanvas, type ProjectPluginPreview, type PluginMcpResult, type ProjectPreviewDevice, type StorePlugin } from "../../../shared/plugins/plugins.js";
-import { compileInputMap } from "../../../shared/preview/preview-input.js";
-import type { PluginUiCapabilities } from "../../../shared/plugins/plugin-ui-protocol.js";
-import type { LibrarySource } from "../../../shared/contracts/contracts.js";
-import type { PluginBrowserShortcut } from "../../../shared/contracts/browser.js";
-import { PROJECT_FILE_NAME, projectTypePlugin } from "../../../shared/project/project-file.js";
-import { PROJECT_PLUGINS_DIRECTORY } from "../../../shared/project/project-layout.js";
-import { readProjectPlugins, type ProjectPluginPackages } from "../project/project-plugin-index.js";
-import { appWidePluginSuits } from "../../../shared/project/project-runtime.js";
+import { agentToolName, configReferences, fillConfigReferences, isPluginId, mcpServerSyntaxIssue, PERSONAL_PUBLISHER, mcpUrlIssue, OHMYGAME_PUBLISHER, RESERVED_PUBLISHERS, PLUGIN_DATA_ENV, pluginApiIssue, type PluginManifestV2 } from "@/shared/plugins/plugin-manifest.js";
+import { isPluginVersion, isOfficialRepository, type McpServerDefinition, type PluginLogView, type PluginOrigin, type PluginUninstallPreview, type ProjectPluginCanvas, type ProjectPluginPreview, type PluginMcpResult, type ProjectPreviewDevice, type StorePlugin } from "@/shared/plugins/plugins.js";
+import { compileInputMap } from "@/shared/preview/preview-input.js";
+import type { PluginUiCapabilities } from "@/shared/plugins/plugin-ui-protocol.js";
+import type { LibrarySource } from "@/shared/contracts/contracts.js";
+import type { PluginBrowserShortcut } from "@/shared/contracts/browser.js";
+import { PROJECT_FILE_NAME, projectTypePlugin } from "@/shared/project/project-file.js";
+import { PROJECT_PLUGINS_DIRECTORY } from "@/shared/project/project-layout.js";
+import { readProjectPlugins, type ProjectPluginPackages } from "@/daemon/modules/project/project-plugin-index.js";
+import { appWidePluginSuits } from "@/shared/project/project-runtime.js";
 import {
   ExtensionHosts,
   type ExtensionHostOptions,
-} from "../../extension-hosts.js";
+} from "@/daemon/extension-hosts.js";
 import { NativePlugins, type PluginCallOptions } from "./native-plugins.js";
 import {
   indexPluginPackage,
@@ -38,7 +38,7 @@ import {
 } from "./plugin-index.js";
 import { PluginValues } from "./plugin-values.js";
 import { PluginLogs, redactCredentials } from "./plugin-logs.js";
-import { manifestHooks } from "../../../shared/plugins/plugin-hooks.js";
+import { manifestHooks } from "@/shared/plugins/plugin-hooks.js";
 import {
   capabilityGrants,
   missingGrants,
@@ -51,9 +51,9 @@ import {
   type PluginScope,
   type ProjectKind,
   type ProjectPlugins,
-} from "../project/project-plugins.js";
+} from "@/daemon/modules/project/project-plugins.js";
 import type { PluginSkillRegistration } from "./plugin-runtime.js";
-import { libraryEmbedHosts } from "../../../shared/utils/library-embeds.js";
+import { libraryEmbedHosts } from "@/shared/utils/library-embeds.js";
 
 // 插件服务守护进程控件：已安装软件包的索引、 人物的决定以及运行本地代码的主机。它们首先加载，所以应用开始时没有安装插件。
 //

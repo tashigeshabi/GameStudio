@@ -1,14 +1,14 @@
-import { request } from "@/api/core/request.js";
-import { apiUrl, runtimeHeaders } from "@/api/core/runtime.js";
-import { responseError, ApiError } from "@/api/core/errors.js";
-import { syncPluginTheme } from "@/app/appearance.js";
-import { listPluginThemes } from "@/api/plugin/store.js";
+import { request } from "@/renderer/api/core/request.js";
+import { apiUrl, runtimeHeaders } from "@/renderer/api/core/runtime.js";
+import { responseError, ApiError } from "@/renderer/api/core/errors.js";
+import { syncPluginTheme } from "@/renderer/app/appearance.js";
+import { listPluginThemes } from "@/renderer/api/plugin/store.js";
 
-export async function createPluginSetup(pluginId?: string, mode?: import("@shared/plugins/plugin-setup.js").PluginSetupMode): Promise<import("@shared/plugins/plugin-setup.js").PluginSetupSummary> {
+export async function createPluginSetup(pluginId?: string, mode?: import("@/shared/plugins/plugin-setup.js").PluginSetupMode): Promise<import("@/shared/plugins/plugin-setup.js").PluginSetupSummary> {
   return request("/plugins/setup-sessions", { method: "POST", body: JSON.stringify({ pluginId, mode }) });
 }
 
-export async function readPluginSetup(id: string): Promise<import("@shared/plugins/plugin-setup.js").PluginSetupSummary> {
+export async function readPluginSetup(id: string): Promise<import("@/shared/plugins/plugin-setup.js").PluginSetupSummary> {
   return request(`/plugins/setup-sessions/${encodeURIComponent(id)}`);
 }
 
@@ -16,15 +16,15 @@ export async function deletePluginSetup(id: string): Promise<void> {
   await request(`/plugins/setup-sessions/${encodeURIComponent(id)}`, { method: "DELETE" });
 }
 
-export async function listPluginSetups(): Promise<import("@shared/plugins/plugin-setup.js").PluginSetupSummary[]> {
+export async function listPluginSetups(): Promise<import("@/shared/plugins/plugin-setup.js").PluginSetupSummary[]> {
   return request("/plugins/setup-sessions");
 }
 
-export async function readPluginDraft(id: string): Promise<import("@shared/plugins/plugin-setup.js").PluginDraft> {
+export async function readPluginDraft(id: string): Promise<import("@/shared/plugins/plugin-setup.js").PluginDraft> {
   return request(`/plugins/setup-sessions/${encodeURIComponent(id)}/draft`);
 }
 
-export function updatePluginDraftIcon(id: string, input: import("@shared/plugins/plugin-setup.js").PluginIconUpdate): Promise<import("@shared/plugins/plugin-setup.js").PluginDraft> {
+export function updatePluginDraftIcon(id: string, input: import("@/shared/plugins/plugin-setup.js").PluginIconUpdate): Promise<import("@/shared/plugins/plugin-setup.js").PluginDraft> {
   return request(`/plugins/setup-sessions/${encodeURIComponent(id)}/icon`, { method: "PUT", body: JSON.stringify(input) });
 }
 
@@ -74,13 +74,13 @@ export async function readPluginDraftFile(id: string, path: string): Promise<{ p
   return request(`/plugins/setup-sessions/${encodeURIComponent(id)}/file?${new URLSearchParams({ path })}`);
 }
 
-export async function installPluginDraft(id: string, revision: string): Promise<import("@shared/plugins/plugin-setup.js").PluginSetupSummary> {
-  const state = await request<import("@shared/plugins/plugin-setup.js").PluginSetupSummary>(`/plugins/setup-sessions/${encodeURIComponent(id)}/install`, { method: "POST", body: JSON.stringify({ revision }) });
+export async function installPluginDraft(id: string, revision: string): Promise<import("@/shared/plugins/plugin-setup.js").PluginSetupSummary> {
+  const state = await request<import("@/shared/plugins/plugin-setup.js").PluginSetupSummary>(`/plugins/setup-sessions/${encodeURIComponent(id)}/install`, { method: "POST", body: JSON.stringify({ revision }) });
   void syncPluginTheme(listPluginThemes);
   return state;
 }
 
-export async function testPluginDraft(id: string, server: string, revision: string): Promise<import("@shared/plugins/plugins.js").PluginMcpResult> {
+export async function testPluginDraft(id: string, server: string, revision: string): Promise<import("@/shared/plugins/plugins.js").PluginMcpResult> {
   return request(`/plugins/setup-sessions/${encodeURIComponent(id)}/test/${encodeURIComponent(server)}`, { method: "POST", body: JSON.stringify({ revision }) });
 }
 
@@ -90,14 +90,14 @@ export async function runDraftPageCommand(setupId: string, command: string, inpu
 }
 
 /** 回答工作区智能体关于查看草稿面板的要求：截图，或者为什么没有。 */
-export async function answerDraftCapture(setupId: string, requestId: string, answer: { image: import("@shared/plugins/plugin-setup.js").PanelCapture } | { error: string }): Promise<void> {
+export async function answerDraftCapture(setupId: string, requestId: string, answer: { image: import("@/shared/plugins/plugin-setup.js").PanelCapture } | { error: string }): Promise<void> {
   await request(`/plugins/setup-sessions/${encodeURIComponent(setupId)}/captures/${encodeURIComponent(requestId)}`, { method: "POST", body: JSON.stringify(answer) });
 }
 
 /**
  * 回答智能体对插件面板的截图：这个窗口拿走了它，然后是图像，或者为什么没有；或者为什么它不能拿走。当没有东西等待的时候，假的，就像另一个窗口先拿走它一样。
  */
-export async function answerPluginPanelCapture(projectId: string, requestId: string, answer: { started: true } | { declined: string } | { image: import("@shared/plugins/plugin-setup.js").PanelCapture } | { error: string }): Promise<boolean> {
+export async function answerPluginPanelCapture(projectId: string, requestId: string, answer: { started: true } | { declined: string } | { image: import("@/shared/plugins/plugin-setup.js").PanelCapture } | { error: string }): Promise<boolean> {
   try {
     await request(`/projects/${encodeURIComponent(projectId)}/plugin-panel-captures/${encodeURIComponent(requestId)}`, { method: "POST", body: JSON.stringify(answer) });
     return true;
@@ -121,11 +121,11 @@ export async function answerPluginPageTool(projectId: string, requestId: string,
 }
 
 /** 让我们像现在这样，在工作区里运行一个草稿的本地代码； `key` 是显示的。 */
-export async function allowPluginDraftRun(id: string, key: string): Promise<import("@shared/plugins/plugin-setup.js").PluginDraft> {
+export async function allowPluginDraftRun(id: string, key: string): Promise<import("@/shared/plugins/plugin-setup.js").PluginDraft> {
   return request(`/plugins/setup-sessions/${encodeURIComponent(id)}/allow-run`, { method: "POST", body: JSON.stringify({ key }) });
 }
 
 /** 在工作区运行草稿的工具之一，命令或钩子；它的变化可以被撤销。 */
-export async function runPluginDraft(id: string, target: { tool: string } | { command: string } | { hook: string }, input?: unknown): Promise<import("@shared/plugins/plugin-setup.js").PluginDraftRun> {
+export async function runPluginDraft(id: string, target: { tool: string } | { command: string } | { hook: string }, input?: unknown): Promise<import("@/shared/plugins/plugin-setup.js").PluginDraftRun> {
   return request(`/plugins/setup-sessions/${encodeURIComponent(id)}/run`, { method: "POST", body: JSON.stringify(input === undefined ? target : { ...target, input }) });
 }

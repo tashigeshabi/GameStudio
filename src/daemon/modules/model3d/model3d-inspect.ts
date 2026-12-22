@@ -1,6 +1,6 @@
 import { NodeIO, type Node } from "@gltf-transform/core";
 import { ALL_EXTENSIONS } from "@gltf-transform/extensions";
-import type { Model3DMetadata } from "../../../shared/contracts/contracts.js";
+import type { Model3DMetadata } from "@/shared/contracts/contracts.js";
 import { Model3DGenerationError } from "./model3d.js";
 
 export async function inspectModel3D(bytes: Buffer): Promise<Model3DMetadata> {

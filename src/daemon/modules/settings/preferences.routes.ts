@@ -1,11 +1,11 @@
-import { FILE_HISTORY_AUTO_CLEAR_DAYS } from "../history/file-history-settings.js";
-import type { UpdateOnboardingRequest } from "../../../shared/types/onboarding.js";
-import { ProjectWorkspaceError } from "../project/project.service.js";
-import type { NetworkSettings } from "../../../shared/types/network-settings.js";
-import { type UpdateExternalAgentSettings } from "../../../shared/contracts/external-mcp.js";
-import type { UpdateWebSearchSettings } from "../../../shared/types/web-search.js";
+import { FILE_HISTORY_AUTO_CLEAR_DAYS } from "@/daemon/modules/history/file-history-settings.js";
+import type { UpdateOnboardingRequest } from "@/shared/types/onboarding.js";
+import { ProjectWorkspaceError } from "@/daemon/modules/project/project.service.js";
+import type { NetworkSettings } from "@/shared/types/network-settings.js";
+import { type UpdateExternalAgentSettings } from "@/shared/contracts/external-mcp.js";
+import type { UpdateWebSearchSettings } from "@/shared/types/web-search.js";
 import { externalAgentSettingsSchema, webSearchSettingsSchema } from "./settings.schema.js";
-import type { AppServices } from "../../app-services.js";
+import type { AppServices } from "@/daemon/app-services.js";
 import type { FastifyInstance } from "fastify";
 
 type Dependencies = Pick<AppServices,

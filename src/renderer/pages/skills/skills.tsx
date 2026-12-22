@@ -1,21 +1,21 @@
 import { useEffect, useId, useMemo, useState, type ReactNode } from "react";
-import type { ProjectState } from "@shared/contracts/contracts.js";
-import type { StorePlugin } from "@shared/plugins/plugins.js";
-import type { InstalledSkill, SkillMarketListing, SkillsView, SkillUpdate } from "@shared/agent/skills.js";
-import { ApiError, listMarketSkills, listProjects, listSkills, listSkillUpdates, listStorePlugins, moveSkill, removeSkill, updateMarketSkill, waitForRuntime, type SkillTarget } from "@/api/api.js";
-import { skillDisplayName } from "@/features/chat/composer-mentions.js";
-import { t } from "@/i18n.js";
-import { ChevronRight, CirclePlus, FolderOpen, Globe2, Monitor, RefreshCw, Skill, Trash2 } from "@/icons.js";
-import { PluginIcon } from "@/features/plugin/plugin-icons.js";
-import { usePluginTry, type TryPlugin } from "@/features/plugin/plugin-try.js";
-import type { SkillRoute, SkillsTab } from "@/app/routes.js";
-import { useReadyRuntimeGeneration } from "@/features/desktop/runtime-connection.js";
-import { SidebarPageHeader } from "@/layouts/sidebar-page.js";
+import type { ProjectState } from "@/shared/contracts/contracts.js";
+import type { StorePlugin } from "@/shared/plugins/plugins.js";
+import type { InstalledSkill, SkillMarketListing, SkillsView, SkillUpdate } from "@/shared/agent/skills.js";
+import { ApiError, listMarketSkills, listProjects, listSkills, listSkillUpdates, listStorePlugins, moveSkill, removeSkill, updateMarketSkill, waitForRuntime, type SkillTarget } from "@/renderer/api/api.js";
+import { skillDisplayName } from "@/renderer/features/chat/composer-mentions.js";
+import { t } from "@/renderer/i18n.js";
+import { ChevronRight, CirclePlus, FolderOpen, Globe2, Monitor, RefreshCw, Skill, Trash2 } from "@/renderer/icons.js";
+import { PluginIcon } from "@/renderer/features/plugin/plugin-icons.js";
+import { usePluginTry, type TryPlugin } from "@/renderer/features/plugin/plugin-try.js";
+import type { SkillRoute, SkillsTab } from "@/renderer/app/routes.js";
+import { useReadyRuntimeGeneration } from "@/renderer/features/desktop/runtime-connection.js";
+import { SidebarPageHeader } from "@/renderer/layouts/sidebar-page.js";
 import { SkillAddDialog, type SkillAddKind } from "./skill-add-dialog.js";
 import { SkillDetail } from "./skill-detail.js";
 import { CollectionLogo, SkillDiscover, type DiscoverOpen } from "./skill-discover.js";
 import { SkillIcon } from "./skill-media.js";
-import { Alert, Badge, Button, Dialog, DropdownMenu, Empty, Field, SearchInput, Select, Spinner, Tabs, type MenuEntry } from "@/ui/index.js";
+import { Alert, Badge, Button, Dialog, DropdownMenu, Empty, Field, SearchInput, Select, Spinner, Tabs, type MenuEntry } from "@/renderer/ui/index.js";
 import "./skills.css";
 
 interface Loaded {

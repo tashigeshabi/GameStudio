@@ -3,12 +3,12 @@ import { createSupabaseClient } from "./auth-client.js";
 export { createSupabaseClient } from "./auth-client.js";
 import { createContext, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { SignInDialog, type SignInProvider } from "./sign-in-dialog.js";
-import { getAccountProfile, renameAccount, syncCloudSession } from "@/api/api.js";
-import type { CommunityAuthor } from "@shared/contracts/publish-v1.js";
-import { useReadyRuntimeGeneration } from "../desktop/runtime-connection.js";
-import { isLocalDebugEnabled, isLoopbackHostname, LOCAL_DEBUG_ACCESS_TOKEN, LOCAL_DEBUG_USER } from "@shared/utils/local-debug.js";
-import { t } from "@/i18n.js";
-import { setAnalyticsAccount } from "@/utils/analytics.js";
+import { getAccountProfile, renameAccount, syncCloudSession } from "@/renderer/api/api.js";
+import type { CommunityAuthor } from "@/shared/contracts/publish-v1.js";
+import { useReadyRuntimeGeneration } from "@/renderer/features/desktop/runtime-connection.js";
+import { isLocalDebugEnabled, isLoopbackHostname, LOCAL_DEBUG_ACCESS_TOKEN, LOCAL_DEBUG_USER } from "@/shared/utils/local-debug.js";
+import { t } from "@/renderer/i18n.js";
+import { setAnalyticsAccount } from "@/renderer/utils/analytics.js";
 
 export type AuthState =
   | { status: "loading" }

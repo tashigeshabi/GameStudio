@@ -1,15 +1,15 @@
 import { useEffect, useLayoutEffect, useRef, useState, type MouseEvent } from "react";
 import { createPortal } from "react-dom";
-import type { ProjectState } from "@shared/contracts/contracts.js";
-import type { CanvasDocumentsState } from "@/hooks/use-canvas-documents.js";
-import { CanvasMarkdown } from "../canvas/canvas-document-node.js";
-import { CanvasNotice } from "../canvas/canvas-notice.js";
-import { useDesktopSave } from "../desktop/desktop-close-guard.js";
-import { Download, FileText, MessageCircle, MoreHorizontal, Plus, Star } from "@/icons.js";
-import { Button, DropdownMenu, Empty, IconButton, Loading, SegmentedControl, scrollMotion } from "@/ui/index.js";
-import { GameIcon } from "@/components/game-icon.js";
+import type { ProjectState } from "@/shared/contracts/contracts.js";
+import type { CanvasDocumentsState } from "@/renderer/hooks/use-canvas-documents.js";
+import { CanvasMarkdown } from "@/renderer/features/canvas/canvas-document-node.js";
+import { CanvasNotice } from "@/renderer/features/canvas/canvas-notice.js";
+import { useDesktopSave } from "@/renderer/features/desktop/desktop-close-guard.js";
+import { Download, FileText, MessageCircle, MoreHorizontal, Plus, Star } from "@/renderer/icons.js";
+import { Button, DropdownMenu, Empty, IconButton, Loading, SegmentedControl, scrollMotion } from "@/renderer/ui/index.js";
+import { GameIcon } from "@/renderer/components/game-icon.js";
 import { PanelTool, PanelTools, PanelToolsMenu } from "./panel-tools.js";
-import { t } from "@/i18n.js";
+import { t } from "@/renderer/i18n.js";
 import "./design-document-panel.css";
 
 type View = "read" | "edit" | "split";

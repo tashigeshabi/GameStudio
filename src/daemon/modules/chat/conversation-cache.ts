@@ -3,9 +3,9 @@ import { createHash } from "node:crypto";
 import { open, stat } from "node:fs/promises";
 import { setImmediate } from "node:timers/promises";
 import { CURRENT_SESSION_VERSION, parseSessionEntries, SessionManager, type FileEntry, type SessionInfo } from "@earendil-works/pi-coding-agent";
-import type { PromptImage, ProjectState } from "../../../shared/contracts/contracts.js";
+import type { PromptImage, ProjectState } from "@/shared/contracts/contracts.js";
 import type { ConversationImageStore } from "./conversation-images.js";
-import { boundToolOutput, MAX_TOOL_OUTPUT } from "../agent/tool-output.js";
+import { boundToolOutput, MAX_TOOL_OUTPUT } from "@/daemon/modules/agent/tool-output.js";
 
 interface CachedSession {
   signature: string;

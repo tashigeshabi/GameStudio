@@ -1,7 +1,7 @@
 import { ALL_FORMATS, BufferSource, Input } from "mediabunny";
 import type {
   AudioOutputFormat,
-} from "../../../shared/media/audio.js";
+} from "@/shared/media/audio.js";
 import { AudioGenerationError } from "./audio-generation.js";
 
 export const MAX_AUDIO_BYTES = 64 * 1024 * 1024;

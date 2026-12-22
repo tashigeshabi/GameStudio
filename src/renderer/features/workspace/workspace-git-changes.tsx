@@ -2,13 +2,13 @@ import { useEffect, useState } from "react";
 import type {
   WorkspaceGitChanges,
   WorkspaceGitFileView,
-} from "@shared/project/workspace-git.js";
-import { getWorkspaceGitChanges, getWorkspaceGitFile } from "@/api/api.js";
+} from "@/shared/project/workspace-git.js";
+import { getWorkspaceGitChanges, getWorkspaceGitFile } from "@/renderer/api/api.js";
 import { ChangeCounts } from "./change-counts.js";
 import { FileComparison } from "./file-diff.js";
-import { CircleCheck, Spinner } from "@/icons.js";
-import { Empty } from "@/ui/index.js";
-import { t } from "@/i18n.js";
+import { CircleCheck, Spinner } from "@/renderer/icons.js";
+import { Empty } from "@/renderer/ui/index.js";
+import { t } from "@/renderer/i18n.js";
 
 export function useWorkspaceGitChanges(
   projectId: string | undefined,

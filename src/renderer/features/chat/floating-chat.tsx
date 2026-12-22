@@ -1,8 +1,8 @@
 import { useEffect, useLayoutEffect, useRef, useState, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
-import { ChevronDown, Maximize, MessageCircle } from "@/icons.js";
-import { park, place } from "@/layouts/panel-layout.js";
-import { IconButton } from "@/ui/index.js";
-import { t } from "@/i18n.js";
+import { ChevronDown, Maximize, MessageCircle } from "@/renderer/icons.js";
+import { park, place } from "@/renderer/layouts/panel-layout.js";
+import { IconButton } from "@/renderer/ui/index.js";
+import { t } from "@/renderer/i18n.js";
 import "./floating-chat.css";
 
 /** 翻转浮动栏显示最多高于其作曲家；聊天面板有其余部分。 */

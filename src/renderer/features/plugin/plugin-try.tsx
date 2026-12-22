@@ -1,11 +1,11 @@
-import { defaultCreation, creationKind } from "@shared/config/index.js";
+import { defaultCreation, creationKind } from "@/shared/config/index.js";
 import { useEffect, useRef, useState, type ReactNode, type RefObject } from "react";
-import type { PluginMention, ProjectState } from "@shared/contracts/contracts.js";
-import type { SkillRequestKind } from "@shared/agent/skill-request.js";
-import { listProjects } from "@/api/api.js";
-import { t } from "@/i18n.js";
-import { ChevronRight, FolderPlus, Spinner, Search } from "@/icons.js";
-import { creationLabel, ProjectTypeIcon, projectTypeLabel } from "../project/project-types.js";
+import type { PluginMention, ProjectState } from "@/shared/contracts/contracts.js";
+import type { SkillRequestKind } from "@/shared/agent/skill-request.js";
+import { listProjects } from "@/renderer/api/api.js";
+import { t } from "@/renderer/i18n.js";
+import { ChevronRight, FolderPlus, Spinner, Search } from "@/renderer/icons.js";
+import { creationLabel, ProjectTypeIcon, projectTypeLabel } from "@/renderer/features/project/project-types.js";
 
 /** 试插件的开始：与其提示的谈话，在一个它工作的项目中。 */
 export interface PluginTryTarget {

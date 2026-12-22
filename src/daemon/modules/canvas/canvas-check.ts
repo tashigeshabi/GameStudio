@@ -1,11 +1,11 @@
 import { readCanvasTable } from "./canvas-workspace.js";
-import { canvasNodeAssetIds } from "../../../shared/canvas/canvas-assets.js";
-import { resolveAssetCanvasAssetId } from "../../../shared/canvas/asset-canvas.js";
-import type { CanvasAssetCatalogEntry } from "../../../shared/canvas/canvas-assets.js";
+import { canvasNodeAssetIds } from "@/shared/canvas/canvas-assets.js";
+import { resolveAssetCanvasAssetId } from "@/shared/canvas/asset-canvas.js";
+import type { CanvasAssetCatalogEntry } from "@/shared/canvas/canvas-assets.js";
 import { inspectCanvasBoard, readCanvasIndex, readCanvasDocument } from "./canvas-workspace.js";
 import { canvasAssetCatalog } from "./canvas-assets.js";
-import { readProjectAssets } from "../project/project-assets.js";
-import { resolveWorkspaceEntry } from "../project/workspace.js";
+import { readProjectAssets } from "@/daemon/modules/project/project-assets.js";
+import { resolveWorkspaceEntry } from "@/daemon/modules/project/workspace.js";
 import { readCanvasFile } from "./canvas-files.js";
 
 export interface CanvasCheckIssue { file: string; message: string }

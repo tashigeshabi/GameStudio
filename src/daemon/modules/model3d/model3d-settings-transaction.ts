@@ -1,19 +1,19 @@
 import { isDeepStrictEqual } from "node:util";
-import type { CustomModel3DSettings } from "../../../shared/contracts/contracts.js";
-import { normalizeModelUsages } from "../../../shared/media/custom-models.js";
-import type { Native3DProviderId } from "../../../shared/media/model3d-presets.js";
+import type { CustomModel3DSettings } from "@/shared/contracts/contracts.js";
+import { normalizeModelUsages } from "@/shared/media/custom-models.js";
+import type { Native3DProviderId } from "@/shared/media/model3d-presets.js";
 import type {
   PluginMediaModels,
   PluginMediaProcessingModel,
-} from "../../../shared/plugins/plugin-manifest.js";
-import type { Model3DReferenceMigration } from "../media/media-model-migration.js";
+} from "@/shared/plugins/plugin-manifest.js";
+import type { Model3DReferenceMigration } from "@/daemon/modules/media/media-model-migration.js";
 import { MODEL3D_MIGRATION_PACKAGES } from "./model3d-migration-package.js";
 import {
   model3DSettingsFiles,
   proposeModel3DSettings,
 } from "./model3d-migration-settings.js";
-import { createSettingsTransaction } from "../media/media-settings-transaction.js";
-import type { Snapshot } from "../media/media-settings-snapshot.js";
+import { createSettingsTransaction } from "@/daemon/modules/media/media-settings-transaction.js";
+import type { Snapshot } from "@/daemon/modules/media/media-settings-snapshot.js";
 
 interface ReferenceRecord extends Model3DReferenceMigration {
   version: 1;

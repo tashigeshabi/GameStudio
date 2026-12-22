@@ -1,5 +1,5 @@
-import type { CloudConnectionState, CloudQuota, QuotaBalance, QuotaUnit } from "@shared/media/cloud-models.js";
-import { language, t } from "@/i18n.js";
+import type { CloudConnectionState, CloudQuota, QuotaBalance, QuotaUnit } from "@/shared/media/cloud-models.js";
+import { language, t } from "@/renderer/i18n.js";
 
 const units: Record<QuotaUnit, string> = { requests: t("quota.unit.requests"), tokens: t("quota.unit.tokens"), images: t("quota.unit.images"), models: t("quota.unit.models"), credits: t("quota.unit.credits") };
 const number = (value: number | null) => value === null ? t("quota.unavailable") : value.toLocaleString(language, { maximumFractionDigits: 3 });

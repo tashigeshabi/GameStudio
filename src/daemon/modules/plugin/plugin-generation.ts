@@ -1,8 +1,8 @@
-import type { AudioKind } from "../../../shared/media/audio.js";
-import type { RunToolRequest, ToolRun } from "../../../shared/contracts/contracts.js";
-import { PLUGIN_GENERATION_LIMITS, type PluginGenerationKind, type PluginGenerationRequest, type PluginGenerationResult } from "../../../shared/plugins/plugin-generation.js";
+import type { AudioKind } from "@/shared/media/audio.js";
+import type { RunToolRequest, ToolRun } from "@/shared/contracts/contracts.js";
+import { PLUGIN_GENERATION_LIMITS, type PluginGenerationKind, type PluginGenerationRequest, type PluginGenerationResult } from "@/shared/plugins/plugin-generation.js";
 import { PluginLimits } from "./plugin-limits.js";
-import { ToolRunError } from "../../services/tools.js";
+import { ToolRunError } from "@/daemon/services/tools.js";
 
 // 与人物模型（`capabilities.media`）一起制作图像和音频的插件。
 // 每个请求都运行应用自己一代的运行方式，通过相同的工具运行，所以插件的图像钩和回收应用；它花费了人物，所以一个插件一次得到几个，每个插件都写在它的日志中。

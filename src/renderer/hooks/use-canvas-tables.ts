@@ -1,9 +1,9 @@
 import { useEffect, useRef, useReducer } from "react";
-import type { CanvasWorkspaceDetail } from "@shared/canvas/canvas-workspace.js";
-import { CanvasTableStorage } from "../features/canvas/canvas-table-storage.js";
+import type { CanvasWorkspaceDetail } from "@/shared/canvas/canvas-workspace.js";
+import { CanvasTableStorage } from "@/renderer/features/canvas/canvas-table-storage.js";
 import { Equal } from "typebox/value";
-import { useDesktopClosing } from "../features/desktop/desktop-close-guard.js";
-import { isDesktopClosing } from "../features/desktop/desktop-save.js";
+import { useDesktopClosing } from "@/renderer/features/desktop/desktop-close-guard.js";
+import { isDesktopClosing } from "@/renderer/features/desktop/desktop-save.js";
 
 export function useCanvasTables(
   projectId: string,

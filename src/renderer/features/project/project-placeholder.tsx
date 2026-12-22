@@ -24,9 +24,9 @@ import {
   Ufo,
   Umbrella,
   type IconComponent,
-} from "@/icons.js";
-import type { ProjectAppearance } from "@shared/contracts/contracts.js";
-import { projectSymbol, type ProjectIcon } from "@shared/project/project-appearance.js";
+} from "@/renderer/icons.js";
+import type { ProjectAppearance } from "@/shared/contracts/contracts.js";
+import { projectSymbol, type ProjectIcon } from "@/shared/project/project-appearance.js";
 
 /** 默认图标库，由名称项目保存。 */
 export const PROJECT_ICON_SYMBOLS: Record<ProjectIcon, IconComponent> = {

@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
-import { t } from "@/i18n.js";
-import { Badge } from "@/ui/index.js";
+import { t } from "@/renderer/i18n.js";
+import { Badge } from "@/renderer/ui/index.js";
 
 // 插件名称旁边的标记，每张卡片、 对话框和页面上都一样。
 // 只有官是图标：一个固态的蓝色封条，就像一个经过核实的账户。

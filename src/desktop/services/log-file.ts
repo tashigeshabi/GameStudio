@@ -5,7 +5,7 @@ import { StringDecoder } from "node:string_decoder";
 import {
   MAX_LOG_INPUT_LENGTH,
   OMITTED_LOG_TEXT,
-} from "../../shared/utils/log-redaction.js";
+} from "@/shared/utils/log-redaction.js";
 
 const DEFAULT_MAX_BYTES = 5 * 1024 * 1024;
 const DEFAULT_MAX_FILES = 3;

@@ -1,11 +1,11 @@
 import { createContext, createElement, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
-import type { CanvasAssetCatalogEntry, UnavailableCanvasAsset } from "@shared/canvas/canvas-assets.js";
-import { getWorkspaceAsset } from "@/api/api.js";
-import { t } from "../i18n.js";
-import type { AssetThumbnailCache } from "../features/asset/asset-thumbnail-cache.js";
-import { useImagePreview } from "../features/asset/image-preview.js";
-import { acquireModelFile } from "../features/model/model-file.js";
-import { useReadyRuntimeGeneration } from "../features/desktop/runtime-connection.js";
+import type { CanvasAssetCatalogEntry, UnavailableCanvasAsset } from "@/shared/canvas/canvas-assets.js";
+import { getWorkspaceAsset } from "@/renderer/api/api.js";
+import { t } from "@/renderer/i18n.js";
+import type { AssetThumbnailCache } from "@/renderer/features/asset/asset-thumbnail-cache.js";
+import { useImagePreview } from "@/renderer/features/asset/image-preview.js";
+import { acquireModelFile } from "@/renderer/features/model/model-file.js";
+import { useReadyRuntimeGeneration } from "@/renderer/features/desktop/runtime-connection.js";
 
 export interface LocalCanvasAsset { projectId: string; path: string; name: string; revision: number; size?: number; error?: string }
 export function canvasAssetSources(projectId: string, assets: readonly CanvasAssetCatalogEntry[], unavailable: readonly UnavailableCanvasAsset[] = []): ReadonlyMap<string, LocalCanvasAsset> {

@@ -7,7 +7,7 @@ import {
   settingsHash,
   type AppRoute,
 } from "./routes.js";
-import { t } from "../i18n.js";
+import { t } from "@/renderer/i18n.js";
 
 // 项目导航报告保存当前页面上的失败。创建对话框等待同样的保存，并显示自身重试流程中的失败。
 type LeaveGuard = { save: () => Promise<void> | undefined; onError: (cause: unknown) => void };

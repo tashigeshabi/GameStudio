@@ -1,14 +1,14 @@
 import { randomUUID } from "node:crypto";
 import { mkdir, readFile, rename, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
-import { SettingsWrites } from "../../storage/settings-writes.js";
+import { SettingsWrites } from "@/daemon/storage/settings-writes.js";
 import { applyEdits, format, modify, parse, type JSONPath, type ParseError } from "jsonc-parser";
-import { DISCOVERED_LANGUAGE_FIELDS, CUSTOM_MODEL_APIS, IMAGE_MAX_REFERENCE_IMAGES, RESPONSES_TRANSPORT_MODES, type ResponsesTransportMode, type CustomProviderSettings, type CustomProviderDetails, type CustomProviderModel, type CustomThinkingLevelMap, type SaveCustomProviderRequest, MEDIA_MODEL_USAGES, type ModelRef, type ImageModel, type MediaModelDefaults, type MediaModelUsage, type Model3DDefinition } from "../../../shared/contracts/contracts.js";
-import { isNative3DProvider, MODEL_3D_PRESETS, model3DPreset, normalizeNativeModel3D, type Native3DProviderId } from "../../../shared/media/model3d-presets.js";
-import { modelUsageList, modelUsages, normalizeEndpoint, normalizeModelUsages } from "../../../shared/media/custom-models.js";
-import type { RuntimeModel } from "../agent/agent.js";
+import { DISCOVERED_LANGUAGE_FIELDS, CUSTOM_MODEL_APIS, IMAGE_MAX_REFERENCE_IMAGES, RESPONSES_TRANSPORT_MODES, type ResponsesTransportMode, type CustomProviderSettings, type CustomProviderDetails, type CustomProviderModel, type CustomThinkingLevelMap, type SaveCustomProviderRequest, MEDIA_MODEL_USAGES, type ModelRef, type ImageModel, type MediaModelDefaults, type MediaModelUsage, type Model3DDefinition } from "@/shared/contracts/contracts.js";
+import { isNative3DProvider, MODEL_3D_PRESETS, model3DPreset, normalizeNativeModel3D, type Native3DProviderId } from "@/shared/media/model3d-presets.js";
+import { modelUsageList, modelUsages, normalizeEndpoint, normalizeModelUsages } from "@/shared/media/custom-models.js";
+import type { RuntimeModel } from "@/daemon/modules/agent/agent.js";
 import { automaticCustomReasoning, knownCustomModel, normalizeThinkingLevelMap, resolveCustomModelCapabilities, type CustomModelCatalog } from "./custom-model-capabilities.js";
-import { automaticThinkingLevelMap, supportedReasoningLevels } from "../../../shared/agent/reasoning.js";
+import { automaticThinkingLevelMap, supportedReasoningLevels } from "@/shared/agent/reasoning.js";
 
 type JsonObject = Record<string, unknown>;
 type CustomProviderRegistry = Record<string, {

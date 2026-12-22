@@ -1,4 +1,4 @@
-import type { CheckpointChangeItem, CheckpointFileView } from "../contracts/contracts.js";
+import type { CheckpointChangeItem, CheckpointFileView } from "@/shared/contracts/contracts.js";
 
 /** 目前的工作区与 HEAD 相比有所变化，独立于轮次检查站。 */
 export interface WorkspaceGitChange extends Pick<

@@ -1,4 +1,4 @@
-import type { AgentUsageLimit } from "../contracts/contracts.js";
+import type { AgentUsageLimit } from "@/shared/contracts/contracts.js";
 
 /** 一旦限制重新发送，发送到智能体的文本将保留英文。 */
 export const LIMIT_RESUME_PROMPT = "Continue where you left off.";

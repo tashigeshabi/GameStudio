@@ -1,6 +1,6 @@
-import { notifyToolResult, toolHookResult, type HostedToolHooks } from "../agent/tool-hooks.js";
+import { notifyToolResult, toolHookResult, type HostedToolHooks } from "@/daemon/modules/agent/tool-hooks.js";
 import { createRequire } from "node:module";
-import { shutDownExtensions } from "../agent/session-shutdown.js";
+import { shutDownExtensions } from "@/daemon/modules/agent/session-shutdown.js";
 import { createHash, randomUUID } from "node:crypto";
 import { createJiti } from "jiti";
 import {
@@ -15,7 +15,7 @@ import {
 import type {
   McpServerDefinition,
   PluginMcpResult,
-} from "../../../shared/plugins/plugins.js";
+} from "@/shared/plugins/plugins.js";
 
 export interface McpStatus {
   name: string;

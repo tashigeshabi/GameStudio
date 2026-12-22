@@ -2,15 +2,15 @@ import { open, readFile, realpath, rm, stat } from "node:fs/promises";
 import path from "node:path";
 import { Type, type Static } from "typebox";
 import { Check } from "typebox/value";
-import type { LibraryAssetSourcing, LibrarySource, LibrarySourceItem, LibrarySourceResults, LibrarySourceSearchRequest, LibraryUploadMediaType } from "../../../shared/contracts/contracts.js";
-import { ASSET_SOURCE_MEDIA } from "../../../shared/plugins/plugin-manifest.js";
-import type { PluginLocale } from "../plugin/plugin-index.js";
-import type { PluginServices } from "../plugin/plugin-services.js";
+import type { LibraryAssetSourcing, LibrarySource, LibrarySourceItem, LibrarySourceResults, LibrarySourceSearchRequest, LibraryUploadMediaType } from "@/shared/contracts/contracts.js";
+import { ASSET_SOURCE_MEDIA } from "@/shared/plugins/plugin-manifest.js";
+import type { PluginLocale } from "@/daemon/modules/plugin/plugin-index.js";
+import type { PluginServices } from "@/daemon/modules/plugin/plugin-services.js";
 import { isMediaOfType } from "./media-routes.js";
-import type { ProjectManager } from "../project/project.service.js";
-import { workspaceMediaInfo } from "../project/workspace.js";
-import { LIBRARY_UPLOAD_MAX_BYTES } from "../../../shared/media/media-files.js";
-import { embedOf } from "../../../shared/utils/library-embeds.js";
+import type { ProjectManager } from "@/daemon/modules/project/project.service.js";
+import { workspaceMediaInfo } from "@/daemon/modules/project/workspace.js";
+import { LIBRARY_UPLOAD_MAX_BYTES } from "@/shared/media/media-files.js";
+import { embedOf } from "@/shared/utils/library-embeds.js";
 
 /** 消息源的电话失败了，页面所听到的状态。 */
 export class AssetSourceError extends Error {

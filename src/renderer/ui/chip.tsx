@@ -8,8 +8,8 @@ import {
   Image,
   Music2,
   TextField,
-} from "../icons.js";
-import { t } from "../i18n.js";
+} from "@/renderer/icons.js";
+import { t } from "@/renderer/i18n.js";
 import type { Category } from "./display.js";
 import "./chip.css";
 

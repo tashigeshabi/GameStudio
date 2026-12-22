@@ -1,12 +1,12 @@
-import type { GameTuningScalar } from "../../../shared/contracts/game-tuning.js";
-import type { GamepadKeyMap } from "../../../shared/preview/preview-input.js";
-import type { PreviewPick } from "../../../shared/contracts/contracts.js";
+import type { GameTuningScalar } from "@/shared/contracts/game-tuning.js";
+import type { GamepadKeyMap } from "@/shared/preview/preview-input.js";
+import type { PreviewPick } from "@/shared/contracts/contracts.js";
 import {
   PREVIEW_CLIENT_QUERY,
   PREVIEW_SOURCE_QUERY,
   previewPagePath,
   type PreviewPageSource,
-} from "../../../shared/preview/preview-page.js";
+} from "@/shared/preview/preview-page.js";
 import {
   createServer,
   request,
@@ -18,7 +18,7 @@ import {
   MAX_PREVIEW_DIAGNOSTIC_LENGTH,
   previewDiagnostic,
   type PreviewDiagnostic,
-} from "../../../shared/preview/preview-diagnostics.js";
+} from "@/shared/preview/preview-diagnostics.js";
 
 const BRIDGE_PATH = "/__ohmygame_preview_bridge__.js";
 const MAX_HTML_BYTES = 2 * 1024 * 1024;

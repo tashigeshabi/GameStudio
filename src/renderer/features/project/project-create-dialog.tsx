@@ -1,26 +1,26 @@
-import type {BlueprintTemplate} from "@shared/contracts/unreal.js";
-import { useUnrealOptions } from "../engines/unreal/unreal.js";
+import type {BlueprintTemplate} from "@/shared/contracts/unreal.js";
+import { useUnrealOptions } from "@/renderer/features/engines/unreal/unreal.js";
 import {CreationPicker} from "./creation-picker.js";
-import { creationIds, defaultCreation, creationKind } from "@shared/config/index.js";
+import { creationIds, defaultCreation, creationKind } from "@/shared/config/index.js";
 import { useEffect, useRef, useState } from "react";
-import { createConversation, createProject, getHomeComposerCapabilities, getProjectFolderType, getProjectLocation, listProjects, setProjectPlugin } from "@/api/api.js";
-import { saveBeforeLeaving } from "@/app/app-navigation.js";
-import { uploadAttachments, type ComposerAttachment } from "../chat/composer-attachments.js";
-import { activePluginMentions } from "../chat/composer-mentions.js";
-import { Folder, Spinner } from "@/icons.js";
-import { saveHomePrompt } from "../chat/prompt-history.js";
+import { createConversation, createProject, getHomeComposerCapabilities, getProjectFolderType, getProjectLocation, listProjects, setProjectPlugin } from "@/renderer/api/api.js";
+import { saveBeforeLeaving } from "@/renderer/app/app-navigation.js";
+import { uploadAttachments, type ComposerAttachment } from "@/renderer/features/chat/composer-attachments.js";
+import { activePluginMentions } from "@/renderer/features/chat/composer-mentions.js";
+import { Folder, Spinner } from "@/renderer/icons.js";
+import { saveHomePrompt } from "@/renderer/features/chat/prompt-history.js";
 import { defaultProjectName, isAppProjectType } from "./project-types.js";
 import { CORE_CREATION_TYPES, newProjectKind, projectCreationType, projectTypeOptions, usePluginProjectTypes } from "./project-type-choices.js";
-import { Button, Dialog, Field, Input, Select, Textarea } from "@/ui/index.js";
+import { Button, Dialog, Field, Input, Select, Textarea } from "@/renderer/ui/index.js";
 import type {
   ConversationCapabilities,
   PluginMention,
   ProjectState,
   PromptAttachment,
   PromptMode,
-} from "@shared/contracts/contracts.js";
-import { appWidePluginSuits, projectTypeForCreation } from "@shared/project/project-runtime.js";
-import { t } from "@/i18n.js";
+} from "@/shared/contracts/contracts.js";
+import { appWidePluginSuits, projectTypeForCreation } from "@/shared/project/project-runtime.js";
+import { t } from "@/renderer/i18n.js";
 import "./project-create-dialog.css";
 
 /** 何家快箱手递：成为项目首条信息。 */

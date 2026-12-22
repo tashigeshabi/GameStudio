@@ -1,10 +1,10 @@
 import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
-import type { ConversationCapabilities, PluginMention } from "@shared/contracts/contracts.js";
-import type { PluginIcon as PluginIconValue } from "@shared/plugins/plugins.js";
-import { GameIcon } from "@/components/game-icon.js";
-import { Package } from "@/icons.js";
-import { readPluginIconImage } from "@/api/api.js";
-import { useReadyRuntimeGeneration } from "../desktop/runtime-connection.js";
+import type { ConversationCapabilities, PluginMention } from "@/shared/contracts/contracts.js";
+import type { PluginIcon as PluginIconValue } from "@/shared/plugins/plugins.js";
+import { GameIcon } from "@/renderer/components/game-icon.js";
+import { Package } from "@/renderer/icons.js";
+import { readPluginIconImage } from "@/renderer/api/api.js";
+import { useReadyRuntimeGeneration } from "@/renderer/features/desktop/runtime-connection.js";
 
 type IconPlugin = { id: string; icon?: PluginIconValue; iconRevision?: string };
 

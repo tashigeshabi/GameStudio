@@ -1,4 +1,4 @@
-import { MODEL_3D_MIN_POLYCOUNT, type Model3DGenerationConfig, type Model3DModel, type Model3DModelRef, type Model3DOperation, type Run3DToolRequest } from "../contracts/contracts.js";
+import { MODEL_3D_MIN_POLYCOUNT, type Model3DGenerationConfig, type Model3DModel, type Model3DModelRef, type Model3DOperation, type Run3DToolRequest } from "@/shared/contracts/contracts.js";
 import { MODEL3D_CONNECTION_ID, remeshPolycount, remeshPolycountFor } from "./model3d-operations.js";
 import { BUILTIN_CLOUD_CATALOG, cloudModelId } from "./cloud-models.js";
 import { model3DModel } from "./custom-models.js";

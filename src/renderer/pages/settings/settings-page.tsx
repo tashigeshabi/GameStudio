@@ -1,41 +1,41 @@
-import { appName, brand } from "@shared/config/index.js";
+import { appName, brand } from "@/shared/config/index.js";
 import { useEffect, useState, type ReactNode } from "react";
-import { ArrowLeft, Cloud, ExternalLink, Globe2, MessageCircle } from "@/icons.js";
+import { ArrowLeft, Cloud, ExternalLink, Globe2, MessageCircle } from "@/renderer/icons.js";
 import githubMark from "@lobehub/icons-static-svg/icons/github.svg";
-import { useAuth } from "@/features/auth/auth.js";
+import { useAuth } from "@/renderer/features/auth/auth.js";
 import { ModelsSettings, type ModelsView, type ProvidersLink } from "./models-settings.js";
 import { AgentsSettings } from "./agents-settings.js";
-import { PageFrame } from "@/layouts/page-frame.js";
-import type { SettingsSection } from "@/app/routes.js";
-import { UserAvatar } from "@/features/auth/user-avatar.js";
-import { BrandLogo } from "@/components/brand-logo.js";
-import { WindowDragRegion } from "@/layouts/window-drag-region.js";
-import { installingText, useDesktopUpdate } from "@/hooks/use-desktop-update.js";
+import { PageFrame } from "@/renderer/layouts/page-frame.js";
+import type { SettingsSection } from "@/renderer/app/routes.js";
+import { UserAvatar } from "@/renderer/features/auth/user-avatar.js";
+import { BrandLogo } from "@/renderer/components/brand-logo.js";
+import { WindowDragRegion } from "@/renderer/layouts/window-drag-region.js";
+import { installingText, useDesktopUpdate } from "@/renderer/hooks/use-desktop-update.js";
 import { SETTINGS_NAV as NAV } from "./settings-sections.js";
 import {
   readAppearance, readChatFont, readPalette, readPluginTheme, readZoom,
   setAppearance as persistAppearance, setChatFont, setPalette, setPluginTheme, setZoom,
   ZOOM_LEVELS, type Appearance, type ChatFont, type Palette,
-} from "@/app/appearance.js";
-import type { PluginTheme } from "@shared/plugins/plugins.js";
+} from "@/renderer/app/appearance.js";
+import type { PluginTheme } from "@/shared/plugins/plugins.js";
 import { ConnectionsSettings } from "./connections-settings.js";
 import { WebSearchSettingsPanel } from "./web-search-settings.js";
 import { NetworkSettingsPanel } from "./network-settings.js";
 import { ExternalAgentsSettings } from "./external-agents-settings.js";
-import { readNotificationSettings, setNotificationSettings, useNotificationPermission, type NotificationSettings as NotificationPreferences } from "@/features/agent/agent-notifications.js";
-import { readLanguagePreference, setLanguagePreference, t, type LanguagePreference } from "@/i18n.js";
-import { ChangelogPanel } from "@/components/changelog-panel.js";
-import { ApiError, exportDiagnostics, getProjectLocation, listPluginThemes, setProjectLocation } from "@/api/api.js";
-import { accountNameProblem, normalizeAccountName } from "@shared/utils/account-names.js";
+import { readNotificationSettings, setNotificationSettings, useNotificationPermission, type NotificationSettings as NotificationPreferences } from "@/renderer/features/agent/agent-notifications.js";
+import { readLanguagePreference, setLanguagePreference, t, type LanguagePreference } from "@/renderer/i18n.js";
+import { ChangelogPanel } from "@/renderer/components/changelog-panel.js";
+import { ApiError, exportDiagnostics, getProjectLocation, listPluginThemes, setProjectLocation } from "@/renderer/api/api.js";
+import { accountNameProblem, normalizeAccountName } from "@/shared/utils/account-names.js";
 import { readGeneralPreferences, setGeneralPreference, type GeneralPreferences } from "./general-preferences.js";
-import { Badge, Button, Dialog, Disclosure, Field, Input, Progress, SegmentedControl, Select, Spinner, Switch, Tooltip } from "@/ui/index.js";
+import { Badge, Button, Dialog, Disclosure, Field, Input, Progress, SegmentedControl, Select, Spinner, Switch, Tooltip } from "@/renderer/ui/index.js";
 import { SettingsGroup, SettingsNote, SettingsRow } from "./settings-parts.js";
-import { FileHistoryAutoClear } from "@/features/project/project-file-history.js";
-import { ExternalLinkFallback, useExternalLink } from "@/utils/external-link.js";
-import { TokenUsage } from "@/features/account/usage-stats.js";
+import { FileHistoryAutoClear } from "@/renderer/features/project/project-file-history.js";
+import { ExternalLinkFallback, useExternalLink } from "@/renderer/utils/external-link.js";
+import { TokenUsage } from "@/renderer/features/account/usage-stats.js";
 import "./settings.css";
 import { SystemThemePreview, ThemePreview } from "./theme-preview.js";
-import { readUsageDataEnabled, setUsageDataEnabled } from "@/utils/analytics.js";
+import { readUsageDataEnabled, setUsageDataEnabled } from "@/renderer/utils/analytics.js";
 
 const BILLING_DASHBOARD_URL = "https://account.ohmygame.ai/account/billing";
 /** 账号网站打开了登录方法列表，其中 GitHub 和Google连接。 */

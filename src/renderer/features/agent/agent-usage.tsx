@@ -1,5 +1,5 @@
-import type { AgentUsageLimit } from "@shared/contracts/contracts.js";
-import { t } from "@/i18n.js";
+import type { AgentUsageLimit } from "@/shared/contracts/contracts.js";
+import { t } from "@/renderer/i18n.js";
 
 /** 属于账户主要配额的巴克特斯；其他如模特自己的，则被命名。 */
 const MAIN_BUCKETS = new Set(["codex", "claude"]);

@@ -1,12 +1,12 @@
 import { cp, readFile, readdir } from "node:fs/promises";
 import path from "node:path";
-import type { ProjectState, ProjectType } from "../../../shared/contracts/contracts.js";
-import { EXAMPLE_DOWNLOAD_UNAVAILABLE, isPreparedExampleCatalog, type ExampleArchiveKind, type ExampleSummary, type PreparedExample, type PreparedExampleCatalog } from "../../../shared/types/examples.js";
-import { PROJECT_FILE_NAME } from "../../../shared/project/project-file.js";
-import { LoopbackFileServer } from "../../services/loopback-file-server.js";
+import type { ProjectState, ProjectType } from "@/shared/contracts/contracts.js";
+import { EXAMPLE_DOWNLOAD_UNAVAILABLE, isPreparedExampleCatalog, type ExampleArchiveKind, type ExampleSummary, type PreparedExample, type PreparedExampleCatalog } from "@/shared/types/examples.js";
+import { PROJECT_FILE_NAME } from "@/shared/project/project-file.js";
+import { LoopbackFileServer } from "@/daemon/services/loopback-file-server.js";
 import { ProjectWorkspaceError, type ProjectManager } from "./project.service.js";
 import { ExampleDownloads, hasExampleEntrypoint } from "./example-downloads.js";
-import { fitCopiedCanvasViews } from "../canvas/canvas-workspace.js";
+import { fitCopiedCanvasViews } from "@/daemon/modules/canvas/canvas-workspace.js";
 
 export class ExampleError extends Error {
   constructor(message: string, readonly statusCode: 400 | 404 | 502, readonly code?: string, options?: ErrorOptions) {

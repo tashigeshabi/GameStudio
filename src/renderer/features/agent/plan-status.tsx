@@ -1,6 +1,6 @@
-import { Check, ChevronDown, Circle, CircleDot } from "@/icons.js";
-import type { PlanState } from "@shared/contracts/contracts.js";
-import { t } from "@/i18n.js";
+import { Check, ChevronDown, Circle, CircleDot } from "@/renderer/icons.js";
+import type { PlanState } from "@/shared/contracts/contracts.js";
+import { t } from "@/renderer/i18n.js";
 
 interface PlanStatusProps {
   plan?: PlanState;

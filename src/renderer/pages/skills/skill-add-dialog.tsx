@@ -1,12 +1,12 @@
 import { useState, type FormEvent, type ReactNode } from "react";
-import type { ProjectState } from "@shared/contracts/contracts.js";
-import type { InspectSkillsResult, InstalledSkill, SkillInstallSource } from "@shared/agent/skills.js";
-import { inspectSkillArchive, inspectSkills, installSkillArchive, installSkills, type SkillTarget } from "@/api/api.js";
-import { skillDisplayName } from "@/features/chat/composer-mentions.js";
-import { formatBytes } from "@/utils/format-bytes.js";
-import { t } from "@/i18n.js";
-import { PluginFilePicker } from "@/features/plugin/plugin-file-picker.js";
-import { Alert, Button, Checkbox, Dialog, Field, Input, Select, Spinner, Tabs } from "@/ui/index.js";
+import type { ProjectState } from "@/shared/contracts/contracts.js";
+import type { InspectSkillsResult, InstalledSkill, SkillInstallSource } from "@/shared/agent/skills.js";
+import { inspectSkillArchive, inspectSkills, installSkillArchive, installSkills, type SkillTarget } from "@/renderer/api/api.js";
+import { skillDisplayName } from "@/renderer/features/chat/composer-mentions.js";
+import { formatBytes } from "@/renderer/utils/format-bytes.js";
+import { t } from "@/renderer/i18n.js";
+import { PluginFilePicker } from "@/renderer/features/plugin/plugin-file-picker.js";
+import { Alert, Button, Checkbox, Dialog, Field, Input, Select, Spinner, Tabs } from "@/renderer/ui/index.js";
 
 export type SkillAddKind = "github" | "local";
 

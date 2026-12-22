@@ -2,12 +2,12 @@ import { createHash, randomUUID } from "node:crypto";
 import { mkdir, readFile, rename, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import type { ModelRuntime } from "@earendil-works/pi-coding-agent";
-import type { RuntimeModel } from "../agent/agent.js";
+import type { RuntimeModel } from "@/daemon/modules/agent/agent.js";
 import type { ToolDefinition } from "@earendil-works/pi-coding-agent";
-import type { AgentRunResult } from "../../agent-runtimes/service.js";
-import type { AgentModel } from "../../../shared/contracts/contracts.js";
+import type { AgentRunResult } from "@/daemon/agent-runtimes/service.js";
+import type { AgentModel } from "@/shared/contracts/contracts.js";
 import { PluginModelError, type PluginModels } from "./plugin-models.js";
-import { responseText } from "../model/text-models.js";
+import { responseText } from "@/daemon/modules/model/text-models.js";
 import {
   PLUGIN_ASSISTANT_LIMITS,
   type PluginAssistantEntry,
@@ -15,7 +15,7 @@ import {
   type PluginAssistantRequest,
   type PluginAssistantResult,
   type PluginAssistantToolUse,
-} from "../../../shared/plugins/plugin-assistant.js";
+} from "@/shared/plugins/plugin-assistant.js";
 
 // 面板助手（`host.assistant.run`）：该应用用插件自己的工具运行人物模型，并且除了项目聊天之外，保持每个项目每个面板的对话。
 // Pi 型号运行于环形，每一步请求在插件的模型限制下对模型进行；一个编码智能体的模型运行一个密封轮次，每个工具调用一个步骤，并在面板的下一次运行中继续自己的会话。

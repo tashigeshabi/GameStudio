@@ -1,11 +1,11 @@
 import { useEffect, useRef, useState } from "react";
-import type { PluginLogEntry, PluginLogView } from "@shared/plugins/plugins.js";
-import { readPluginLog, restartStorePlugin, setStorePluginEveryProject } from "@/api/api.js";
-import { t } from "@/i18n.js";
-import { Sparkles } from "@/icons.js";
-import { fixPluginPrompt, openPluginBuilder } from "@/pages/plugins/plugin-builder-navigation.js";
-import { PERSONAL_PUBLISHER } from "@shared/plugins/plugin-manifest.js";
-import { Alert, Button, Dialog, Skeleton } from "@/ui/index.js";
+import type { PluginLogEntry, PluginLogView } from "@/shared/plugins/plugins.js";
+import { readPluginLog, restartStorePlugin, setStorePluginEveryProject } from "@/renderer/api/api.js";
+import { t } from "@/renderer/i18n.js";
+import { Sparkles } from "@/renderer/icons.js";
+import { fixPluginPrompt, openPluginBuilder } from "@/renderer/pages/plugins/plugin-builder-navigation.js";
+import { PERSONAL_PUBLISHER } from "@/shared/plugins/plugin-manifest.js";
+import { Alert, Button, Dialog, Skeleton } from "@/renderer/ui/index.js";
 import "./plugin-log.css";
 
 // 自应用启动以来，插件日志：它的代码打印了哪些，哪些失败。守护进程会在它到来之前编辑证书，因此复制共享就安全了。

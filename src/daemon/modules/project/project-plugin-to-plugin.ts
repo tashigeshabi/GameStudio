@@ -1,7 +1,7 @@
 import { cp, lstat, mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
-import { PERSONAL_PUBLISHER } from "../../../shared/plugins/plugin-manifest.js";
-import { PLUGIN_MANIFEST_PATH } from "../../../shared/plugins/plugins.js";
+import { PERSONAL_PUBLISHER } from "@/shared/plugins/plugin-manifest.js";
+import { PLUGIN_MANIFEST_PATH } from "@/shared/plugins/plugins.js";
 
 // 一个为自己制作的插件 `project/<name>` 项目，被制作成每个项目的插件：其包在一个 `personal/` id 下被复制整件，因此插件构建器从一个已经通过检查的包开始，工作区的智能体被要求完成它。
 

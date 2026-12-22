@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef, useState } from "react";
-import type { ProjectAppearance, ProjectCoverMode, ProjectState } from "@shared/contracts/contracts.js";
-import { PROJECT_ICONS, PROJECT_TONES, projectSymbol, type ProjectIcon } from "@shared/project/project-appearance.js";
+import type { ProjectAppearance, ProjectCoverMode, ProjectState } from "@/shared/contracts/contracts.js";
+import { PROJECT_ICONS, PROJECT_TONES, projectSymbol, type ProjectIcon } from "@/shared/project/project-appearance.js";
 import {
   getProjectCover,
   getProjectCoverState,
@@ -9,14 +9,14 @@ import {
   setProjectCover,
   setProjectCoverMode,
   setProjectLogo,
-} from "@/api/api.js";
-import { refreshSidebarProject } from "@/layouts/sidebar-projects.js";
-import { ChevronDown, Spinner, Upload } from "@/icons.js";
-import { imageToLogo, imageToWebP } from "@/features/asset/image.js";
-import { PROJECT_ICON_SYMBOLS, ProjectPlaceholder } from "@/features/project/project-placeholder.js";
-import { ProjectFileHistory } from "@/features/project/project-file-history.js";
-import { Button, Field, Input, SegmentedControl } from "@/ui/index.js";
-import { t } from "@/i18n.js";
+} from "@/renderer/api/api.js";
+import { refreshSidebarProject } from "@/renderer/layouts/sidebar-projects.js";
+import { ChevronDown, Spinner, Upload } from "@/renderer/icons.js";
+import { imageToLogo, imageToWebP } from "@/renderer/features/asset/image.js";
+import { PROJECT_ICON_SYMBOLS, ProjectPlaceholder } from "@/renderer/features/project/project-placeholder.js";
+import { ProjectFileHistory } from "@/renderer/features/project/project-file-history.js";
+import { Button, Field, Input, SegmentedControl } from "@/renderer/ui/index.js";
+import { t } from "@/renderer/i18n.js";
 
 type CoverChoice = ProjectCoverMode | "template";
 

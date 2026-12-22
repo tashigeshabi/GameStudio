@@ -1,17 +1,17 @@
-import { SEEDANCE_RETIRED_PROVIDER } from "../../../shared/media/media-migration-errors.js";
-import type { MediaTaskJournal } from "../media/media-task-journal.js";
+import { SEEDANCE_RETIRED_PROVIDER } from "@/shared/media/media-migration-errors.js";
+import type { MediaTaskJournal } from "@/daemon/modules/media/media-task-journal.js";
 import type { ModelRuntime } from "@earendil-works/pi-coding-agent";
-import { CUSTOM_IMAGE_MODEL_APIS, IMAGE_SIZE_ASPECT_RATIOS, type CustomProviderDetails, type ImageModel, type ImageModelCatalog, type ImageModelRef, type ImageResolution, type MediaProviderStatus } from "../../../shared/contracts/contracts.js";
-import { customImageModel } from "../../../shared/media/custom-models.js";
-import { imageModelsForProvider } from "../media/image-models.js";
-import { createImageProtocolAdapters, type ImageSource } from "../media/image-adapters.js";
-import { customMediaSource } from "../media/custom-media-source.js";
-import { supportedImageDimensions } from "../media/media-requests.js";
-import { assertTransparentImage, ImageGenerationError, type GeneratedImage, type ImageGenerationInput, type ImageGenerator, type ImageGenerationRecovery } from "../../providers/openai/openai-image.js";
-import { listOpenRouterImageModels, listPublicOpenRouterImageModels, resolveOpenRouterMediaSource } from "../../providers/openrouter-media.js";
-import type { PluginMediaProviders } from "../plugin/plugin-media-providers.js";
-import type { PluginLocale } from "../plugin/plugin-index.js";
-import { SEEDREAM_BASE_URL, SEEDREAM_PROVIDER_ID, SEEDREAM_PROVIDER_NAME, seedreamModel, seedreamModels } from "../../providers/volcengine/seedream-models.js";
+import { CUSTOM_IMAGE_MODEL_APIS, IMAGE_SIZE_ASPECT_RATIOS, type CustomProviderDetails, type ImageModel, type ImageModelCatalog, type ImageModelRef, type ImageResolution, type MediaProviderStatus } from "@/shared/contracts/contracts.js";
+import { customImageModel } from "@/shared/media/custom-models.js";
+import { imageModelsForProvider } from "@/daemon/modules/media/image-models.js";
+import { createImageProtocolAdapters, type ImageSource } from "@/daemon/modules/media/image-adapters.js";
+import { customMediaSource } from "@/daemon/modules/media/custom-media-source.js";
+import { supportedImageDimensions } from "@/daemon/modules/media/media-requests.js";
+import { assertTransparentImage, ImageGenerationError, type GeneratedImage, type ImageGenerationInput, type ImageGenerator, type ImageGenerationRecovery } from "@/daemon/providers/openai/openai-image.js";
+import { listOpenRouterImageModels, listPublicOpenRouterImageModels, resolveOpenRouterMediaSource } from "@/daemon/providers/openrouter-media.js";
+import type { PluginMediaProviders } from "@/daemon/modules/plugin/plugin-media-providers.js";
+import type { PluginLocale } from "@/daemon/modules/plugin/plugin-index.js";
+import { SEEDREAM_BASE_URL, SEEDREAM_PROVIDER_ID, SEEDREAM_PROVIDER_NAME, seedreamModel, seedreamModels } from "@/daemon/providers/volcengine/seedream-models.js";
 
 const CAPABILITY_TTL_MS = 10 * 60_000;
 

@@ -1,7 +1,7 @@
 import type {
   QuestionnaireInput,
   QuestionnaireQuestion,
-} from "../../shared/contracts/contracts.js";
+} from "@/shared/contracts/contracts.js";
 import { record } from "./driver-context.js";
 
 /** 保留本土选择；不正确或秘密的请求不得变成空洞的答案。 */

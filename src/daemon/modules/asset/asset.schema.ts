@@ -1,4 +1,4 @@
-import { ASSET_NAME_BODY_SCHEMA } from "../media/media-routes.js";
+import { ASSET_NAME_BODY_SCHEMA } from "@/daemon/modules/media/media-routes.js";
 
 export const assetPathQuerySchema = {
   type: "object",

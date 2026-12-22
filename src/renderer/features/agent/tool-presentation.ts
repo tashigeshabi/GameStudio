@@ -1,6 +1,6 @@
-import type { ConversationCapabilities } from "@shared/contracts/contracts.js";
-import { t } from "@/i18n.js";
-import type en from "@/locales/en.js";
+import type { ConversationCapabilities } from "@/shared/contracts/contracts.js";
+import { t } from "@/renderer/i18n.js";
+import type en from "@/renderer/locales/en.js";
 import {
   Book,
   Box,
@@ -24,7 +24,7 @@ import {
   UsersGroupRounded,
   WandSparkles,
   type IconComponent,
-} from "@/icons.js";
+} from "@/renderer/icons.js";
 import { humanizeIdentifier } from "./mcp-tool-presentation.js";
 
 type ToolTexts = keyof typeof en.timeline.tools;

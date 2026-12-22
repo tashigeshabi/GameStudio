@@ -1,7 +1,7 @@
 import { defineTool } from "@earendil-works/pi-coding-agent";
 import { parse, type DefaultTreeAdapterMap } from "parse5";
 import { Type } from "typebox";
-import { isBrowserUrl } from "../../shared/contracts/browser.js";
+import { isBrowserUrl } from "@/shared/contracts/browser.js";
 
 const MAX_BYTES = 2 * 1024 * 1024;
 const MAX_CHARACTERS = 50_000;

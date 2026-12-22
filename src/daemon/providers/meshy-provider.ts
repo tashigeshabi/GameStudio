@@ -1,13 +1,13 @@
 import { createHash } from "node:crypto";
-import type { Generated3DModel, Model3DAnimationAction, Model3DAnimationInput, Model3DGenerationInput, Model3DGenerator, Model3DExecution } from "../modules/model3d/model3d.js";
-import { Model3DGenerationError, Model3DRequestNotSent, readModel3DResult } from "../modules/model3d/model3d.js";
-import { mergeAnimationClips } from "../modules/model3d/merge-animations.js";
-import { ANIMATION_ACTIONS_PER_REQUEST, MAX_ANIMATION_ACTIONS } from "../../shared/media/generation-config.js";
-import { modelFacingPositiveZ } from "../modules/model3d/model3d-inspect.js";
-import type { CustomModel3DSettings, Model3DBalance, Model3DModelRef, Model3DOptions } from "../../shared/contracts/contracts.js";
-import { model3DPreset } from "../../shared/media/model3d-presets.js";
-import { remeshPolycount } from "../../shared/media/model3d-operations.js";
-import { networkErrorDetail } from "../../shared/utils/network-errors.js";
+import type { Generated3DModel, Model3DAnimationAction, Model3DAnimationInput, Model3DGenerationInput, Model3DGenerator, Model3DExecution } from "@/daemon/modules/model3d/model3d.js";
+import { Model3DGenerationError, Model3DRequestNotSent, readModel3DResult } from "@/daemon/modules/model3d/model3d.js";
+import { mergeAnimationClips } from "@/daemon/modules/model3d/merge-animations.js";
+import { ANIMATION_ACTIONS_PER_REQUEST, MAX_ANIMATION_ACTIONS } from "@/shared/media/generation-config.js";
+import { modelFacingPositiveZ } from "@/daemon/modules/model3d/model3d-inspect.js";
+import type { CustomModel3DSettings, Model3DBalance, Model3DModelRef, Model3DOptions } from "@/shared/contracts/contracts.js";
+import { model3DPreset } from "@/shared/media/model3d-presets.js";
+import { remeshPolycount } from "@/shared/media/model3d-operations.js";
+import { networkErrorDetail } from "@/shared/utils/network-errors.js";
 
 // 3D的图像生活在v1下；v2只服务于文本到-3D，并以404"找不到"来回答这条路径。
 const BASE_URL = "https://api.meshy.ai/openapi/v1";

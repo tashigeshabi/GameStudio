@@ -1,8 +1,8 @@
-import { request } from "@/api/core/request.js";
-import { notifyAgentModelsChanged } from "@/pages/settings/model-settings-events.js";
-import type { AudioVoicePage } from "@shared/media/audio.js";
-import { apiUrl, runtimeHeaders } from "@/api/core/runtime.js";
-import { responseError } from "@/api/core/errors.js";
+import { request } from "@/renderer/api/core/request.js";
+import { notifyAgentModelsChanged } from "@/renderer/pages/settings/model-settings-events.js";
+import type { AudioVoicePage } from "@/shared/media/audio.js";
+import { apiUrl, runtimeHeaders } from "@/renderer/api/core/runtime.js";
+import { responseError } from "@/renderer/api/core/errors.js";
 
 export async function updateVolcengineTtsApiKey(apiKey: string): Promise<{ configured: boolean; defaultVoiceId?: string }> {
   const result = await request<{ configured: boolean; defaultVoiceId?: string }>("/settings/models/providers/volcengine-tts", {

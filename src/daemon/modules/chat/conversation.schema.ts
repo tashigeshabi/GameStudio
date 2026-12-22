@@ -1,5 +1,5 @@
-import { MAX_AGENT_ATTACHMENTS_PER_TURN } from "../agent/agent-attachments.js";
-import { modelRefSchema } from "../model/model.schema.js";
+import { MAX_AGENT_ATTACHMENTS_PER_TURN } from "@/daemon/modules/agent/agent-attachments.js";
+import { modelRefSchema } from "@/daemon/modules/model/model.schema.js";
 
 export const promptSchema = {
   body: {

@@ -1,9 +1,9 @@
-import type { SkillMarketListing, InstallSkillsResult, SkillUpdate } from "@shared/agent/skills.js";
-import { request } from "@/api/core/request.js";
-import { language } from "@/i18n.js";
-import { apiUrl, runtimeHeaders } from "@/api/core/runtime.js";
-import { responseError } from "@/api/core/errors.js";
-import type { SkillTarget } from "@/api/skill/skill.js";
+import type { SkillMarketListing, InstallSkillsResult, SkillUpdate } from "@/shared/agent/skills.js";
+import { request } from "@/renderer/api/core/request.js";
+import { language } from "@/renderer/i18n.js";
+import { apiUrl, runtimeHeaders } from "@/renderer/api/core/runtime.js";
+import { responseError } from "@/renderer/api/core/errors.js";
+import type { SkillTarget } from "@/renderer/api/skill/skill.js";
 
 /** 技能市场列出的，用 UI 语言。 */
 export function listMarketSkills(): Promise<SkillMarketListing> {

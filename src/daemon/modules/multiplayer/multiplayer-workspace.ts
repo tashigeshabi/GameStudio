@@ -1,13 +1,13 @@
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
-import type { ProjectState } from "../../../shared/contracts/contracts.js";
+import type { ProjectState } from "@/shared/contracts/contracts.js";
 import {
   isMultiplayerManifestConfig,
   sameMultiplayerConfig,
   type MultiplayerManifestConfig,
 } from "@ohmygame/game-sdk/protocol";
-import { resolveStartupDirectory } from "../project/project.service.js";
-import { multiplayerSdkResources } from "../../multiplayer-sdk.js";
+import { resolveStartupDirectory } from "@/daemon/modules/project/project.service.js";
+import { multiplayerSdkResources } from "@/daemon/multiplayer-sdk.js";
 import type { LocalGameServices } from "./local-multiplayer.js";
 
 /** 是否一个 URL 已存在此计算机上，如本地服务的地址。 */

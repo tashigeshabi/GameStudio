@@ -3,11 +3,11 @@ import type { AgentSession } from "@earendil-works/pi-coding-agent";
 import { convertResponsesMessages } from "@earendil-works/pi-ai/api/openai-responses-shared";
 import { createGrammarToolInputProperties } from "@earendil-works/pi-ai/api/constrained-sampling";
 import { getDeclaredTools, normalizeContext } from "@earendil-works/pi-ai/utils/transcript";
-import { coalesceHandoffUsers } from "../../agent-runtimes/replay.js";
-import { isDeepSeekFileModel } from "../../providers/deepseek-image-files.js";
-import { isOfficialOpenAIResponses, prefersResponsesWebSocket, OpenAISessionTransport } from "../../providers/openai/openai-session-transport.js";
-import type { ResponsesTransportMode } from "../../../shared/contracts/contracts.js";
-import { OpenAISessionFiles } from "../../providers/openai/openai-session-files.js";
+import { coalesceHandoffUsers } from "@/daemon/agent-runtimes/replay.js";
+import { isDeepSeekFileModel } from "@/daemon/providers/deepseek-image-files.js";
+import { isOfficialOpenAIResponses, prefersResponsesWebSocket, OpenAISessionTransport } from "@/daemon/providers/openai/openai-session-transport.js";
+import type { ResponsesTransportMode } from "@/shared/contracts/contracts.js";
+import { OpenAISessionFiles } from "@/daemon/providers/openai/openai-session-files.js";
 import { SessionImages, localImageError, ImageBudgetError, MODEL_REQUEST_HIGH_BYTES } from "./session-images.js";
 
 // 这些 Pi 适配器通过 options.fetch 发送。其他 SDKs 需要 onPayload 的守护；Google的适配器明确拒绝一个自定义的获取，贝德罗克忽略了它。

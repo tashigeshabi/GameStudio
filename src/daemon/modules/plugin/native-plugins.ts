@@ -1,7 +1,7 @@
-import { PLUGIN_BROWSER_LIMIT, PLUGIN_BROWSER_WINDOW_MS } from "../../../shared/contracts/browser.js";
+import { PLUGIN_BROWSER_LIMIT, PLUGIN_BROWSER_WINDOW_MS } from "@/shared/contracts/browser.js";
 import { createHash } from "node:crypto";
-import type { PluginSessionRequest } from "../../../shared/plugins/plugin-sessions.js";
-import { isPluginSettingsCommand, pluginSettingsView, readPluginSettingsStatus } from "../../../shared/plugins/plugin-settings.js";
+import type { PluginSessionRequest } from "@/shared/plugins/plugin-sessions.js";
+import { isPluginSettingsCommand, pluginSettingsView, readPluginSettingsStatus } from "@/shared/plugins/plugin-settings.js";
 import { mkdir } from "node:fs/promises";
 import type { PluginGameBridge } from "./plugin-game-bridge.js";
 import type {
@@ -10,21 +10,21 @@ import type {
   PluginConfigurationValues,
   PluginModelsHostRequest,
   ProjectTypeHook,
-} from "../../../shared/contracts/extension-host-protocol.js";
-import type { CanvasNodeDefinition } from "../../../shared/canvas/canvas-plugin-nodes.js";
-import { projectTypePlugin } from "../../../shared/project/project-file.js";
-import { manifestHooks } from "../../../shared/plugins/plugin-hooks.js";
+} from "@/shared/contracts/extension-host-protocol.js";
+import type { CanvasNodeDefinition } from "@/shared/canvas/canvas-plugin-nodes.js";
+import { projectTypePlugin } from "@/shared/project/project-file.js";
+import { manifestHooks } from "@/shared/plugins/plugin-hooks.js";
 import {
   ExtensionHostError,
   type ExtensionHosts,
   type ExtensionHostStatus,
-} from "../../extension-hosts.js";
+} from "@/daemon/extension-hosts.js";
 import { indexPluginPackage, type PluginIndex, type PluginIndexEntry } from "./plugin-index.js";
 import {
   projectFolderKey,
   type ProjectPlugins,
   type ProjectPluginStatus,
-} from "../project/project-plugins.js";
+} from "@/daemon/modules/project/project-plugins.js";
 
 const seconds = (value: number | undefined) =>
   value === undefined ? undefined : value * 1000;

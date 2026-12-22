@@ -1,6 +1,6 @@
-import type { AgentRuntimeStatus, AgentRuntimeId, UpdateAgentRuntimeRequest, AgentRuntimeLoginResponse } from "@shared/agent/agent-runtimes.js";
-import { request } from "@/api/core/request.js";
-import type { ExternalAgentSettings, UpdateExternalAgentSettings } from "@shared/contracts/external-mcp.js";
+import type { AgentRuntimeStatus, AgentRuntimeId, UpdateAgentRuntimeRequest, AgentRuntimeLoginResponse } from "@/shared/agent/agent-runtimes.js";
+import { request } from "@/renderer/api/core/request.js";
+import type { ExternalAgentSettings, UpdateExternalAgentSettings } from "@/shared/contracts/external-mcp.js";
 
 export async function listAgentRuntimes(recheck = false): Promise<AgentRuntimeStatus[]> {
   return request(`/agent-runtimes${recheck ? "?recheck=1" : ""}`);

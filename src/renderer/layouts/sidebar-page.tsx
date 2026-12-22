@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { PageFrame } from "./page-frame.js";
-import type { AppNavigationTarget, SidebarPage } from "../app/routes.js";
+import type { AppNavigationTarget, SidebarPage } from "@/renderer/app/routes.js";
 import { WindowDragRegion } from "./window-drag-region.js";
 
 /** 框中的一页，滚动为标题下的一个列。 */

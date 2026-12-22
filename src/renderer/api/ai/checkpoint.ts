@@ -4,8 +4,8 @@ import type {
   CheckpointUndoRequest,
   CheckpointUndoResponse,
   CheckpointHistory,
-} from "@shared/contracts/contracts.js";
-import { request } from "@/api/core/request.js";
+} from "@/shared/contracts/contracts.js";
+import { request } from "@/renderer/api/core/request.js";
 
 /** 列出检查点消息的轮次位置。 */
 export async function getCheckpointChanges(projectId: string, conversationId: string, checkpointId: string): Promise<CheckpointChangeItem[]> {

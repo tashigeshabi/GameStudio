@@ -1,5 +1,5 @@
 import type { FastifyInstance, FastifyReply } from "fastify";
-import { fileExtension } from "../../../shared/media/media-files.js";
+import { fileExtension } from "@/shared/media/media-files.js";
 import {
   SKILL_ARCHIVE_MAX_BYTES,
   SKILL_NAME_MAX_LENGTH,
@@ -7,12 +7,12 @@ import {
   type InstallSkillsRequest,
   type SkillScope,
   type SkillUpdate,
-} from "../../../shared/agent/skills.js";
-import { PluginFileError } from "../plugin/plugin-files.js";
-import { projectFolderKey } from "../project/project-plugins.js";
+} from "@/shared/agent/skills.js";
+import { PluginFileError } from "@/daemon/modules/plugin/plugin-files.js";
+import { projectFolderKey } from "@/daemon/modules/project/project-plugins.js";
 import { SkillLibraryError, type SkillLibrary, type SkillPlace } from "./skill-library.js";
 import { SkillMarketError, type SkillMarket } from "./skill-market.js";
-import { WorkspaceError } from "../project/workspace.js";
+import { WorkspaceError } from "@/daemon/modules/project/workspace.js";
 
 /** 文本 a Skill的页面显示的原样：Markdown，脚本和数据。 */
 const TEXT_FILES = new Set([".md", ".markdown", ".txt", ".json", ".yaml", ".yml", ".toml", ".csv", ".py", ".js", ".mjs", ".cjs", ".ts", ".sh", ".gd", ".cs", ".lua", ".html", ".css", ".xml"]);

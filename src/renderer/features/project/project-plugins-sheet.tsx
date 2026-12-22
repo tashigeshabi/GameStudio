@@ -1,13 +1,13 @@
 import { useEffect, useState } from "react";
-import type { ProjectPluginItem, ProjectPluginsView } from "@shared/plugins/plugins.js";
-import { deleteProjectPluginCopy, forkProjectPlugin, getProjectPlugins, setProjectPlugin } from "@/api/api.js";
-import { t } from "@/i18n.js";
-import { ArrowLeft, History, MoreHorizontal } from "@/icons.js";
-import { PluginIcon } from "../plugin/plugin-icons.js";
+import type { ProjectPluginItem, ProjectPluginsView } from "@/shared/plugins/plugins.js";
+import { deleteProjectPluginCopy, forkProjectPlugin, getProjectPlugins, setProjectPlugin } from "@/renderer/api/api.js";
+import { t } from "@/renderer/i18n.js";
+import { ArrowLeft, History, MoreHorizontal } from "@/renderer/icons.js";
+import { PluginIcon } from "@/renderer/features/plugin/plugin-icons.js";
 import { PluginChanges } from "./project-plugin-contributions.js";
 import { useProjectSkills } from "./project-skills.js";
-import { SKILLS_ENTRY_VISIBLE } from "@/pages/skills/skills-entry.js";
-import { Alert, Badge, Button, DropdownMenu, IconButton, Sheet, Skeleton, Switch, Tabs, type MenuEntry } from "@/ui/index.js";
+import { SKILLS_ENTRY_VISIBLE } from "@/renderer/pages/skills/skills-entry.js";
+import { Alert, Badge, Button, DropdownMenu, IconButton, Sheet, Skeleton, Switch, Tabs, type MenuEntry } from "@/renderer/ui/index.js";
 
 export type SheetTab = "plugins" | "skills";
 

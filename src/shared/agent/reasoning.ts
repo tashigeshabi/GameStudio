@@ -1,4 +1,4 @@
-import { AGENT_REASONING_LEVELS, type AgentReasoningLevel, type CustomReasoningCapabilities, type CustomThinkingLevelMap } from "../contracts/contracts.js";
+import { AGENT_REASONING_LEVELS, type AgentReasoningLevel, type CustomReasoningCapabilities, type CustomThinkingLevelMap } from "@/shared/contracts/contracts.js";
 
 export function compatibleReasoningProtocols(from: string, to: string): boolean {
   const openAI = (api: string) => api === "openai-completions" || api === "openai-responses";

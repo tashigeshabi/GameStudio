@@ -3,8 +3,8 @@ import { act } from "react";
 import { createRoot } from "react-dom/client";
 import { expect, it, vi } from "vitest";
 import { ProjectPublishMenu } from "../src/renderer/features/project/project-publish-menu.js";
-import { getWeChatStatus } from "@/api/platforms/wechat.js";
-import * as api from "@/api/core/request.js";
+import { getWeChatStatus } from "@/renderer/api/platforms/wechat.js";
+import * as api from "@/renderer/api/core/request.js";
 
 it("keeps upload separate from the offline check and requires an AppID", async () => {
   vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);

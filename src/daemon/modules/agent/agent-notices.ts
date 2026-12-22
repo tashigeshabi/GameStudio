@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
-import type { AgentNotice, AgentNoticeKind, AgentNoticesResponse, AgentWaiting } from "../../../shared/agent/agent-notices.js";
-import type { RuntimeEvent, ThreadItem } from "../../../shared/contracts/contracts.js";
+import type { AgentNotice, AgentNoticeKind, AgentNoticesResponse, AgentWaiting } from "@/shared/agent/agent-notices.js";
+import type { RuntimeEvent, ThreadItem } from "@/shared/contracts/contracts.js";
 
 /**
  * 关于桌面应用的通知：智能体需要用户在任何地方听到的内容。

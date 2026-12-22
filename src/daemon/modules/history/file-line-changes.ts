@@ -3,8 +3,8 @@ import {
   createWriteToolDefinition,
   type ToolDefinition,
 } from "@earendil-works/pi-coding-agent";
-import type { LineChanges, ThreadItem } from "../../../shared/contracts/contracts.js";
-import { lineDiff, type DiffLine } from "../../../shared/utils/line-diff.js";
+import type { LineChanges, ThreadItem } from "@/shared/contracts/contracts.js";
+import { lineDiff, type DiffLine } from "@/shared/utils/line-diff.js";
 
 export const MAX_CHANGE_BYTES = 256 * 1024;
 

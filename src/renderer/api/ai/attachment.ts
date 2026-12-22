@@ -1,6 +1,6 @@
-import type { PromptAttachment } from "@shared/contracts/contracts.js";
-import { apiUrl, projectRuntimeHeaders } from "@/api/core/runtime.js";
-import { responseError } from "@/api/core/errors.js";
+import type { PromptAttachment } from "@/shared/contracts/contracts.js";
+import { apiUrl, projectRuntimeHeaders } from "@/renderer/api/core/runtime.js";
+import { responseError } from "@/renderer/api/core/errors.js";
 
 export async function uploadProjectAttachment(
   projectId: string,

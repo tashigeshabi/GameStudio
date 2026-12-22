@@ -1,7 +1,7 @@
 import { mkdir, readFile, rename, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { contentText, getCurrentSystemMessage, getCurrentTools, type TranscriptMessages } from "@earendil-works/pi-ai";
-import { USER_INSTRUCTIONS_MAX_CHARACTERS, type ConversationInstructions } from "../../../shared/agent/agent-instructions.js";
+import { USER_INSTRUCTIONS_MAX_CHARACTERS, type ConversationInstructions } from "@/shared/agent/agent-instructions.js";
 
 // 个人在每个项目中给智能体的指令，保存在app的数据目录中的 `agent-instructions.json` 中，一个这个版本不能读到的文件被保留到现在：指令停止执行并更改，直到它被固定或删除为止都被拒绝。
 
@@ -18,6 +18,8 @@ export class AgentInstructionsError extends Error {
 
 export class AgentInstructionsStore {
   readonly #file: string | undefined;
+  readonly #configFile: string | undefined;
+  #limit: number = USER_INSTRUCTIONS_MAX_CHARACTERS;
   #text = "";
   #problem: string | undefined;
   #loading: Promise<void> | undefined;
@@ -25,7 +27,21 @@ export class AgentInstructionsStore {
 
   /** 没有数据目录，指令会持续到应用关闭。 */
   constructor(dataDirectory?: string) {
+    this.#configFile = dataDirectory ? path.join(dataDirectory, "config", "agent.json") : undefined;
     this.#file = dataDirectory ? path.join(dataDirectory, "agent-instructions.json") : undefined;
+  }
+
+  /** 每次打开设置或保存时重新读取。无效文件沿用上次有效值，删除文件恢复默认值。 */
+  async maxCharacters(): Promise<number> {
+    if (!this.#configFile) return this.#limit;
+    try {
+      const config = JSON.parse((await readFile(this.#configFile, "utf8")).replace(/^\uFEFF/, ""));
+      const limit = config?.instructions?.maxCharacters;
+      if (Number.isSafeInteger(limit) && limit > 0) this.#limit = limit;
+    } catch (error) {
+      if ((error as NodeJS.ErrnoException).code === "ENOENT") this.#limit = USER_INSTRUCTIONS_MAX_CHARACTERS;
+    }
+    return this.#limit;
   }
 
   /** 指令，当没有文件或文件无法读取时为空。 */
@@ -46,7 +62,8 @@ export class AgentInstructionsStore {
       await this.#load();
       if (this.#problem) throw new AgentInstructionsError(`${this.#problem} Fix or remove the file to change your instructions.`, 409);
       const next = text.replace(/\r\n?/g, "\n").trim();
-      if (next.length > USER_INSTRUCTIONS_MAX_CHARACTERS) throw new AgentInstructionsError(`Instructions can be at most ${USER_INSTRUCTIONS_MAX_CHARACTERS} characters.`);
+      const limit = await this.maxCharacters();
+      if (next.length > limit) throw new AgentInstructionsError(`Instructions can be at most ${limit} characters.`);
       if (this.#file) {
         await mkdir(path.dirname(this.#file), { recursive: true });
         const temporary = `${this.#file}.${process.pid}.tmp`;

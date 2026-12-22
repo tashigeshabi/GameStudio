@@ -1,20 +1,20 @@
-import { useReadyRuntimeGeneration } from "@/features/desktop/runtime-connection.js";
+import { useReadyRuntimeGeneration } from "@/renderer/features/desktop/runtime-connection.js";
 import { useEffect, useState } from "react";
 import type {
   EffectiveNetworkProxy,
   NetworkConnectionTest,
   NetworkSettings,
   NetworkSettingsState,
-} from "@shared/types/network-settings.js";
+} from "@/shared/types/network-settings.js";
 import {
   detectNetworkProxy,
   getNetworkSettings,
   testNetworkConnection,
   updateNetworkSettings,
-} from "@/api/api.js";
-import { t } from "@/i18n.js";
-import { Spinner } from "@/icons.js";
-import { Button, Field, Input, SegmentedControl } from "@/ui/index.js";
+} from "@/renderer/api/api.js";
+import { t } from "@/renderer/i18n.js";
+import { Spinner } from "@/renderer/icons.js";
+import { Button, Field, Input, SegmentedControl } from "@/renderer/ui/index.js";
 import { SettingsGroup, SettingsNote, SettingsRow } from "./settings-parts.js";
 
 const SOURCE_LABELS: Record<EffectiveNetworkProxy["source"], string> = {

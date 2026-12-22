@@ -3,14 +3,14 @@ import type {
   ImageModel,
   ImageModelCatalog,
   ProviderSummary,
-} from "../../shared/contracts/contracts.js";
-import type { AgentRuntimeAuthStatus } from "../../shared/agent/agent-runtimes.js";
+} from "@/shared/contracts/contracts.js";
+import type { AgentRuntimeAuthStatus } from "@/shared/agent/agent-runtimes.js";
 import {
   ImageGenerationError,
   type GeneratedImage,
   type ImageGenerationInput,
-} from "../providers/openai/openai-image.js";
-import { sniffImageType } from "../modules/media/image-format.js";
+} from "@/daemon/providers/openai/openai-image.js";
+import { sniffImageType } from "@/daemon/modules/media/image-format.js";
 import {
   CodexAppServer,
   requireCodexPermissionProfile,

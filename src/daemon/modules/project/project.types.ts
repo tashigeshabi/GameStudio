@@ -1,6 +1,6 @@
-import { type ProjectPreviewSettings } from "../../../shared/preview/preview-settings.js";
-import type { MediaModelDefaults, MediaModelUsage, ProjectAppearance, PreviewViewport, ProjectOrigin, ProjectPackageManager, ProjectState, ProjectType, PublicationState } from "../../../shared/contracts/contracts.js";
-import { PROJECT_SETTINGS_FILE } from "../../../shared/project/project-layout.js";
+import { type ProjectPreviewSettings } from "@/shared/preview/preview-settings.js";
+import type { MediaModelDefaults, MediaModelUsage, ProjectAppearance, PreviewViewport, ProjectOrigin, ProjectPackageManager, ProjectState, ProjectType, PublicationState } from "@/shared/contracts/contracts.js";
+import { PROJECT_SETTINGS_FILE } from "@/shared/project/project-layout.js";
 
 
 export interface ProjectMetadata extends ProjectPreviewSettings {

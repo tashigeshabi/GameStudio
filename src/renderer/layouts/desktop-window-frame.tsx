@@ -1,6 +1,6 @@
 import { createContext, type ReactNode, useEffect, useState } from "react";
 import { createPortal } from "react-dom";
-import { t } from "../i18n.js";
+import { t } from "@/renderer/i18n.js";
 
 /** Windows 在此不绘制自己的标题栏：该应用设置窗口对其内容的控制。 */
 export function hasWindowsWindowControls(): boolean {

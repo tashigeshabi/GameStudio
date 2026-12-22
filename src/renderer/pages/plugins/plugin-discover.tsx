@@ -1,12 +1,12 @@
 import { Fragment, useRef, type ReactNode } from "react";
-import type { PluginCategory } from "@shared/plugins/plugin-manifest.js";
-import type { ProviderCapability } from "@shared/contracts/contracts.js";
-import { PROVIDER_KINDS, type MarketPlugin } from "@shared/plugins/plugins.js";
-import { language, t } from "@/i18n.js";
-import { isGatewayPlugin, pluginRoles, type PluginRole, type PluginRoleFacts } from "@shared/plugins/plugin-roles.js";
-import type { PluginsSection } from "@/app/routes.js";
+import type { PluginCategory } from "@/shared/plugins/plugin-manifest.js";
+import type { ProviderCapability } from "@/shared/contracts/contracts.js";
+import { PROVIDER_KINDS, type MarketPlugin } from "@/shared/plugins/plugins.js";
+import { language, t } from "@/renderer/i18n.js";
+import { isGatewayPlugin, pluginRoles, type PluginRole, type PluginRoleFacts } from "@/shared/plugins/plugin-roles.js";
+import type { PluginsSection } from "@/renderer/app/routes.js";
 import { isOfficialPlugin, MarketPluginCard, marketSearchText, pluginPublisherName } from "./plugin-catalog.js";
-import { Button, Empty } from "@/ui/index.js";
+import { Button, Empty } from "@/renderer/ui/index.js";
 
 // 发现：市场上的每一个插件，按其成份分组，在一组内按其成份分组。
 // 一个组来自表上添加的（`plugin-roles.ts`）：引擎，智能体， AI 型号，或工具。

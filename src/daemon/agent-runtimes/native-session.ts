@@ -10,14 +10,14 @@ import type {
   NativeActivity,
   QuestionnaireInput,
   QuestionnaireResult,
-} from "../../shared/contracts/contracts.js";
+} from "@/shared/contracts/contracts.js";
 import type {
   AgentRuntimeId,
   ApprovalDecision,
   ApprovalRequestDetails,
-} from "../../shared/agent/agent-runtimes.js";
-import { CHECKPOINT_ENTRY, recordCheckpoint } from "../modules/history/checkpoint-extension.js";
-import type { CodingSession, CodingSessionEvent, DeliverQuestionnaireAnswers, NativeRetryDetails, SkillCatalogItem } from "../modules/agent/agent.js";
+} from "@/shared/agent/agent-runtimes.js";
+import { CHECKPOINT_ENTRY, recordCheckpoint } from "@/daemon/modules/history/checkpoint-extension.js";
+import type { CodingSession, CodingSessionEvent, DeliverQuestionnaireAnswers, NativeRetryDetails, SkillCatalogItem } from "@/daemon/modules/agent/agent.js";
 import { handoffSummary } from "./handoff.js";
 import { invokedSkills } from "./skills.js";
 import type { ProjectSkill } from "./project-skills.js";

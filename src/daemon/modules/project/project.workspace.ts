@@ -1,8 +1,8 @@
-import { type ProjectPreviewSettings } from "../../../shared/preview/preview-settings.js";
+import { type ProjectPreviewSettings } from "@/shared/preview/preview-settings.js";
 import { access, lstat, mkdir, readFile, realpath } from "node:fs/promises";
 import path from "node:path";
-import type { ProjectState } from "../../../shared/contracts/contracts.js";
-import { buildsWebPreview, supportsWebPreview } from "../../../shared/project/project-runtime.js";
+import type { ProjectState } from "@/shared/contracts/contracts.js";
+import { buildsWebPreview, supportsWebPreview } from "@/shared/project/project-runtime.js";
 import { type PreviewWorkspaceStatus, ProjectWorkspaceError } from "./project.types.js";
 
 

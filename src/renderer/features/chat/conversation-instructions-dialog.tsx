@@ -1,9 +1,9 @@
 import { useEffect, useState } from "react";
-import type { ConversationInstructions } from "@shared/agent/agent-instructions.js";
-import { getConversationInstructions } from "@/api/api.js";
-import { Spinner } from "@/icons.js";
-import { Button, CodeBlock, Collapsible, Dialog } from "@/ui/index.js";
-import { t } from "@/i18n.js";
+import type { ConversationInstructions } from "@/shared/agent/agent-instructions.js";
+import { getConversationInstructions } from "@/renderer/api/api.js";
+import { Spinner } from "@/renderer/icons.js";
+import { Button, CodeBlock, Collapsible, Dialog } from "@/renderer/ui/index.js";
+import { t } from "@/renderer/i18n.js";
 
 /** 系统提示部分的名称；一个应用不知道自己的名字。 */
 const SECTION_LABELS: Record<string, () => string> = {

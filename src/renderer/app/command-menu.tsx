@@ -1,17 +1,17 @@
-import { features } from "@shared/config/index.js";
+import { features } from "@/shared/config/index.js";
 import { useEffect, useReducer, useRef, useState } from "react";
-import { CirclePlus, FolderWithFiles, House, Palette, Plug, Skill, UsersGroupRounded } from "../icons.js";
-import { listProjects } from "@/api/api.js";
+import { CirclePlus, FolderWithFiles, House, Palette, Plug, Skill, UsersGroupRounded } from "@/renderer/icons.js";
+import { listProjects } from "@/renderer/api/api.js";
 import { setAppearance } from "./appearance.js";
 import { parseAppRoute, projectHash, settingsHash, sidebarHash, type SidebarPage } from "./routes.js";
-import { SETTINGS_NAV } from "../pages/settings/settings-sections.js";
-import { CommandMenu, type Command } from "../ui/index.js";
+import { SETTINGS_NAV } from "@/renderer/pages/settings/settings-sections.js";
+import { CommandMenu, type Command } from "@/renderer/ui/index.js";
 import { leave } from "./app-navigation.js";
-import { openNewGame } from "../features/project/new-game.js";
-import { ProjectTypeIcon, projectTypeLabel } from "../features/project/project-types.js";
-import { t } from "../i18n.js";
-import { SKILLS_ENTRY_VISIBLE } from "../pages/skills/skills-entry.js";
-import type { ProjectState } from "@shared/contracts/contracts.js";
+import { openNewGame } from "@/renderer/features/project/new-game.js";
+import { ProjectTypeIcon, projectTypeLabel } from "@/renderer/features/project/project-types.js";
+import { t } from "@/renderer/i18n.js";
+import { SKILLS_ENTRY_VISIBLE } from "@/renderer/pages/skills/skills-entry.js";
+import type { ProjectState } from "@/shared/contracts/contracts.js";
 
 // 命令菜单（QQ，Ctrl+K 其它部分）列出应用的页面，项目，设置和行动，以及视图中添加到 useCommands 的网页，例如项目面板。QQN 启动项目，QQ，打开设置。
 

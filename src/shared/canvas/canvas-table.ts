@@ -1,5 +1,5 @@
 import { Equal as equal } from "typebox/value";
-import type { AgentModelRef, TextEffort, ThreadItemErrorCode } from "../contracts/contracts.js";
+import type { AgentModelRef, TextEffort, ThreadItemErrorCode } from "@/shared/contracts/contracts.js";
 import { MAX_TABLE_COLUMNS, MAX_TABLE_ROWS } from "./canvas-table-schema.js";
 import { tableValidator } from "./canvas-validators.js";
 

@@ -13,7 +13,7 @@ import {
   type AgentRuntimeId,
   type AgentAccountProfile,
   type BuiltInAgentRuntimeId,
-} from "../../shared/agent/agent-runtimes.js";
+} from "@/shared/agent/agent-runtimes.js";
 
 /** 对话默认值在此存在； Pi 的默认值也服务于一次性生成。 */
 export interface AgentRuntimeDefault {

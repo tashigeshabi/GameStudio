@@ -2,7 +2,7 @@ import { execFile } from "node:child_process";
 import { lstat, readdir, readFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { MAX_ATTACHMENT_BATCH_BYTES, MAX_ATTACHMENT_BYTES, MAX_ATTACHMENT_FILES, type DesktopClipboardFile } from "../../shared/utils/file-transfer.js";
+import { MAX_ATTACHMENT_BATCH_BYTES, MAX_ATTACHMENT_BYTES, MAX_ATTACHMENT_FILES, type DesktopClipboardFile } from "@/shared/utils/file-transfer.js";
 
 interface FileClipboard {
   availableFormats(): string[];

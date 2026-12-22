@@ -19,7 +19,7 @@ import {
   type BrowserVisit,
   type DesktopBrowserBridge,
   type PluginBrowserShortcut,
-} from "@shared/contracts/browser.js";
+} from "@/shared/contracts/browser.js";
 import {
   clearBrowserVisits,
   forgetBrowserVisit,
@@ -29,7 +29,7 @@ import {
   recordBrowserVisit,
   saveBrowserTabs,
   setBrowserSettings,
-} from "@/api/api.js";
+} from "@/renderer/api/api.js";
 import {
   desktopPreviewLayout,
   useNativeViewPlacement,
@@ -46,10 +46,10 @@ import {
   RefreshCw,
   Search,
   X,
-} from "@/icons.js";
-import { Button, Checkbox, Dialog, IconButton, Input, Select } from "@/ui/index.js";
-import { t } from "@/i18n.js";
-import { useReadyRuntimeGeneration } from "../desktop/runtime-connection.js";
+} from "@/renderer/icons.js";
+import { Button, Checkbox, Dialog, IconButton, Input, Select } from "@/renderer/ui/index.js";
+import { t } from "@/renderer/i18n.js";
+import { useReadyRuntimeGeneration } from "@/renderer/features/desktop/runtime-connection.js";
 import "./browser-panel.css";
 
 /** 有多少项目网站的新Tab页面列表。 */

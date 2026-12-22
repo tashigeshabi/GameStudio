@@ -6,7 +6,7 @@ import type {
   ModelAuthNotification,
   ModelAuthPrompt,
   ModelProviderSummary,
-} from "../../../shared/contracts/contracts.js";
+} from "@/shared/contracts/contracts.js";
 
 type PiInteraction = Parameters<ModelRuntime["login"]>[2];
 type PiPrompt = Parameters<PiInteraction["prompt"]>[0];

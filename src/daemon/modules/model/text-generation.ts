@@ -1,6 +1,6 @@
-import type { BuiltinProjectType, PromptImage, TextEffort, ThreadItemErrorCode } from "../../../shared/contracts/contracts.js";
-import type { CanvasDocumentGenerationResult, CanvasMarkdownDocument } from "../../../shared/canvas/canvas-document.js";
-import { isCanvasTable, type CanvasTable, type CanvasTableGenerationResult } from "../../../shared/canvas/canvas-table.js";
+import type { BuiltinProjectType, PromptImage, TextEffort, ThreadItemErrorCode } from "@/shared/contracts/contracts.js";
+import type { CanvasDocumentGenerationResult, CanvasMarkdownDocument } from "@/shared/canvas/canvas-document.js";
+import { isCanvasTable, type CanvasTable, type CanvasTableGenerationResult } from "@/shared/canvas/canvas-table.js";
 import type { TextAnswer, TextMessage, TextModel, TextModels } from "./text-models.js";
 
 export type TextGenerationReference = { type: "text"; label: string; text: string } | { type: "image"; label: string; image: PromptImage };

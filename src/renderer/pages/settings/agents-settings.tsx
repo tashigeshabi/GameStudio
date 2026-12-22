@@ -1,18 +1,18 @@
-import { appName } from "@shared/config/index.js";
+import { appName } from "@/shared/config/index.js";
 import { useEffect, useState } from "react";
-import { ChevronRight, FileText, RefreshCw } from "@/icons.js";
+import { ChevronRight, FileText, RefreshCw } from "@/renderer/icons.js";
 import { AGENT_INSTRUCTIONS, AgentInstructionsSettings } from "./agent-instructions-settings.js";
-import { isAgentRuntimeId, nativeEffort } from "@shared/agent/agent-runtimes.js";
-import type { ModelRef } from "@shared/contracts/contracts.js";
-import { clampReasoningLevel } from "@shared/agent/reasoning.js";
-import { getQuestionSettings, setQuestionSettings, listAgentRuntimes, notifyAgentModelsChanged, updateAgentDefaults } from "@/api/api.js";
+import { isAgentRuntimeId, nativeEffort } from "@/shared/agent/agent-runtimes.js";
+import type { ModelRef } from "@/shared/contracts/contracts.js";
+import { clampReasoningLevel } from "@/shared/agent/reasoning.js";
+import { getQuestionSettings, setQuestionSettings, listAgentRuntimes, notifyAgentModelsChanged, updateAgentDefaults } from "@/renderer/api/api.js";
 import { CodingAgentDetail, CodingAgentsGroup } from "./coding-agents-settings.js";
-import { ProviderMark, useAgentModels } from "@/features/model/model-selector.js";
-import type { SettingsSection } from "@/app/routes.js";
-import { Badge, Button, IconButton, Select } from "@/ui/index.js";
+import { ProviderMark, useAgentModels } from "@/renderer/features/model/model-selector.js";
+import type { SettingsSection } from "@/renderer/app/routes.js";
+import { Badge, Button, IconButton, Select } from "@/renderer/ui/index.js";
 import { SettingsDetailHead, SettingsGroup, SettingsNote, SettingsRow } from "./settings-parts.js";
-import { t } from "@/i18n.js";
-import { BrandLogo } from "@/components/brand-logo.js";
+import { t } from "@/renderer/i18n.js";
+import { BrandLogo } from "@/renderer/components/brand-logo.js";
 
 /** GameStudio 的自有智能体拥有和编码智能体一样的页面。 */
 export const OHMYGAME_AGENT = "ohmygame";

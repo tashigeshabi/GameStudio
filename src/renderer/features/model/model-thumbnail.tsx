@@ -3,7 +3,7 @@ import {
   getModelThumbnail,
   modelThumbnailQuery,
   saveModelThumbnail,
-} from "@/api/api.js";
+} from "@/renderer/api/api.js";
 import { acquireModelFile } from "./model-file.js";
 import {
   ModelPreview,
@@ -12,8 +12,8 @@ import {
   type ModelFrame,
   type ThumbnailCapture,
 } from "./model-preview.js";
-import { useReadyRuntimeGeneration } from "../desktop/runtime-connection.js";
-import { useWorkspaceAssetSource } from "@/hooks/use-workspace-asset-url.js";
+import { useReadyRuntimeGeneration } from "@/renderer/features/desktop/runtime-connection.js";
+import { useWorkspaceAssetSource } from "@/renderer/hooks/use-workspace-asset-url.js";
 
 type Snapshot = {
   image?: string;

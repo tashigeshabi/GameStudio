@@ -1,4 +1,4 @@
-import type { AssetCanvasNode, AssetCanvasNodeLayout, AssetCanvasNodeType } from "../contracts/contracts.js";
+import type { AssetCanvasNode, AssetCanvasNodeLayout, AssetCanvasNodeType } from "@/shared/contracts/contracts.js";
 
 /** 用户控制大小的唯一节点类型的默认大小；其他节点大小到内容。 */
 export const RESIZABLE_CANVAS_NODE_SIZES = {

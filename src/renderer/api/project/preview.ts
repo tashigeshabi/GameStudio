@@ -1,6 +1,6 @@
-import { request } from "@/api/core/request.js";
-import type { ProjectState, ProjectRunSettings } from "@shared/contracts/contracts.js";
-import type { GameTuningState, GameTuningScalar } from "@shared/contracts/game-tuning.js";
+import { request } from "@/renderer/api/core/request.js";
+import type { ProjectState, ProjectRunSettings } from "@/shared/contracts/contracts.js";
+import type { GameTuningState, GameTuningScalar } from "@/shared/contracts/game-tuning.js";
 
 /**
  * 启动项目的预览，或者重用运行中的预览。 `background` 是用于应用本身的工作，作为缩略语：它不计为从其他地方启动项目的人，所以这样的项目回答 `PROJECT_NOT_STARTED`。
@@ -48,6 +48,6 @@ export async function inspectProjectPreview(projectId: string, settings: Project
 }
 
 /** 打开项目游戏人物页中的游戏板地图； null 关闭。 */
-export async function setPreviewInputMap(projectId: string, map: import("@shared/preview/preview-input.js").GamepadKeyMap | null): Promise<void> {
+export async function setPreviewInputMap(projectId: string, map: import("@/shared/preview/preview-input.js").GamepadKeyMap | null): Promise<void> {
   await request(`/projects/${encodeURIComponent(projectId)}/preview/input-map`, { method: "PUT", body: JSON.stringify({ map }) });
 }

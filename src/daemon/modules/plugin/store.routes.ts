@@ -1,17 +1,17 @@
-import { ProjectWriteError } from "../project/project-writes.js";
+import { ProjectWriteError } from "@/daemon/modules/project/project-writes.js";
 import { localizePluginString, pluginAppOnly, type PluginIndexEntry } from "./plugin-index.js";
-import { pluginApiIssue } from "../../../shared/plugins/plugin-manifest.js";
+import { pluginApiIssue } from "@/shared/plugins/plugin-manifest.js";
 import { PluginChangeError } from "./plugin-writes.js";
 import { downloadRelease, installRelease } from "./plugin-releases.js";
 import { PluginMarketSettingsError } from "./plugin-market-settings.js";
 import { exportPlugin, PluginExportError } from "./plugin-export.js";
 import { GitHubError } from "./plugin-github.js";
 import { DeclinedUnreadableError } from "./plugin-sources.js";
-import { capabilityGrants, missingGrants, projectPluginSuits } from "../project/project-plugins.js";
-import { draftSetupId } from "../../../shared/plugins/plugin-setup.js";
-import { PLUGIN_ARCHIVE_MAX_BYTES, PLUGIN_DOWNLOAD_SOURCES, type PluginAddSource, type PluginDownloadSource, type PluginLogView, type PluginUninstallPreview, type ProjectPluginItem, type ProjectPluginsView } from "../../../shared/plugins/plugins.js";
-import { CORE_PROJECT_TYPES, projectTypePlugin } from "../../../shared/project/project-file.js";
-import type { AppServices } from "../../app-services.js";
+import { capabilityGrants, missingGrants, projectPluginSuits } from "@/daemon/modules/project/project-plugins.js";
+import { draftSetupId } from "@/shared/plugins/plugin-setup.js";
+import { PLUGIN_ARCHIVE_MAX_BYTES, PLUGIN_DOWNLOAD_SOURCES, type PluginAddSource, type PluginDownloadSource, type PluginLogView, type PluginUninstallPreview, type ProjectPluginItem, type ProjectPluginsView } from "@/shared/plugins/plugins.js";
+import { CORE_PROJECT_TYPES, projectTypePlugin } from "@/shared/project/project-file.js";
+import type { AppServices } from "@/daemon/app-services.js";
 import type { FastifyInstance } from "fastify";
 
 type Dependencies = Pick<AppServices,

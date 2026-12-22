@@ -15,9 +15,9 @@ import {
 } from "node:fs/promises";
 import path from "node:path";
 import ignore, { type Ignore } from "ignore";
-import type { ProjectState, TurnChanges } from "../../../shared/contracts/contracts.js";
-import { countLineChanges } from "../../../shared/utils/line-diff.js";
-import { MEDIA_JOBS_DIRECTORY, PROJECT_BUILD_DIRECTORY, PROJECT_DATA_DIRECTORY, PROJECT_IDENTITY_FILES, PROJECT_LOCAL_DIRECTORY } from "../../../shared/project/project-layout.js";
+import type { ProjectState, TurnChanges } from "@/shared/contracts/contracts.js";
+import { countLineChanges } from "@/shared/utils/line-diff.js";
+import { MEDIA_JOBS_DIRECTORY, PROJECT_BUILD_DIRECTORY, PROJECT_DATA_DIRECTORY, PROJECT_IDENTITY_FILES, PROJECT_LOCAL_DIRECTORY } from "@/shared/project/project-layout.js";
 import { changeText, MAX_CHANGE_BYTES } from "./file-line-changes.js";
 import {
   BUFFERED_BYTES,

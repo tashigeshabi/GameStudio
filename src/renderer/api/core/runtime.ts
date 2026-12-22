@@ -1,16 +1,16 @@
-import type { DesktopRuntimeService, ServiceDownloadResult } from "@shared/contracts/desktop-runtime.js";
-import type { ProjectFileOpenMode, ProjectFileEditor } from "@shared/contracts/contracts.js";
-import type { AccountRuntimeId } from "@shared/agent/agent-runtimes.js";
-import type { SkillScope } from "@shared/agent/skills.js";
-import type { DesktopClipboardFile } from "@shared/utils/file-transfer.js";
-import type { WebGamePlayerBridge } from "@shared/preview/web-game-player.js";
-import type { DesktopBrowserBridge } from "@shared/contracts/browser.js";
-import type { PlaytestWatchState } from "@shared/preview/playtest.js";
-import type { AgentNotificationPreferences, AgentNotificationTarget, AgentResultRead, AgentNotificationPermission } from "@shared/agent/agent-notifications.js";
-import type { DesktopUpdateState } from "@shared/types/desktop-update.js";
-import { workspaceVersion, assertWorkspaceVersion } from "@/features/workspace/workspace-version.js";
-import { runtimeConnection } from "@/features/desktop/runtime-connection.js";
-import { t } from "@/i18n.js";
+import type { DesktopRuntimeService, ServiceDownloadResult } from "@/shared/contracts/desktop-runtime.js";
+import type { ProjectFileOpenMode, ProjectFileEditor } from "@/shared/contracts/contracts.js";
+import type { AccountRuntimeId } from "@/shared/agent/agent-runtimes.js";
+import type { SkillScope } from "@/shared/agent/skills.js";
+import type { DesktopClipboardFile } from "@/shared/utils/file-transfer.js";
+import type { WebGamePlayerBridge } from "@/shared/preview/web-game-player.js";
+import type { DesktopBrowserBridge } from "@/shared/contracts/browser.js";
+import type { PlaytestWatchState } from "@/shared/preview/playtest.js";
+import type { AgentNotificationPreferences, AgentNotificationTarget, AgentResultRead, AgentNotificationPermission } from "@/shared/agent/agent-notifications.js";
+import type { DesktopUpdateState } from "@/shared/types/desktop-update.js";
+import { workspaceVersion, assertWorkspaceVersion } from "@/renderer/features/workspace/workspace-version.js";
+import { runtimeConnection } from "@/renderer/features/desktop/runtime-connection.js";
+import { t } from "@/renderer/i18n.js";
 
 const API_BASE = "/api";
 

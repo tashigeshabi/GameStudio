@@ -1,5 +1,5 @@
 import path from "node:path";
-import type { ApprovalDecision, ApprovalRequestDetails } from "../../shared/agent/agent-runtimes.js";
+import type { ApprovalDecision, ApprovalRequestDetails } from "@/shared/agent/agent-runtimes.js";
 import {
   PLANNING_DENIAL,
   record,

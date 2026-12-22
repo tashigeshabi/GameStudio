@@ -2,14 +2,14 @@ import { randomUUID } from "node:crypto";
 import { mkdir, mkdtemp, readFile, realpath, rename, rm, stat, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import { isOfficialRepository, PLUGIN_ARCHIVE_MAX_BYTES, PLUGIN_NPM_REGISTRIES, releaseJoins, type PluginNpmRegistry, type PluginOrigin, type PluginAddSource, type PluginAddPreview, type PluginSourceUpdate, isNewerPluginVersion, isPluginVersion, npmPackagePluginIds } from "../../../shared/plugins/plugins.js";
+import { isOfficialRepository, PLUGIN_ARCHIVE_MAX_BYTES, PLUGIN_NPM_REGISTRIES, releaseJoins, type PluginNpmRegistry, type PluginOrigin, type PluginAddSource, type PluginAddPreview, type PluginSourceUpdate, isNewerPluginVersion, isPluginVersion, npmPackagePluginIds } from "@/shared/plugins/plugins.js";
 import { PluginPackError, restoreTemplateGitignores, stagePublished, unpackPlugin } from "./plugin-pack.js";
-import { isAppWidePlugin, OHMYGAME_PUBLISHER, pluginApiIssue } from "../../../shared/plugins/plugin-manifest.js";
+import { isAppWidePlugin, OHMYGAME_PUBLISHER, pluginApiIssue } from "@/shared/plugins/plugin-manifest.js";
 import { indexPluginPackage, localizePluginString, pluginAdds, type PluginIndexEntry } from "./plugin-index.js";
 import { assertAddablePlugin, type PluginServices } from "./plugin-services.js";
 import { PluginMarketError, type MarketRelease, type PluginMarket } from "./plugin-market.js";
 import { downloadRelease, PluginReleaseError, unpackRelease } from "./plugin-releases.js";
-import { capabilityGrants, missingGrants, updatesWithoutAsking } from "../project/project-plugins.js";
+import { capabilityGrants, missingGrants, updatesWithoutAsking } from "@/daemon/modules/project/project-plugins.js";
 
 // 添加插件对话框的源头：市场， GitHub 和此计算机。
 // 每个都给出一个临时目录中的软件包，该软件包被读取并检查，但永远不运行：安装脚本不适用。

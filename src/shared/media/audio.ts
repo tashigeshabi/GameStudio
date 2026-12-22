@@ -1,5 +1,5 @@
-import type { ModelRef } from "../contracts/contracts.js";
-import { VOLCENGINE_TTS_VOICES } from "../doubao-voices.js";
+import type { ModelRef } from "@/shared/contracts/contracts.js";
+import { VOLCENGINE_TTS_VOICES } from "@/shared/doubao-voices.js";
 
 /** 模型的音频是干什么的。它描述模型，当一个请求命名为无；请求不带其它内容时，它选择一个。 */
 export const AUDIO_KINDS = ["speech", "sound-effect", "music"] as const;

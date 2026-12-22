@@ -1,6 +1,6 @@
-import { Cpu, History, Globe2, InfoCircle, Key, Palette as PaletteIcon, Plug, Routing, Server, SettingsMinimal, User } from "@/icons.js";
-import type { SettingsSection } from "@/app/routes.js";
-import { t } from "@/i18n.js";
+import { Cpu, History, Globe2, InfoCircle, Key, Palette as PaletteIcon, Plug, Routing, Server, SettingsMinimal, User } from "@/renderer/icons.js";
+import type { SettingsSection } from "@/renderer/app/routes.js";
+import { t } from "@/renderer/i18n.js";
 
 // 分组，如实验室：应用本身， AI，其他工具通过哪些连接，然后是账户。账单在它发货之前一直隐藏；其页面仍然解答其链接。
 export const SETTINGS_NAV: Array<{ heading?: string; items: Array<{ section: SettingsSection; label: string; icon: typeof SettingsMinimal }> }> = [

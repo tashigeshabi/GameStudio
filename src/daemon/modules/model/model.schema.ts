@@ -1,4 +1,4 @@
-import { AGENT_REASONING_LEVELS, PROJECT_TYPE_IDS } from "../../../shared/contracts/contracts.js";
+import { AGENT_REASONING_LEVELS, PROJECT_TYPE_IDS } from "@/shared/contracts/contracts.js";
 
 export const modelRefSchema = {
   type: "object",

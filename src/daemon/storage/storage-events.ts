@@ -1,5 +1,5 @@
-import type { ProjectAssets } from "../../shared/project/project-assets.js";
-import type { ToolJob } from "../../shared/contracts/contracts.js";
+import type { ProjectAssets } from "@/shared/project/project-assets.js";
+import type { ToolJob } from "@/shared/contracts/contracts.js";
 
 type Change = { assets: ProjectAssets["assets"] } | { job: ToolJob };
 type Listener = (workspace: string, change: Change) => void;

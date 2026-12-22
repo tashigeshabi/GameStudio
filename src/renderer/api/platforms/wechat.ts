@@ -1,4 +1,4 @@
-import { request } from "@/api/core/request.js";
+import { request } from "@/renderer/api/core/request.js";
 
 export interface WeChatStatus {
   engine?:string;

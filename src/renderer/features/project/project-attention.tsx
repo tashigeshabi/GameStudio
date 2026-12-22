@@ -1,9 +1,9 @@
 import { createContext, useCallback, useContext, useEffect, useState, useSyncExternalStore, type ReactNode, type RefObject } from "react";
-import type { AgentNotice, AgentNoticesResponse } from "@shared/agent/agent-notices.js";
-import { getAgentNotices } from "@/api/api.js";
-import { DangerCircle, Spinner } from "@/icons.js";
-import { t } from "@/i18n.js";
-import { useRuntimeConnection } from "../desktop/runtime-connection.js";
+import type { AgentNotice, AgentNoticesResponse } from "@/shared/agent/agent-notices.js";
+import { getAgentNotices } from "@/renderer/api/api.js";
+import { DangerCircle, Spinner } from "@/renderer/icons.js";
+import { t } from "@/renderer/i18n.js";
+import { useRuntimeConnection } from "@/renderer/features/desktop/runtime-connection.js";
 import "./project-attention.css";
 
 type Attention = "unread" | "waiting";

@@ -1,11 +1,11 @@
 import type { ExtensionFactory } from "@earendil-works/pi-coding-agent";
-import type { ApprovalRequestDetails } from "../../../shared/agent/agent-runtimes.js";
+import type { ApprovalRequestDetails } from "@/shared/agent/agent-runtimes.js";
 import {
   TOOL_HOOK_TEXT_MAX_CHARS,
   type ToolHookInput,
   type ToolApprovalScope,
   type ToolHookResult,
-} from "../../../shared/plugins/plugin-hooks.js";
+} from "@/shared/plugins/plugin-hooks.js";
 
 /** Pi 的共享边界，编码智能体桥和单个 MCP 呼叫。 */
 export interface HostedToolHooks {

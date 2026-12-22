@@ -1,4 +1,4 @@
-import type { PluginMention } from "@shared/contracts/contracts.js";
+import type { PluginMention } from "@/shared/contracts/contracts.js";
 
 export interface PromptHistory {
   entries: string[];

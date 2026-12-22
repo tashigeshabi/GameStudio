@@ -24,11 +24,11 @@ import {
   type CanvasAlignmentGuides,
   type CanvasAlignmentNode,
 } from "./canvas-alignment.js";
-import { ChevronDown, Hand, Maximize, Minus, MousePointer2, Plus } from "@/icons.js";
-import { DropdownMenu } from "@/ui/index.js";
+import { ChevronDown, Hand, Maximize, Minus, MousePointer2, Plus } from "@/renderer/icons.js";
+import { DropdownMenu } from "@/renderer/ui/index.js";
 // React Flow的自编版规则，加载两个编辑器使用的布局，因为任何一个编辑器都可能是第一个加载的。
 import "@xyflow/react/dist/style.css";
-import { t } from "@/i18n.js";
+import { t } from "@/renderer/i18n.js";
 
 type CanvasPosition = { x: number; y: number };
 type AlignmentFrame = NonNullable<CanvasAlignmentNode["alignmentFrame"]>;

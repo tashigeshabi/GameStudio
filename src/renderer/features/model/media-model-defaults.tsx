@@ -1,17 +1,17 @@
 import { Fragment, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { AUDIO_KINDS, type AudioKind, type AudioModelCatalog } from "@shared/media/audio.js";
-import { MEDIA_MODEL_USAGES, type MediaModelCatalog, type MediaModelDefaults, type MediaModelUsage, type ModelRef, type ProjectState } from "@shared/contracts/contracts.js";
-import { listAudioModelCatalog, listImageModelCatalog, listMediaGenerationOff, listModel3DCatalog, listVideoModelCatalog, MODELS_CHANGED_EVENT, setDefaultMediaModel, setMediaGenerationOff, updateProjectMediaModelDefaults } from "@/api/api.js";
-import { leave } from "@/app/app-navigation.js";
-import { CanvasChipSelect, type CanvasChipOption } from "../canvas/canvas-chip-select.js";
-import { Spinner, SlidersHorizontal } from "@/icons.js";
-import { menuPlacement } from "@/utils/popover-placement.js";
-import { t } from "@/i18n.js";
-import { SettingsGroup, SettingsNote, SettingsRow } from "@/pages/settings/settings-parts.js";
+import { AUDIO_KINDS, type AudioKind, type AudioModelCatalog } from "@/shared/media/audio.js";
+import { MEDIA_MODEL_USAGES, type MediaModelCatalog, type MediaModelDefaults, type MediaModelUsage, type ModelRef, type ProjectState } from "@/shared/contracts/contracts.js";
+import { listAudioModelCatalog, listImageModelCatalog, listMediaGenerationOff, listModel3DCatalog, listVideoModelCatalog, MODELS_CHANGED_EVENT, setDefaultMediaModel, setMediaGenerationOff, updateProjectMediaModelDefaults } from "@/renderer/api/api.js";
+import { leave } from "@/renderer/app/app-navigation.js";
+import { CanvasChipSelect, type CanvasChipOption } from "@/renderer/features/canvas/canvas-chip-select.js";
+import { Spinner, SlidersHorizontal } from "@/renderer/icons.js";
+import { menuPlacement } from "@/renderer/utils/popover-placement.js";
+import { t } from "@/renderer/i18n.js";
+import { SettingsGroup, SettingsNote, SettingsRow } from "@/renderer/pages/settings/settings-parts.js";
 import { chipMark, ProviderMark } from "./model-selector.js";
-import { Select } from "@/ui/index.js";
-import { providersHash } from "@/app/routes.js";
+import { Select } from "@/renderer/ui/index.js";
+import { providersHash } from "@/renderer/app/routes.js";
 
 type Catalog = MediaModelCatalog<ModelRef & { name: string; providerName: string }>;
 type Catalogs = Partial<Record<MediaModelUsage, Catalog>>;

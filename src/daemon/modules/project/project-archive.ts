@@ -1,4 +1,4 @@
-import { fitCopiedCanvasViews } from "../canvas/canvas-workspace.js";
+import { fitCopiedCanvasViews } from "@/daemon/modules/canvas/canvas-workspace.js";
 import { createReadStream, createWriteStream } from "node:fs";
 import { access, lstat, mkdir, mkdtemp, readdir, readFile, rm, stat } from "node:fs/promises";
 import { tmpdir } from "node:os";
@@ -6,7 +6,7 @@ import path from "node:path";
 import { Readable, Transform } from "node:stream";
 import { pipeline } from "node:stream/promises";
 import { ZipFile } from "yazl";
-import type { ProjectCoverMode, ProjectState } from "../../../shared/contracts/contracts.js";
+import type { ProjectCoverMode, ProjectState } from "@/shared/contracts/contracts.js";
 import {
   PROJECT_ARCHIVE_COVER,
   PROJECT_ARCHIVE_LOGO,
@@ -24,17 +24,17 @@ import {
   type ProjectArchiveManifest,
   type ProjectArchiveSettings,
   type ProjectSettings,
-} from "../../../shared/project/project-archive.js";
-import { PROJECT_FILE_NAME } from "../../../shared/project/project-file.js";
-import { PROJECT_SKILLS_FOLDER, SKILL_STAGING_PREFIX } from "../../../shared/agent/skills.js";
-import { defaultProjectName } from "../../../shared/project/project-names.js";
-import { isProjectType } from "../../../shared/project/project-runtime.js";
+} from "@/shared/project/project-archive.js";
+import { PROJECT_FILE_NAME } from "@/shared/project/project-file.js";
+import { PROJECT_SKILLS_FOLDER, SKILL_STAGING_PREFIX } from "@/shared/agent/skills.js";
+import { defaultProjectName } from "@/shared/project/project-names.js";
+import { isProjectType } from "@/shared/project/project-runtime.js";
 import {
   extractArchive,
   type ArchiveExtractionFailure,
-} from "../../storage/archive-extraction.js";
-import { compressArchiveFile } from "../../storage/archive-compression.js";
-import { sniffImageType } from "../media/image-format.js";
+} from "@/daemon/storage/archive-extraction.js";
+import { compressArchiveFile } from "@/daemon/storage/archive-compression.js";
+import { sniffImageType } from "@/daemon/modules/media/image-format.js";
 import { MAX_PROJECT_COVER_BYTES, MAX_PROJECT_LOGO_BYTES } from "./project-covers.js";
 import { realFolders } from "./project-layout.js";
 import type { ProjectManager } from "./project.service.js";
@@ -46,7 +46,7 @@ import {
   PROJECT_LOCAL_DIRECTORY,
   PROJECT_SETTINGS_FILE,
   PROJECT_SETTINGS_VERSION,
-} from "../../../shared/project/project-layout.js";
+} from "@/shared/project/project-layout.js";
 
 // Finder 将这些添加到它制作的 ZIP 文件；项目的也不是。
 const MAC_RESOURCE_FOLDER = "__MACOSX";

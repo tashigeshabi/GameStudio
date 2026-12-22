@@ -1,14 +1,14 @@
 import { type FastifyReply, type FastifyRequest } from "fastify";
-import { AGENT_REASONING_LEVELS, type AgentReasoningLevel, type AssetCanvasTextGenerationRequest } from "../../../shared/contracts/contracts.js";
-import { supportedReasoningLevels } from "../../../shared/agent/reasoning.js";
-import { isAgentRuntimeId } from "../../../shared/agent/agent-runtimes.js";
-import { generateCreativeText, generateDesignDocumentMarkdown, generateDesignTable, ModelAnswerError } from "../model/text-generation.js";
+import { AGENT_REASONING_LEVELS, type AgentReasoningLevel, type AssetCanvasTextGenerationRequest } from "@/shared/contracts/contracts.js";
+import { supportedReasoningLevels } from "@/shared/agent/reasoning.js";
+import { isAgentRuntimeId } from "@/shared/agent/agent-runtimes.js";
+import { generateCreativeText, generateDesignDocumentMarkdown, generateDesignTable, ModelAnswerError } from "@/daemon/modules/model/text-generation.js";
 import { resolveCanvasTextReferences } from "./canvas-text-references.js";
-import type { CanvasDocumentGenerationRequest, CanvasDocumentDetail } from "../../../shared/canvas/canvas-document.js";
-import type { CanvasTableDetail, CanvasTableGenerationRequest } from "../../../shared/canvas/canvas-table.js";
+import type { CanvasDocumentGenerationRequest, CanvasDocumentDetail } from "@/shared/canvas/canvas-document.js";
+import type { CanvasTableDetail, CanvasTableGenerationRequest } from "@/shared/canvas/canvas-table.js";
 import { CanvasError } from "./canvas-workspace.js";
-import { NO_TEXT_MODEL } from "../../../shared/contracts/contracts.js";
-import type { AppServices } from "../../app-services.js";
+import { NO_TEXT_MODEL } from "@/shared/contracts/contracts.js";
+import type { AppServices } from "@/daemon/app-services.js";
 import type { FastifyInstance } from "fastify";
 
 type Dependencies = Pick<AppServices,

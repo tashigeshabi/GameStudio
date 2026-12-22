@@ -1,8 +1,8 @@
-import { previewPageUrl } from "@shared/preview/preview-page.js";
+import { previewPageUrl } from "@/shared/preview/preview-page.js";
 import { useEffect, useRef, useState } from "react";
-import { ensureProjectPreview } from "@/api/api.js";
-import { webGamePlayerUrl, type WebGamePlayerBridge, type WebGamePlayerRequest, type WebGamePlayerState } from "@shared/preview/web-game-player.js";
-import { t } from "../i18n.js";
+import { ensureProjectPreview } from "@/renderer/api/api.js";
+import { webGamePlayerUrl, type WebGamePlayerBridge, type WebGamePlayerRequest, type WebGamePlayerState } from "@/shared/preview/web-game-player.js";
+import { t } from "@/renderer/i18n.js";
 
 interface BrowserPlayer {
   window: Window;

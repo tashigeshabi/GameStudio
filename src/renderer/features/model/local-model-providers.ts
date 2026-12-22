@@ -1,4 +1,4 @@
-import type { ProviderSummary, SaveCustomProviderRequest } from "@shared/contracts/contracts.js";
+import type { ProviderSummary, SaveCustomProviderRequest } from "@/shared/contracts/contracts.js";
 
 export const LOCAL_MODEL_PROVIDERS = {
   ollama: { name: "Ollama", baseUrl: "http://localhost:11434/v1", api: "openai-completions", authentication: "none", preset: "ollama" },

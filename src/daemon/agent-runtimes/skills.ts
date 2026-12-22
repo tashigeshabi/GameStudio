@@ -4,9 +4,9 @@ import {
   isBuiltInAgentRuntimeId,
   type AgentRuntimeId,
   type BuiltInAgentRuntimeId,
-} from "../../shared/agent/agent-runtimes.js";
-import { SKILL_COVER_FILE } from "../../shared/agent/skills.js";
-import { skillMentionRanges } from "../../shared/agent/skill-mentions.js";
+} from "@/shared/agent/agent-runtimes.js";
+import { SKILL_COVER_FILE } from "@/shared/agent/skills.js";
+import { skillMentionRanges } from "@/shared/agent/skill-mentions.js";
 
 const STAGED_SKILLS: Record<BuiltInAgentRuntimeId, string> = {
   // Claude 代码从会话本身的插件读取技能。

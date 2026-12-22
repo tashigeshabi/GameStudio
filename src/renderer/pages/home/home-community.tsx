@@ -1,14 +1,14 @@
 import { useEffect, useState } from "react";
-import type { CommunityGame } from "@shared/contracts/contracts.js";
-import { listExploreGames, waitForRuntime } from "@/api/api.js";
-import { useAuth } from "@/features/auth/auth.js";
-import { cachedGames, communityViewer, gamesFresh, keepGames, updateCachedGame } from "../community/community-cache.js";
-import { filterCommunityGames } from "../community/community-filters.js";
-import { GameTile } from "../community/community-game-card.js";
-import { t } from "@/i18n.js";
-import { useReadyRuntimeGeneration } from "@/features/desktop/runtime-connection.js";
-import { Button } from "@/ui/index.js";
-import "../community/community.css";
+import type { CommunityGame } from "@/shared/contracts/contracts.js";
+import { listExploreGames, waitForRuntime } from "@/renderer/api/api.js";
+import { useAuth } from "@/renderer/features/auth/auth.js";
+import { cachedGames, communityViewer, gamesFresh, keepGames, updateCachedGame } from "@/renderer/pages/community/community-cache.js";
+import { filterCommunityGames } from "@/renderer/pages/community/community-filters.js";
+import { GameTile } from "@/renderer/pages/community/community-game-card.js";
+import { t } from "@/renderer/i18n.js";
+import { useReadyRuntimeGeneration } from "@/renderer/features/desktop/runtime-connection.js";
+import { Button } from "@/renderer/ui/index.js";
+import "@/renderer/pages/community/community.css";
 
 /**
  * 社区游戏按本周浏览量排序，再按历史浏览量补足。

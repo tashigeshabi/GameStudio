@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { WEB_GAME_USE_CAPABILITIES, type GameRuntimeAdapter, type PlaytestIpcMessage, type PlaytestRequest, type PlaytestResult } from "../../../shared/preview/playtest.js";
+import { WEB_GAME_USE_CAPABILITIES, type GameRuntimeAdapter, type PlaytestIpcMessage, type PlaytestRequest, type PlaytestResult } from "@/shared/preview/playtest.js";
 
 interface ProcessIpc {
   connected?: boolean;

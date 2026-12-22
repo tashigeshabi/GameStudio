@@ -1,6 +1,6 @@
-import { proposeMediaSettings } from "../../modules/media/media-settings-proposal.js";
+import { proposeMediaSettings } from "@/daemon/modules/media/media-settings-proposal.js";
 import type { Snapshot } from "./seedance-settings-snapshot.js";
-import { inspectMediaMigration } from "../../modules/media/media-migration-inspection.js";
+import { inspectMediaMigration } from "@/daemon/modules/media/media-migration-inspection.js";
 import { SeedanceSettingsStore } from "./seedance-settings.js";
 
 // 审查了0.1.0适配器合同，保留这些 IDs 明确：未来的内置模型在不审查包的情况下，不得成为迁移资格。

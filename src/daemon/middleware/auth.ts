@@ -1,7 +1,7 @@
 import type { FastifyInstance } from "fastify";
 import { matchesBearerToken } from "./access.js";
-import { AGENT_RUNTIME_BRIDGE_PATH } from "../modules/mcp/bridge-path.js";
-import { EXTERNAL_MCP_PATH } from "../../shared/contracts/external-mcp.js";
+import { AGENT_RUNTIME_BRIDGE_PATH } from "@/daemon/modules/mcp/bridge-path.js";
+import { EXTERNAL_MCP_PATH } from "@/shared/contracts/external-mcp.js";
 
 export function registerAuth(app: FastifyInstance, options: { allowedOrigins?: string[]; accessToken?: string }) {
   const allowedOrigins = new Set(options.allowedOrigins ?? []);

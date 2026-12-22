@@ -1,17 +1,17 @@
 import { readFile } from "node:fs/promises";
 import { convertToPng } from "@earendil-works/pi-coding-agent";
 import sharp from "sharp";
-import type { AssetCanvasNode, AssetCanvasReference, AssetCanvasTextReference, ProjectState, PromptImage, RunToolRequest, RunVideoToolRequest, ToolId, ToolRun, ToolRunFile } from "../../../shared/contracts/contracts.js";
-import { audioSettings } from "../../../shared/media/audio.js";
-import { combineAssetCanvasPrompt } from "../../../shared/canvas/asset-canvas.js";
-import { buildModel3DToolRequest } from "../../../shared/media/generation-config.js";
-import { imageModelParams, model3DOptions } from "../../../shared/canvas/canvas-node-params.js";
-import { resolveVideoMentions } from "../../../shared/media/video-references.js";
-import { addCanvasAsset } from "../canvas/canvas-assets.js";
-import { CanvasError } from "../canvas/canvas-files.js";
-import type { ProjectManager } from "../project/project.service.js";
-import type { ToolRunner } from "../../services/tools.js";
-import { getWorkspaceMedia } from "../project/workspace.js";
+import type { AssetCanvasNode, AssetCanvasReference, AssetCanvasTextReference, ProjectState, PromptImage, RunToolRequest, RunVideoToolRequest, ToolId, ToolRun, ToolRunFile } from "@/shared/contracts/contracts.js";
+import { audioSettings } from "@/shared/media/audio.js";
+import { combineAssetCanvasPrompt } from "@/shared/canvas/asset-canvas.js";
+import { buildModel3DToolRequest } from "@/shared/media/generation-config.js";
+import { imageModelParams, model3DOptions } from "@/shared/canvas/canvas-node-params.js";
+import { resolveVideoMentions } from "@/shared/media/video-references.js";
+import { addCanvasAsset } from "@/daemon/modules/canvas/canvas-assets.js";
+import { CanvasError } from "@/daemon/modules/canvas/canvas-files.js";
+import type { ProjectManager } from "@/daemon/modules/project/project.service.js";
+import type { ToolRunner } from "@/daemon/services/tools.js";
+import { getWorkspaceMedia } from "@/daemon/modules/project/workspace.js";
 
 // 每个呼叫者要求生成器的都是在这里建造的，从项目中的文件，它所做的保存在这里：画布节点和智能体的直接工具发送相同的请求，用于相同的设置，并保持结果的相同方式。
 

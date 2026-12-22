@@ -1,6 +1,6 @@
-import type { ProjectType, ProviderCapability } from "@shared/contracts/contracts.js";
-import { isProjectType } from "@shared/project/project-runtime.js";
-import type { SkillScope } from "@shared/agent/skills.js";
+import type { ProjectType, ProviderCapability } from "@/shared/contracts/contracts.js";
+import { isProjectType } from "@/shared/project/project-runtime.js";
+import type { SkillScope } from "@/shared/agent/skills.js";
 
 export type SidebarPage =
   | "home"

@@ -1,6 +1,6 @@
 import { createElement } from "react";
-import type { PromptContext } from "@shared/contracts/contracts.js";
-import { FileText, Layers3, MousePointer2, Plug, Skill, type IconComponent } from "@/icons.js";
+import type { PromptContext } from "@/shared/contracts/contracts.js";
+import { FileText, Layers3, MousePointer2, Plug, Skill, type IconComponent } from "@/renderer/icons.js";
 
 export interface ChatReference {
   text: string;

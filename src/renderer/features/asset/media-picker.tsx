@@ -1,14 +1,14 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { Spinner, Search, Upload, X } from "@/icons.js";
-import type { ProjectState } from "@shared/contracts/contracts.js";
-import { mediaFileInfo } from "@shared/media/media-files.js";
-import { listProjects, listWorkspaceFiles } from "@/api/api.js";
+import { Spinner, Search, Upload, X } from "@/renderer/icons.js";
+import type { ProjectState } from "@/shared/contracts/contracts.js";
+import { mediaFileInfo } from "@/shared/media/media-files.js";
+import { listProjects, listWorkspaceFiles } from "@/renderer/api/api.js";
 import { useNearViewport } from "./asset-gallery.js";
 import { AssetThumbnailProvider } from "./asset-thumbnail-cache.js";
 import { AssetThumbnail, assetTypeBadge, fileName, type BrowsableAsset } from "./asset-browser.js";
-import { Button, IconButton, Select } from "@/ui/index.js";
-import { t } from "@/i18n.js";
+import { Button, IconButton, Select } from "@/renderer/ui/index.js";
+import { t } from "@/renderer/i18n.js";
 
 /** 一个项目中的媒体文件，由采摘者提供。 */
 export interface ProjectMedia extends BrowsableAsset {

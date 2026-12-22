@@ -4,7 +4,7 @@ import type {
   UpdateWebSearchSettings,
   WebSearchProvider,
   WebSearchSettings,
-} from "../../shared/types/web-search.js";
+} from "@/shared/types/web-search.js";
 
 export interface StoredWebSearchSettings {
   version: 1;

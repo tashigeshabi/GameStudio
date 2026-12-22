@@ -5,13 +5,13 @@ import {
   PLUGIN_HOST_API_VERSION,
   pluginApiIssue,
   type PluginManifestV2,
-} from "../../../shared/plugins/plugin-manifest.js";
+} from "@/shared/plugins/plugin-manifest.js";
 import {
   indexPluginPackage,
   PLUGIN_INDEX_SCHEMA_VERSION,
-} from "../plugin/plugin-index.js";
-import { isOfficialRepository } from "../../../shared/plugins/plugins.js";
-import { capabilityGrants, missingGrants } from "../project/project-plugins.js";
+} from "@/daemon/modules/plugin/plugin-index.js";
+import { isOfficialRepository } from "@/shared/plugins/plugins.js";
+import { capabilityGrants, missingGrants } from "@/daemon/modules/project/project-plugins.js";
 
 /** 只有经过应用审查的常数才能定义迁移目标。 */
 export interface ReviewedMediaPackage {

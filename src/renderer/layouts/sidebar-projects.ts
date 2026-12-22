@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from "react";
-import type { ProjectState } from "@shared/contracts/contracts.js";
+import type { ProjectState } from "@/shared/contracts/contracts.js";
 
 const STORE_KEY = "ohmygame-sidebar-projects";
 const STORE_VERSION = 1;

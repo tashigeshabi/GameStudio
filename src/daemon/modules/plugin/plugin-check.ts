@@ -6,10 +6,10 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { indexPluginPackage, pluginDisplayNameIssues } from "./plugin-index.js";
 import { PluginPackError, stagePublished } from "./plugin-pack.js";
-import { npmPackagePluginIds, PLUGIN_MANIFEST_PATH } from "../../../shared/plugins/plugins.js";
-import { PERSONAL_PUBLISHER } from "../../../shared/plugins/plugin-manifest.js";
-import { PAGE_TOKENS } from "../../../shared/plugins/plugin-ui-protocol.js";
-import { PLUGIN_UI_MAJORS, PLUGIN_UI_PREVIEW_MAJORS, PLUGIN_UI_RETIRING } from "../../../shared/plugins/plugin-ui-versions.js";
+import { npmPackagePluginIds, PLUGIN_MANIFEST_PATH } from "@/shared/plugins/plugins.js";
+import { PERSONAL_PUBLISHER } from "@/shared/plugins/plugin-manifest.js";
+import { PAGE_TOKENS } from "@/shared/plugins/plugin-ui-protocol.js";
+import { PLUGIN_UI_MAJORS, PLUGIN_UI_PREVIEW_MAJORS, PLUGIN_UI_RETIRING } from "@/shared/plugins/plugin-ui-versions.js";
 
 interface Named {
   name: string;

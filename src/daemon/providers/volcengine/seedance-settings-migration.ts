@@ -1,4 +1,4 @@
-import { migrateMediaSettings } from "../../modules/media/media-settings-migration.js";
+import { migrateMediaSettings } from "@/daemon/modules/media/media-settings-migration.js";
 import { seedanceMigrationPackageIssue } from "./seedance-migration-package.js";
 import {
   inspectSeedanceMigration,

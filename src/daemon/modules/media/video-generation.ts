@@ -1,5 +1,5 @@
 import type { MediaTaskJournal } from "./media-task-journal.js";
-import type { VideoAspectRatio, VideoGenerationReference, VideoModelRef, VideoResolution, VideoReferenceMode } from "../../../shared/contracts/contracts.js";
+import type { VideoAspectRatio, VideoGenerationReference, VideoModelRef, VideoResolution, VideoReferenceMode } from "@/shared/contracts/contracts.js";
 
 export interface VideoGenerationInput {
   prompt: string;

@@ -1,6 +1,6 @@
 import { type FastifyReply } from "fastify";
 import { BrowserStoreError } from "./browser-store.js";
-import type { AppServices } from "../../app-services.js";
+import type { AppServices } from "@/daemon/app-services.js";
 import type { FastifyInstance } from "fastify";
 
 type Dependencies = Pick<AppServices,

@@ -1,8 +1,8 @@
 import { useState } from "react";
 import { useRuntimeConnection } from "./runtime-connection.js";
-import { t } from "@/i18n.js";
-import { TriangleAlert } from "@/icons.js";
-import { Button, Disclosure } from "@/ui/index.js";
+import { t } from "@/renderer/i18n.js";
+import { TriangleAlert } from "@/renderer/icons.js";
+import { Button, Disclosure } from "@/renderer/ui/index.js";
 
 export function RuntimeNotice() {
   const state = useRuntimeConnection();

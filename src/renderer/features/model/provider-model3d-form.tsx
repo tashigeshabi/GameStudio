@@ -1,10 +1,10 @@
 import { useState, type FormEvent } from "react";
-import type { Model3DDefinition } from "@shared/contracts/contracts.js";
-import { MODEL_3D_PRESETS, model3DPreset, normalizeNativeModel3D, type Native3DProviderId } from "@shared/media/model3d-presets.js";
+import type { Model3DDefinition } from "@/shared/contracts/contracts.js";
+import { MODEL_3D_PRESETS, model3DPreset, normalizeNativeModel3D, type Native3DProviderId } from "@/shared/media/model3d-presets.js";
 import { Model3DSettingsFields } from "./custom-model-usage-fields.js";
-import { Spinner } from "@/icons.js";
-import { t } from "@/i18n.js";
-import { Button } from "@/ui/index.js";
+import { Spinner } from "@/renderer/icons.js";
+import { t } from "@/renderer/i18n.js";
+import { Button } from "@/renderer/ui/index.js";
 
 export function ProviderModel3DForm({ protocol, initial, busy, onSave, onCancel, onReset }: {
   protocol: Native3DProviderId; initial?: Model3DDefinition; busy: boolean;

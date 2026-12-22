@@ -1,5 +1,5 @@
 import { JsonRpcProcess, type JsonRpcHandlers } from "./json-rpc-process.js";
-import type { AgentUsageLimit } from "../../shared/contracts/contracts.js";
+import type { AgentUsageLimit } from "@/shared/contracts/contracts.js";
 import { record } from "./driver-context.js";
 import { AgentRuntimeCompatibilityError } from "./compatibility.js";
 

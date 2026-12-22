@@ -1,11 +1,11 @@
-import { type ProjectState } from "../../../shared/contracts/contracts.js";
-import { ProjectAssetError } from "../project/project.service.js";
+import { type ProjectState } from "@/shared/contracts/contracts.js";
+import { ProjectAssetError } from "@/daemon/modules/project/project.service.js";
 import { createPluginFolder, deletePluginFile, listPluginFiles, movePluginFile, openPluginFile, PLUGIN_FILE_MAX_BYTES, PluginFileError, writablePath, writePluginFile } from "./plugin-files.js";
 import { isOwned, ProjectIdle } from "./plugin-pending-writes.js";
 import { PluginChangeError } from "./plugin-writes.js";
-import { WorkspaceError } from "../project/workspace.js";
+import { WorkspaceError } from "@/daemon/modules/project/workspace.js";
 import { type PluginFileParams } from "./plugin-file.types.js";
-import type { AppServices } from "../../app-services.js";
+import type { AppServices } from "@/daemon/app-services.js";
 import type { FastifyInstance } from "fastify";
 
 type Dependencies = Pick<AppServices,

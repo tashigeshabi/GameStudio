@@ -1,5 +1,5 @@
-import { ensureStarterBoard, readCanvasBoard, withCanvasLock, writeCanvasBoard } from "../../canvas/canvas-workspace.js";
-import { normalizeScene } from "../../../../shared/contracts/scene.js";
+import { ensureStarterBoard, readCanvasBoard, withCanvasLock, writeCanvasBoard } from "@/daemon/modules/canvas/canvas-workspace.js";
+import { normalizeScene } from "@/shared/contracts/scene.js";
 import { readPlan } from "./forest.js";
 import { seedSceneBoard, sceneBoardId } from "./scene-board.js";
 

@@ -1,12 +1,12 @@
-import { previewPagePath, previewPageUrl } from "../../shared/preview/preview-page.js";
+import { previewPagePath, previewPageUrl } from "@/shared/preview/preview-page.js";
 import { join } from "node:path";
 import { app, BrowserWindow, dialog, WebContentsView, screen, type BaseWindow, type DownloadItem, type Input, type WebContents } from "electron";
-import type { PreviewColorFilter } from "../../shared/preview/preview-filter.js";
-import type { WebGamePlayerRequest, WebGamePlayerState, WebGamePreviewLayout } from "../../shared/preview/web-game-player.js";
-import { webGamePlayerUrl } from "../../shared/preview/web-game-player.js";
+import type { PreviewColorFilter } from "@/shared/preview/preview-filter.js";
+import type { WebGamePlayerRequest, WebGamePlayerState, WebGamePreviewLayout } from "@/shared/preview/web-game-player.js";
+import { webGamePlayerUrl } from "@/shared/preview/web-game-player.js";
 import { GAME_SIGN_IN_WINDOW_OPTIONS, guardGameSignInWindow, isGameSignInRequest, isLocalSignInPage } from "./game-sign-in.js";
 import { openInBrowser } from "./open-in-browser.js";
-import { installZoomShortcuts } from "../menus/application-menu.js";
+import { installZoomShortcuts } from "@/desktop/menus/application-menu.js";
 
 interface EditorAttachment extends WebGamePreviewLayout {
   id: string;

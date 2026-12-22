@@ -1,5 +1,5 @@
 import type { ModelRuntime } from "@earendil-works/pi-coding-agent";
-import type { CustomProviderSettings } from "../../../shared/contracts/contracts.js";
+import type { CustomProviderSettings } from "@/shared/contracts/contracts.js";
 import type { ImageSource } from "./image-adapters.js";
 
 export async function customMediaSource(runtime: ModelRuntime, provider: CustomProviderSettings, baseUrl?: string, signal?: AbortSignal): Promise<ImageSource> {

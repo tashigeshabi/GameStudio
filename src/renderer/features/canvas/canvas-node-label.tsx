@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from "react";
-import { ChevronLeft, ChevronRight, Pencil, RefreshCw, type IconComponent } from "@/icons.js";
-import { t } from "@/i18n.js";
+import { ChevronLeft, ChevronRight, Pencil, RefreshCw, type IconComponent } from "@/renderer/icons.js";
+import { t } from "@/renderer/i18n.js";
 
 export interface CanvasNodeDetails {
   title?: string;

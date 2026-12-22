@@ -1,7 +1,7 @@
-import { delay, apiUrl, runtimeHeaders } from "@/api/core/runtime.js";
-import { t } from "@/i18n.js";
-import { type WorkspaceRequestInit, workspaceVersion, assertWorkspaceVersion, observeWorkspaceVersion } from "@/features/workspace/workspace-version.js";
-import { ServiceUnreachableError, responseError } from "@/api/core/errors.js";
+import { delay, apiUrl, runtimeHeaders } from "@/renderer/api/core/runtime.js";
+import { t } from "@/renderer/i18n.js";
+import { type WorkspaceRequestInit, workspaceVersion, assertWorkspaceVersion, observeWorkspaceVersion } from "@/renderer/features/workspace/workspace-version.js";
+import { ServiceUnreachableError, responseError } from "@/renderer/api/core/errors.js";
 
 export async function waitForRuntime(timeoutMs = 10_000): Promise<void> {
   const deadline = Date.now() + timeoutMs;

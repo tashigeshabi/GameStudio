@@ -1,4 +1,4 @@
-import type { AgentModelRef } from "../../../shared/contracts/contracts.js";
+import type { AgentModelRef } from "@/shared/contracts/contracts.js";
 
 /** 只有经过审查的 MiniMax β适配器支持的模型身份。 */
 export function migratedMinimaxModel<T extends AgentModelRef>(model: T): T {

@@ -1,11 +1,11 @@
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
-import type { PromptImage } from "@shared/contracts/contracts.js";
-import { getConversationImage } from "@/api/api.js";
-import { Copy, Download } from "@/icons.js";
-import { t } from "@/i18n.js";
+import type { PromptImage } from "@/shared/contracts/contracts.js";
+import { getConversationImage } from "@/renderer/api/api.js";
+import { Copy, Download } from "@/renderer/icons.js";
+import { t } from "@/renderer/i18n.js";
 import { ConversationImage } from "./image-attachments.js";
-import { ContextMenu, useModal, useToast, type MenuEntry } from "@/ui/overlay.js";
+import { ContextMenu, useModal, useToast, type MenuEntry } from "@/renderer/ui/overlay.js";
 
 const EXTENSIONS: Record<string, string> = { "image/png": "png", "image/jpeg": "jpg", "image/webp": "webp", "image/gif": "gif" };
 type GalleryImage = PromptImage | { blob: Blob; url: string; name?: string };

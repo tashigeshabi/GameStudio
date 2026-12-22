@@ -1,12 +1,12 @@
 import { createReadStream } from "node:fs";
-import { type PublishProjectRequest } from "../../../shared/contracts/contracts.js";
-import { publicationOf } from "../../../shared/contracts/publish-v1.js";
-import { PublishError, publishContents, type GameArchive } from "../../publish/archive.js";
-import { RemotePublishError } from "../../clients/publish-client.js";
-import { LOCAL_DEBUG_ACCESS_TOKEN } from "../../../shared/utils/local-debug.js";
+import { type PublishProjectRequest } from "@/shared/contracts/contracts.js";
+import { publicationOf } from "@/shared/contracts/publish-v1.js";
+import { PublishError, publishContents, type GameArchive } from "@/daemon/publish/archive.js";
+import { RemotePublishError } from "@/daemon/clients/publish-client.js";
+import { LOCAL_DEBUG_ACCESS_TOKEN } from "@/shared/utils/local-debug.js";
 import { exportProjectArchive, ProjectArchiveError } from "./project-archive.js";
 import { publishProjectSchema } from "./project.schema.js";
-import type { AppServices } from "../../app-services.js";
+import type { AppServices } from "@/daemon/app-services.js";
 import type { FastifyInstance } from "fastify";
 
 type Dependencies = Pick<AppServices,

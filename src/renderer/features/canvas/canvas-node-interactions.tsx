@@ -19,9 +19,9 @@ import {
   type EdgeProps,
   type ReactFlowState,
 } from "@xyflow/react";
-import { Maximize, MousePointer2, Plus, Scissors } from "@/icons.js";
-import { t } from "@/i18n.js";
-import { Button, Dialog, IconButton } from "@/ui/index.js";
+import { Maximize, MousePointer2, Plus, Scissors } from "@/renderer/icons.js";
+import { t } from "@/renderer/i18n.js";
+import { Button, Dialog, IconButton } from "@/renderer/ui/index.js";
 
 export const CANVAS_CONNECTION_DRAG_THRESHOLD = 4;
 export type CanvasPortType = "source" | "target";

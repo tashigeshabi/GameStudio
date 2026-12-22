@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
-import type { GameRecordingBridge, GameRecordingState } from "@shared/contracts/game-recording.js";
-import { t } from "@/i18n.js";
-import { Circle, Spinner, Stop } from "@/icons.js";
-import { Button, IconButton, useToast, type MenuItem } from "@/ui/index.js";
+import type { GameRecordingBridge, GameRecordingState } from "@/shared/contracts/game-recording.js";
+import { t } from "@/renderer/i18n.js";
+import { Circle, Spinner, Stop } from "@/renderer/icons.js";
+import { Button, IconButton, useToast, type MenuItem } from "@/renderer/ui/index.js";
 
 function recordingBridge(): GameRecordingBridge | undefined {
   return globalThis.window?.ohMyGameDesktop?.webGamePlayer?.recording;

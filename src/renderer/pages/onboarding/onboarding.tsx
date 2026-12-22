@@ -5,19 +5,19 @@ import type {
   CustomProviderDetails,
   ModelAuthMethod,
   ProviderSummary,
-} from "@shared/contracts/contracts.js";
-import type { OnboardingStatus, OnboardingStep } from "@shared/types/onboarding.js";
+} from "@/shared/contracts/contracts.js";
+import type { OnboardingStatus, OnboardingStep } from "@/shared/types/onboarding.js";
 import {
   findAgentModel,
   preferredAgentModel,
   recommendedAgentModel,
-} from "@shared/agent/agent-models.js";
+} from "@/shared/agent/agent-models.js";
 import {
   isAgentRuntimeId,
   nativeEffort,
   type AgentRuntimeId,
-} from "@shared/agent/agent-runtimes.js";
-import { clampReasoningLevel } from "@shared/agent/reasoning.js";
+} from "@/shared/agent/agent-runtimes.js";
+import { clampReasoningLevel } from "@/shared/agent/reasoning.js";
 import {
   getCustomProvider,
   listModels,
@@ -25,7 +25,7 @@ import {
   MODELS_CHANGED_EVENT,
   setProviderEnabled,
   updateAgentDefaults,
-} from "@/api/api.js";
+} from "@/renderer/api/api.js";
 import {
   ArrowLeft,
   Check,
@@ -41,25 +41,25 @@ import {
   Settings,
   Spinner,
   X,
-} from "@/icons.js";
-import { ActiveProviderAuth } from "../settings/models-settings.js";
-import { CustomProviderForm } from "@/features/model/custom-provider-dialog.js";
-import { CanvasChipSelect } from "@/features/canvas/canvas-chip-select.js";
-import { PROVIDER_ICONS } from "@/features/model/provider-icons.js";
-import { groupProviders } from "@/features/model/provider-groups.js";
+} from "@/renderer/icons.js";
+import { ActiveProviderAuth } from "@/renderer/pages/settings/models-settings.js";
+import { CustomProviderForm } from "@/renderer/features/model/custom-provider-dialog.js";
+import { CanvasChipSelect } from "@/renderer/features/canvas/canvas-chip-select.js";
+import { PROVIDER_ICONS } from "@/renderer/features/model/provider-icons.js";
+import { groupProviders } from "@/renderer/features/model/provider-groups.js";
 import {
   isLocalModelProvider,
   LOCAL_MODEL_PROVIDERS,
   withLocalModelProviders,
   type LocalModelProviderId,
-} from "@/features/model/local-model-providers.js";
-import { useReadyRuntimeGeneration } from "@/features/desktop/runtime-connection.js";
-import { WindowDragRegion } from "@/layouts/window-drag-region.js";
+} from "@/renderer/features/model/local-model-providers.js";
+import { useReadyRuntimeGeneration } from "@/renderer/features/desktop/runtime-connection.js";
+import { WindowDragRegion } from "@/renderer/layouts/window-drag-region.js";
 import { OnboardingAgents } from "./onboarding-agents.js";
 import { OnboardingPup } from "./onboarding-pup.js";
 import { FluidList } from "./onboarding-list.js";
-import { BrandLogo } from "@/components/brand-logo.js";
-import { SystemThemePreview, ThemePreview } from "../settings/theme-preview.js";
+import { BrandLogo } from "@/renderer/components/brand-logo.js";
+import { SystemThemePreview, ThemePreview } from "@/renderer/pages/settings/theme-preview.js";
 import {
   readAppearance,
   readPalette,
@@ -67,14 +67,14 @@ import {
   setPalette,
   type Appearance,
   type Palette,
-} from "@/app/appearance.js";
+} from "@/renderer/app/appearance.js";
 import {
   applyLanguagePreference,
   language,
   t,
   type UiLanguage,
-} from "@/i18n.js";
-import { Button, IconButton, SegmentedControl } from "@/ui/index.js";
+} from "@/renderer/i18n.js";
+import { Button, IconButton, SegmentedControl } from "@/renderer/ui/index.js";
 import "./onboarding.css";
 
 type Connection = { provider: ProviderSummary; method: ModelAuthMethod };

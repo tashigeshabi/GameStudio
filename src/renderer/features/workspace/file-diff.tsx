@@ -1,7 +1,7 @@
 import { Fragment, memo, useMemo } from "react";
-import { lineDiff, type DiffHunk } from "@shared/utils/line-diff.js";
-import type { CheckpointFileView } from "@shared/contracts/contracts.js";
-import { t } from "@/i18n.js";
+import { lineDiff, type DiffHunk } from "@/shared/utils/line-diff.js";
+import type { CheckpointFileView } from "@/shared/contracts/contracts.js";
+import { t } from "@/renderer/i18n.js";
 
 const LINE_SIGNS = { same: " ", added: "+", removed: "-" } as const;
 

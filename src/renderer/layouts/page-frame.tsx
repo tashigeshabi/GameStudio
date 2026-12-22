@@ -4,7 +4,7 @@ import {
   useSidebarLayout,
   type SidebarActive,
 } from "./app-sidebar.js";
-import type { AppNavigationTarget } from "../app/routes.js";
+import type { AppNavigationTarget } from "@/renderer/app/routes.js";
 
 /**
  * 项目以外的每个页面：侧边栏，然后是一张页。页面会带自己的滚动区域； `aside` 添加一个固定的侧列（设置区段）。没有 `onNavigate`，则没有侧边栏，工作表会像设置一样占用窗口。

@@ -2,8 +2,8 @@ import type {
   PreviewRuntimeState,
   RuntimeEvent,
   ThreadItem,
-} from "../../shared/contracts/contracts.js";
-import { createLogRedactor } from "../../shared/utils/log-redaction.js";
+} from "@/shared/contracts/contracts.js";
+import { createLogRedactor } from "@/shared/utils/log-redaction.js";
 
 const redact = createLogRedactor();
 

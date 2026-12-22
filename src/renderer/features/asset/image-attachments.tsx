@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
-import type { PromptImage } from "@shared/contracts/contracts.js";
-import { getConversationImage } from "@/api/api.js";
+import type { PromptImage } from "@/shared/contracts/contracts.js";
+import { getConversationImage } from "@/renderer/api/api.js";
 import { useNearViewport } from "./asset-gallery.js";
 
 export function imageSource(image: PromptImage): string {

@@ -1,4 +1,4 @@
-import type { PluginSessionRequest, PluginSessionResults, PluginSessions } from "../shared/plugins/plugin-sessions.js";
+import type { PluginSessionRequest, PluginSessionResults, PluginSessions } from "@/shared/plugins/plugin-sessions.js";
 import { AsyncLocalStorage } from "node:async_hooks";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
@@ -23,11 +23,11 @@ import {
   type PluginBrowserRequest,
   type PluginModelsHostRequest,
   type ToolHandler,
-} from "../shared/contracts/extension-host-protocol.js";
-import type { PluginModelInfo, PluginModelRequest, PluginModelResult } from "../shared/plugins/plugin-models.js";
-import { panelStateIssue } from "../shared/plugins/plugin-panel-state.js";
-import { errorMessageWithCause } from "../shared/utils/network-errors.js";
-import type { GameUseSnapshot, PlaytestAction } from "../shared/preview/playtest.js";
+} from "@/shared/contracts/extension-host-protocol.js";
+import type { PluginModelInfo, PluginModelRequest, PluginModelResult } from "@/shared/plugins/plugin-models.js";
+import { panelStateIssue } from "@/shared/plugins/plugin-panel-state.js";
+import { errorMessageWithCause } from "@/shared/utils/network-errors.js";
+import type { GameUseSnapshot, PlaytestAction } from "@/shared/preview/playtest.js";
 
 // 扩展主机进程：应要求加载插件的本地条目并运行工具。它由 `ExtensionHosts` 启动，并有一个 IPC 通道，并且没有守护进程所依赖的；当频道关闭时，它退出。
 

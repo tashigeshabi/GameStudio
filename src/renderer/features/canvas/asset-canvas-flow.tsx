@@ -1,19 +1,19 @@
-import { mediaMigrationError } from "../asset/media-migration-errors.js";
+import { mediaMigrationError } from "@/renderer/features/asset/media-migration-errors.js";
 import type { CanvasNodeResizeRuntime } from "./canvas-node-resizer.js";
 import type { CanvasNodeDetails } from "./canvas-node-label.js";
 import type { TableNodeRuntime } from "./canvas-table-node.js";
 import type { DocumentNodeRuntime } from "./canvas-document-node.js";
-import type { AssetCanvasTextReference, AgentModelRef, AgentReasoningLevel, TextEffort, ImageModelRef, ImageModelParams, ModelRef, ImageResolution, ImageAspectRatio, VideoModelRef, VideoResolution, VideoAspectRatio, AssetCanvasReference, Model3DGenerationConfig, Model3DActionId, Model3DOperation, Model3DOptions, AssetCanvasNodeType, ImageModel, BackgroundRemovalModel, MediaProviderStatus, VideoModel, Model3DModel, VideoGenerationReference } from "@shared/contracts/contracts.js";
+import type { AssetCanvasTextReference, AgentModelRef, AgentReasoningLevel, TextEffort, ImageModelRef, ImageModelParams, ModelRef, ImageResolution, ImageAspectRatio, VideoModelRef, VideoResolution, VideoAspectRatio, AssetCanvasReference, Model3DGenerationConfig, Model3DActionId, Model3DOperation, Model3DOptions, AssetCanvasNodeType, ImageModel, BackgroundRemovalModel, MediaProviderStatus, VideoModel, Model3DModel, VideoGenerationReference } from "@/shared/contracts/contracts.js";
 import type { CanvasTextModels } from "./canvas-text-composer.js";
 import type { Node } from "@xyflow/react";
 import type { CanvasNodeReferencesRuntime } from "./canvas-node-references.js";
-import type { ProjectMedia } from "../asset/media-picker.js";
-import type { AudioKind, AudioSettings, AudioModel, AudioProviderCatalogStatus } from "@shared/media/audio.js";
-import type { ProjectCanvasNode } from "@shared/plugins/plugins.js";
-import { t } from "@/i18n.js";
-import { Maximize } from "@/icons.js";
-import { resolveModel3DConnection, resolveModel3D, DEFAULT_MODEL_3D_CONFIG, normalizeModel3DConfig } from "@shared/media/generation-config.js";
-import { combineAssetCanvasPrompt } from "@shared/canvas/asset-canvas.js";
+import type { ProjectMedia } from "@/renderer/features/asset/media-picker.js";
+import type { AudioKind, AudioSettings, AudioModel, AudioProviderCatalogStatus } from "@/shared/media/audio.js";
+import type { ProjectCanvasNode } from "@/shared/plugins/plugins.js";
+import { t } from "@/renderer/i18n.js";
+import { Maximize } from "@/renderer/icons.js";
+import { resolveModel3DConnection, resolveModel3D, DEFAULT_MODEL_3D_CONFIG, normalizeModel3DConfig } from "@/shared/media/generation-config.js";
+import { combineAssetCanvasPrompt } from "@/shared/canvas/asset-canvas.js";
 
 export const OUTPUT_HANDLE = "out";
 

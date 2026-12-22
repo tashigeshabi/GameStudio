@@ -1,4 +1,4 @@
-import type { ProjectAppearance } from "../contracts/contracts.js";
+import type { ProjectAppearance } from "@/shared/contracts/contracts.js";
 
 /**
  * 默认图标库，以一个没有选中图标的项目从它的 ID 中选择的顺序。保持命令稳定，使已有的项目保持其命令。

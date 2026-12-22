@@ -1,4 +1,4 @@
-import type { ProjectState } from "../../../shared/contracts/contracts.js";
+import type { ProjectState } from "@/shared/contracts/contracts.js";
 
 /** 项目中影响智能体提示词的字段。 */
 export type AgentPromptProject = Pick<ProjectState, "type"> &

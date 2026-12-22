@@ -4,8 +4,8 @@ import type {
   BrowserPage,
   BrowserUseRequest,
   BrowserUseResult,
-} from "../../shared/contracts/browser-use.js";
-import { isBrowserUrl } from "../../shared/contracts/browser.js";
+} from "@/shared/contracts/browser-use.js";
+import { isBrowserUrl } from "@/shared/contracts/browser.js";
 import type { BrowserViews } from "./browser-views.js";
 import {
   abortableDelay,

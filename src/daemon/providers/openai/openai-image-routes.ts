@@ -4,9 +4,9 @@ import type {
   DiscoverOpenAIImageModelsRequest,
   DiscoveredOpenAIImageModels,
   OpenAIImageConnectionSettings,
-} from "../../../shared/contracts/contracts.js";
-import type { ImageSource } from "../../modules/media/image-adapters.js";
-import { discoverProviderModels } from "../../modules/model/provider-model-discovery.js";
+} from "@/shared/contracts/contracts.js";
+import type { ImageSource } from "@/daemon/modules/media/image-adapters.js";
+import { discoverProviderModels } from "@/daemon/modules/model/provider-model-discovery.js";
 import { OpenAIImageSettingsStore } from "./openai-image-settings.js";
 
 export function openAIImageConnection(

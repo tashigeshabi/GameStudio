@@ -1,4 +1,4 @@
-import type { AssetCanvasNode } from "../contracts/contracts.js";
+import type { AssetCanvasNode } from "@/shared/contracts/contracts.js";
 
 /** 在节点 `to` 读取节点 `from` 时，按两个节点的类型：一个数据字段，或者插件节点的 `inputs.<id>`；不能读取时的 undefined。 */
 export function canvasReadsAs(from: AssetCanvasNode, to: AssetCanvasNode, input?: string): string | undefined {

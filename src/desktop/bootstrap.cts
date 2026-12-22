@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import { initializeCrashReporting } from "./usage-data.cjs";
 
-const brand = require("../../config/brand.json") as typeof import("../../config/brand.json");
+const brand = require("@config/brand.json") as typeof import("@config/brand.json");
 // 保持产品重命名的剖面图稳定，并尊重明确的测试剖面图。
 if (app.isPackaged && !app.commandLine.hasSwitch("user-data-dir")) {
   app.setPath("userData", path.join(app.getPath("appData"), brand.desktop.userDataDirectory));

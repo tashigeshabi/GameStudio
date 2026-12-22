@@ -1,9 +1,9 @@
 import { readFile } from "node:fs/promises";
 import path from "node:path";
-import type { ProjectState, PromptContext } from "../../../shared/contracts/contracts.js";
-import { CANVAS_INDEX_FILE, canvasDocumentPath, type CanvasDocumentDetail } from "../../../shared/canvas/canvas-document.js";
-import { readCanvasDocuments, readCanvasIndex, revision } from "../canvas/canvas-workspace.js";
-import { canvasBoardPath } from "../../../shared/canvas/canvas-workspace.js";
+import type { ProjectState, PromptContext } from "@/shared/contracts/contracts.js";
+import { CANVAS_INDEX_FILE, canvasDocumentPath, type CanvasDocumentDetail } from "@/shared/canvas/canvas-document.js";
+import { readCanvasDocuments, readCanvasIndex, revision } from "@/daemon/modules/canvas/canvas-workspace.js";
+import { canvasBoardPath } from "@/shared/canvas/canvas-workspace.js";
 
 export function gameDesignReference(detail: CanvasDocumentDetail): PromptContext {
   return {

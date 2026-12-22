@@ -1,5 +1,5 @@
-import type { UnrealProject } from "../contracts/unreal.js";
-import type { Adapter } from "../workflow/graph.js";
+import type { UnrealProject } from "@/shared/contracts/unreal.js";
+import type { Adapter } from "@/shared/workflow/graph.js";
 export interface TargetStatus {
   enabled: boolean;
   engine?: string;

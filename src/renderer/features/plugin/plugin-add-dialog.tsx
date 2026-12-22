@@ -1,15 +1,15 @@
 import { useEffect, useState, type FormEvent } from "react";
-import { OHMYGAME_PUBLISHER } from "@shared/plugins/plugin-manifest.js";
-import { isNewerPluginVersion, PLUGIN_ARCHIVE_MAX_BYTES, type MarketPlugin, type PluginAddPreview, type PluginAddSource } from "@shared/plugins/plugins.js";
-import { addPlugin, addPluginFile, ApiError, inspectAddedPlugin, inspectPluginFile } from "@/api/api.js";
-import { ExternalLink, Spinner } from "@/icons.js";
-import { t } from "@/i18n.js";
+import { OHMYGAME_PUBLISHER } from "@/shared/plugins/plugin-manifest.js";
+import { isNewerPluginVersion, PLUGIN_ARCHIVE_MAX_BYTES, type MarketPlugin, type PluginAddPreview, type PluginAddSource } from "@/shared/plugins/plugins.js";
+import { addPlugin, addPluginFile, ApiError, inspectAddedPlugin, inspectPluginFile } from "@/renderer/api/api.js";
+import { ExternalLink, Spinner } from "@/renderer/icons.js";
+import { t } from "@/renderer/i18n.js";
 import { NativeCodeWarning, PluginCapabilityList } from "./plugin-consent-dialog.js";
 import { PluginFilePicker } from "./plugin-file-picker.js";
 import { PluginAddsList, pluginAddRows } from "./plugin-summary.js";
-import { settingsHash } from "@/app/routes.js";
-import { useDesktopUpdate } from "@/hooks/use-desktop-update.js";
-import { Alert, Button, Checkbox, Dialog, Field, Input, Tabs } from "@/ui/index.js";
+import { settingsHash } from "@/renderer/app/routes.js";
+import { useDesktopUpdate } from "@/renderer/hooks/use-desktop-update.js";
+import { Alert, Button, Checkbox, Dialog, Field, Input, Tabs } from "@/renderer/ui/index.js";
 
 type SourceKind = "github" | "local";
 

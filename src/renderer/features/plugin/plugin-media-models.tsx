@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from "react";
-import type { PluginMediaKind, PluginMediaModelList } from "@shared/plugins/plugin-manifest.js";
-import { getPluginMediaModels, listPluginMediaModels, setPluginMediaModelsShown, savePluginModel3D, removePluginModel3D } from "@/api/api.js";
-import { ChevronDown, Spinner, RefreshCw, Search, Pencil, Plus, Trash2, X } from "@/icons.js";
-import { t } from "@/i18n.js";
-import { Button } from "@/ui/index.js";
+import type { PluginMediaKind, PluginMediaModelList } from "@/shared/plugins/plugin-manifest.js";
+import { getPluginMediaModels, listPluginMediaModels, setPluginMediaModelsShown, savePluginModel3D, removePluginModel3D } from "@/renderer/api/api.js";
+import { ChevronDown, Spinner, RefreshCw, Search, Pencil, Plus, Trash2, X } from "@/renderer/icons.js";
+import { t } from "@/renderer/i18n.js";
+import { Button } from "@/renderer/ui/index.js";
 import { PluginModel3DForm } from "./plugin-model3d-form.js";
 
 const TITLES: Record<PluginMediaKind, () => string> = {

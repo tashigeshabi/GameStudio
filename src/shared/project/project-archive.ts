@@ -1,5 +1,5 @@
-import type { ProjectCoverMode, ProjectState } from "../contracts/contracts.js";
-import { PREVIEW_SETTING_KEYS } from "../preview/preview-settings.js";
+import type { ProjectCoverMode, ProjectState } from "@/shared/contracts/contracts.js";
+import { PREVIEW_SETTING_KEYS } from "@/shared/preview/preview-settings.js";
 import { PROJECT_SETTINGS_VERSION } from "./project-layout.js";
 
 /**

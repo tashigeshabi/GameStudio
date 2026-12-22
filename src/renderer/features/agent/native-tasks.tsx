@@ -1,7 +1,7 @@
 import { memo, useState } from "react";
-import type { NativeTask } from "@shared/contracts/contracts.js";
-import { t } from "@/i18n.js";
-import { ChevronRight, CircleCheck, CircleStop, CircleX, FileText, Spinner, Stop } from "@/icons.js";
+import type { NativeTask } from "@/shared/contracts/contracts.js";
+import { t } from "@/renderer/i18n.js";
+import { ChevronRight, CircleCheck, CircleStop, CircleX, FileText, Spinner, Stop } from "@/renderer/icons.js";
 
 interface NativeTasksProps {
   tasks: NativeTask[];

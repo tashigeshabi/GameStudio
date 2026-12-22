@@ -1,7 +1,7 @@
 import { approvalOutcomeLabel } from "./approval-card.js";
-import { ChangeCounts } from "../workspace/change-counts.js";
-import { FileDiff } from "../workspace/file-diff.js";
-import { sendsMessage } from "@/pages/settings/general-preferences.js";
+import { ChangeCounts } from "@/renderer/features/workspace/change-counts.js";
+import { FileDiff } from "@/renderer/features/workspace/file-diff.js";
+import { sendsMessage } from "@/renderer/pages/settings/general-preferences.js";
 import {
   Check,
   ChatSquare,
@@ -25,33 +25,33 @@ import {
   WandSparkles,
   X,
   type IconComponent,
-} from "@/icons.js";
+} from "@/renderer/icons.js";
 import { createContext, memo, useCallback, useContext, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { createPortal } from "react-dom";
-import type { ConversationAttachment, ConversationCapabilities, LimitResume, PromptContextLabel, PromptImage, ThreadItem, ThreadItemError, ToolArtifact, Turn as ThreadTurn } from "@shared/contracts/contracts.js";
-import { getWorkspaceAsset } from "@/api/api.js";
-import { terminalAgentItemId } from "@shared/agent/turns.js";
-import { splitPluginMentions } from "@shared/plugins/plugins.js";
-import { PluginGlyph, PluginMentionGlyph } from "../plugin/plugin-icons.js";
-import { ImageGallery } from "../asset/image-viewer.js";
-import { AssetDialogShell, AssetMedia, useNearViewport } from "../asset/asset-gallery.js";
+import type { ConversationAttachment, ConversationCapabilities, LimitResume, PromptContextLabel, PromptImage, ThreadItem, ThreadItemError, ToolArtifact, Turn as ThreadTurn } from "@/shared/contracts/contracts.js";
+import { getWorkspaceAsset } from "@/renderer/api/api.js";
+import { terminalAgentItemId } from "@/shared/agent/turns.js";
+import { splitPluginMentions } from "@/shared/plugins/plugins.js";
+import { PluginGlyph, PluginMentionGlyph } from "@/renderer/features/plugin/plugin-icons.js";
+import { ImageGallery } from "@/renderer/features/asset/image-viewer.js";
+import { AssetDialogShell, AssetMedia, useNearViewport } from "@/renderer/features/asset/asset-gallery.js";
 import { humanizeIdentifier, mcpToolBrand, mcpToolLabel } from "./mcp-tool-presentation.js";
 import { builtInTool, builtInToolIcon, pluginTool, toolDisplayName, type PluginToolPlugin } from "./tool-presentation.js";
-import { formatBytes } from "@/utils/format-bytes.js";
+import { formatBytes } from "@/renderer/utils/format-bytes.js";
 import { toolGroupSummary, type ToolItem } from "./work-items.js";
-import { ModelThumbnail } from "../model/model-thumbnail.js";
-import { useWorkspaceAssetUrl } from "@/hooks/use-workspace-asset-url.js";
+import { ModelThumbnail } from "@/renderer/features/model/model-thumbnail.js";
+import { useWorkspaceAssetUrl } from "@/renderer/hooks/use-workspace-asset-url.js";
 import { collectArtifacts, mergeCompletedCompactionTurns, projectTurnDisplay, turnDisplayClock, type TurnDisplay } from "./turn-display.js";
-import { SelectedTextMenu } from "@/components/selected-text-menu.js";
-import { PromptContextIcon } from "../chat/chat-reference.js";
-import { GodotIcon } from "@/components/godot-icon.js";
-import { MarkdownContent } from "@/components/markdown-content.js";
-import { LazyDetails } from "@/components/lazy-details.js";
+import { SelectedTextMenu } from "@/renderer/components/selected-text-menu.js";
+import { PromptContextIcon } from "@/renderer/features/chat/chat-reference.js";
+import { GodotIcon } from "@/renderer/components/godot-icon.js";
+import { MarkdownContent } from "@/renderer/components/markdown-content.js";
+import { LazyDetails } from "@/renderer/components/lazy-details.js";
 import { agentErrorDiagnosticRows, agentErrorDiagnosticText, agentErrorPresentation } from "./agent-error-presentation.js";
-import { language, t } from "@/i18n.js";
-import { scheduleTime } from "@/utils/later-command.js";
-import { settingsHash, type SettingsSection } from "@/app/routes.js";
-import { Button, Switch, Tooltip } from "@/ui/index.js";
+import { language, t } from "@/renderer/i18n.js";
+import { scheduleTime } from "@/renderer/utils/later-command.js";
+import { settingsHash, type SettingsSection } from "@/renderer/app/routes.js";
+import { Button, Switch, Tooltip } from "@/renderer/ui/index.js";
 import { TurnChangesFooter, TurnChangesViews, type TurnChangesControls } from "./turn-changes.js";
 
 type ToolCallItem = Extract<ThreadItem, { type: "dynamicToolCall" | "mcpToolCall" }>;

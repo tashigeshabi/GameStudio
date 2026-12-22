@@ -1,9 +1,9 @@
 // 由媒体提供者移民检查员共享的只读的飞行前设置。
 import { stat } from "node:fs/promises";
 import path from "node:path";
-import { AUDIO_KINDS, type AudioKind } from "../../../shared/media/audio.js";
-import { PluginValues } from "../plugin/plugin-values.js";
-import { ProviderModelSettingsStore } from "../model/provider-model-settings.js";
+import { AUDIO_KINDS, type AudioKind } from "@/shared/media/audio.js";
+import { PluginValues } from "@/daemon/modules/plugin/plugin-values.js";
+import { ProviderModelSettingsStore } from "@/daemon/modules/model/provider-model-settings.js";
 
 export interface MediaMigrationMapping<Source extends string> {
   source: Source;

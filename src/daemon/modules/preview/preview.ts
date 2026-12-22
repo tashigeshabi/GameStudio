@@ -9,37 +9,37 @@ import {
 } from "node:fs/promises";
 import { createServer } from "node:net";
 import path from "node:path";
-import type { ProjectState } from "../../../shared/contracts/contracts.js";
-import type { RuntimeEventBus } from "../../../shared/contracts/events.js";
+import type { ProjectState } from "@/shared/contracts/contracts.js";
+import type { RuntimeEventBus } from "@/shared/contracts/events.js";
 import {
   buildsWebPreview,
   projectEngaged,
   supportsWebPreview,
-} from "../../../shared/project/project-runtime.js";
+} from "@/shared/project/project-runtime.js";
 import {
   packageManagerRunArguments,
   resolvePackageManager,
   resolvePackageManagerExecutable,
   packageManagerSpawnCommand,
-} from "../../services/package-manager.js";
-import { ensureProjectDependencies } from "../project/project-dependencies.js";
-import { projectProcessEnvironment } from "../project/project-process.js";
-import { ProjectWorkspaceError, resolvePreviewWorkspace } from "../project/project.service.js";
+} from "@/daemon/services/package-manager.js";
+import { ensureProjectDependencies } from "@/daemon/modules/project/project-dependencies.js";
+import { projectProcessEnvironment } from "@/daemon/modules/project/project-process.js";
+import { ProjectWorkspaceError, resolvePreviewWorkspace } from "@/daemon/modules/project/project.service.js";
 import {
   registerProjectProcess,
   terminateProjectProcess,
-} from "../../utils/process-lifecycle.js";
-import { GAME_TUNING_FILES, type GameTuningScalar } from "../../../shared/contracts/game-tuning.js";
-import type { GamepadKeyMap } from "../../../shared/preview/preview-input.js";
-import { PROJECT_FILE_NAME } from "../../../shared/project/project-file.js";
+} from "@/daemon/utils/process-lifecycle.js";
+import { GAME_TUNING_FILES, type GameTuningScalar } from "@/shared/contracts/game-tuning.js";
+import type { GamepadKeyMap } from "@/shared/preview/preview-input.js";
+import { PROJECT_FILE_NAME } from "@/shared/project/project-file.js";
 import { createPreviewProxy, type PreviewProxy } from "./preview-proxy.js";
 import {
   previewDependencyDirectory,
   previewScriptArguments,
 } from "./preview-launch.js";
 import { startStaticPreview } from "./preview-static.js";
-import { DEFAULT_PREVIEW_IDLE_MINUTES } from "../../../shared/preview/preview-settings.js";
-import { isDesignCanvasFile } from "../canvas/canvas-files.js";
+import { DEFAULT_PREVIEW_IDLE_MINUTES } from "@/shared/preview/preview-settings.js";
+import { isDesignCanvasFile } from "@/daemon/modules/canvas/canvas-files.js";
 
 /** 未使用的预览保持一次运行：项目最后留下，所以返回是即时的。 */
 const MAX_UNUSED_PREVIEWS = 1;

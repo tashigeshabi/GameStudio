@@ -1,8 +1,8 @@
 import { cp, mkdir, readdir, readFile, rename, rm, rmdir, writeFile } from "node:fs/promises";
 import path from "node:path";
-import { PERSONAL_PUBLISHER } from "../../../shared/plugins/plugin-manifest.js";
-import { pluginPublishingFiles, pluginTemplateIssue } from "../../../shared/plugins/plugin-template.js";
-import { PLUGIN_MANIFEST_PATH } from "../../../shared/plugins/plugins.js";
+import { PERSONAL_PUBLISHER } from "@/shared/plugins/plugin-manifest.js";
+import { pluginPublishingFiles, pluginTemplateIssue } from "@/shared/plugins/plugin-template.js";
+import { PLUGIN_MANIFEST_PATH } from "@/shared/plugins/plugins.js";
 import { indexPluginPackage, pluginDisplayNameIssues, localizePluginString, type PluginIndexEntry } from "./plugin-index.js";
 
 // "以包形式出口"：一个插件构建器 `personal/<name>` 中制作的插件，复制出来作为其作者可以发布的包：在他们的出版商下，由 package.json， README 和工作流程的新包开始。

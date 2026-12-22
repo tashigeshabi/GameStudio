@@ -1,4 +1,4 @@
-import type { VideoAspectRatio, VideoModel, VideoReferenceMode, VideoResolution } from "../../../shared/contracts/contracts.js";
+import type { VideoAspectRatio, VideoModel, VideoReferenceMode, VideoResolution } from "@/shared/contracts/contracts.js";
 
 export const SEEDANCE_PROVIDER_IDS = ["volcengine-ark", "byteplus-modelark"] as const;
 export type SeedanceProviderId = (typeof SEEDANCE_PROVIDER_IDS)[number];

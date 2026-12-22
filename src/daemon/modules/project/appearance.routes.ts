@@ -1,7 +1,7 @@
-import { type ProjectAppearance } from "../../../shared/contracts/contracts.js";
+import { type ProjectAppearance } from "@/shared/contracts/contracts.js";
 import { MAX_PROJECT_LOGO_BYTES } from "./project-covers.js";
 import { projectAppearanceSchema } from "./project.schema.js";
-import type { AppServices } from "../../app-services.js";
+import type { AppServices } from "@/daemon/app-services.js";
 import type { FastifyInstance } from "fastify";
 
 type Dependencies = Pick<AppServices,

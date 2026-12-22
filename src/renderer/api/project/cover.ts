@@ -1,7 +1,7 @@
-import { apiUrl, runtimeHeaders, projectRuntimeHeaders } from "@/api/core/runtime.js";
-import { responseError } from "@/api/core/errors.js";
-import type { ProjectCoverState, ProjectCoverMode, ProjectAppearance, ProjectState } from "@shared/contracts/contracts.js";
-import { request } from "@/api/core/request.js";
+import { apiUrl, runtimeHeaders, projectRuntimeHeaders } from "@/renderer/api/core/runtime.js";
+import { responseError } from "@/renderer/api/core/errors.js";
+import type { ProjectCoverState, ProjectCoverMode, ProjectAppearance, ProjectState } from "@/shared/contracts/contracts.js";
+import { request } from "@/renderer/api/core/request.js";
 
 export async function getProjectCover(projectId: string): Promise<Blob | undefined> {
   const response = await fetch(apiUrl(`/projects/${projectId}/cover`), { headers: runtimeHeaders() });

@@ -1,6 +1,6 @@
-import type { WorkspaceFile, WorkspaceFileContent } from "@shared/contracts/contracts.js";
-import { request } from "@/api/core/request.js";
-import type { WorkspaceGitChanges, WorkspaceGitFileView } from "@shared/project/workspace-git.js";
+import type { WorkspaceFile, WorkspaceFileContent } from "@/shared/contracts/contracts.js";
+import { request } from "@/renderer/api/core/request.js";
+import type { WorkspaceGitChanges, WorkspaceGitFileView } from "@/shared/project/workspace-git.js";
 
 export async function listWorkspaceFiles(projectId: string, directory?: string): Promise<WorkspaceFile[]> {
   return request(`/projects/${projectId}/files${directory === undefined ? "" : `?directory=${encodeURIComponent(directory)}`}`);

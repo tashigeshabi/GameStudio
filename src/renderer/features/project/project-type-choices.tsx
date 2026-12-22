@@ -1,10 +1,10 @@
 import { useEffect, useState } from "react";
-import type { ProjectType } from "@shared/contracts/contracts.js";
-import { PLUGIN_PROJECT_KINDS } from "@shared/project/project-runtime.js";
-import { listProjectTypes, type AvailableProjectType } from "@/api/api.js";
-import { Package } from "@/icons.js";
+import type { ProjectType } from "@/shared/contracts/contracts.js";
+import { PLUGIN_PROJECT_KINDS } from "@/shared/project/project-runtime.js";
+import { listProjectTypes, type AvailableProjectType } from "@/renderer/api/api.js";
+import { Package } from "@/renderer/icons.js";
 import { isAppProjectType, projectTypeDescription, projectTypeLabel, ProjectTypeMark } from "./project-types.js";
-import type { SelectOption } from "@/ui/index.js";
+import type { SelectOption } from "@/renderer/ui/index.js";
 
 /** 应用中包含的新项目选择，然后是可用的插件类型。 */
 export const CORE_CREATION_TYPES = ["web-game", "general", "asset-canvas"] as const satisfies readonly ProjectType[];

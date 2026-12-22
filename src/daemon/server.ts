@@ -15,8 +15,8 @@ import { requestSystemProxy } from "./services/system-proxy-resolver.js";
 import { ProcessPlaytestDriver } from "./modules/preview/playtest-driver.js";
 import { PLUGIN_INDEX_URL } from "./modules/plugin/plugin-market.js";
 import { SKILL_INDEX_URL } from "./modules/skills/skill-market.js";
-import { isLocalDebugEnabled, isLoopbackHostname } from "../shared/utils/local-debug.js";
-import type { ExternalMcpLauncher } from "../shared/contracts/external-mcp.js";
+import { isLocalDebugEnabled, isLoopbackHostname } from "@/shared/utils/local-debug.js";
+import type { ExternalMcpLauncher } from "@/shared/contracts/external-mcp.js";
 
 const repositoryRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const development = process.argv.includes("--dev");

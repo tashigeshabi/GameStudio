@@ -2,10 +2,10 @@ import { createHash, randomUUID } from "node:crypto";
 import { lstat, mkdir, readFile, rename, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { Check } from "typebox/value";
-import type { ProjectFile } from "../../../shared/project/project-file.js";
-import { PROJECT_PLUGINS_DIRECTORY } from "../../../shared/project/project-layout.js";
-import { isSkillName } from "../../../shared/agent/skills.js";
-import { readProjectFile, writeProjectFile } from "../project/project-plugins.js";
+import type { ProjectFile } from "@/shared/project/project-file.js";
+import { PROJECT_PLUGINS_DIRECTORY } from "@/shared/project/project-layout.js";
+import { isSkillName } from "@/shared/agent/skills.js";
+import { readProjectFile, writeProjectFile } from "@/daemon/modules/project/project-plugins.js";
 import type { SkillLibrary } from "./skill-library.js";
 import { SKILL_RELEASE_KEYS, SkillRelease, verifySkillRelease } from "./skill-market.js";
 

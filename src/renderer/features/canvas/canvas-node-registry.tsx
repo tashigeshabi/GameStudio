@@ -1,14 +1,14 @@
 import { createContext, memo, useContext, type ComponentType } from "react";
 import type { Node, NodeProps } from "@xyflow/react";
-import type { AssetCanvasNode, AssetCanvasNodeType } from "@shared/contracts/contracts.js";
-import type { CanvasAssetCatalogEntry } from "@shared/canvas/canvas-assets.js";
+import type { AssetCanvasNode, AssetCanvasNodeType } from "@/shared/contracts/contracts.js";
+import type { CanvasAssetCatalogEntry } from "@/shared/canvas/canvas-assets.js";
 import { AssetNode, CanvasGroupNode, mediaAspectRatio } from "./asset-canvas-nodes.js";
 import { MediaBody, PluginBody, TextBody } from "./canvas-generation-nodes.js";
 import { DocumentBody, FileBody, TableBody } from "./canvas-content-nodes.js";
 import type { CanvasNodeDetails } from "./canvas-node-label.js";
 import type { CanvasNodeResizeRuntime } from "./canvas-node-resizer.js";
-import { useCanvasAssetSources } from "@/hooks/use-workspace-asset-url.js";
-import { t } from "@/i18n.js";
+import { useCanvasAssetSources } from "@/renderer/hooks/use-workspace-asset-url.js";
+import { t } from "@/renderer/i18n.js";
 
 /** 节点的身体对板子可能有什么作用，由编辑者给出。 */
 export interface CanvasNodeActions {

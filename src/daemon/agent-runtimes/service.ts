@@ -5,7 +5,7 @@ import type {
   SessionManager,
   ToolDefinition,
 } from "@earendil-works/pi-coding-agent";
-import type { AgentModel, AgentUsageLimit, NativeActivity } from "../../shared/contracts/contracts.js";
+import type { AgentModel, AgentUsageLimit, NativeActivity } from "@/shared/contracts/contracts.js";
 import {
   ACCOUNT_RUNTIME_IDS,
   AGENT_RUNTIME_IDS,
@@ -23,9 +23,9 @@ import {
   type UpdateAgentRuntimeRequest,
   type AgentAccountProfile,
   type AgentAccountProfileStatus,
-} from "../../shared/agent/agent-runtimes.js";
-import type { SkillCatalogItem } from "../modules/agent/agent.js";
-import type { EffectiveMcpConfig, McpGuard, PluginMcpHost } from "../modules/plugin/plugin-mcp-host.js";
+} from "@/shared/agent/agent-runtimes.js";
+import type { SkillCatalogItem } from "@/daemon/modules/agent/agent.js";
+import type { EffectiveMcpConfig, McpGuard, PluginMcpHost } from "@/daemon/modules/plugin/plugin-mcp-host.js";
 import {
   agentRuntimeDefinition,
   agentRuntimeIds,
@@ -54,7 +54,7 @@ import {
   recoverAgentDirectories,
 } from "./process-recovery.js";
 import { bounded, NativeCodingSession, type NativeDriver, type NativeTurnSink, type NativeUsage, type PromptImage } from "./native-session.js";
-import type { HostedToolHooks } from "../modules/agent/tool-hooks.js";
+import type { HostedToolHooks } from "@/daemon/modules/agent/tool-hooks.js";
 import { ToolBridge } from "./tool-bridge.js";
 import type { DriverContext, HttpBridgeHandlers, SaveGeneratedImage } from "./driver-context.js";
 import { AgentRuntimeSettingsStore } from "./settings.js";

@@ -1,6 +1,6 @@
 import { useEffect, useState, type Dispatch, type SetStateAction } from "react";
-import type { ProjectAgentActivity, ProjectState } from "@shared/contracts/contracts.js";
-import { streamProjectActivity } from "@/api/api.js";
+import type { ProjectAgentActivity, ProjectState } from "@/shared/contracts/contracts.js";
+import { streamProjectActivity } from "@/renderer/api/api.js";
 
 type ProjectActivity = ReadonlyMap<string, ProjectAgentActivity["status"]>;
 

@@ -1,10 +1,10 @@
 import { setTimeout as delay } from "node:timers/promises";
-import type { CustomModel3DSettings, Model3DBalance, Model3DOptions } from "../../shared/contracts/contracts.js";
-import { model3DPreset } from "../../shared/media/model3d-presets.js";
-import { remeshPolycount, tripoActions } from "../../shared/media/model3d-operations.js";
-import { MAX_ANIMATION_ACTIONS } from "../../shared/media/generation-config.js";
-import type { ImageSource } from "../modules/media/image-adapters.js";
-import { Model3DGenerationError, Model3DRequestNotSent, readModel3DResult, type Generated3DModel, type Model3DGenerationInput, type Model3DAnimationInput, type Model3DExecution, type Model3DGenerator } from "../modules/model3d/model3d.js";
+import type { CustomModel3DSettings, Model3DBalance, Model3DOptions } from "@/shared/contracts/contracts.js";
+import { model3DPreset } from "@/shared/media/model3d-presets.js";
+import { remeshPolycount, tripoActions } from "@/shared/media/model3d-operations.js";
+import { MAX_ANIMATION_ACTIONS } from "@/shared/media/generation-config.js";
+import type { ImageSource } from "@/daemon/modules/media/image-adapters.js";
+import { Model3DGenerationError, Model3DRequestNotSent, readModel3DResult, type Generated3DModel, type Model3DGenerationInput, type Model3DAnimationInput, type Model3DExecution, type Model3DGenerator } from "@/daemon/modules/model3d/model3d.js";
 
 const BASE_URL = "https://openapi.tripo3d.ai/v3";
 const VIEW_NAMES = ["front", "left", "back", "right"] as const;

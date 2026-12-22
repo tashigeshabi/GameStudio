@@ -1,14 +1,14 @@
-import { useReadyRuntimeGeneration } from "@/features/desktop/runtime-connection.js";
+import { useReadyRuntimeGeneration } from "@/renderer/features/desktop/runtime-connection.js";
 import { useEffect, useState } from "react";
 import type {
   UpdateWebSearchSettings,
   WebSearchProvider,
   WebSearchSettings,
-} from "@shared/types/web-search.js";
-import { getWebSearchSettings, updateWebSearchSettings } from "@/api/api.js";
-import { t } from "@/i18n.js";
-import { Spinner } from "@/icons.js";
-import { Badge, Button, Checkbox, Field, Input, RadioGroup, Switch } from "@/ui/index.js";
+} from "@/shared/types/web-search.js";
+import { getWebSearchSettings, updateWebSearchSettings } from "@/renderer/api/api.js";
+import { t } from "@/renderer/i18n.js";
+import { Spinner } from "@/renderer/icons.js";
+import { Badge, Button, Checkbox, Field, Input, RadioGroup, Switch } from "@/renderer/ui/index.js";
 import { SettingsGroup, SettingsNote, SettingsRow } from "./settings-parts.js";
 
 interface FormState {

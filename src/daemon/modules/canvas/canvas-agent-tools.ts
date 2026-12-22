@@ -1,14 +1,14 @@
 import path from "node:path";
 import { defineTool, type ToolDefinition as PiToolDefinition } from "@earendil-works/pi-coding-agent";
 import { Type } from "typebox";
-import type { AssetCanvasNode, ProjectState, ToolJob } from "../../../shared/contracts/contracts.js";
-import { canvasNodeSourceIds, staleCanvasNodes } from "../../../shared/canvas/canvas-chains.js";
+import type { AssetCanvasNode, ProjectState, ToolJob } from "@/shared/contracts/contracts.js";
+import { canvasNodeSourceIds, staleCanvasNodes } from "@/shared/canvas/canvas-chains.js";
 import { checkCanvasWorkspace } from "./canvas-check.js";
 import { CANVAS_EDIT_SCHEMA, CanvasEditError, canvasEditOps } from "./canvas-edit.js";
 import { CanvasError, readCanvasIndex, writeCanvasDocument, type CanvasStore } from "./canvas-workspace.js";
-import { applyCanvasOps, CanvasOpError } from "../../../shared/canvas-core/ops.js";
-import { readProjectAssets, registerProjectAsset } from "../project/project-assets.js";
-import { getWorkspaceMedia } from "../project/workspace.js";
+import { applyCanvasOps, CanvasOpError } from "@/shared/canvas-core/ops.js";
+import { readProjectAssets, registerProjectAsset } from "@/daemon/modules/project/project-assets.js";
+import { getWorkspaceMedia } from "@/daemon/modules/project/workspace.js";
 
 /** 读取整张画布时列出每个画板的节点。 */
 const BOARD_LINES = 120;

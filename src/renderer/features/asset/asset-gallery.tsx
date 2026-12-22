@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode, type Ref, type RefObject } from "react";
-import { X } from "@/icons.js";
-import { ModelPreview } from "../model/model-preview.js";
-import { t } from "@/i18n.js";
+import { X } from "@/renderer/icons.js";
+import { ModelPreview } from "@/renderer/features/model/model-preview.js";
+import { t } from "@/renderer/i18n.js";
 
 export type AssetMediaType = "image" | "video" | "audio" | "model";
 

@@ -1,6 +1,6 @@
 import { useCallback, useState } from "react";
-import { t } from "../i18n.js";
-import { Button } from "../ui/index.js";
+import { t } from "@/renderer/i18n.js";
+import { Button } from "@/renderer/ui/index.js";
 
 const PAGE_SIZE = 48;
 

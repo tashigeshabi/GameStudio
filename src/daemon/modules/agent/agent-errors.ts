@@ -1,5 +1,5 @@
 import { createProviderFailureDiagnostic, sanitizeDiagnosticText, sanitizeDiagnosticUrl } from "@earendil-works/pi-ai/utils/provider-failure";
-import type { AgentErrorCause, AgentErrorDiagnostics, ThreadItemError, ThreadItemErrorCode } from "../../../shared/contracts/contracts.js";
+import type { AgentErrorCause, AgentErrorDiagnostics, ThreadItemError, ThreadItemErrorCode } from "@/shared/contracts/contracts.js";
 
 export const AGENT_ERROR_ENTRY = "ohmygame-agent-error";
 

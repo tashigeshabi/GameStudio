@@ -3,12 +3,12 @@ import { constants } from "node:fs";
 import type { Stats } from "node:fs";
 import { access, chmod, link, lstat, mkdir, open, readdir, rename, rm, stat, unlink, writeFile } from "node:fs/promises";
 import path from "node:path";
-import { mediaFileInfo } from "../../../shared/media/media-files.js";
-import { pageCanRead } from "../../../shared/plugins/plugin-ui-protocol.js";
-import { PROJECT_FILE_NAME } from "../../../shared/project/project-file.js";
-import { checkpointCoverage } from "../history/checkpoints.js";
-import { workspaceEntryName } from "../project/project.service.js";
-import { resolveWorkspaceDirectory, resolveWorkspaceEntry, WorkspaceError } from "../project/workspace.js";
+import { mediaFileInfo } from "@/shared/media/media-files.js";
+import { pageCanRead } from "@/shared/plugins/plugin-ui-protocol.js";
+import { PROJECT_FILE_NAME } from "@/shared/project/project-file.js";
+import { checkpointCoverage } from "@/daemon/modules/history/checkpoints.js";
+import { workspaceEntryName } from "@/daemon/modules/project/project.service.js";
+import { resolveWorkspaceDirectory, resolveWorkspaceEntry, WorkspaceError } from "@/daemon/modules/project/workspace.js";
 
 // 插件的页面可能与其项目的文件有什么关系，给 `project.files`。
 // 页面是沙箱，并且没有运行它外的自有代码，因此这些规则也使得能力不会变得比它所说的要多：隐藏的文件有秘密和工具的设置，其中有一些运行命令，以及项目使用的插件的项目文件名称。

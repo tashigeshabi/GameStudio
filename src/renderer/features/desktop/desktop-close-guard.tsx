@@ -1,8 +1,8 @@
 import { useEffect, useLayoutEffect, useRef, useSyncExternalStore, type ReactNode } from "react";
 import { desktopSave } from "./desktop-save.js";
-import { CanvasNotice } from "../canvas/canvas-notice.js";
-import { Spinner } from "@/icons.js";
-import { t } from "@/i18n.js";
+import { CanvasNotice } from "@/renderer/features/canvas/canvas-notice.js";
+import { Spinner } from "@/renderer/icons.js";
+import { t } from "@/renderer/i18n.js";
 
 export function useDesktopClosing(): boolean {
   return useSyncExternalStore(desktopSave.subscribe, desktopSave.getSnapshot, desktopSave.getSnapshot).closing;

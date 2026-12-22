@@ -23,12 +23,12 @@ import {
   type SerializedLexicalNode,
   type Spread,
 } from "lexical";
-import type { ConversationCapabilities, PluginMention } from "@shared/contracts/contracts.js";
-import { pluginMentionRanges } from "@shared/plugins/plugins.js";
-import { skillMentionRanges } from "@shared/agent/skill-mentions.js";
+import type { ConversationCapabilities, PluginMention } from "@/shared/contracts/contracts.js";
+import { pluginMentionRanges } from "@/shared/plugins/plugins.js";
+import { skillMentionRanges } from "@/shared/agent/skill-mentions.js";
 import { skillDisplayName } from "./composer-mentions.js";
-import { WandSparkles } from "@/icons.js";
-import { PluginMentionGlyph } from "../plugin/plugin-icons.js";
+import { WandSparkles } from "@/renderer/icons.js";
+import { PluginMentionGlyph } from "@/renderer/features/plugin/plugin-icons.js";
 
 /** 父方能对字段做什么，以文本的位置进行。 */
 export interface PromptInput {

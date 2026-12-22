@@ -1,5 +1,5 @@
-import { IMAGE_ASPECT_RATIOS, type ImageAspectRatio, type ImageModel, type ImageOutputCount, type ImageProtocol, type ImageResolution } from "../../../shared/contracts/contracts.js";
-import { knownImageReferenceLimit } from "../../../shared/media/image-reference-limits.js";
+import { IMAGE_ASPECT_RATIOS, type ImageAspectRatio, type ImageModel, type ImageOutputCount, type ImageProtocol, type ImageResolution } from "@/shared/contracts/contracts.js";
+import { knownImageReferenceLimit } from "@/shared/media/image-reference-limits.js";
 
 type ImageModelDefinition = Omit<ImageModel, "provider" | "providerName" | "protocol"> & { protocol: ImageProtocol };
 

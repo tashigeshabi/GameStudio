@@ -1,4 +1,4 @@
-import { appName } from "@shared/config/index.js";
+import { appName } from "@/shared/config/index.js";
 import i18next, { type ParseKeys } from "i18next";
 import { createElement, Fragment, type ReactNode } from "react";
 import en from "./locales/en.js";

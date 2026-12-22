@@ -2,14 +2,14 @@ import { useEffect, useState, type FormEvent } from "react";
 import type {
   AccountRuntimeId,
   AgentAccountProfileStatus,
-} from "@shared/agent/agent-runtimes.js";
+} from "@/shared/agent/agent-runtimes.js";
 import {
   addAccountProfile,
   deleteAccountProfile,
   listAccountProfiles,
   moveAccountProfile,
   updateAccountProfile,
-} from "@/api/api.js";
+} from "@/renderer/api/api.js";
 import { AgentUsageInline } from "./agent-usage.js";
 import {
   ChevronDown,
@@ -23,9 +23,9 @@ import {
   RotateCcw,
   Trash2,
   X,
-} from "@/icons.js";
-import { t } from "@/i18n.js";
-import { Button, Disclosure, DropdownMenu, type MenuEntry } from "@/ui/index.js";
+} from "@/renderer/icons.js";
+import { t } from "@/renderer/i18n.js";
+import { Button, Disclosure, DropdownMenu, type MenuEntry } from "@/renderer/ui/index.js";
 
 /** 命名了 CLI 的参考文献 - 拥有配置目录，并带有 CLI 自身的登录流。 */
 export function AgentAccountProfiles({

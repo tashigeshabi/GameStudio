@@ -2,12 +2,12 @@ import type { CanvasTable } from "./canvas-table.js";
 import { Type } from "typebox";
 import { canvasNodeLayout } from "./canvas-node-layout.js";
 import { Check } from "typebox/value";
-import type { AssetCanvasDocument, AssetCanvasNode } from "../contracts/contracts.js";
+import type { AssetCanvasDocument, AssetCanvasNode } from "@/shared/contracts/contracts.js";
 import { createAssetCanvasDocument, isAssetCanvasDocument } from "./asset-canvas.js";
 import type { CanvasMarkdownDocument } from "./canvas-document.js";
 import type { CanvasAssetCatalogEntry, UnavailableCanvasAsset } from "./canvas-assets.js";
 import { ASSET_CANVAS_SCHEMA, ASSET_CANVAS_EDITOR_LAYOUT_SCHEMA } from "./asset-canvas-schema.js";
-import type { CanvasOp } from "../canvas-core/ops.js";
+import type { CanvasOp } from "@/shared/canvas-core/ops.js";
 
 export type CanvasSyncScope = "workspace" | "board" | "jobs";
 /** 操作应用到一个板上，从修订版 `from` 到 `revision`； `batch` 是发送他们的客户端所称呼的。 */

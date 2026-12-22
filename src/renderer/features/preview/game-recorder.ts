@@ -8,7 +8,7 @@ import {
   StreamTarget,
   WebMOutputFormat,
 } from "mediabunny";
-import type { GameRecorderHostBridge, GameRecorderSettings, GameRecorderStarted } from "@shared/contracts/game-recording.js";
+import type { GameRecorderHostBridge, GameRecorderSettings, GameRecorderStarted } from "@/shared/contracts/game-recording.js";
 
 // 隐藏记录器窗口中的页面。桌面在游戏中设定显示抓取目标，因此本页面记录了游戏自己的帧， HTML 包含，并逐块发送文件，而不是在内存中保存。
 const host = (window as unknown as { ohMyGameRecorder: GameRecorderHostBridge }).ohMyGameRecorder;

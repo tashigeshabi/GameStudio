@@ -1,10 +1,10 @@
-import { Archive, Check, ChevronLeft, Pencil, FileText, History, Spinner, RotateCcw, Search, Trash2, X } from "@/icons.js";
-import { useHeldOrder } from "@/utils/held-order.js";
+import { Archive, Check, ChevronLeft, Pencil, FileText, History, Spinner, RotateCcw, Search, Trash2, X } from "@/renderer/icons.js";
+import { useHeldOrder } from "@/renderer/utils/held-order.js";
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import type { ConversationSummary } from "@shared/contracts/contracts.js";
-import { t } from "@/i18n.js";
-import { editedAgo } from "@/layouts/app-sidebar.js";
-import { IconButton, Popover } from "@/ui/index.js";
+import type { ConversationSummary } from "@/shared/contracts/contracts.js";
+import { t } from "@/renderer/i18n.js";
+import { editedAgo } from "@/renderer/layouts/app-sidebar.js";
+import { IconButton, Popover } from "@/renderer/ui/index.js";
 
 /** 如此众多的对话之下，列表一目了然，不需要搜索。 */
 const SEARCH_FROM = 8;

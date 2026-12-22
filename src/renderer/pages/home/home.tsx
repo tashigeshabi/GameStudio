@@ -1,22 +1,22 @@
-import {ExampleShelf,useExamples} from "@/features/project/examples.js";
-import { features } from "@shared/config/index.js";
+import {ExampleShelf,useExamples} from "@/renderer/features/project/examples.js";
+import { features } from "@/shared/config/index.js";
 import {AgentStart} from "./agent-start.js";
-import { RefreshCw } from "@/icons.js";
-import { listProjects, waitForRuntime } from "@/api/api.js";
-import { useReadyRuntimeGeneration } from "@/features/desktop/runtime-connection.js";
+import { RefreshCw } from "@/renderer/icons.js";
+import { listProjects, waitForRuntime } from "@/renderer/api/api.js";
+import { useReadyRuntimeGeneration } from "@/renderer/features/desktop/runtime-connection.js";
 import { lazy, Suspense, useEffect, useState } from "react";
-import type { ProjectState } from "@shared/contracts/contracts.js";
-import { PROJECTS_CHANGED_EVENT, publishSidebarProjects } from "@/layouts/sidebar-projects.js";
-import { PageFrame } from "@/layouts/page-frame.js";
-import { ProjectCard, useProjectActions } from "@/features/project/project-card.js";
-import type { AppNavigationTarget } from "@/app/routes.js";
-import { WindowDragRegion } from "@/layouts/window-drag-region.js";
-import { useProjectShelfLayout } from "@/hooks/use-project-shelf-layout.js";
-import { useProjectActivity } from "@/hooks/use-project-activity.js";
+import type { ProjectState } from "@/shared/contracts/contracts.js";
+import { PROJECTS_CHANGED_EVENT, publishSidebarProjects } from "@/renderer/layouts/sidebar-projects.js";
+import { PageFrame } from "@/renderer/layouts/page-frame.js";
+import { ProjectCard, useProjectActions } from "@/renderer/features/project/project-card.js";
+import type { AppNavigationTarget } from "@/renderer/app/routes.js";
+import { WindowDragRegion } from "@/renderer/layouts/window-drag-region.js";
+import { useProjectShelfLayout } from "@/renderer/hooks/use-project-shelf-layout.js";
+import { useProjectActivity } from "@/renderer/hooks/use-project-activity.js";
 
-import { Button } from "@/ui/index.js";
+import { Button } from "@/renderer/ui/index.js";
 import "./home.css";
-import { t } from "@/i18n.js";
+import { t } from "@/renderer/i18n.js";
 
 // 社区模块懒加载
 const HomeCommunity = lazy(() => import("./home-community.js").then((module) => ({ default: module.HomeCommunity })));

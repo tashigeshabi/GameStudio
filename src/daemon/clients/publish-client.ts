@@ -1,7 +1,7 @@
-import type { GameArchive } from "../publish/archive.js";
+import type { GameArchive } from "@/daemon/publish/archive.js";
 import { openAsBlob } from "node:fs";
 import { getGlobalDispatcher, type Dispatcher } from "undici/index.js";
-import type { CommunityGame, ProjectState, PublishResult } from "../../shared/contracts/contracts.js";
+import type { CommunityGame, ProjectState, PublishResult } from "@/shared/contracts/contracts.js";
 import type {
   CommunityCommentPage,
   CommunityAuthor,
@@ -14,7 +14,7 @@ import type {
   PublishApiError,
   PublishDeployment,
   PublishGame,
-} from "../../shared/contracts/publish-v1.js";
+} from "@/shared/contracts/publish-v1.js";
 
 /** 云的帐号路线（/api/...）如何回答错误。 */
 interface AccountApiError {

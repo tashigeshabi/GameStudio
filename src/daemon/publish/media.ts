@@ -3,8 +3,8 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { promisify } from "node:util";
 import { crc32, deflate, inflate } from "node:zlib";
-import { PUBLISH_ARTIFACT_MAX_BYTES } from "../../shared/contracts/publish-v1.js";
-import { PNG_SIGNATURE } from "../modules/media/image-format.js";
+import { PUBLISH_ARTIFACT_MAX_BYTES } from "@/shared/contracts/publish-v1.js";
+import { PNG_SIGNATURE } from "@/daemon/modules/media/image-format.js";
 
 const deflateAsync = promisify(deflate);
 const inflateAsync = promisify(inflate);

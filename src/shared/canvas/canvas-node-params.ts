@@ -1,5 +1,5 @@
-import { AUDIO_SETTING_KEYS, audioSettings } from "../media/audio.js";
-import type { AudioNodeParams, ImageModelParams, ImageNodeParams, Model3DOptions } from "../contracts/contracts.js";
+import { AUDIO_SETTING_KEYS, audioSettings } from "@/shared/media/audio.js";
+import type { AudioNodeParams, ImageModelParams, ImageNodeParams, Model3DOptions } from "@/shared/contracts/contracts.js";
 
 // 一个世代或文本节点保留它要求它的模型在 `data.params` 中需要的：每个模型都有的设置，一个图像模型有自己的设置。
 

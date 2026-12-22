@@ -59,6 +59,7 @@ const api = {
     agent("codex-cli", "Codex", false),
   ]),
   updateAgentDefaults: vi.fn(async (_input: unknown) => {}),
+  getAgentInstructionsLimit: async () => ({ maxCharacters: instructions.maxCharacters }),
   getAgentInstructions: vi.fn(async (): Promise<AgentInstructionsView> => instructions),
   setAgentInstructions: vi.fn(async (custom: string): Promise<AgentInstructionsView> => ({ ...instructions, custom: custom.trim() })),
 };
@@ -578,7 +579,7 @@ it("explains a missing CLI capability instead of reporting an empty model catalo
 });
 
 it("shows GameStudio's instructions for each kind of project and saves the person's own", async () => {
-  instructions = {
+  instructions = { maxCharacters: 8000,
     custom: "Reply in Chinese.",
     builtIn: [
       { type: "web-game", text: "OhMyGame owns the dev server." },
@@ -615,8 +616,27 @@ it("shows GameStudio's instructions for each kind of project and saves the perso
   expect(save.disabled).toBe(true);
 });
 
+it("refreshes the limit without replacing the draft", async () => {
+  vi.useFakeTimers({ toFake: ["setInterval", "clearInterval"] });
+  try {
+    instructions = { maxCharacters: 8, custom: "", builtIn: [] };
+    await render({ agent: "instructions" });
+    const textarea = host.querySelector("textarea")!;
+    await act(async () => {
+      Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, "value")!.set!.call(textarea, "draft");
+      textarea.dispatchEvent(new Event("input", { bubbles: true }));
+    });
+    instructions = { ...instructions, maxCharacters: 3 };
+    await act(async () => { await vi.advanceTimersByTimeAsync(3000); });
+    expect(textarea.value).toBe("draft");
+    expect(host.querySelector(".agent-instructions-count.is-over")).not.toBeNull();
+  } finally {
+    vi.useRealTimers();
+  }
+});
+
 it("leaves instructions it can't read alone and says why", async () => {
-  instructions = { custom: "", problem: "agent-instructions.json isn't a file this version of OhMyGame can read.", builtIn: [{ type: "web-game", text: "OhMyGame owns the dev server." }] };
+  instructions = { maxCharacters: 8000, custom: "", problem: "agent-instructions.json isn't a file this version of OhMyGame can read.", builtIn: [{ type: "web-game", text: "OhMyGame owns the dev server." }] };
   await render({ agent: "instructions" });
   expect(host.querySelector<HTMLTextAreaElement>("textarea")!.disabled).toBe(true);
   expect(host.textContent).toContain("Your saved instructions can't be used: agent-instructions.json isn't a file");

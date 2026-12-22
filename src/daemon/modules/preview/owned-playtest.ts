@@ -1,4 +1,4 @@
-import type { GameRuntimeAdapter, PlaytestRequest, PlaytestResult } from "../../../shared/preview/playtest.js";
+import type { GameRuntimeAdapter, PlaytestRequest, PlaytestResult } from "@/shared/preview/playtest.js";
 
 /** 将智能体工具限制在打开的窗口内并进行清理。 */
 export class OwnedPlaytestDriver implements GameRuntimeAdapter {

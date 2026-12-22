@@ -7,7 +7,7 @@ import {
   writeFile,
 } from "node:fs/promises";
 import path from "node:path";
-import type { ExternalMcpLauncher } from "../../shared/contracts/external-mcp.js";
+import type { ExternalMcpLauncher } from "@/shared/contracts/external-mcp.js";
 
 export interface LauncherInstallOptions {
   /** `<userData>/bin`，当应用移动或更新时，它会保留放入。 */

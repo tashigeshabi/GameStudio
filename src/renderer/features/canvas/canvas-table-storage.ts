@@ -1,17 +1,17 @@
-import { assertWorkspaceVersion, workspaceVersion } from "../workspace/workspace-version.js";
+import { assertWorkspaceVersion, workspaceVersion } from "@/renderer/features/workspace/workspace-version.js";
 import {
   isCanvasTable,
   mergeCanvasTable,
   type CanvasTable,
   type CanvasTableDetail,
-} from "@shared/canvas/canvas-table.js";
-import type { CanvasWorkspaceDetail } from "@shared/canvas/canvas-workspace.js";
+} from "@/shared/canvas/canvas-table.js";
+import type { CanvasWorkspaceDetail } from "@/shared/canvas/canvas-workspace.js";
 import {
   AGENT_REASONING_LEVELS,
   type AgentModelRef,
   type AgentReasoningLevel,
   type TextEffort,
-} from "@shared/contracts/contracts.js";
+} from "@/shared/contracts/contracts.js";
 import {
   createCanvasTable,
   generateCanvasTable,
@@ -19,8 +19,8 @@ import {
   saveCanvasTable,
 } from "./canvas-api.js";
 import { Equal as equal } from "typebox/value";
-import { t } from "@/i18n.js";
-import { modelFailureText } from "../agent/agent-error-presentation.js";
+import { t } from "@/renderer/i18n.js";
+import { modelFailureText } from "@/renderer/features/agent/agent-error-presentation.js";
 
 export interface CanvasTableConflict {
   local: CanvasTable;

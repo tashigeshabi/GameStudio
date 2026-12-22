@@ -1,12 +1,12 @@
 import path from "node:path";
-import type { Model3DModelRef, Model3DOperation } from "../../../shared/contracts/contracts.js";
-import { model3DModel } from "../../../shared/media/custom-models.js";
-import { NATIVE_3D_PROVIDER_NAMES } from "../../../shared/media/model3d-presets.js";
+import type { Model3DModelRef, Model3DOperation } from "@/shared/contracts/contracts.js";
+import { model3DModel } from "@/shared/media/custom-models.js";
+import { NATIVE_3D_PROVIDER_NAMES } from "@/shared/media/model3d-presets.js";
 import type { CommittedModel3DMigration } from "./model3d-settings-transaction.js";
 import { model3DJournal } from "./model3d-journal.js";
-import { MeshyProvider } from "../../providers/meshy-provider.js";
-import { TripoProvider } from "../../providers/tripo-provider.js";
-import { Hyper3DProvider } from "../../providers/hyper3d-provider.js";
+import { MeshyProvider } from "@/daemon/providers/meshy-provider.js";
+import { TripoProvider } from "@/daemon/providers/tripo-provider.js";
+import { Hyper3DProvider } from "@/daemon/providers/hyper3d-provider.js";
 import {
   Model3DGenerationError,
   Model3DRequestNotSent,

@@ -1,16 +1,16 @@
-import { t } from "@/i18n.js";
-import { GameIcon } from "@/components/game-icon.js";
+import { t } from "@/renderer/i18n.js";
+import { GameIcon } from "@/renderer/components/game-icon.js";
 import { useEffect, useRef, useState } from "react";
 import type {
   CommunityProfile,
   CommunityGameStats,
-} from "@shared/contracts/publish-v1.js";
+} from "@/shared/contracts/publish-v1.js";
 import {
   getCommunityProfile,
   getMyCommunityGames,
   waitForRuntime,
-} from "@/api/api.js";
-import { useAuth } from "@/features/auth/auth.js";
+} from "@/renderer/api/api.js";
+import { useAuth } from "@/renderer/features/auth/auth.js";
 import {
   CommunitySearch,
   CommunityToolbar,
@@ -20,13 +20,13 @@ import {
 import { GameGrid, GameGridSkeleton } from "./community-game-card.js";
 import { cachedProfile, communityViewer, forgetCachedGame, keepProfile, updateCachedGame } from "./community-cache.js";
 import { CommunityGameActions } from "./community-game-actions.js";
-import type { CommunityGame } from "@shared/contracts/contracts.js";
-import { RefreshCw, Search } from "@/icons.js";
-import type { AppNavigationTarget } from "@/app/routes.js";
+import type { CommunityGame } from "@/shared/contracts/contracts.js";
+import { RefreshCw, Search } from "@/renderer/icons.js";
+import type { AppNavigationTarget } from "@/renderer/app/routes.js";
 import { CommunityPage, CommunityState } from "./community-page.js";
-import { Button, IconButton, Skeleton } from "@/ui/index.js";
-import { useReadyRuntimeGeneration } from "@/features/desktop/runtime-connection.js";
-import { UserAvatar } from "@/features/auth/user-avatar.js";
+import { Button, IconButton, Skeleton } from "@/renderer/ui/index.js";
+import { useReadyRuntimeGeneration } from "@/renderer/features/desktop/runtime-connection.js";
+import { UserAvatar } from "@/renderer/features/auth/user-avatar.js";
 
 function applyProfileStats(
   profile: CommunityProfile,

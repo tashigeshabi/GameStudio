@@ -1,8 +1,8 @@
-import type { Model3DAnimationAction, Model3DActionId, Model3DBalance, Model3DMetadata, Model3DOperation, Model3DOptions, Model3DModel, Model3DModelRef, PromptImage } from "../../../shared/contracts/contracts.js";
+import type { Model3DAnimationAction, Model3DActionId, Model3DBalance, Model3DMetadata, Model3DOperation, Model3DOptions, Model3DModel, Model3DModelRef, PromptImage } from "@/shared/contracts/contracts.js";
 
 export type { Model3DAnimationAction };
 
-import type { MediaTaskJournal } from "../media/media-task-journal.js";
+import type { MediaTaskJournal } from "@/daemon/modules/media/media-task-journal.js";
 
 export interface Model3DGenerationInput {
   operation?: Exclude<Model3DOperation, "animate">;

@@ -11,7 +11,7 @@ import type {
   PluginConfigurationView,
   PluginConfigurationField,
   McpServerDefinition,
-} from "../../../shared/plugins/plugins.js";
+} from "@/shared/plugins/plugins.js";
 
 interface StoredConfiguration {
   version: 1;

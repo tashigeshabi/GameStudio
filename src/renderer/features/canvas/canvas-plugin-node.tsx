@@ -3,12 +3,12 @@ import type { AssetCanvasFlowNode } from "./asset-canvas-flow.js";
 import { OUTPUT_HANDLE } from "./asset-canvas-flow.js";
 import { CanvasNodeLabel } from "./canvas-node-label.js";
 import { CanvasComposer, CanvasPort } from "./canvas-node-interactions.js";
-import { ModelPreview } from "../model/model-preview.js";
+import { ModelPreview } from "@/renderer/features/model/model-preview.js";
 import { LargeModelPlaceholder, useCanvasMedia } from "./asset-canvas-nodes.js";
-import { ArrowUp, Spinner, Plug, Stop, X } from "@/icons.js";
-import { t } from "@/i18n.js";
-import { canvasNodeParamValue } from "@shared/canvas/canvas-plugin-nodes.js";
-import type { ProjectCanvasNode } from "@shared/plugins/plugins.js";
+import { ArrowUp, Spinner, Plug, Stop, X } from "@/renderer/icons.js";
+import { t } from "@/renderer/i18n.js";
+import { canvasNodeParamValue } from "@/shared/canvas/canvas-plugin-nodes.js";
+import type { ProjectCanvasNode } from "@/shared/plugins/plugins.js";
 
 // 画布上添加一个节点插件：每输入一行，每个插件都有自己的端口，插件在作曲中的设置，以及其一个输出。
 

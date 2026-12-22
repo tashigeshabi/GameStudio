@@ -1,7 +1,7 @@
 import { type DraftRunTarget } from "./plugin-services.js";
 import { PluginChangeError } from "./plugin-writes.js";
-import { draftPlugin } from "../../../shared/plugins/plugin-setup.js";
-import type { AppServices } from "../../app-services.js";
+import { draftPlugin } from "@/shared/plugins/plugin-setup.js";
+import type { AppServices } from "@/daemon/app-services.js";
 import type { FastifyInstance } from "fastify";
 
 type Dependencies = Pick<AppServices,

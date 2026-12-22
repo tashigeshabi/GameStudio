@@ -1,8 +1,8 @@
-import type { PublishProjectRequest, PublishResult } from "@shared/contracts/contracts.js";
-import { request } from "@/api/core/request.js";
-import { apiUrl, projectRuntimeHeaders } from "@/api/core/runtime.js";
-import { responseError } from "@/api/core/errors.js";
-import type { PublishContents } from "@shared/contracts/publish-v1.js";
+import type { PublishProjectRequest, PublishResult } from "@/shared/contracts/contracts.js";
+import { request } from "@/renderer/api/core/request.js";
+import { apiUrl, projectRuntimeHeaders } from "@/renderer/api/core/runtime.js";
+import { responseError } from "@/renderer/api/core/errors.js";
+import type { PublishContents } from "@/shared/contracts/publish-v1.js";
 
 export async function publishProject(projectId: string, accessToken: string, metadata: Omit<PublishProjectRequest, "accessToken">): Promise<PublishResult> {
   const body: PublishProjectRequest = { accessToken, ...metadata };

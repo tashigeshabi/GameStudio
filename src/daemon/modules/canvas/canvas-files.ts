@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import { lstat, mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { Check, Errors } from "typebox/value";
-import { replaceFile } from "../../storage/replace-file.js";
+import { replaceFile } from "@/daemon/storage/replace-file.js";
 
 // 设计用画布/( src/daemon/modules/canvas/canvas-workspace.ts ) 写着什么：它的索引，列表和指示，以及每个画板，文档，表格和图案的一个文件。
 // 其它可能包括游戏的.compat：自β.5.13起，从β.7和2027-01-05中删除 `editor`：版本1板保持了它们的布局.compat：自β.5.13起，从β.7和2027-01-05中删除。 assets.json 和 jobs.json：自其媒体记录和历史进入。 ohmygame/. 以来，没有打开画布。

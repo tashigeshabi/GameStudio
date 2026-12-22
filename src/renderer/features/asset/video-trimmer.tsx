@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Spinner, Scissors } from "@/icons.js";
-import { t } from "@/i18n.js";
-import { Button } from "@/ui/index.js";
+import { Spinner, Scissors } from "@/renderer/icons.js";
+import { t } from "@/renderer/i18n.js";
+import { Button } from "@/renderer/ui/index.js";
 import { trimVideo, trimmedVideoType, type VideoTrim } from "./video-trim.js";
 import { formatTime, VideoTrimEditor } from "./video-trim-editor.js";
 

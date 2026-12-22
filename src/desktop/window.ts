@@ -4,8 +4,8 @@ import { installZoomShortcuts } from "./menus/application-menu.js";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import type { DaemonRuntime } from "./ipc/daemon-process.js";
-import { pluginFrameNavigationAllowed } from "../shared/plugins/plugin-ui-protocol.js";
-import { embedNavigationAllowed, embedOrigin } from "../shared/utils/library-embeds.js";
+import { pluginFrameNavigationAllowed } from "@/shared/plugins/plugin-ui-protocol.js";
+import { embedNavigationAllowed, embedOrigin } from "@/shared/utils/library-embeds.js";
 import { GAME_SIGN_IN_WINDOW_OPTIONS, guardGameSignInWindow, isGameSignInRequest } from "./windows/game-sign-in.js";
 
 const moduleDirectory = path.dirname(fileURLToPath(import.meta.url));

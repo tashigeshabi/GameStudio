@@ -1,6 +1,6 @@
-import { Box, FileText, Film, Image as ImageIcon, Music2, X } from "@/icons.js";
-import { useWorkspaceAssetUrl } from "@/hooks/use-workspace-asset-url.js";
-import { t } from "@/i18n.js";
+import { Box, FileText, Film, Image as ImageIcon, Music2, X } from "@/renderer/icons.js";
+import { useWorkspaceAssetUrl } from "@/renderer/hooks/use-workspace-asset-url.js";
+import { t } from "@/renderer/i18n.js";
 
 export interface CanvasNodeReferenceView {
   nodeId: string;

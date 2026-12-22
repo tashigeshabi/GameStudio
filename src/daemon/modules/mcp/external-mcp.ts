@@ -10,19 +10,19 @@ import {
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import type { ToolDefinition } from "@earendil-works/pi-coding-agent";
-import type { ProjectState } from "../../../shared/contracts/contracts.js";
+import type { ProjectState } from "@/shared/contracts/contracts.js";
 import {
   EXTERNAL_MCP_CONTRACT_VERSION,
   EXTERNAL_MCP_SERVER_NAME,
   type ExternalMcpCatalog,
   type ExternalMcpClientActivity,
   type ExternalMcpEndpoint,
-} from "../../../shared/contracts/external-mcp.js";
-import { matchesBearerToken } from "../../middleware/access.js";
-import { MEDIA_MODEL_QUERY } from "../agent/agent-media-models.js";
-import { CANCEL_GENERATION } from "../agent/agent-tools.js";
-import type { NativeToolResult } from "../../agent-runtimes/native-session.js";
-import { ToolBridge, type BridgeTool } from "../../agent-runtimes/tool-bridge.js";
+} from "@/shared/contracts/external-mcp.js";
+import { matchesBearerToken } from "@/daemon/middleware/access.js";
+import { MEDIA_MODEL_QUERY } from "@/daemon/modules/agent/agent-media-models.js";
+import { CANCEL_GENERATION } from "@/daemon/modules/agent/agent-tools.js";
+import type { NativeToolResult } from "@/daemon/agent-runtimes/native-session.js";
+import { ToolBridge, type BridgeTool } from "@/daemon/agent-runtimes/tool-bridge.js";
 
 const MCP_PROTOCOL_VERSION = "2025-06-18";
 
@@ -197,7 +197,7 @@ export interface ExternalMcpAnswer {
   body?: unknown;
 }
 
-import type { HostedToolHooks } from "../agent/tool-hooks.js";
+import type { HostedToolHooks } from "@/daemon/modules/agent/tool-hooks.js";
 
 export interface ExternalMcpOptions {
   toolHooks?: (project: ProjectState) => HostedToolHooks;

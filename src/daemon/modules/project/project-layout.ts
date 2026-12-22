@@ -8,7 +8,7 @@ import {
   PROJECT_DATA_GITIGNORE,
   PROJECT_LOCAL_DIRECTORY,
   STORY_RUNTIME_UPDATES_DIRECTORY,
-} from "../../../shared/project/project-layout.js";
+} from "@/shared/project/project-layout.js";
 import { migrateLegacyAssetMetadata } from "./project-assets.js";
 
 // compat：自β.5.5起，从β.7和2026-12-06。项目将 OhMyGame 的文档保存在 `.data/` 中，其缓存直接保存在 `.ohmygame/` 中。

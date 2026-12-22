@@ -1,11 +1,11 @@
-import {gameDescriptor} from "../../../../shared/project/creation.js";
-import { scenePrompt } from "../../../../shared/contracts/scene.js";
+import {gameDescriptor} from "@/shared/project/creation.js";
+import { scenePrompt } from "@/shared/contracts/scene.js";
 import path from "node:path";
 import { randomUUID } from "node:crypto";
 import { cp, lstat, mkdir, readFile, readdir, writeFile } from "node:fs/promises";
 import { spawn } from "node:child_process";
-import { blueprintTemplates, type BlueprintTemplate, type UnrealOptions, type UnrealProject } from "../../../../shared/contracts/unreal.js";
-import type { ProjectState } from "../../../../shared/contracts/contracts.js";
+import { blueprintTemplates, type BlueprintTemplate, type UnrealOptions, type UnrealProject } from "@/shared/contracts/unreal.js";
+import type { ProjectState } from "@/shared/contracts/contracts.js";
 
 const templates = { "third-person": "TP_ThirdPersonBP", blank: "TP_BlankBP" };
 const descriptor = ".gamestudio/project.json";

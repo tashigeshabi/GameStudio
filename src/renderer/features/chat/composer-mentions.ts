@@ -1,5 +1,5 @@
-import type { ConversationCapabilities, PluginMention } from "@shared/contracts/contracts.js";
-import { hasPluginMentionToken, pluginMentionToken } from "@shared/plugins/plugins.js";
+import type { ConversationCapabilities, PluginMention } from "@/shared/contracts/contracts.js";
+import { hasPluginMentionToken, pluginMentionToken } from "@/shared/plugins/plugins.js";
 
 export type ComposerMention =
   | { type: "plugin"; value: ConversationCapabilities["plugins"][number] }

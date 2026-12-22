@@ -1,6 +1,6 @@
-import type { AccountProfileIds } from "@shared/agent/agent-runtimes.js";
-import type { AgentModelCatalog, AgentModelRef } from "@shared/contracts/contracts.js";
-import { request } from "@/api/core/request.js";
+import type { AccountProfileIds } from "@/shared/agent/agent-runtimes.js";
+import type { AgentModelCatalog, AgentModelRef } from "@/shared/contracts/contracts.js";
+import { request } from "@/renderer/api/core/request.js";
 
 /** 对话列表编码智能体的模型也；画布文本和其他一次性生成只使用 OhMyGame 自己的模型。 */
 export async function listModels(options: { agentRuntimes?: boolean; accountProfiles?: AccountProfileIds; background?: boolean } = {}): Promise<AgentModelCatalog> {

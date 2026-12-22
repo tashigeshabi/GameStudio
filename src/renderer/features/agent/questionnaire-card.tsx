@@ -1,8 +1,8 @@
-import { ArrowLeft, ArrowRight, Check } from "@/icons.js";
+import { ArrowLeft, ArrowRight, Check } from "@/renderer/icons.js";
 import { useEffect, useRef, useState } from "react";
-import type { QuestionnaireResponse, ThreadItem } from "@shared/contracts/contracts.js";
-import { Button, Input } from "@/ui/index.js";
-import { t } from "@/i18n.js";
+import type { QuestionnaireResponse, ThreadItem } from "@/shared/contracts/contracts.js";
+import { Button, Input } from "@/renderer/ui/index.js";
+import { t } from "@/renderer/i18n.js";
 
 type Request = Extract<ThreadItem, { type: "userInputRequest" }>;
 interface QuestionnaireCardProps {

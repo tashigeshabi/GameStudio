@@ -1,6 +1,6 @@
-import type { AgentPermissionMode } from "../../shared/agent/agent-runtimes.js";
+import type { AgentPermissionMode } from "@/shared/agent/agent-runtimes.js";
 import type { NativeToolResult } from "./native-session.js";
-import type { NativeActivity } from "../../shared/contracts/contracts.js";
+import type { NativeActivity } from "@/shared/contracts/contracts.js";
 import type { ToolBridge } from "./tool-bridge.js";
 
 /** 为什么一个规划回合拒绝了请求，所以智能体可以调整而不是停止。 */

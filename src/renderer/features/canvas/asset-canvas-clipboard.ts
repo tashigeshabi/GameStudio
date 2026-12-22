@@ -1,9 +1,9 @@
-import type { AssetCanvasEdge, AssetCanvasNode, AssetCanvasReference } from "@shared/contracts/contracts.js";
-import { createAssetCanvasDocument, isAssetCanvasDocument } from "@shared/canvas/asset-canvas.js";
-import { migrateSavedNodes } from "@shared/canvas/canvas-preset-fields.js";
+import type { AssetCanvasEdge, AssetCanvasNode, AssetCanvasReference } from "@/shared/contracts/contracts.js";
+import { createAssetCanvasDocument, isAssetCanvasDocument } from "@/shared/canvas/asset-canvas.js";
+import { migrateSavedNodes } from "@/shared/canvas/canvas-preset-fields.js";
 import { snapCanvasPosition } from "./canvas-alignment.js";
-import { canvasNodeLayout, withoutContentNodeSize } from "@shared/canvas/canvas-node-layout.js";
-import { canvasDownstream } from "@shared/canvas/canvas-chains.js";
+import { canvasNodeLayout, withoutContentNodeSize } from "@/shared/canvas/canvas-node-layout.js";
+import { canvasDownstream } from "@/shared/canvas/canvas-chains.js";
 import { canvasAbsolutePosition, findCanvasFreeArea } from "./canvas-groups.js";
 
 export function duplicateAssetCanvasNode(

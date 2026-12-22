@@ -1,4 +1,4 @@
-import { previewPageUrl as isolatedPreviewUrl } from "@shared/preview/preview-page.js";
+import { previewPageUrl as isolatedPreviewUrl } from "@/shared/preview/preview-page.js";
 import {
   Check,
   Copy,
@@ -39,58 +39,58 @@ import {
   Trash2,
   X,
   type IconComponent,
-} from "@/icons.js";
-import { usePluginSlot, useProjectPluginsRevision } from "@/features/project/project-plugin-contributions.js";
+} from "@/renderer/icons.js";
+import { usePluginSlot, useProjectPluginsRevision } from "@/renderer/features/project/project-plugin-contributions.js";
 import { Fragment, lazy, Suspense, useCallback, useEffect, useId, useMemo, useRef, useState, type ComponentProps, type CSSProperties, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { Tree, type NodeRendererProps, type TreeApi } from "react-arborist";
-import { isBuiltinPreviewViewport, PREVIEW_VIEWPORTS, PROJECT_FILE_EDITORS } from "@shared/contracts/contracts.js";
-import type { LibrarySource, PreviewViewport, ProjectFileEditor, ProjectFileOpenMode, ProjectState, WorkspaceFile, WorkspaceFileContent } from "@shared/contracts/contracts.js";
-import { AssetSourceBrowser } from "@/features/asset/asset-source-browser.js";
-import { trimmedVideoFile } from "@/features/asset/video-trimmer.js";
-import { forgetSourceSearches } from "@/features/asset/library-source-searches.js";
-import type { GameRename } from "@shared/contracts/publish-v1.js";
-import type { ProjectInputMap, ProjectPreviewDevice, ProjectPreviewFilter } from "@shared/plugins/plugins.js";
-import { colorMatrixValues, type PreviewColorFilter } from "@shared/preview/preview-filter.js";
-import type { GamepadKeyMap } from "@shared/preview/preview-input.js";
-import type { PlaytestWatchState } from "@shared/preview/playtest.js";
-import { buildsWebPreview, projectEngaged, supportsWebPreview } from "@shared/project/project-runtime.js";
-import { isProjectDataPath, isProjectMediaPath } from "@shared/project/project-layout.js";
-import type { GameTuningState } from "@shared/contracts/game-tuning.js";
-import { GameTuningPanel } from "@/features/workspace/game-tuning-panel.js";
-import { uploadProjectMedia, createWorkspaceEntry, deleteWorkspaceEntry, setPreviewInputMap, setPreviewPicking, getProjectCover, getProjectCoverState, getWorkspaceFile, listWorkspaceFiles, renameWorkspaceEntry, setProjectCover, listLibrarySources } from "@/api/api.js";
-import { captureElementImage } from "@/features/preview/page-capture.js";
-import { AssetThumbnailProvider } from "@/features/asset/asset-thumbnail-cache.js";
-import { AssetThumbnail, WorkspaceAssetDialog, assetSortDetail, fileExtension, fileName, filterAssets, hasMediaType, libraryAssetOriginLabel, mediaTypeLabel, type BrowsableAsset, type MediaFilter, type ProjectAssetFilters } from "@/features/asset/asset-browser.js";
-import { sortAssets, type AssetSort } from "@/features/asset/asset-sort.js";
-import { useNearViewport } from "@/features/asset/asset-gallery.js";
-import { AssetSortSelect, ProjectAssetFilterRow, useAssetSort } from "@/features/asset/library-filters.js";
-import "@/features/asset/library.css";
-import { ProjectRenameDialog } from "@/features/project/project-rename-dialog.js";
-import { HighlightedCode } from "@/features/workspace/highlighted-code.js";
-import { MarkdownContent } from "@/components/markdown-content.js";
-import { PublishDialog, type PublishDetails } from "@/features/publish/publish-dialog.js";
-import { ProjectPreviewSettings } from "../settings/project-preview-settings.js";
-import type { ProjectSettingsSlot } from "../settings/project-settings.js";
-import { AssetMedia } from "@/features/asset/asset-gallery.js";
-import { useWorkspaceAssetUrl, useWorkspaceImagePreview } from "@/hooks/use-workspace-asset-url.js";
-import { useWorkspaceFiles } from "@/hooks/use-workspace-files.js";
-import { useWebGamePlayer } from "@/hooks/use-web-game-player.js";
-import { GameRecordStatus, recordMenuItem, useGameRecording } from "@/features/preview/game-recording.js";
-import { ErrorBoundary } from "@/app/error-boundary.js";
-import { gamePanelAddable, panelTitle } from "@/layouts/workspace-layout.js";
-import { useReadyRuntimeGeneration, useRuntimeConnection } from "@/features/desktop/runtime-connection.js";
-import { DesktopGamePreview } from "@/features/preview/desktop-game-preview.js";
-import { t } from "@/i18n.js";
-import { GitChangesList, useWorkspaceGitChanges, WorkspaceGitDiff } from "@/features/workspace/workspace-git-changes.js";
-import type { PanelNodes } from "@/layouts/panel-layout.js";
-import { PanelTool, PanelTools, PanelToolsMenu } from "@/features/workspace/panel-tools.js";
-import { useCanvasDocuments } from "@/hooks/use-canvas-documents.js";
-import { Button, CategoryMark, Disclosure, Empty, ErrorDetails, IconButton, Loading, MediaTile, MenuAtPoint, SearchInput, Tabs, useConfirm, type MenuEntry, type MenuItem } from "@/ui/index.js";
-import { GameIcon } from "@/components/game-icon.js";
+import { isBuiltinPreviewViewport, PREVIEW_VIEWPORTS, PROJECT_FILE_EDITORS } from "@/shared/contracts/contracts.js";
+import type { LibrarySource, PreviewViewport, ProjectFileEditor, ProjectFileOpenMode, ProjectState, WorkspaceFile, WorkspaceFileContent } from "@/shared/contracts/contracts.js";
+import { AssetSourceBrowser } from "@/renderer/features/asset/asset-source-browser.js";
+import { trimmedVideoFile } from "@/renderer/features/asset/video-trimmer.js";
+import { forgetSourceSearches } from "@/renderer/features/asset/library-source-searches.js";
+import type { GameRename } from "@/shared/contracts/publish-v1.js";
+import type { ProjectInputMap, ProjectPreviewDevice, ProjectPreviewFilter } from "@/shared/plugins/plugins.js";
+import { colorMatrixValues, type PreviewColorFilter } from "@/shared/preview/preview-filter.js";
+import type { GamepadKeyMap } from "@/shared/preview/preview-input.js";
+import type { PlaytestWatchState } from "@/shared/preview/playtest.js";
+import { buildsWebPreview, projectEngaged, supportsWebPreview } from "@/shared/project/project-runtime.js";
+import { isProjectDataPath, isProjectMediaPath } from "@/shared/project/project-layout.js";
+import type { GameTuningState } from "@/shared/contracts/game-tuning.js";
+import { GameTuningPanel } from "@/renderer/features/workspace/game-tuning-panel.js";
+import { uploadProjectMedia, createWorkspaceEntry, deleteWorkspaceEntry, setPreviewInputMap, setPreviewPicking, getProjectCover, getProjectCoverState, getWorkspaceFile, listWorkspaceFiles, renameWorkspaceEntry, setProjectCover, listLibrarySources } from "@/renderer/api/api.js";
+import { captureElementImage } from "@/renderer/features/preview/page-capture.js";
+import { AssetThumbnailProvider } from "@/renderer/features/asset/asset-thumbnail-cache.js";
+import { AssetThumbnail, WorkspaceAssetDialog, assetSortDetail, fileExtension, fileName, filterAssets, hasMediaType, libraryAssetOriginLabel, mediaTypeLabel, type BrowsableAsset, type MediaFilter, type ProjectAssetFilters } from "@/renderer/features/asset/asset-browser.js";
+import { sortAssets, type AssetSort } from "@/renderer/features/asset/asset-sort.js";
+import { useNearViewport } from "@/renderer/features/asset/asset-gallery.js";
+import { AssetSortSelect, ProjectAssetFilterRow, useAssetSort } from "@/renderer/features/asset/library-filters.js";
+import "@/renderer/features/asset/library.css";
+import { ProjectRenameDialog } from "@/renderer/features/project/project-rename-dialog.js";
+import { HighlightedCode } from "@/renderer/features/workspace/highlighted-code.js";
+import { MarkdownContent } from "@/renderer/components/markdown-content.js";
+import { PublishDialog, type PublishDetails } from "@/renderer/features/publish/publish-dialog.js";
+import { ProjectPreviewSettings } from "@/renderer/pages/settings/project-preview-settings.js";
+import type { ProjectSettingsSlot } from "@/renderer/pages/settings/project-settings.js";
+import { AssetMedia } from "@/renderer/features/asset/asset-gallery.js";
+import { useWorkspaceAssetUrl, useWorkspaceImagePreview } from "@/renderer/hooks/use-workspace-asset-url.js";
+import { useWorkspaceFiles } from "@/renderer/hooks/use-workspace-files.js";
+import { useWebGamePlayer } from "@/renderer/hooks/use-web-game-player.js";
+import { GameRecordStatus, recordMenuItem, useGameRecording } from "@/renderer/features/preview/game-recording.js";
+import { ErrorBoundary } from "@/renderer/app/error-boundary.js";
+import { gamePanelAddable, panelTitle } from "@/renderer/layouts/workspace-layout.js";
+import { useReadyRuntimeGeneration, useRuntimeConnection } from "@/renderer/features/desktop/runtime-connection.js";
+import { DesktopGamePreview } from "@/renderer/features/preview/desktop-game-preview.js";
+import { t } from "@/renderer/i18n.js";
+import { GitChangesList, useWorkspaceGitChanges, WorkspaceGitDiff } from "@/renderer/features/workspace/workspace-git-changes.js";
+import type { PanelNodes } from "@/renderer/layouts/panel-layout.js";
+import { PanelTool, PanelTools, PanelToolsMenu } from "@/renderer/features/workspace/panel-tools.js";
+import { useCanvasDocuments } from "@/renderer/hooks/use-canvas-documents.js";
+import { Button, CategoryMark, Disclosure, Empty, ErrorDetails, IconButton, Loading, MediaTile, MenuAtPoint, SearchInput, Tabs, useConfirm, type MenuEntry, type MenuItem } from "@/renderer/ui/index.js";
+import { GameIcon } from "@/renderer/components/game-icon.js";
 
-const CanvasWorkspace = lazy(() => import("@/features/canvas/canvas-workspace.js").then((module) => ({ default: module.CanvasWorkspace })));
-const DesignDocumentPanel = lazy(() => import("@/features/workspace/design-document-panel.js").then((module) => ({ default: module.DesignDocumentPanel })));
+const CanvasWorkspace = lazy(() => import("@/renderer/features/canvas/canvas-workspace.js").then((module) => ({ default: module.CanvasWorkspace })));
+const DesignDocumentPanel = lazy(() => import("@/renderer/features/workspace/design-document-panel.js").then((module) => ({ default: module.DesignDocumentPanel })));
 type WorkspaceContextMenu = { path: string; directory: boolean; x: number; y: number };
 type WorkspaceFileChange = { from?: string; to?: string };
 type WorkspaceEntryAction = "new-file" | "new-folder" | "rename" | "delete" | "copy-path";
@@ -116,7 +116,7 @@ interface CodingWorkspaceProps {
   /** 在没有面板时显示第一个视图的显示布。 */
   canvasOpen?: boolean;
   onDesignSaveReady?: (save: (() => Promise<void>) | undefined) => void;
-  onDesignContextChange?: (context: import("@shared/contracts/contracts.js").PromptContext | undefined) => void;
+  onDesignContextChange?: (context: import("@/shared/contracts/contracts.js").PromptContext | undefined) => void;
   /** 请智能体将画布上选中的图像的外观保存为 Skill。 */
   onSaveStyleSkill?: () => void;
   onProjectUpdated?: (project: ProjectState) => void;

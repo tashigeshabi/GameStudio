@@ -1,8 +1,8 @@
 import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
-import { COMMUNITY_COMMENT_MAX_LENGTH, GAME_NAME_MAX_LENGTH, hasGamePage, PUBLISH_GAME_TITLE_MAX_LENGTH } from "../../shared/contracts/publish-v1.js";
-import { accountNameProblem, normalizeAccountName } from "../../shared/utils/account-names.js";
-import type { ProjectManager } from "../modules/project/project.service.js";
-import { RemotePublisher, RemotePublishError } from "../clients/publish-client.js";
+import { COMMUNITY_COMMENT_MAX_LENGTH, GAME_NAME_MAX_LENGTH, hasGamePage, PUBLISH_GAME_TITLE_MAX_LENGTH } from "@/shared/contracts/publish-v1.js";
+import { accountNameProblem, normalizeAccountName } from "@/shared/utils/account-names.js";
+import type { ProjectManager } from "@/daemon/modules/project/project.service.js";
+import { RemotePublisher, RemotePublishError } from "@/daemon/clients/publish-client.js";
 import type { LocalPublisher } from "./local.js";
 
 export function registerCommunityRoutes(

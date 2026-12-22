@@ -1,4 +1,4 @@
-import { decodeAudioBase64, MAX_AUDIO_BYTES } from "../media/audio-media.js";
+import { decodeAudioBase64, MAX_AUDIO_BYTES } from "@/daemon/modules/media/audio-media.js";
 
 type Field = string | string[];
 

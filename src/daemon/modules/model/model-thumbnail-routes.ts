@@ -10,9 +10,9 @@ import {
 } from "node:fs/promises";
 import path from "node:path";
 import type { FastifyInstance } from "fastify";
-import { sniffImageType } from "../media/image-format.js";
-import type { ProjectManager } from "../project/project.service.js";
-import { getWorkspaceMedia, WorkspaceError } from "../project/workspace.js";
+import { sniffImageType } from "@/daemon/modules/media/image-format.js";
+import type { ProjectManager } from "@/daemon/modules/project/project.service.js";
+import { getWorkspaceMedia, WorkspaceError } from "@/daemon/modules/project/workspace.js";
 
 const MAX_IMAGE_BYTES = 1024 * 1024;
 const MAX_ENTRIES = 256;

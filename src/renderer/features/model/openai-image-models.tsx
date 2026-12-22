@@ -12,13 +12,13 @@ import {
   type OpenAIImageConnectionSettings,
   type OpenAIImageModelConfiguration,
   type SaveOpenAIImageConnectionRequest,
-} from "@shared/contracts/contracts.js";
+} from "@/shared/contracts/contracts.js";
 import {
   discoverOpenAIImageModels,
   getOpenAIImageSettings,
   removeOpenAIImageSettings,
   saveOpenAIImageSettings,
-} from "@/api/api.js";
+} from "@/renderer/api/api.js";
 import {
   Spinner,
   Pencil,
@@ -26,9 +26,9 @@ import {
   RefreshCw,
   Search,
   Trash2,
-} from "@/icons.js";
-import { t } from "@/i18n.js";
-import { Button } from "@/ui/index.js";
+} from "@/renderer/icons.js";
+import { t } from "@/renderer/i18n.js";
+import { Button } from "@/renderer/ui/index.js";
 
 const DEFAULT_BASE_URL = "https://api.openai.com/v1";
 const templateName = (template: OpenAIImageModelConfiguration["template"]) =>

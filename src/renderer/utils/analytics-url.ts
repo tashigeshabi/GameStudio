@@ -1,4 +1,4 @@
-import { parseAppRoute, type AppRoute } from "../app/routes.js";
+import { parseAppRoute, type AppRoute } from "@/renderer/app/routes.js";
 
 // 渲染器是从文件：// URL 中加载的，因此每张 URL PostHog 记录都会携带安装路径，包括用户的账户名称。Eventure reported in-app route，代之以代用符的ID。
 const APP_ORIGIN = "app://ohmygame";

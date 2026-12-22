@@ -1,4 +1,4 @@
-import type { PromptContext } from "../contracts/contracts.js";
+import type { PromptContext } from "@/shared/contracts/contracts.js";
 
 /**
  * "保存为技能"消息要求的是什么： `conversation` 保留对话中的工作内容（或使消息描述的内容）， `style` 保留画布上所选择的图像的外观。

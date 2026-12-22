@@ -4,7 +4,7 @@ import path from "node:path";
 import { Readable } from "node:stream";
 import { pipeline } from "node:stream/promises";
 import type { ReadableStream as WebReadableStream } from "node:stream/web";
-import type { DaemonRuntime, ServiceDownloadResult } from "../../shared/contracts/desktop-runtime.js";
+import type { DaemonRuntime, ServiceDownloadResult } from "@/shared/contracts/desktop-runtime.js";
 
 /** 文件窗口可能这样保存：一个项目的存档及其网页构建。 */
 const SAVEABLE = /^\/projects\/[^/?#]+\/(?:export|build)$/;

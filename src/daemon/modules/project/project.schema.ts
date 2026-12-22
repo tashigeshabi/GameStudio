@@ -1,8 +1,8 @@
-import { PLUGIN_PREVIEW_DEVICE_PATTERN, PROJECT_TYPE_IDS, PREVIEW_VIEWPORTS } from "../../../shared/contracts/contracts.js";
-import { EXAMPLE_ID_PATTERN } from "../../../shared/types/examples.js";
-import { PUBLISH_GAME_TITLE_MAX_LENGTH } from "../../../shared/contracts/publish-v1.js";
+import { PLUGIN_PREVIEW_DEVICE_PATTERN, PROJECT_TYPE_IDS, PREVIEW_VIEWPORTS } from "@/shared/contracts/contracts.js";
+import { EXAMPLE_ID_PATTERN } from "@/shared/types/examples.js";
+import { PUBLISH_GAME_TITLE_MAX_LENGTH } from "@/shared/contracts/publish-v1.js";
 import { MULTIPLAYER_MANIFEST_SCHEMA } from "@ohmygame/game-sdk/protocol";
-import { PROJECT_ICONS, PROJECT_TONES } from "../../../shared/project/project-appearance.js";
+import { PROJECT_ICONS, PROJECT_TONES } from "@/shared/project/project-appearance.js";
 
 export const createProjectSchema = {
   body: {

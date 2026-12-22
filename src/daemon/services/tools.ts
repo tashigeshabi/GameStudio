@@ -1,6 +1,6 @@
-import { migratedAudioSelection, migratedModel3DSelection, type MediaMigrationState } from "../modules/media/media-model-migration.js";
-import { AUDIO_SETTING_KEYS, audioExtension, audioCompanionFiles } from "../../shared/media/audio.js";
-import { migrateLegacyAudioJob } from "../../shared/media/audio-legacy.js";
+import { migratedAudioSelection, migratedModel3DSelection, type MediaMigrationState } from "@/daemon/modules/media/media-model-migration.js";
+import { AUDIO_SETTING_KEYS, audioExtension, audioCompanionFiles } from "@/shared/media/audio.js";
+import { migrateLegacyAudioJob } from "@/shared/media/audio-legacy.js";
 import { randomUUID } from "node:crypto";
 import { mkdir, readFile, rename, rm, stat, writeFile } from "node:fs/promises";
 import path from "node:path";
@@ -34,22 +34,22 @@ import {
   type Model3DMetadata,
   type Model3DModel,
   type Model3DOperation,
-} from "../../shared/contracts/contracts.js";
-import { ImageGenerationError, type ImageGenerator, type ImageGenerationRecovery, type GeneratedImage } from "../providers/openai/openai-image.js";
-import { sniffImageType } from "../modules/media/image-format.js";
-import { BACKGROUND_IMAGE_MAX_BYTES } from "../modules/media/image-background.js";
-import { Model3DGenerationError, type Generated3DModel, type Model3DAnimationAction, type Model3DGenerator } from "../modules/model3d/model3d.js";
-import { mediaTaskJournal, type MediaTaskJournal } from "../modules/media/media-task-journal.js";
-import { model3DJournal } from "../modules/model3d/model3d-journal.js";
-import type { NativeModel3DRecovery } from "../modules/model3d/model3d-native-recovery.js";
-import { inspectModel3D } from "../modules/model3d/model3d-inspect.js";
-import type { Model3DExecution } from "../modules/model3d/model3d.js";
-import { MAX_ANIMATION_ACTIONS, resolveModel3D } from "../../shared/media/generation-config.js";
-import { remeshPolycountFor } from "../../shared/media/model3d-operations.js";
-import { VideoGenerationError, type VideoGenerator, type VideoReferenceAsset } from "../modules/media/video-generation.js";
-import { isImageHookRecords } from "../../shared/plugins/plugin-hooks.js";
-import { AudioGenerationError, type AudioGenerator } from "../modules/media/audio-generation.js";
-import type { AudioGenerationRequest } from "../../shared/media/audio.js";
+} from "@/shared/contracts/contracts.js";
+import { ImageGenerationError, type ImageGenerator, type ImageGenerationRecovery, type GeneratedImage } from "@/daemon/providers/openai/openai-image.js";
+import { sniffImageType } from "@/daemon/modules/media/image-format.js";
+import { BACKGROUND_IMAGE_MAX_BYTES } from "@/daemon/modules/media/image-background.js";
+import { Model3DGenerationError, type Generated3DModel, type Model3DAnimationAction, type Model3DGenerator } from "@/daemon/modules/model3d/model3d.js";
+import { mediaTaskJournal, type MediaTaskJournal } from "@/daemon/modules/media/media-task-journal.js";
+import { model3DJournal } from "@/daemon/modules/model3d/model3d-journal.js";
+import type { NativeModel3DRecovery } from "@/daemon/modules/model3d/model3d-native-recovery.js";
+import { inspectModel3D } from "@/daemon/modules/model3d/model3d-inspect.js";
+import type { Model3DExecution } from "@/daemon/modules/model3d/model3d.js";
+import { MAX_ANIMATION_ACTIONS, resolveModel3D } from "@/shared/media/generation-config.js";
+import { remeshPolycountFor } from "@/shared/media/model3d-operations.js";
+import { VideoGenerationError, type VideoGenerator, type VideoReferenceAsset } from "@/daemon/modules/media/video-generation.js";
+import { isImageHookRecords } from "@/shared/plugins/plugin-hooks.js";
+import { AudioGenerationError, type AudioGenerator } from "@/daemon/modules/media/audio-generation.js";
+import type { AudioGenerationRequest } from "@/shared/media/audio.js";
 
 const VIDEO_DEFAULT_DURATION = 6;
 

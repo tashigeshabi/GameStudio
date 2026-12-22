@@ -1,4 +1,4 @@
-import type { PromptContext, PromptContextLabel } from "../../../shared/contracts/contracts.js";
+import type { PromptContext, PromptContextLabel } from "@/shared/contracts/contracts.js";
 
 /**
  * 编辑器上下文与一个提示的私部分一起旅行，在任何本地附件之后：智能体读取，对话中只显示标签。

@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
-import { Check, Copy } from "../icons.js";
-import { IconButton } from "../ui/index.js";
-import { t } from "../i18n.js";
+import { Check, Copy } from "@/renderer/icons.js";
+import { IconButton } from "@/renderer/ui/index.js";
+import { t } from "@/renderer/i18n.js";
 
 /** 命令或链接显示为代码，并带有一个可以复制它的按钮。 */
 export function CommandText({

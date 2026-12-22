@@ -24,9 +24,9 @@ import {
   type PlaytestTogetherTiming,
   type PlaytestViewport,
   type PlaytestWatchState,
-} from "../../shared/preview/playtest.js";
-import { AGENT_RECORDING_MAX_SECONDS, type GameRecordingSaved } from "../../shared/contracts/game-recording.js";
-import { analyzeBitmap } from "../../shared/utils/capture-analysis.js";
+} from "@/shared/preview/playtest.js";
+import { AGENT_RECORDING_MAX_SECONDS, type GameRecordingSaved } from "@/shared/contracts/game-recording.js";
+import { analyzeBitmap } from "@/shared/utils/capture-analysis.js";
 import type { GameRecorder } from "./game-recorder.js";
 import { isLocalSignInPage } from "./game-sign-in.js";
 

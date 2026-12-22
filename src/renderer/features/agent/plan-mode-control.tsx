@@ -1,5 +1,5 @@
-import { ClipboardList, X } from "@/icons.js";
-import { t } from "@/i18n.js";
+import { ClipboardList, X } from "@/renderer/icons.js";
+import { t } from "@/renderer/i18n.js";
 
 interface PlanModeIndicatorProps {
   disabled?: boolean;

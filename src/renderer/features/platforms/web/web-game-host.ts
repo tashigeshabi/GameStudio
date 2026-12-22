@@ -1,5 +1,5 @@
-import { colorMatrixValues, isPreviewColorFilter } from "@shared/preview/preview-filter.js";
-import { webGamePlayerUrl } from "@shared/preview/web-game-player.js";
+import { colorMatrixValues, isPreviewColorFilter } from "@/shared/preview/preview-filter.js";
+import { webGamePlayerUrl } from "@/shared/preview/web-game-player.js";
 
 const SVG = "http://www.w3.org/2000/svg";
 /** 游戏的过滤器，在帧上绘制，这样它就覆盖了游戏的每个负载。 */

@@ -1,8 +1,8 @@
 import {
   diagnosticSection,
   diagnosticsArchive,
-} from "../../daemon/diagnostics.js";
-import type { DesktopRuntimeState } from "../../shared/contracts/desktop-runtime.js";
+} from "@/daemon/diagnostics.js";
+import type { DesktopRuntimeState } from "@/shared/contracts/desktop-runtime.js";
 
 export interface DesktopDiagnosticsOptions {
   logDirectory: string;

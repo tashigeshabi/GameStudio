@@ -1,8 +1,8 @@
-import { type AudioGenerationRequest, type AudioKind, type AudioModel, type AudioModelCatalog } from "../../../shared/media/audio.js";
-import type { ImageAspectRatio, ImageModel, ImageResolution, MediaModelUsage, Model3DAnimationAction, Model3DModel, Model3DOperation, Model3DOptions, ModelRef, ProjectState, VideoModel } from "../../../shared/contracts/contracts.js";
-import { remeshPolycountFor } from "../../../shared/media/model3d-operations.js";
-import { ignoredAudioOptions, selectAudioModel } from "../media/audio-generation.js";
-import { ignoredImageOptions, imageDimensionSupport, sameModel, type MediaRequests } from "../media/media-requests.js";
+import { type AudioGenerationRequest, type AudioKind, type AudioModel, type AudioModelCatalog } from "@/shared/media/audio.js";
+import type { ImageAspectRatio, ImageModel, ImageResolution, MediaModelUsage, Model3DAnimationAction, Model3DModel, Model3DOperation, Model3DOptions, ModelRef, ProjectState, VideoModel } from "@/shared/contracts/contracts.js";
+import { remeshPolycountFor } from "@/shared/media/model3d-operations.js";
+import { ignoredAudioOptions, selectAudioModel } from "@/daemon/modules/media/audio-generation.js";
+import { ignoredImageOptions, imageDimensionSupport, sameModel, type MediaRequests } from "@/daemon/modules/media/media-requests.js";
 
 type Models = {
   image: ImageModel;

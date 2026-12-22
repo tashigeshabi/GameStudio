@@ -6,11 +6,11 @@ import type {
   CommunityCommentPage,
   CreateCommunityCommentResult,
   GameNameAvailability,
-} from "@shared/contracts/publish-v1.js";
-import type { CommunityGame } from "@shared/contracts/contracts.js";
-import { request } from "@/api/core/request.js";
-import { apiUrl, runtimeHeaders } from "@/api/core/runtime.js";
-import { responseError } from "@/api/core/errors.js";
+} from "@/shared/contracts/publish-v1.js";
+import type { CommunityGame } from "@/shared/contracts/contracts.js";
+import { request } from "@/renderer/api/core/request.js";
+import { apiUrl, runtimeHeaders } from "@/renderer/api/core/runtime.js";
+import { responseError } from "@/renderer/api/core/errors.js";
 
 export async function listExploreGames(accessToken?: string, options: CommunityGamesQuery = {}): Promise<CommunityGame[]> {
   const query = new URLSearchParams({ metrics: "true" });

@@ -1,6 +1,6 @@
 import {CreationPicker,engineLabel} from "./creation-picker.js";
-import type {BlueprintTemplate} from "@shared/contracts/unreal.js";
-import { creationIds, creationInput, creationKind, defaultCreation, type CreationId } from "@shared/config/index.js";
+import type {BlueprintTemplate} from "@/shared/contracts/unreal.js";
+import { creationIds, creationInput, creationKind, defaultCreation, type CreationId } from "@/shared/config/index.js";
 import { creationDescription } from "./project-types.js";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import type {
@@ -9,19 +9,19 @@ import type {
   PromptAttachment,
   PromptImage,
   PromptMode,
-} from "@shared/contracts/contracts.js";
-import { FilePlus, FolderOpen } from "@/icons.js";
+} from "@/shared/contracts/contracts.js";
+import { FilePlus, FolderOpen } from "@/renderer/icons.js";
 import {
   pickProjectFolder,
   ProjectCreateDialog,
   type FirstMessage,
 } from "./project-create-dialog.js";
 import { ProjectPromptCreator } from "./project-prompt-creator.js";
-import { createProject } from "@/api/api.js";
-import { createdProjectView, settingsHash } from "@/app/routes.js";
-import { Button, Dialog } from "@/ui/index.js";
-import { leave, saveBeforeLeaving } from "@/app/app-navigation.js";
-import { t } from "@/i18n.js";
+import { createProject } from "@/renderer/api/api.js";
+import { createdProjectView, settingsHash } from "@/renderer/app/routes.js";
+import { Button, Dialog } from "@/renderer/ui/index.js";
+import { leave, saveBeforeLeaving } from "@/renderer/app/app-navigation.js";
+import { t } from "@/renderer/i18n.js";
 import "./new-game.css";
 
 // 首页类型卡片、直接描述、⌘N、命令菜单和项目栏的加号都会打开同一个对话框。

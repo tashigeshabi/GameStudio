@@ -1,6 +1,6 @@
 import type { CSSProperties } from "react";
-import { pluginThemeValues, type Palette } from "@/app/appearance.js";
-import type { PluginTheme } from "@shared/plugins/plugins.js";
+import { pluginThemeValues, type Palette } from "@/renderer/app/appearance.js";
+import type { PluginTheme } from "@/shared/plugins/plugins.js";
 import "./theme-preview.css";
 
 /**

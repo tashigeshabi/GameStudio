@@ -1,6 +1,6 @@
-import { t } from "@/i18n.js";
-import { Bot, Clipboard, Cpu, FileCode2, FileText, Gamepad2, Globe2, History, Image, Key, MousePointer2, Sparkles, Terminal, WandSparkles, type IconComponent } from "@/icons.js";
-import { Alert, Badge } from "@/ui/index.js";
+import { t } from "@/renderer/i18n.js";
+import { Bot, Clipboard, Cpu, FileCode2, FileText, Gamepad2, Globe2, History, Image, Key, MousePointer2, Sparkles, Terminal, WandSparkles, type IconComponent } from "@/renderer/icons.js";
+import { Alert, Badge } from "@/renderer/ui/index.js";
 
 /** 原生代码没有沙盒所以只要允许要求它就能得到警告。 */
 export function NativeCodeWarning({ asks }: { asks: readonly string[] }) {

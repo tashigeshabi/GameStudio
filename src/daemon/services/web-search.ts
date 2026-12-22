@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 import type {
   WebSearchExecution,
   WebSearchInput,
-} from "../../shared/types/web-search.js";
+} from "@/shared/types/web-search.js";
 import type {
   StoredWebSearchSettings,
   WebSearchSettingsStore,

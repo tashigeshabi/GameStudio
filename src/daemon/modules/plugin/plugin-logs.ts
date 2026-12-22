@@ -1,4 +1,4 @@
-import type { PluginLogEntry } from "../../../shared/plugins/plugins.js";
+import type { PluginLogEntry } from "@/shared/plugins/plugins.js";
 
 // 每个插件都做错了什么，以及自应用启动以来它所打印的本地代码：仅保存在内存中，所以重新开始它，就像它做了隔离一样。每个插件都保留着它最后的 `PLUGIN_LOG_MAX_ENTRIES` 条目。
 

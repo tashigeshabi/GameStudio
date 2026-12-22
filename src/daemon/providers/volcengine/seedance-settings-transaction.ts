@@ -1,4 +1,4 @@
-import { createSettingsTransaction } from "../../modules/media/media-settings-transaction.js";
+import { createSettingsTransaction } from "@/daemon/modules/media/media-settings-transaction.js";
 import { FILES } from "./seedance-settings-snapshot.js";
 
 // 单独收件保留了共享方舟的所有权和独立的 BytePlus 设置。

@@ -3,7 +3,7 @@ import {
   IMAGE_RESOLUTIONS,
   IMAGE_SIZES,
   type RunImageToolRequest,
-} from "../../../shared/contracts/contracts.js";
+} from "@/shared/contracts/contracts.js";
 import {
   HOOK_NOTICE_MAX_CHARS,
   HOOK_PROMPT_MAX_CHARS,
@@ -16,12 +16,12 @@ import {
   type PluginHookInputs,
   type ToolHookInput,
   type ToolApprovalScope,
-} from "../../../shared/plugins/plugin-hooks.js";
+} from "@/shared/plugins/plugin-hooks.js";
 import { PluginToolApprovals, validScope } from "./plugin-tool-approvals.js";
-import type { HostedToolHooks } from "../agent/tool-hooks.js";
+import type { HostedToolHooks } from "@/daemon/modules/agent/tool-hooks.js";
 import type { NativePlugins } from "./native-plugins.js";
 import type { PluginIndexEntry } from "./plugin-index.js";
-import type { ProjectPlugins } from "../project/project-plugins.js";
+import type { ProjectPlugins } from "@/daemon/modules/project/project-plugins.js";
 
 // 运行一个项目中的插件钩：本地处理器为事件注册的其活动插件的列表。
 // 仅能听到自己跑步的钩子；没有什么等待它们，它们返回的东西除了给人一个通知之外，也没有任何变化。

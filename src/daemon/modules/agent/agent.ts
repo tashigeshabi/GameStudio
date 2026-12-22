@@ -15,34 +15,34 @@ import {
 } from "@earendil-works/pi-coding-agent";
 import path from "node:path";
 import { promptContextLabels, splitPromptContext, withProjectDesignContext } from "./prompt-context.js";
-import { gameDesignMetadata } from "../project/game-design-context.js";
+import { gameDesignMetadata } from "@/daemon/modules/project/game-design-context.js";
 import { createHash, randomUUID } from "node:crypto";
 import { existsSync, readFileSync } from "node:fs";
-import { createTrackedWriteTool, fileChangeMetadata } from "../history/file-line-changes.js";
-import { readWorkspaceNotice } from "../project/workspace-notice.js";
-import type { PromptSource, AgentContextUsage, AgentMessagePhase, AgentReasoningLevel, AgentStatus, CheckpointChangeItem, ConversationAgentState, ConversationAttachment, NativeActivity, PendingPrompt, PlanState, PluginMention, PromptMode, ProjectAgentActivity, ProjectState, PromptImage, PromptReference, QuestionnaireAnswer, QuestionnaireQuestion, QuestionnaireInput, QuestionnaireResponse, QuestionnaireResult, ResponsesTransportMode, ThreadItem, ThreadItemError, ToolArtifact, TurnChanges } from "../../../shared/contracts/contracts.js";
-import { hasPluginMentionToken, parsePluginMentions, serializePluginMentions } from "../../../shared/plugins/plugins.js";
-import type { RuntimeEventBus } from "../../../shared/contracts/events.js";
-import { terminalAgentItemId } from "../../../shared/agent/turns.js";
-import type { AgentRuntimeId, ApprovalDecision, ApprovalRequestDetails } from "../../../shared/agent/agent-runtimes.js";
-import { NATIVE_FAST_MODE_ENTRY, NATIVE_REASONING_ENTRY, savedConversationReasoningLevel, type StoredConversation } from "../chat/conversations.js";
-import { AGENT_TURN_ENTRY, handoffCharacterBudget, isNativeAssistant, replayNativeMessages, type NativeHandoffMemo } from "../../agent-runtimes/replay.js";
-import { codingAgentHandoff, createHistoryTool, HISTORY_GUIDANCE, RECALL_HISTORY } from "../../agent-runtimes/history.js";
-import { PROPOSED_PLAN_TOOL } from "../../agent-runtimes/driver-context.js";
-import { invokedSkills } from "../../agent-runtimes/skills.js";
+import { createTrackedWriteTool, fileChangeMetadata } from "@/daemon/modules/history/file-line-changes.js";
+import { readWorkspaceNotice } from "@/daemon/modules/project/workspace-notice.js";
+import type { PromptSource, AgentContextUsage, AgentMessagePhase, AgentReasoningLevel, AgentStatus, CheckpointChangeItem, ConversationAgentState, ConversationAttachment, NativeActivity, PendingPrompt, PlanState, PluginMention, PromptMode, ProjectAgentActivity, ProjectState, PromptImage, PromptReference, QuestionnaireAnswer, QuestionnaireQuestion, QuestionnaireInput, QuestionnaireResponse, QuestionnaireResult, ResponsesTransportMode, ThreadItem, ThreadItemError, ToolArtifact, TurnChanges } from "@/shared/contracts/contracts.js";
+import { hasPluginMentionToken, parsePluginMentions, serializePluginMentions } from "@/shared/plugins/plugins.js";
+import type { RuntimeEventBus } from "@/shared/contracts/events.js";
+import { terminalAgentItemId } from "@/shared/agent/turns.js";
+import type { AgentRuntimeId, ApprovalDecision, ApprovalRequestDetails } from "@/shared/agent/agent-runtimes.js";
+import { NATIVE_FAST_MODE_ENTRY, NATIVE_REASONING_ENTRY, savedConversationReasoningLevel, type StoredConversation } from "@/daemon/modules/chat/conversations.js";
+import { AGENT_TURN_ENTRY, handoffCharacterBudget, isNativeAssistant, replayNativeMessages, type NativeHandoffMemo } from "@/daemon/agent-runtimes/replay.js";
+import { codingAgentHandoff, createHistoryTool, HISTORY_GUIDANCE, RECALL_HISTORY } from "@/daemon/agent-runtimes/history.js";
+import { PROPOSED_PLAN_TOOL } from "@/daemon/agent-runtimes/driver-context.js";
+import { invokedSkills } from "@/daemon/agent-runtimes/skills.js";
 import {
   ensureOhMyGamePiEnvironment,
   withoutOhMyGameManagedPiPackages,
-} from "../../pi-agent.js";
-import { mcpToolInput, parseMcpToolIdentity } from "../../../shared/contracts/mcp.js";
-import type { PluginSkillRegistration } from "../plugin/plugin-runtime.js";
+} from "@/daemon/pi-agent.js";
+import { mcpToolInput, parseMcpToolIdentity } from "@/shared/contracts/mcp.js";
+import type { PluginSkillRegistration } from "@/daemon/modules/plugin/plugin-runtime.js";
 import { toolHooksExtension, type HostedToolHooks } from "./tool-hooks.js";
 import { appendSystemPromptForProject, type AgentPromptProject } from "./agent-prompts.js";
-import { openRouterAttributionExtension } from "../../providers/openrouter-attribution.js";
+import { openRouterAttributionExtension } from "@/daemon/providers/openrouter-attribution.js";
 import type { ExtensionFactory } from "@earendil-works/pi-coding-agent";
-import type { PluginMcpHost } from "../plugin/plugin-mcp-host.js";
-import { projectProcessEnvironment } from "../project/project-process.js";
-import { createProviderImageReadTool, installDeepSeekImageFiles } from "../../providers/deepseek-image-files.js";
+import type { PluginMcpHost } from "@/daemon/modules/plugin/plugin-mcp-host.js";
+import { projectProcessEnvironment } from "@/daemon/modules/project/project-process.js";
+import { createProviderImageReadTool, installDeepSeekImageFiles } from "@/daemon/providers/deepseek-image-files.js";
 import { SessionImages } from "./session-images.js";
 import { installSessionImageRequests } from "./session-image-requests.js";
 import { boundToolOutput, MAX_TOOL_OUTPUT } from "./tool-output.js";
@@ -51,7 +51,7 @@ import { AGENT_ERROR_ENTRY, assistantMessageError, normalizeAgentError, thrownAg
 import {
   CHECKPOINT_ENTRY, CHECKPOINT_RESTORED_ENTRY, CHECKPOINT_UNDONE_ENTRY, TURN_END_ENTRY, checkpointExtension, parseStoredCheckpoint, parseStoredCheckpointUndone, parseStoredTurnEnd, turnRange,
   type StoredCheckpointUndone, type StoredTurnEnd, type TurnRange,
-} from "../history/checkpoint-extension.js";
+} from "@/daemon/modules/history/checkpoint-extension.js";
 import { normalizeAssistantMessage, normalizeAssistantText, AssistantTextStreamNormalizer } from "./assistant-thinking.js";
 
 export type NativeRetryDetails = Pick<Extract<ThreadItem, { type: "retry" }>, "attempt" | "maxAttempts" | "delayMs"> & { errorMessage: string };

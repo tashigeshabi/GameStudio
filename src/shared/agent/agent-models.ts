@@ -1,4 +1,4 @@
-import type { AgentModelRef } from "../contracts/contracts.js";
+import type { AgentModelRef } from "@/shared/contracts/contracts.js";
 
 export function findAgentModel<T extends AgentModelRef>(
   models: readonly T[],

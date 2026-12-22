@@ -1,8 +1,8 @@
 import { randomUUID } from "node:crypto";
 import { setTimeout as delay } from "node:timers/promises";
-import { BUILTIN_CLOUD_CATALOG, type Cloud3DRequest, type CloudCatalog, type CloudConnectionState, type CloudGenerationJob, type CloudQuotaSnapshot } from "../../shared/media/cloud-models.js";
-import type { MediaModelCatalog, Model3DModel, ProviderSummary } from "../../shared/contracts/contracts.js";
-import { Model3DGenerationError, readModel3DResult, type Model3DGenerationInput, type Model3DGenerator } from "../modules/model3d/model3d.js";
+import { BUILTIN_CLOUD_CATALOG, type Cloud3DRequest, type CloudCatalog, type CloudConnectionState, type CloudGenerationJob, type CloudQuotaSnapshot } from "@/shared/media/cloud-models.js";
+import type { MediaModelCatalog, Model3DModel, ProviderSummary } from "@/shared/contracts/contracts.js";
+import { Model3DGenerationError, readModel3DResult, type Model3DGenerationInput, type Model3DGenerator } from "@/daemon/modules/model3d/model3d.js";
 
 /** 产品访问符留在守护进程内存中，只到配置的云 API。 */
 export class CloudModelsClient implements Model3DGenerator {

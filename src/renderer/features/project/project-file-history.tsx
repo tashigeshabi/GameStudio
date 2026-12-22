@@ -1,14 +1,14 @@
 import { useEffect, useRef, useState } from "react";
-import type { CheckpointHistory, ProjectState } from "@shared/contracts/contracts.js";
+import type { CheckpointHistory, ProjectState } from "@/shared/contracts/contracts.js";
 import {
   clearCheckpointHistory,
   getCheckpointHistory,
   getFileHistorySettings,
   setFileHistorySettings,
-} from "@/api/api.js";
-import { formatBytes } from "@/utils/format-bytes.js";
-import { language, t } from "@/i18n.js";
-import { ChevronLeft, ChevronRight, Clock, Trash2 } from "@/icons.js";
+} from "@/renderer/api/api.js";
+import { formatBytes } from "@/renderer/utils/format-bytes.js";
+import { language, t } from "@/renderer/i18n.js";
+import { ChevronLeft, ChevronRight, Clock, Trash2 } from "@/renderer/icons.js";
 import {
   Button,
   Dialog,
@@ -16,8 +16,8 @@ import {
   SegmentedControl,
   Select,
   Spinner,
-} from "@/ui/index.js";
-import { SettingsNote, SettingsRow } from "@/pages/settings/settings-parts.js";
+} from "@/renderer/ui/index.js";
+import { SettingsNote, SettingsRow } from "@/renderer/pages/settings/settings-parts.js";
 
 const DAY = 24 * 60 * 60 * 1000;
 type Period = "7" | "30" | "90" | "365" | "Custom";

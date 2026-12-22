@@ -1,7 +1,7 @@
-import { t } from "@/i18n.js";
-import { NO_TEXT_MODEL } from "@shared/contracts/contracts.js";
-import { modelFailureText } from "@/features/agent/agent-error-presentation.js";
-import { mediaMigrationError } from "@/features/asset/media-migration-errors.js";
+import { t } from "@/renderer/i18n.js";
+import { NO_TEXT_MODEL } from "@/shared/contracts/contracts.js";
+import { modelFailureText } from "@/renderer/features/agent/agent-error-presentation.js";
+import { mediaMigrationError } from "@/renderer/features/asset/media-migration-errors.js";
 
 /** Electron 的前缀是主进程与频道的错误；理由随之而来。 */
 export function ipcError(cause: unknown): Error {

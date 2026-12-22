@@ -8,12 +8,12 @@ import {
   type AudioSampleRate,
   DOUBAO_TTS_DIALECTS,
   findVolcengineTtsVoice,
-} from "@shared/media/audio.js";
-import { listAudioVoices, MODELS_CHANGED_EVENT } from "@/api/api.js";
-import { DoubaoVoiceOptions, DoubaoVoiceSample, VoiceSample } from "../model/doubao-voices.js";
-import { ChevronDown } from "@/icons.js";
-import { language as uiLanguage, t } from "@/i18n.js";
-import { Disclosure } from "@/ui/index.js";
+} from "@/shared/media/audio.js";
+import { listAudioVoices, MODELS_CHANGED_EVENT } from "@/renderer/api/api.js";
+import { DoubaoVoiceOptions, DoubaoVoiceSample, VoiceSample } from "@/renderer/features/model/doubao-voices.js";
+import { ChevronDown } from "@/renderer/icons.js";
+import { language as uiLanguage, t } from "@/renderer/i18n.js";
+import { Disclosure } from "@/renderer/ui/index.js";
 
 const languageNames = new Intl.DisplayNames([uiLanguage], { type: "language" });
 

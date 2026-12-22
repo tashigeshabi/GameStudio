@@ -1,7 +1,7 @@
 // 守护进程和扩展主机进程之间的消息，插件的本地条目 API 可以看到。每一件跨越边界都是简单、可序列的数据：没有守护进程对象，没有节点手柄。
-import type { PluginSessionRequest, PluginSessions } from "../plugins/plugin-sessions.js";
-import type { PluginHook } from "../plugins/plugin-hooks.js";
-import type { PluginModelInfo, PluginModelRequest, PluginModelResult } from "../plugins/plugin-models.js";
+import type { PluginSessionRequest, PluginSessions } from "@/shared/plugins/plugin-sessions.js";
+import type { PluginHook } from "@/shared/plugins/plugin-hooks.js";
+import type { PluginModelInfo, PluginModelRequest, PluginModelResult } from "@/shared/plugins/plugin-models.js";
 
 import type { GameRecordingSaved } from "./game-recording.js";
 import type {
@@ -11,7 +11,7 @@ import type {
   PlaytestCapture,
   PlaytestSnapshot,
   PlaytestViewport,
-} from "../preview/playtest.js";
+} from "@/shared/preview/playtest.js";
 
 /** 5：项目主机可以启动并停止本地引擎会话。 */
 export const EXTENSION_HOST_PROTOCOL_VERSION = 5;

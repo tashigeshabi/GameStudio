@@ -1,10 +1,10 @@
-import { request } from "@/api/core/request.js";
-import { language } from "@/i18n.js";
-import { apiUrl, runtimeHeaders } from "@/api/core/runtime.js";
-import { responseError } from "@/api/core/errors.js";
-import { pluginPath } from "@/api/plugin/path.js";
+import { request } from "@/renderer/api/core/request.js";
+import { language } from "@/renderer/i18n.js";
+import { apiUrl, runtimeHeaders } from "@/renderer/api/core/runtime.js";
+import { responseError } from "@/renderer/api/core/errors.js";
+import { pluginPath } from "@/renderer/api/plugin/path.js";
 
-export async function getProjectPlugins(projectId: string): Promise<import("@shared/plugins/plugins.js").ProjectPluginsView> {
+export async function getProjectPlugins(projectId: string): Promise<import("@/shared/plugins/plugins.js").ProjectPluginsView> {
   return request(`/projects/${encodeURIComponent(projectId)}/plugins?locale=${encodeURIComponent(language)}`);
 }
 
@@ -51,7 +51,7 @@ export async function deleteProjectPluginCopy(projectId: string, id: string): Pr
 /**
  * 当项目关闭时，打开插件。说明为什么不能运行到那里： `not-offered` 不适合项目，或者项目离开状态； undefined 一旦运行，则无法运行。
  */
-export async function turnOnProjectPlugin(projectId: string, id: string): Promise<"not-offered" | Exclude<import("@shared/plugins/plugins.js").ProjectPluginItem["status"], "active" | undefined> | undefined> {
+export async function turnOnProjectPlugin(projectId: string, id: string): Promise<"not-offered" | Exclude<import("@/shared/plugins/plugins.js").ProjectPluginItem["status"], "active" | undefined> | undefined> {
   const item = (await getProjectPlugins(projectId)).plugins.find((plugin) => plugin.id === id);
   if (!item) return "not-offered";
   if (item.status === "active") return undefined;
@@ -62,7 +62,7 @@ export async function turnOnProjectPlugin(projectId: string, id: string): Promis
 }
 
 /** 将项目为自己制作的插件 `project/<name>` 变成每个项目的插件，在一个新的插件构建器工作区中； `prompt` 是它的智能体设备被要求用它完成的。 */
-export async function makeProjectPluginShared(projectId: string, id: string): Promise<import("@shared/plugins/plugin-setup.js").PluginSetupSummary & { prompt: string }> {
+export async function makeProjectPluginShared(projectId: string, id: string): Promise<import("@/shared/plugins/plugin-setup.js").PluginSetupSummary & { prompt: string }> {
   return request(`/projects/${encodeURIComponent(projectId)}/plugins/project/${encodeURIComponent(id.slice(id.indexOf("/") + 1))}/builder`, { method: "POST" });
 }
 
@@ -73,21 +73,21 @@ export async function reportProjectPluginError(projectId: string, id: string, te
 
 /** 插件命令项目要提供。 */
 /** Home 从插件开始的方法开始一个新的项目开始。 */
-export async function listPluginStarters(): Promise<{ plugins: string[]; commands: import("@shared/plugins/plugins.js").ProjectPluginCommand[] }> {
+export async function listPluginStarters(): Promise<{ plugins: string[]; commands: import("@/shared/plugins/plugins.js").ProjectPluginCommand[] }> {
   return request(`/plugin-starters?locale=${encodeURIComponent(language)}`);
 }
 
-export async function listProjectPluginCommands(projectId: string): Promise<import("@shared/plugins/plugins.js").ProjectPluginCommand[]> {
+export async function listProjectPluginCommands(projectId: string): Promise<import("@/shared/plugins/plugins.js").ProjectPluginCommand[]> {
   return request(`/projects/${encodeURIComponent(projectId)}/plugin-commands?locale=${encodeURIComponent(language)}`);
 }
 
 /** 项目插件在它的预览中添加什么，例如设备。 */
-export async function getProjectPluginPreview(projectId: string): Promise<import("@shared/plugins/plugins.js").ProjectPluginPreview> {
+export async function getProjectPluginPreview(projectId: string): Promise<import("@/shared/plugins/plugins.js").ProjectPluginPreview> {
   return request(`/projects/${encodeURIComponent(projectId)}/plugin-preview?locale=${encodeURIComponent(language)}`);
 }
 
 /** 哪个插件在轮次外的项目中变了，是最新的。 */
-export async function listProjectPluginChanges(projectId: string): Promise<import("@shared/plugins/plugins.js").ProjectPluginChange[]> {
+export async function listProjectPluginChanges(projectId: string): Promise<import("@/shared/plugins/plugins.js").ProjectPluginChange[]> {
   return request(`/projects/${encodeURIComponent(projectId)}/plugin-changes`);
 }
 

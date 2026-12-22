@@ -3,13 +3,13 @@ import { isIP } from "node:net";
 import {
   SYSTEM_PROXY_TARGET,
   type EffectiveNetworkProxy,
-} from "../../shared/types/network-settings.js";
-import { NetworkSettingsStore } from "../../daemon/services/network-settings.js";
+} from "@/shared/types/network-settings.js";
+import { NetworkSettingsStore } from "@/daemon/services/network-settings.js";
 import {
   proxyUrlsFromEnvironment,
   publicNetworkProxy,
   resolveNetworkProxy,
-} from "../../daemon/services/proxy.js";
+} from "@/daemon/services/proxy.js";
 
 export function electronProxyConfig(
   proxy: EffectiveNetworkProxy,

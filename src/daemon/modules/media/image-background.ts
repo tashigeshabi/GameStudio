@@ -1,6 +1,6 @@
 import sharp from "sharp";
-import { MAX_MEDIA_TOTAL_PIXELS } from "../../../shared/media/media-tools.js";
-import { ImageGenerationError } from "../../providers/openai/openai-image.js";
+import { MAX_MEDIA_TOTAL_PIXELS } from "@/shared/media/media-tools.js";
+import { ImageGenerationError } from "@/daemon/providers/openai/openai-image.js";
 import { sniffImageType } from "./image-format.js";
 
 export const BACKGROUND_IMAGE_MAX_BYTES = 20 * 1024 * 1024;

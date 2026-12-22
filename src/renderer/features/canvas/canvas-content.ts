@@ -1,6 +1,6 @@
 import { useRef, useSyncExternalStore } from "react";
-import type { AssetCanvasNode } from "@shared/contracts/contracts.js";
-import type { CanvasWorkspaceDetail } from "@shared/canvas/canvas-workspace.js";
+import type { AssetCanvasNode } from "@/shared/contracts/contracts.js";
+import type { CanvasWorkspaceDetail } from "@/shared/canvas/canvas-workspace.js";
 import type { CanvasDocuments } from "./canvas-document-node.js";
 import type { CanvasTables } from "./canvas-table-node.js";
 

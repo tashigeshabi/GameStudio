@@ -7,8 +7,8 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { pipeline } from "node:stream/promises";
 import yauzl, { type Entry, type ZipFile } from "yauzl";
-import type { CommunityGame, ProjectState, PublishResult } from "../../shared/contracts/contracts.js";
-import { LOCAL_DEBUG_ACCESS_TOKEN, LOCAL_DEBUG_USER } from "../../shared/utils/local-debug.js";
+import type { CommunityGame, ProjectState, PublishResult } from "@/shared/contracts/contracts.js";
+import { LOCAL_DEBUG_ACCESS_TOKEN, LOCAL_DEBUG_USER } from "@/shared/utils/local-debug.js";
 import {
   COMMUNITY_COMMENT_MAX_LENGTH,
   type CommunityAuthor,
@@ -20,9 +20,9 @@ import {
   type CreateCommunityCommentResult,
   type ManagedCommunityGame,
   PUBLISH_GAME_COVER_PATH,
-} from "../../shared/contracts/publish-v1.js";
-import { LoopbackFileServer } from "../services/loopback-file-server.js";
-import { RemotePublishError } from "../clients/publish-client.js";
+} from "@/shared/contracts/publish-v1.js";
+import { LoopbackFileServer } from "@/daemon/services/loopback-file-server.js";
+import { RemotePublishError } from "@/daemon/clients/publish-client.js";
 
 interface LocalPublishedGame {
   game: CommunityGame;

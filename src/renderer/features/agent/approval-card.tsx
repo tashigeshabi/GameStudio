@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from "react";
-import type { ThreadItem } from "@shared/contracts/contracts.js";
-import type { ApprovalDecision } from "@shared/agent/agent-runtimes.js";
-import { Terminal } from "@/icons.js";
-import { Button } from "@/ui/index.js";
-import { t } from "@/i18n.js";
+import type { ThreadItem } from "@/shared/contracts/contracts.js";
+import type { ApprovalDecision } from "@/shared/agent/agent-runtimes.js";
+import { Terminal } from "@/renderer/icons.js";
+import { Button } from "@/renderer/ui/index.js";
+import { t } from "@/renderer/i18n.js";
 
 interface ApprovalCardProps {
   request: Pick<Extract<ThreadItem, { type: "approvalRequest" }>, "requestId" | "request">;

@@ -1,4 +1,4 @@
-import type { PluginSessionRequest } from "../shared/plugins/plugin-sessions.js";
+import type { PluginSessionRequest } from "@/shared/plugins/plugin-sessions.js";
 import { fork, type ChildProcess } from "node:child_process";
 import { existsSync } from "node:fs";
 import { fileURLToPath } from "node:url";
@@ -16,8 +16,8 @@ import {
   type PluginGameRequest,
   type PluginBrowserRequest,
   type PluginModelsHostRequest,
-} from "../shared/contracts/extension-host-protocol.js";
-import type { PluginLogEntry } from "../shared/plugins/plugins.js";
+} from "@/shared/contracts/extension-host-protocol.js";
+import type { PluginLogEntry } from "@/shared/plugins/plugins.js";
 import {
   registerProjectProcess,
   terminateProjectProcess,

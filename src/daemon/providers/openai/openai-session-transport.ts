@@ -1,8 +1,8 @@
 import { createHash } from "node:crypto";
 import { getGlobalDispatcher, WebSocket as UndiciWebSocket } from "undici/index.js";
-import { ImageBudgetError, localImageError, MODEL_REQUEST_HIGH_BYTES, object, SessionImages, type Json } from "../../modules/agent/session-images.js";
+import { ImageBudgetError, localImageError, MODEL_REQUEST_HIGH_BYTES, object, SessionImages, type Json } from "@/daemon/modules/agent/session-images.js";
 import { OpenAISessionFiles, openAIRequestScope, rejectedOpenAIFiles, isRejectedOpenAIFileError, type UsedOpenAIFile } from "./openai-session-files.js";
-import type { ResponsesTransportMode } from "../../../shared/contracts/contracts.js";
+import type { ResponsesTransportMode } from "@/shared/contracts/contracts.js";
 
 export interface ResponseSocket extends EventTarget {
   readonly readyState: number;

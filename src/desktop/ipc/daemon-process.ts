@@ -1,15 +1,15 @@
 import { on } from "node:events";
-import type { BrowserUseRequest, BrowserUseResult } from "../../shared/contracts/browser-use.js";
+import type { BrowserUseRequest, BrowserUseResult } from "@/shared/contracts/browser-use.js";
 import { spawn, type ChildProcess } from "node:child_process";
 import { createServer } from "node:net";
 import path from "node:path";
-import type { PlaytestRequest, PlaytestResult } from "../../shared/preview/playtest.js";
-import { loginShellPath } from "../../daemon/agent-runtimes/environment.js";
-import { signalProcessTree } from "../../daemon/utils/process-lifecycle.js";
-import type { DaemonRuntime } from "../../shared/contracts/desktop-runtime.js";
-import type { ExternalMcpLauncher } from "../../shared/contracts/external-mcp.js";
-import type { LogWriter } from "../services/log-file.js";
-export type { DaemonRuntime } from "../../shared/contracts/desktop-runtime.js";
+import type { PlaytestRequest, PlaytestResult } from "@/shared/preview/playtest.js";
+import { loginShellPath } from "@/daemon/agent-runtimes/environment.js";
+import { signalProcessTree } from "@/daemon/utils/process-lifecycle.js";
+import type { DaemonRuntime } from "@/shared/contracts/desktop-runtime.js";
+import type { ExternalMcpLauncher } from "@/shared/contracts/external-mcp.js";
+import type { LogWriter } from "@/desktop/services/log-file.js";
+export type { DaemonRuntime } from "@/shared/contracts/desktop-runtime.js";
 
 const MAX_STARTUP_OUTPUT_CHARS = 8_000;
 const GRACEFUL_SHUTDOWN_TIMEOUT_MS = 20_000;

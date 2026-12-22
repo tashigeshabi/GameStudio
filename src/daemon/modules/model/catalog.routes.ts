@@ -1,12 +1,12 @@
 import { SettingsManager } from "@earendil-works/pi-coding-agent";
-import { type BuiltinProjectType, type AgentModelRef, type UpdateAgentDefaultsRequest } from "../../../shared/contracts/contracts.js";
-import { findAgentModel } from "../../../shared/agent/agent-models.js";
-import { supportedReasoningLevels } from "../../../shared/agent/reasoning.js";
-import { type RuntimeModel } from "../agent/agent.js";
-import { ACCOUNT_RUNTIME_IDS, isAccountProfileIds, isAgentRuntimeId } from "../../../shared/agent/agent-runtimes.js";
+import { type BuiltinProjectType, type AgentModelRef, type UpdateAgentDefaultsRequest } from "@/shared/contracts/contracts.js";
+import { findAgentModel } from "@/shared/agent/agent-models.js";
+import { supportedReasoningLevels } from "@/shared/agent/reasoning.js";
+import { type RuntimeModel } from "@/daemon/modules/agent/agent.js";
+import { ACCOUNT_RUNTIME_IDS, isAccountProfileIds, isAgentRuntimeId } from "@/shared/agent/agent-runtimes.js";
 import { generateGameIdea } from "./text-generation.js";
 import { agentDefaultsSchema, gameIdeaSchema } from "./model.schema.js";
-import type { AppServices } from "../../app-services.js";
+import type { AppServices } from "@/daemon/app-services.js";
 import type { FastifyInstance } from "fastify";
 
 type Dependencies = Pick<AppServices,

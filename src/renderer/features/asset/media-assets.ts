@@ -1,4 +1,4 @@
-import type { CanvasAssetCatalogEntry } from "@shared/canvas/canvas-assets.js";
+import type { CanvasAssetCatalogEntry } from "@/shared/canvas/canvas-assets.js";
 
 /** 画布素材显示它：它的条目为 `.ohmygame/assets.json`，并带有它命名的文件。 */
 export interface CanvasMedia extends CanvasAssetCatalogEntry { assetId: string }

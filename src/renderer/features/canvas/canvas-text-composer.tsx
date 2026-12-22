@@ -1,11 +1,11 @@
 import { useEffect, useRef, useState, type InputHTMLAttributes, type TextareaHTMLAttributes, type ReactNode, type KeyboardEvent } from "react";
-import type { AgentModel, AgentModelRef, AgentReasoningLevel, TextEffort } from "@shared/contracts/contracts.js";
-import { isAgentRuntimeId, nativeEffort } from "@shared/agent/agent-runtimes.js";
-import { clampReasoningLevel } from "@shared/agent/reasoning.js";
-import { ModelSelector, type AgentModelCatalogStatus } from "../model/model-selector.js";
-import { ArrowUp, Spinner } from "@/icons.js";
+import type { AgentModel, AgentModelRef, AgentReasoningLevel, TextEffort } from "@/shared/contracts/contracts.js";
+import { isAgentRuntimeId, nativeEffort } from "@/shared/agent/agent-runtimes.js";
+import { clampReasoningLevel } from "@/shared/agent/reasoning.js";
+import { ModelSelector, type AgentModelCatalogStatus } from "@/renderer/features/model/model-selector.js";
+import { ArrowUp, Spinner } from "@/renderer/icons.js";
 import { CanvasComposer } from "./canvas-node-interactions.js";
-import { t } from "@/i18n.js";
+import { t } from "@/renderer/i18n.js";
 
 export interface CanvasTextModels {
   models: AgentModel[];

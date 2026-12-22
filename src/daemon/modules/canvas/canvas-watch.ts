@@ -1,7 +1,7 @@
 import { lstatSync, watch, type FSWatcher } from "node:fs";
 import path from "node:path";
-import type { CanvasSyncScope } from "../../../shared/canvas/canvas-workspace.js";
-import { isProjectMediaPath, PROJECT_DATA_DIRECTORY } from "../../../shared/project/project-layout.js";
+import type { CanvasSyncScope } from "@/shared/canvas/canvas-workspace.js";
+import { isProjectMediaPath, PROJECT_DATA_DIRECTORY } from "@/shared/project/project-layout.js";
 
 type Listener = (changed: CanvasSyncScope[]) => void;
 const all: CanvasSyncScope[] = ["workspace", "board", "jobs"];

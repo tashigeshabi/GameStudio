@@ -1,4 +1,4 @@
-import { mediaMigrationPackageIssue } from "../../modules/media/media-migration-package.js";
+import { mediaMigrationPackageIssue } from "@/daemon/modules/media/media-migration-package.js";
 
 /** 被审查的包字节，而不是预先安装，许可授予或切换。 */
 export const ELEVENLABS_MIGRATION_PACKAGES = [

@@ -1,4 +1,4 @@
-import { appName } from "../../shared/config/index.js";
+import { appName } from "@/shared/config/index.js";
 import { randomBytes } from "node:crypto";
 import { createServer, type Server } from "node:http";
 

@@ -1,7 +1,7 @@
-import { features } from "@shared/config/index.js";
-import { appName } from "@shared/config/index.js";
+import { features } from "@/shared/config/index.js";
+import { appName } from "@/shared/config/index.js";
 import { cloneElement, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type ButtonHTMLAttributes, type CSSProperties, type DragEvent, type KeyboardEvent, type ReactElement, type ReactNode } from "react";
-import { useHeldOrder } from "../utils/held-order.js";
+import { useHeldOrder } from "@/renderer/utils/held-order.js";
 import {
   ArrowDownToLine,
   ChevronDown,
@@ -31,26 +31,26 @@ import {
   UsersGroupRounded,
   UsersGroupRoundedBold,
   type IconComponent,
-} from "../icons.js";
-import { listConversations, listProjects, waitForRuntime } from "@/api/api.js";
-import { useAuth } from "../features/auth/auth.js";
-import { BrandLogo } from "../components/brand-logo.js";
-import { ProjectPlaceholder } from "../features/project/project-placeholder.js";
-import { openNewGame } from "../features/project/new-game.js";
-import { communityProfileHash, conversationHash, projectHash, settingsHash, type AppNavigationTarget, type SidebarPage } from "../app/routes.js";
-import { useReadyRuntimeGeneration } from "../features/desktop/runtime-connection.js";
-import { DropdownMenu, IconButton, Popover, Tooltip, useContextMenu, useToast, type MenuEntry } from "../ui/index.js";
-import { projectTime, useProjectActions, useProjectMenu, type ProjectCardActions } from "../features/project/project-card.js";
-import { installingText, useDesktopUpdate } from "../hooks/use-desktop-update.js";
-import { useProjectActivity } from "../hooks/use-project-activity.js";
-import { useProjectImagePreview } from "../hooks/use-project-image-preview.js";
-import { UserAvatar } from "../features/auth/user-avatar.js";
-import { attentionLabel, ProjectAttentionMark, useProjectAttention } from "../features/project/project-attention.js";
+} from "@/renderer/icons.js";
+import { listConversations, listProjects, waitForRuntime } from "@/renderer/api/api.js";
+import { useAuth } from "@/renderer/features/auth/auth.js";
+import { BrandLogo } from "@/renderer/components/brand-logo.js";
+import { ProjectPlaceholder } from "@/renderer/features/project/project-placeholder.js";
+import { openNewGame } from "@/renderer/features/project/new-game.js";
+import { communityProfileHash, conversationHash, projectHash, settingsHash, type AppNavigationTarget, type SidebarPage } from "@/renderer/app/routes.js";
+import { useReadyRuntimeGeneration } from "@/renderer/features/desktop/runtime-connection.js";
+import { DropdownMenu, IconButton, Popover, Tooltip, useContextMenu, useToast, type MenuEntry } from "@/renderer/ui/index.js";
+import { projectTime, useProjectActions, useProjectMenu, type ProjectCardActions } from "@/renderer/features/project/project-card.js";
+import { installingText, useDesktopUpdate } from "@/renderer/hooks/use-desktop-update.js";
+import { useProjectActivity } from "@/renderer/hooks/use-project-activity.js";
+import { useProjectImagePreview } from "@/renderer/hooks/use-project-image-preview.js";
+import { UserAvatar } from "@/renderer/features/auth/user-avatar.js";
+import { attentionLabel, ProjectAttentionMark, useProjectAttention } from "@/renderer/features/project/project-attention.js";
 import { moveSidebarProject, PROJECT_COUNTS, PROJECTS_CHANGED_EVENT, publishSidebarProjects, setVisibleProjects, shownProjects, useSidebarProjectList, type VisibleProjects } from "./sidebar-projects.js";
-import type { ConversationSummary, ProjectState } from "@shared/contracts/contracts.js";
-import { t } from "../i18n.js";
-import { SKILLS_ENTRY_VISIBLE } from "../pages/skills/skills-entry.js";
-import { openCommandMenu, shortcut } from "../app/command-menu.js";
+import type { ConversationSummary, ProjectState } from "@/shared/contracts/contracts.js";
+import { t } from "@/renderer/i18n.js";
+import { SKILLS_ENTRY_VISIBLE } from "@/renderer/pages/skills/skills-entry.js";
+import { openCommandMenu, shortcut } from "@/renderer/app/command-menu.js";
 import "./app-sidebar.css";
 
 export type SidebarActive = SidebarPage | "settings";

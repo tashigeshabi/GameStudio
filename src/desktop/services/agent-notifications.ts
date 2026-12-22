@@ -1,5 +1,5 @@
-import type { AgentNotice, AgentNoticeKind, AgentNoticesResponse } from "../../shared/agent/agent-notices.js";
-import { DEFAULT_AGENT_NOTIFICATION_PREFERENCES, type AgentNotificationPermission, type AgentNotificationPreferences, type AgentNotificationTarget, type AgentResultRead } from "../../shared/agent/agent-notifications.js";
+import type { AgentNotice, AgentNoticeKind, AgentNoticesResponse } from "@/shared/agent/agent-notices.js";
+import { DEFAULT_AGENT_NOTIFICATION_PREFERENCES, type AgentNotificationPermission, type AgentNotificationPreferences, type AgentNotificationTarget, type AgentResultRead } from "@/shared/agent/agent-notifications.js";
 
 const POLL_MS = 2_000;
 

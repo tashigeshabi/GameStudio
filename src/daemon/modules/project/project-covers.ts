@@ -2,8 +2,8 @@ import { randomUUID } from "node:crypto";
 import { constants } from "node:fs";
 import { access, copyFile, lstat, mkdir, readFile, rename, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
-import type { ProjectCoverMode, ProjectCoverState } from "../../../shared/contracts/contracts.js";
-import { AUTOMATIC_COVER_FILE } from "../../../shared/project/project-layout.js";
+import type { ProjectCoverMode, ProjectCoverState } from "@/shared/contracts/contracts.js";
+import { AUTOMATIC_COVER_FILE } from "@/shared/project/project-layout.js";
 
 /** 项目接受、上传或导入的封面最大。 */
 export const MAX_PROJECT_COVER_BYTES = 5 * 1024 * 1024;

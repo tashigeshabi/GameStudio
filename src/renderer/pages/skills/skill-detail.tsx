@@ -1,18 +1,18 @@
 import { useEffect, useMemo, useState, type ReactNode } from "react";
-import type { ProjectState } from "@shared/contracts/contracts.js";
-import { mediaFileInfo } from "@shared/media/media-files.js";
-import type { InstalledSkill, SkillFileEntry } from "@shared/agent/skills.js";
-import { listSkillFiles, readSkillFile } from "@/api/api.js";
-import { skillDisplayName } from "@/features/chat/composer-mentions.js";
-import { appliesToLabels } from "../plugins/plugin-catalog.js";
-import { formatBytes } from "@/utils/format-bytes.js";
-import { language, t } from "@/i18n.js";
-import { ExternalLink, FileText, Folder, MoreHorizontal, Play } from "@/icons.js";
-import { MarkdownContent } from "@/components/markdown-content.js";
-import { usePluginTry, type TryPlugin } from "@/features/plugin/plugin-try.js";
-import { PluginHead } from "@/features/plugin/plugin-summary.js";
+import type { ProjectState } from "@/shared/contracts/contracts.js";
+import { mediaFileInfo } from "@/shared/media/media-files.js";
+import type { InstalledSkill, SkillFileEntry } from "@/shared/agent/skills.js";
+import { listSkillFiles, readSkillFile } from "@/renderer/api/api.js";
+import { skillDisplayName } from "@/renderer/features/chat/composer-mentions.js";
+import { appliesToLabels } from "@/renderer/pages/plugins/plugin-catalog.js";
+import { formatBytes } from "@/renderer/utils/format-bytes.js";
+import { language, t } from "@/renderer/i18n.js";
+import { ExternalLink, FileText, Folder, MoreHorizontal, Play } from "@/renderer/icons.js";
+import { MarkdownContent } from "@/renderer/components/markdown-content.js";
+import { usePluginTry, type TryPlugin } from "@/renderer/features/plugin/plugin-try.js";
+import { PluginHead } from "@/renderer/features/plugin/plugin-summary.js";
 import { resolveSkillPath, SkillIcon, SkillMedia, skillSourceLabel, type SkillRef } from "./skill-media.js";
-import { Alert, Badge, Button, DropdownMenu, IconButton, Spinner, Tabs, type MenuEntry } from "@/ui/index.js";
+import { Alert, Badge, Button, DropdownMenu, IconButton, Spinner, Tabs, type MenuEntry } from "@/renderer/ui/index.js";
 
 /** SKILL.md 的前题，页面显示为名称和描述。 */
 const FRONTMATTER = /^---[ \t]*\r?\n(?:[\s\S]*?\r?\n)??---[ \t]*(?:\r?\n|$)/;

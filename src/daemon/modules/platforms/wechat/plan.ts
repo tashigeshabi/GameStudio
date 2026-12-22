@@ -1,4 +1,4 @@
-import { ensureStarterBoard } from "../../canvas/canvas-workspace.js";
+import { ensureStarterBoard } from "@/daemon/modules/canvas/canvas-workspace.js";
 export async function ensureWechatPlan(workspace: string, append: boolean) {
   await ensureStarterBoard(
     workspace,

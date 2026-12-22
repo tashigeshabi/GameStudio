@@ -1,5 +1,5 @@
 import { defaultRangeExtractor, useVirtualizer } from "@tanstack/react-virtual";
-import type { CanvasWorkspaceDetail } from "@shared/canvas/canvas-workspace.js";
+import type { CanvasWorkspaceDetail } from "@/shared/canvas/canvas-workspace.js";
 import { CanvasNotice } from "./canvas-notice.js";
 import { Fragment, useEffect, useRef, useState, type ClipboardEvent, type ReactNode } from "react";
 import {
@@ -13,7 +13,7 @@ import {
   type CanvasCell,
   type CanvasTable,
   type CanvasColumnType,
-} from "@shared/canvas/canvas-table.js";
+} from "@/shared/canvas/canvas-table.js";
 import type {
   CanvasTableConflict,
   CanvasTableStorage,
@@ -33,7 +33,7 @@ import {
   textEffortData,
   type CanvasTextModels,
 } from "./canvas-text-composer.js";
-import { useTextModels } from "../model/model-selector.js";
+import { useTextModels } from "@/renderer/features/model/model-selector.js";
 import {
   Columns2,
   Check,
@@ -48,8 +48,8 @@ import {
   Undo2,
   Upload,
   X,
-} from "@/icons.js";
-import { t } from "@/i18n.js";
+} from "@/renderer/icons.js";
+import { t } from "@/renderer/i18n.js";
 
 export interface CanvasTables {
   storage: CanvasTableStorage;

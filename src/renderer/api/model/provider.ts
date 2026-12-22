@@ -10,10 +10,10 @@ import type {
   ModelProviderEndpointSettings,
   ResponsesTransportSettings,
   ResponsesTransportMode,
-} from "@shared/contracts/contracts.js";
-import { request } from "@/api/core/request.js";
-import { language } from "@/i18n.js";
-import { notifyAgentModelsChanged } from "@/pages/settings/model-settings-events.js";
+} from "@/shared/contracts/contracts.js";
+import { request } from "@/renderer/api/core/request.js";
+import { language } from "@/renderer/i18n.js";
+import { notifyAgentModelsChanged } from "@/renderer/pages/settings/model-settings-events.js";
 
 export async function listProviders(): Promise<ProviderSummary[]> {
   return request(`/settings/providers?locale=${encodeURIComponent(language)}`);

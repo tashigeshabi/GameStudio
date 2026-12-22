@@ -1,6 +1,6 @@
-import type { CommunityGame } from "@shared/contracts/contracts.js";
-import type { CommunityProfile } from "@shared/contracts/publish-v1.js";
-import type { AuthState } from "@/features/auth/auth.js";
+import type { CommunityGame } from "@/shared/contracts/contracts.js";
+import type { CommunityProfile } from "@/shared/contracts/publish-v1.js";
+import type { AuthState } from "@/renderer/features/auth/auth.js";
 import { DEFAULT_COMMUNITY_FILTERS, type CommunityFilters } from "./community-filters.js";
 
 /**

@@ -2,7 +2,7 @@ import {
   PROJECT_TYPE_IDS,
   type ProjectState,
   type ProjectType,
-} from "../contracts/contracts.js";
+} from "@/shared/contracts/contracts.js";
 
 export function isProjectType(value: unknown): value is ProjectType {
   return value === "plugin" || PROJECT_TYPE_IDS.some((type) => type === value);

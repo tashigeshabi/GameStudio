@@ -1,9 +1,9 @@
-import { Spinner, X } from "@/icons.js";
+import { Spinner, X } from "@/renderer/icons.js";
 import { useEffect, useId, useRef, useState, type FormEvent } from "react";
 import { createPortal } from "react-dom";
 import brandMark from "@brand/logo.svg";
-import { t } from "@/i18n.js";
-import { Button, Field, IconButton, Input, Separator } from "@/ui/index.js";
+import { t } from "@/renderer/i18n.js";
+import { Button, Field, IconButton, Input, Separator } from "@/renderer/ui/index.js";
 
 export type SignInProvider = "google" | "github";
 

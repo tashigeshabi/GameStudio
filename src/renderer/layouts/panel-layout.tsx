@@ -1,9 +1,9 @@
 import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type DragEvent, type HTMLAttributes, type ReactNode, type RefObject } from "react";
 import { createPortal } from "react-dom";
-import { ChevronDown, Maximize, Minimize, MoreHorizontal, Plus, X } from "../icons.js";
-import { PanelTools, toolScopeOf, type ToolScope } from "../features/workspace/panel-tools.js";
-import { ContextMenu, DropdownMenu, IconButton, type MenuEntry } from "../ui/index.js";
-import { t } from "../i18n.js";
+import { ChevronDown, Maximize, Minimize, MoreHorizontal, Plus, X } from "@/renderer/icons.js";
+import { PanelTools, toolScopeOf, type ToolScope } from "@/renderer/features/workspace/panel-tools.js";
+import { ContextMenu, DropdownMenu, IconButton, type MenuEntry } from "@/renderer/ui/index.js";
+import { t } from "@/renderer/i18n.js";
 import "./panel-layout.css";
 
 // 引擎风格的面板布局：围绕项目的四个区域（左，中，右，下），每个选项卡组。面板拖动在区域之间或空边，从标签中关闭，并从菜单中返回。版式是纯数据，因此预设和插件可以描述一个。

@@ -1,6 +1,6 @@
-import type { CanvasOpsEvent, CanvasSyncScope } from "@shared/canvas/canvas-workspace.js";
-import { streamSnapshots } from "@/api/api.js";
-import { isDesktopClosing } from "../desktop/desktop-save.js";
+import type { CanvasOpsEvent, CanvasSyncScope } from "@/shared/canvas/canvas-workspace.js";
+import { streamSnapshots } from "@/renderer/api/api.js";
+import { isDesktopClosing } from "@/renderer/features/desktop/desktop-save.js";
 
 type Listener = (scopes: CanvasSyncScope[]) => void;
 type OpsListener = (event: CanvasOpsEvent) => void;

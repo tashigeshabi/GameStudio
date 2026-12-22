@@ -1,10 +1,10 @@
-import { FileText, X } from "@/icons.js";
+import { FileText, X } from "@/renderer/icons.js";
 import { Fragment, useEffect, useMemo } from "react";
-import { formatBytes } from "@/utils/format-bytes.js";
-import type { PromptAttachment, PromptImage } from "@shared/contracts/contracts.js";
-import { uploadProjectAttachment } from "@/api/api.js";
-import { MAX_ATTACHMENT_BATCH_BYTES, MAX_ATTACHMENT_BYTES, MAX_ATTACHMENT_FILES } from "@shared/utils/file-transfer.js";
-import { t } from "@/i18n.js";
+import { formatBytes } from "@/renderer/utils/format-bytes.js";
+import type { PromptAttachment, PromptImage } from "@/shared/contracts/contracts.js";
+import { uploadProjectAttachment } from "@/renderer/api/api.js";
+import { MAX_ATTACHMENT_BATCH_BYTES, MAX_ATTACHMENT_BYTES, MAX_ATTACHMENT_FILES } from "@/shared/utils/file-transfer.js";
+import { t } from "@/renderer/i18n.js";
 
 export interface ComposerAttachment {
   id: string;

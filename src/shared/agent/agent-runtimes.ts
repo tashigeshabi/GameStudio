@@ -1,4 +1,4 @@
-import type { AgentUsageLimit } from "../contracts/contracts.js";
+import type { AgentUsageLimit } from "@/shared/contracts/contracts.js";
 /**
  * 编码智能体：本地 CLIs ( Claude 代码， Codex， OpenCode ) 运行一个对话的智能体循环，以代替 OhMyGame 内置的 Pi 智能体。对话使用一个当其模型是智能体模型之一时的智能体；模型的提供者是智能体的 ID，所以同时使用一个模型的参考名称。
  */

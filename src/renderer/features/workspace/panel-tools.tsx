@@ -6,7 +6,7 @@ import {
   useSyncExternalStore,
   type ReactNode,
 } from "react";
-import { DropdownMenu, type MenuEntry } from "@/ui/index.js";
+import { DropdownMenu, type MenuEntry } from "@/renderer/ui/index.js";
 
 // 一个面板的工具栏共享其区域标签条。
 // 当条条太窄，无法做到时，条条将面板的工具折叠成菜单之一，优先级最低（见 panel-layout.tsx 中的 DockTabStrip）。

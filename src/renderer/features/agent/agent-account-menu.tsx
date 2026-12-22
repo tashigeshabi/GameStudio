@@ -1,12 +1,12 @@
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
 import { createPortal } from "react-dom";
-import type { AccountRuntimeId, AgentAccountProfileStatus } from "@shared/agent/agent-runtimes.js";
-import type { AgentUsageLimit } from "@shared/contracts/contracts.js";
+import type { AccountRuntimeId, AgentAccountProfileStatus } from "@/shared/agent/agent-runtimes.js";
+import type { AgentUsageLimit } from "@/shared/contracts/contracts.js";
 import { currentUsage, Meter, usageLevel, usageResetLabel, usageWindowLabel } from "./agent-usage.js";
-import { Check, ChevronDown, RefreshCw, Settings, UserRound } from "@/icons.js";
-import { t } from "@/i18n.js";
-import { settingsHash } from "@/app/routes.js";
-import { IconButton, Popover } from "@/ui/index.js";
+import { Check, ChevronDown, RefreshCw, Settings, UserRound } from "@/renderer/icons.js";
+import { t } from "@/renderer/i18n.js";
+import { settingsHash } from "@/renderer/app/routes.js";
+import { IconButton, Popover } from "@/renderer/ui/index.js";
 
 /** 打开菜单时，多少时间会重新计数每个窗口重排之前剩下的时间。 */
 const CLOCK_MS = 30_000;

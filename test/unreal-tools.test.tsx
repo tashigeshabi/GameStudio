@@ -1,13 +1,13 @@
 // @vitest-environment happy-dom
-import {t} from "@/i18n.js";
+import {t} from "@/renderer/i18n.js";
 import { act } from "react";
 import { createRoot } from "react-dom/client";
-import * as api from "@/api/engines/unreal.js";
-import * as canvas from "@/features/canvas/canvas-api.js";
-import { SceneContext, useSceneBody } from "@/features/engines/unreal/forest-panel.js";
+import * as api from "@/renderer/api/engines/unreal.js";
+import * as canvas from "@/renderer/features/canvas/canvas-api.js";
+import { SceneContext, useSceneBody } from "@/renderer/features/engines/unreal/forest-panel.js";
 import { expect, it, vi } from "vitest";
-import { parseSceneReply } from "@/features/engines/unreal/forest-panel.js";
-import { validForest, defaultForest } from "@shared/contracts/forest.js";
+import { parseSceneReply } from "@/renderer/features/engines/unreal/forest-panel.js";
+import { validForest, defaultForest } from "@/shared/contracts/forest.js";
 
 it("limits the AI plan to three bounded integers", () => {
   expect(validForest(defaultForest)).toBe(true);

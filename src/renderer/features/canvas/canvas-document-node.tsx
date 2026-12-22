@@ -1,19 +1,19 @@
 import { useCallback, useLayoutEffect, useRef, useState } from "react";
 import { CanvasPort } from "./canvas-node-interactions.js";
-import type { CanvasWorkspaceDetail } from "@shared/canvas/canvas-workspace.js";
-import type { AgentModelRef, AssetCanvasTextGenerationSource, TextEffort } from "@shared/contracts/contracts.js";
-import type { CanvasMarkdownDocument } from "@shared/canvas/canvas-document.js";
-import { Check, Columns2, Copy, Download, Eye, FileText, Image as ImageIcon, Maximize, MoreHorizontal, Pencil, X } from "@/icons.js";
+import type { CanvasWorkspaceDetail } from "@/shared/canvas/canvas-workspace.js";
+import type { AgentModelRef, AssetCanvasTextGenerationSource, TextEffort } from "@/shared/contracts/contracts.js";
+import type { CanvasMarkdownDocument } from "@/shared/canvas/canvas-document.js";
+import { Check, Columns2, Copy, Download, Eye, FileText, Image as ImageIcon, Maximize, MoreHorizontal, Pencil, X } from "@/renderer/icons.js";
 import { CanvasTextarea, CanvasTextInput, CanvasTextComposer, textEffortData, type CanvasTextModels } from "./canvas-text-composer.js";
 import { CanvasContextMenu } from "./editor-canvas.js";
 import { CanvasNodeLabel, type CanvasNodeDetails } from "./canvas-node-label.js";
-import { useTextModels } from "../model/model-selector.js";
-import type { DocumentGenerationState } from "@/hooks/use-canvas-documents.js";
-import { MarkdownContent } from "@/components/markdown-content.js";
-import { useWorkspaceImagePreview } from "@/hooks/use-workspace-asset-url.js";
+import { useTextModels } from "@/renderer/features/model/model-selector.js";
+import type { DocumentGenerationState } from "@/renderer/hooks/use-canvas-documents.js";
+import { MarkdownContent } from "@/renderer/components/markdown-content.js";
+import { useWorkspaceImagePreview } from "@/renderer/hooks/use-workspace-asset-url.js";
 import { CanvasNodeResizer, CanvasNodeSizeActions, type CanvasNodeResizeRuntime } from "./canvas-node-resizer.js";
 import { CanvasNodeReferenceStrip, type CanvasNodeReferencesRuntime } from "./canvas-node-references.js";
-import { t } from "@/i18n.js";
+import { t } from "@/renderer/i18n.js";
 
 export interface CanvasDocuments {
   projectId: string;

@@ -1,4 +1,4 @@
-import type { GameRecordingBridge } from "../contracts/game-recording.js";
+import type { GameRecordingBridge } from "@/shared/contracts/game-recording.js";
 import type { PreviewColorFilter } from "./preview-filter.js";
 
 export interface WebGamePlayerRequest {

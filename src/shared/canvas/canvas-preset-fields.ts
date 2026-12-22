@@ -1,5 +1,5 @@
 import { combineAssetCanvasPrompt, effectLibraryPrompt } from "./asset-canvas.js";
-import { migrateLegacyAudioNodes } from "../media/audio-legacy.js";
+import { migrateLegacyAudioNodes } from "@/shared/media/audio-legacy.js";
 import { migrateNodeParams } from "./canvas-node-params.js";
 import { resolveContinuousActionPrompt } from "./canvas-character-tools.js";
 import { CANVAS_IMAGE_PRESETS, canvasImagePresetPrompt, type CanvasImagePreset, type CanvasMaterialStyle } from "./canvas-image-presets.js";

@@ -1,4 +1,4 @@
-import type { PreviewPick, PromptContext } from "../contracts/contracts.js";
+import type { PreviewPick, PromptContext } from "@/shared/contracts/contracts.js";
 
 /** 在网页游戏预览中选择的一个元素；智能体从这些线索中找到的源头。 */
 export function previewElementContext(pick: PreviewPick): PromptContext {

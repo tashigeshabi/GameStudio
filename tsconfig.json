@@ -4,8 +4,8 @@
     "module": "NodeNext",
     "moduleResolution": "NodeNext",
     "paths": {
-      "@/*": ["./src/renderer/*"],
-      "@shared/*": ["./src/shared/*"]
+      "@/*": ["./src/*"],
+      "@config/*": ["./config/*"]
     },
     "customConditions": ["ohmygame-source"],
     "jsx": "react-jsx",

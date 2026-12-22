@@ -1,8 +1,8 @@
-import { Check, ChevronDown, Search, Settings, type IconComponent } from "@/icons.js";
+import { Check, ChevronDown, Search, Settings, type IconComponent } from "@/renderer/icons.js";
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
-import { menuPlacement } from "@/utils/popover-placement.js";
-import { t } from "@/i18n.js";
+import { menuPlacement } from "@/renderer/utils/popover-placement.js";
+import { t } from "@/renderer/i18n.js";
 
 export interface CanvasChipOption<Value extends string> {
   value: Value;

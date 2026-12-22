@@ -1,7 +1,7 @@
-import { workspaceVersion, assertWorkspaceVersion } from "@/features/workspace/workspace-version.js";
-import { bodyError } from "@/api/core/errors.js";
-import { buildWebGame } from "@/api/publish/build.js";
-import { exportProject } from "@/api/project/archive.js";
+import { workspaceVersion, assertWorkspaceVersion } from "@/renderer/features/workspace/workspace-version.js";
+import { bodyError } from "@/renderer/api/core/errors.js";
+import { buildWebGame } from "@/renderer/api/publish/build.js";
+import { exportProject } from "@/renderer/api/project/archive.js";
 
 /**
  * 保存一个项目的归档，或者它的网页构建，作为 `fileName`。桌面应用在到达时将其写入磁盘，所以一个大型项目既保存一个小项目，也保存一个小项目；一个浏览器首先下载它。如果被请求人取消保存，则决定给 false。

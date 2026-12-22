@@ -1,6 +1,6 @@
 import { readFile } from "node:fs/promises";
 import path from "node:path";
-import { packageManagerFromFiles } from "../../services/package-manager.js";
+import { packageManagerFromFiles } from "@/daemon/services/package-manager.js";
 
 /** 未知的软件包脚本接收 PORT/HOST 而不是 Vite - 特定的旗帜。 */
 export function previewScriptArguments(

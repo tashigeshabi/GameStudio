@@ -1,15 +1,15 @@
-import { t } from "@/i18n.js";
-import { WindowControlsModal } from "@/layouts/desktop-window-frame.js";
+import { t } from "@/renderer/i18n.js";
+import { WindowControlsModal } from "@/renderer/layouts/desktop-window-frame.js";
 import { useContext, useEffect, useId, useRef, useState } from "react";
-import type { CommunityGame, ProjectState } from "@shared/contracts/contracts.js";
+import type { CommunityGame, ProjectState } from "@/shared/contracts/contracts.js";
 import {
   listProjects,
   publishProject,
   unpublishCommunityGame,
   updateCommunityGame,
-} from "@/api/api.js";
-import { publicationOf } from "@shared/contracts/publish-v1.js";
-import { useAuth } from "@/features/auth/auth.js";
+} from "@/renderer/api/api.js";
+import { publicationOf } from "@/shared/contracts/publish-v1.js";
+import { useAuth } from "@/renderer/features/auth/auth.js";
 import {
   CircleStop,
   FolderOpen,
@@ -18,11 +18,11 @@ import {
   Pencil,
   Upload,
   X,
-} from "@/icons.js";
-import { PublishDialog } from "@/features/publish/publish-dialog.js";
-import { withRename } from "@shared/contracts/publish-v1.js";
-import { communityProfileHash, projectHash } from "@/app/routes.js";
-import { Button, DropdownMenu, IconButton, type MenuEntry } from "@/ui/index.js";
+} from "@/renderer/icons.js";
+import { PublishDialog } from "@/renderer/features/publish/publish-dialog.js";
+import { withRename } from "@/shared/contracts/publish-v1.js";
+import { communityProfileHash, projectHash } from "@/renderer/app/routes.js";
+import { Button, DropdownMenu, IconButton, type MenuEntry } from "@/renderer/ui/index.js";
 
 /**
  * 仅为签名作者挂载；本地项目查询等待菜单或编辑器打开。

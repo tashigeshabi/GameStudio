@@ -1,23 +1,23 @@
-import type { CanvasBoard } from "../../../shared/canvas/canvas-workspace.js";
+import type { CanvasBoard } from "@/shared/canvas/canvas-workspace.js";
 import {
   ELEVENLABS_RETIRED_RETRY,
   DOUBAO_RETIRED_RETRY,
   MINIMAX_RETIRED_RETRY,
   SEEDANCE_RETIRED_RETRY,
-} from "../../../shared/media/media-migration-errors.js";
+} from "@/shared/media/media-migration-errors.js";
 import type {
   AgentModelRef,
   Model3DOperation,
   RunToolRequest,
   ToolJob,
-} from "../../../shared/contracts/contracts.js";
-import { migratedMinimaxModel } from "../../providers/minimax/minimax-model-migration.js";
-import { SEEDANCE_MIGRATION_REGIONS } from "../../providers/volcengine/seedance-migration-settings.js";
-import { ELEVENLABS_MIGRATION_MAPPINGS } from "../../providers/elevenlabs/elevenlabs-migration-settings.js";
-import { DOUBAO_MIGRATION_MAPPINGS } from "../../providers/doubao/doubao-migration-settings.js";
-import { legacyAudioPrompt } from "../../../shared/media/audio-legacy.js";
-import type { AudioKind } from "../../../shared/media/audio.js";
-import type { Native3DProviderId } from "../../../shared/media/model3d-presets.js";
+} from "@/shared/contracts/contracts.js";
+import { migratedMinimaxModel } from "@/daemon/providers/minimax/minimax-model-migration.js";
+import { SEEDANCE_MIGRATION_REGIONS } from "@/daemon/providers/volcengine/seedance-migration-settings.js";
+import { ELEVENLABS_MIGRATION_MAPPINGS } from "@/daemon/providers/elevenlabs/elevenlabs-migration-settings.js";
+import { DOUBAO_MIGRATION_MAPPINGS } from "@/daemon/providers/doubao/doubao-migration-settings.js";
+import { legacyAudioPrompt } from "@/shared/media/audio-legacy.js";
+import type { AudioKind } from "@/shared/media/audio.js";
+import type { Native3DProviderId } from "@/shared/media/model3d-presets.js";
 
 /** 审查了来自承诺环境的迁移身份，包括定制版本。 */
 export interface Model3DReferenceMigration {

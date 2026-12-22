@@ -2,21 +2,21 @@ import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { isDeepStrictEqual } from "node:util";
-import type { Model3DDefinition } from "../../../shared/contracts/contracts.js";
+import type { Model3DDefinition } from "@/shared/contracts/contracts.js";
 import {
   model3DPreset,
   MODEL_3D_PRESETS,
   type Native3DProviderId,
-} from "../../../shared/media/model3d-presets.js";
+} from "@/shared/media/model3d-presets.js";
 import {
   pluginMediaModelProblem,
   type PluginMediaModels,
-} from "../../../shared/plugins/plugin-manifest.js";
-import { keyAction } from "../media/media-migration-inspection.js";
-import { equal, type Snapshot } from "../media/media-settings-snapshot.js";
-import { PluginValues } from "../plugin/plugin-values.js";
-import { PluginMediaModelChoices } from "../plugin/plugin-media-models.js";
-import { ProviderModelSettingsStore } from "../model/provider-model-settings.js";
+} from "@/shared/plugins/plugin-manifest.js";
+import { keyAction } from "@/daemon/modules/media/media-migration-inspection.js";
+import { equal, type Snapshot } from "@/daemon/modules/media/media-settings-snapshot.js";
+import { PluginValues } from "@/daemon/modules/plugin/plugin-values.js";
+import { PluginMediaModelChoices } from "@/daemon/modules/plugin/plugin-media-models.js";
+import { ProviderModelSettingsStore } from "@/daemon/modules/model/provider-model-settings.js";
 
 type Model = PluginMediaModels["3d"];
 type Json = Record<string, any>;

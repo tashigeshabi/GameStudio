@@ -1,20 +1,20 @@
-import {gameInstructions} from "../project/workbench.js";
-import { readWorkspaceNotice } from "../project/workspace-notice.js";
-import { type AgentContextUsage, type AnswerQuestionnaireRequest, type PromptImage, type PromptRequest, type ReviseLastPromptRequest, ScheduleMessageRequest } from "../../../shared/contracts/contracts.js";
-import { nativeAgentInstructions } from "../../agent-runtimes/service.js";
+import {gameInstructions} from "@/daemon/modules/project/workbench.js";
+import { readWorkspaceNotice } from "@/daemon/modules/project/workspace-notice.js";
+import { type AgentContextUsage, type AnswerQuestionnaireRequest, type PromptImage, type PromptRequest, type ReviseLastPromptRequest, ScheduleMessageRequest } from "@/shared/contracts/contracts.js";
+import { nativeAgentInstructions } from "@/daemon/agent-runtimes/service.js";
 import { appendSystemPromptForProject } from "./agent-prompts.js";
 import { conversationInstructions } from "./agent-instructions.js";
-import { type ConversationInstructions } from "../../../shared/agent/agent-instructions.js";
-import { isAccountRuntimeId, isAgentRuntimeId, type AnswerApprovalRequest } from "../../../shared/agent/agent-runtimes.js";
-import { CanvasError } from "../canvas/canvas-workspace.js";
-import { gameDesignReference } from "../project/game-design-context.js";
+import { type ConversationInstructions } from "@/shared/agent/agent-instructions.js";
+import { isAccountRuntimeId, isAgentRuntimeId, type AnswerApprovalRequest } from "@/shared/agent/agent-runtimes.js";
+import { CanvasError } from "@/daemon/modules/canvas/canvas-workspace.js";
+import { gameDesignReference } from "@/daemon/modules/project/game-design-context.js";
 import { promptContextBlock } from "./prompt-context.js";
-import { ProjectAssetError } from "../project/project.service.js";
-import { hasPluginMentionToken, pluginMentionToken } from "../../../shared/plugins/plugins.js";
-import { validateWorkspaceFile, WorkspaceError } from "../project/workspace.js";
+import { ProjectAssetError } from "@/daemon/modules/project/project.service.js";
+import { hasPluginMentionToken, pluginMentionToken } from "@/shared/plugins/plugins.js";
+import { validateWorkspaceFile, WorkspaceError } from "@/daemon/modules/project/workspace.js";
 import { AgentAttachmentError } from "./agent-attachments.js";
-import { promptSchema, answerQuestionnaireSchema, answerApprovalSchema, reviseLastPromptSchema } from "../chat/conversation.schema.js";
-import type { AppServices } from "../../app-services.js";
+import { promptSchema, answerQuestionnaireSchema, answerApprovalSchema, reviseLastPromptSchema } from "@/daemon/modules/chat/conversation.schema.js";
+import type { AppServices } from "@/daemon/app-services.js";
 import type { FastifyInstance } from "fastify";
 
 type Dependencies = Pick<AppServices,

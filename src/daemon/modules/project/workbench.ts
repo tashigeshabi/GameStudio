@@ -1,10 +1,10 @@
 import { unlink, lstat, readFile, rename, writeFile } from "node:fs/promises";
 import { randomUUID } from "node:crypto";
 import path from "node:path";
-import { createWeChatGame } from "../platforms/wechat/wechat.service.js";
-import { wechatTarget } from "../platforms/wechat/wechat.service.js";
-import type { ProjectState } from "../../../shared/contracts/contracts.js";
-import { workbench } from "../../../shared/project/workbench.js";
+import { createWeChatGame } from "@/daemon/modules/platforms/wechat/wechat.service.js";
+import { wechatTarget } from "@/daemon/modules/platforms/wechat/wechat.service.js";
+import type { ProjectState } from "@/shared/contracts/contracts.js";
+import { workbench } from "@/shared/project/workbench.js";
 
 export async function inspectWorkbench(project: ProjectState) {
   const target =

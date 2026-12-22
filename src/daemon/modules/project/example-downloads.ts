@@ -11,8 +11,8 @@ import {
   isExampleArchive,
   type ExampleArchive,
   type ExampleArchiveKind,
-} from "../../../shared/types/examples.js";
-import { extractArchive } from "../../storage/archive-extraction.js";
+} from "@/shared/types/examples.js";
+import { extractArchive } from "@/daemon/storage/archive-extraction.js";
 
 const DOWNLOADS = "https://updates.ohmygame.ai/desktop/examples-v1/";
 const MANIFEST_MAX_BYTES = 32 * 1024;

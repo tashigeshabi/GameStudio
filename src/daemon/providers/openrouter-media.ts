@@ -11,9 +11,9 @@ import {
   type ImageOutputCount,
   type ImageResolution,
   type VideoModel,
-} from "../../shared/contracts/contracts.js";
+} from "@/shared/contracts/contracts.js";
 import { withOpenRouterAttribution } from "./openrouter-attribution.js";
-import { knownImageReferenceLimit } from "../../shared/media/image-reference-limits.js";
+import { knownImageReferenceLimit } from "@/shared/media/image-reference-limits.js";
 
 export interface OpenRouterMediaSource {
   baseUrl: string;

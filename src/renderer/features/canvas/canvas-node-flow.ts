@@ -1,15 +1,15 @@
-import { IMAGE_MAX_REFERENCE_IMAGES, type AgentModel, type AgentModelRef, type AssetCanvasNode, type AssetCanvasNodeType, type AssetCanvasTextReference, type ImageModel, type ImageModelRef, type ModelRef, type Model3DModel, type VideoGenerationReference, type VideoModel } from "@shared/contracts/contracts.js";
-import { audioSettings, type AudioKind, type AudioModel, type AudioSettings } from "@shared/media/audio.js";
-import { clampReasoningLevel } from "@shared/agent/reasoning.js";
+import { IMAGE_MAX_REFERENCE_IMAGES, type AgentModel, type AgentModelRef, type AssetCanvasNode, type AssetCanvasNodeType, type AssetCanvasTextReference, type ImageModel, type ImageModelRef, type ModelRef, type Model3DModel, type VideoGenerationReference, type VideoModel } from "@/shared/contracts/contracts.js";
+import { audioSettings, type AudioKind, type AudioModel, type AudioSettings } from "@/shared/media/audio.js";
+import { clampReasoningLevel } from "@/shared/agent/reasoning.js";
 import { defaultAudioModelForKind } from "./canvas-audio-selection.js";
-import { DEFAULT_ANIMATION_ACTION_IDS, DEFAULT_CHARACTER_HEIGHT_METERS, DEFAULT_IMAGE_NODE_CONFIG, DEFAULT_VIDEO_NODE_CONFIG, MODEL_3D_MAX_REFERENCE_IMAGES, normalizeModel3DConfig } from "@shared/media/generation-config.js";
-import { audioNodeParams, imageModelParams, model3DOptions } from "@shared/canvas/canvas-node-params.js";
-import { createAssetGenerationNode, preferredImageOption } from "@shared/canvas/asset-canvas.js";
-import { allActionsPrompt, continuousActionsPrompt } from "@shared/canvas/canvas-character-tools.js";
-import { canvasImagePresetPrompt } from "@shared/canvas/canvas-image-presets.js";
+import { DEFAULT_ANIMATION_ACTION_IDS, DEFAULT_CHARACTER_HEIGHT_METERS, DEFAULT_IMAGE_NODE_CONFIG, DEFAULT_VIDEO_NODE_CONFIG, MODEL_3D_MAX_REFERENCE_IMAGES, normalizeModel3DConfig } from "@/shared/media/generation-config.js";
+import { audioNodeParams, imageModelParams, model3DOptions } from "@/shared/canvas/canvas-node-params.js";
+import { createAssetGenerationNode, preferredImageOption } from "@/shared/canvas/asset-canvas.js";
+import { allActionsPrompt, continuousActionsPrompt } from "@/shared/canvas/canvas-character-tools.js";
+import { canvasImagePresetPrompt } from "@/shared/canvas/canvas-image-presets.js";
 import { modelRef, nodeModel3D, nodeModel3DConfig, sameImageModel, sameModel, type AssetCanvasFlowData, type AssetCanvasFlowNode, type MediaReferenceView } from "./asset-canvas-flow.js";
-import type { CanvasMedia } from "../asset/media-assets.js";
-import { t } from "@/i18n.js";
+import type { CanvasMedia } from "@/renderer/features/asset/media-assets.js";
+import { t } from "@/renderer/i18n.js";
 // 一个棋盘节点如何在画布编辑器的表格中显示，然后是：编辑器将一些设置与 `params` (一个图像大小，一个模型自己的设置)区分开来，并命名每个参考点所在。
 
 export function toFlowNode(node: AssetCanvasNode, imageModels: ImageModel[], videoModels: VideoModel[], previous?: AssetCanvasFlowNode): AssetCanvasFlowNode {

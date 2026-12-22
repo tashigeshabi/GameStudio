@@ -1,13 +1,13 @@
 import { PANEL_CAPTURE_SCHEMA } from "./plugin-setup.js";
 import { entryCommands, entryPanels } from "./plugin-services.js";
 import { projectHistory, projectUsage } from "./plugin-data.js";
-import { isPluginId, PROJECT_PUBLISHER } from "../../../shared/plugins/plugin-manifest.js";
+import { isPluginId, PROJECT_PUBLISHER } from "@/shared/plugins/plugin-manifest.js";
 import { type PageToolAnswer } from "./plugin-page-tools.js";
-import { type PanelScreenshotAnswer } from "../preview/panel-screenshots.js";
+import { type PanelScreenshotAnswer } from "@/daemon/modules/preview/panel-screenshots.js";
 import { PluginPageStorageError } from "./plugin-page-storage.js";
 import { PluginPageFetchError, pluginPageFetch, recordProjectPluginError } from "./plugin-pages.js";
-import { PLUGIN_UI_HISTORY_MAX, PLUGIN_UI_MESSAGE_MAX_BYTES, PLUGIN_UI_STORAGE_MAX_BYTES } from "../../../shared/plugins/plugin-ui-protocol.js";
-import type { AppServices } from "../../app-services.js";
+import { PLUGIN_UI_HISTORY_MAX, PLUGIN_UI_MESSAGE_MAX_BYTES, PLUGIN_UI_STORAGE_MAX_BYTES } from "@/shared/plugins/plugin-ui-protocol.js";
+import type { AppServices } from "@/daemon/app-services.js";
 import type { FastifyInstance } from "fastify";
 
 type Dependencies = Pick<AppServices,

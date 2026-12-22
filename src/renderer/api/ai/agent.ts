@@ -1,9 +1,9 @@
-import type { AgentNoticesResponse } from "@shared/agent/agent-notices.js";
-import { request } from "@/api/core/request.js";
-import type { ApprovalDecision, AnswerApprovalRequest } from "@shared/agent/agent-runtimes.js";
-import type { UpdateAgentDefaultsRequest } from "@shared/contracts/contracts.js";
-import { modelRef } from "@/api/model/model.js";
-import type { AgentInstructionsView, ConversationInstructions } from "@shared/agent/agent-instructions.js";
+import type { AgentNoticesResponse } from "@/shared/agent/agent-notices.js";
+import { request } from "@/renderer/api/core/request.js";
+import type { ApprovalDecision, AnswerApprovalRequest } from "@/shared/agent/agent-runtimes.js";
+import type { UpdateAgentDefaultsRequest } from "@/shared/contracts/contracts.js";
+import { modelRef } from "@/renderer/api/model/model.js";
+import type { AgentInstructionsView, ConversationInstructions } from "@/shared/agent/agent-instructions.js";
 
 export async function cancelNativeTask(projectId: string, conversationId: string, taskId: string): Promise<void> {
   await request(`/projects/${projectId}/conversations/${conversationId}/native-tasks/${encodeURIComponent(taskId)}/cancel`, { method: "POST" });
@@ -26,6 +26,10 @@ export async function updateAgentDefaults(input: UpdateAgentDefaultsRequest): Pr
 /** 设置 QQ智能体 QQ 指令：个人自己对每类项目的指示和 OhMyGame '。 */
 export async function getAgentInstructions(): Promise<AgentInstructionsView> {
   return request("/settings/agent-instructions");
+}
+
+export function getAgentInstructionsLimit(): Promise<Pick<AgentInstructionsView, "maxCharacters">> {
+  return request("/settings/agent-instructions/limit");
 }
 
 export async function setAgentInstructions(custom: string): Promise<AgentInstructionsView> {

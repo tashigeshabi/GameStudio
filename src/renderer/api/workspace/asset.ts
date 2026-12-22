@@ -4,12 +4,12 @@ import type {
   LibrarySourceSearchRequest,
   LibrarySourceResults,
   LibrarySourceItem,
-} from "@shared/contracts/contracts.js";
-import { request } from "@/api/core/request.js";
-import type { CanvasAssetCatalogEntry } from "@shared/canvas/canvas-assets.js";
-import { apiUrl, runtimeHeaders } from "@/api/core/runtime.js";
-import { responseError } from "@/api/core/errors.js";
-import { language } from "@/i18n.js";
+} from "@/shared/contracts/contracts.js";
+import { request } from "@/renderer/api/core/request.js";
+import type { CanvasAssetCatalogEntry } from "@/shared/canvas/canvas-assets.js";
+import { apiUrl, runtimeHeaders } from "@/renderer/api/core/runtime.js";
+import { responseError } from "@/renderer/api/core/errors.js";
+import { language } from "@/renderer/i18n.js";
 
 /** 从此计算机中添加一个介质文件到项目的介质，返回其路径。 */
 export async function uploadProjectMedia(projectId: string, file: File, mediaType: LibraryUploadMediaType): Promise<{ path: string }> {

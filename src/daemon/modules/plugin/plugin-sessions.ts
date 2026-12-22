@@ -3,14 +3,14 @@ import type {
   PluginSessionRequest,
   PluginSessionResults,
   PluginSessionMessage,
-} from "../../../shared/plugins/plugin-sessions.js";
-import type { ProjectState } from "../../../shared/contracts/contracts.js";
-import type { RuntimeEventBus } from "../../../shared/contracts/events.js";
-import { AgentManager, conversationItems } from "../agent/agent.js";
+} from "@/shared/plugins/plugin-sessions.js";
+import type { ProjectState } from "@/shared/contracts/contracts.js";
+import type { RuntimeEventBus } from "@/shared/contracts/events.js";
+import { AgentManager, conversationItems } from "@/daemon/modules/agent/agent.js";
 import type {
   ConversationManager,
   StoredConversation,
-} from "../chat/conversations.js";
+} from "@/daemon/modules/chat/conversations.js";
 
 /** 本地消息插件共享域名适配器。守护进程拥有接受的转折。 */
 export class PluginSessions {

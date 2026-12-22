@@ -1,4 +1,4 @@
-import type { AgentNotificationPermission } from "../../shared/agent/agent-notifications.js";
+import type { AgentNotificationPermission } from "@/shared/agent/agent-notifications.js";
 
 const USER_NOTIFICATIONS = "/System/Library/Frameworks/UserNotifications.framework/UserNotifications";
 const FOUNDATION = "/System/Library/Frameworks/Foundation.framework/Foundation";

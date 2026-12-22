@@ -1,11 +1,11 @@
 import { useEffect, useRef, useState, type FormEvent, type ReactNode, type RefObject } from "react";
-import type { ConversationCapabilities, PluginMention } from "@shared/contracts/contracts.js";
-import { clipboardFiles, hasTransferredFiles, pasteNativeFiles, transferredFiles, type TransferredFile } from "@/utils/file-transfer.js";
+import type { ConversationCapabilities, PluginMention } from "@/shared/contracts/contracts.js";
+import { clipboardFiles, hasTransferredFiles, pasteNativeFiles, transferredFiles, type TransferredFile } from "@/renderer/utils/file-transfer.js";
 import { promptHistoryDirection } from "./prompt-history.js";
 import { editPromptList } from "./prompt-lists.js";
 import { PromptEditor, type PromptInput, type PromptSelection } from "./prompt-editor.js";
-import { sendsMessage } from "@/pages/settings/general-preferences.js";
-import { t } from "@/i18n.js";
+import { sendsMessage } from "@/renderer/pages/settings/general-preferences.js";
+import { t } from "@/renderer/i18n.js";
 
 export type DroppedFile = TransferredFile;
 export type { PromptInput, PromptSelection };

@@ -1,8 +1,8 @@
 import { randomUUID } from "node:crypto";
 import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
-import type { AssetCanvasEditorLayout, ProjectState } from "../../../shared/contracts/contracts.js";
-import { replaceFile } from "../../storage/replace-file.js";
+import type { AssetCanvasEditorLayout, ProjectState } from "@/shared/contracts/contracts.js";
+import { replaceFile } from "@/daemon/storage/replace-file.js";
 
 export type CanvasView = AssetCanvasEditorLayout["viewport"];
 type CanvasViews = { version: 1; boards: Record<string, CanvasView> };

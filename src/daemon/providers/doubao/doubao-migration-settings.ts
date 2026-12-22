@@ -4,11 +4,11 @@ import {
   DOUBAO_SPEECH_PROVIDER_ID,
   AUDIO_VOICE_ID_MAX_LENGTH,
   AUDIO_VOICE_ID_PATTERN,
-} from "../../../shared/media/audio.js";
-import { keyAction } from "../../modules/media/media-migration-inspection.js";
-import { snapshot, same, type Snapshot } from "../../modules/media/media-settings-snapshot.js";
-import { PluginValues } from "../../modules/plugin/plugin-values.js";
-import { ProviderModelSettingsStore } from "../../modules/model/provider-model-settings.js";
+} from "@/shared/media/audio.js";
+import { keyAction } from "@/daemon/modules/media/media-migration-inspection.js";
+import { snapshot, same, type Snapshot } from "@/daemon/modules/media/media-settings-snapshot.js";
+import { PluginValues } from "@/daemon/modules/plugin/plugin-values.js";
+import { ProviderModelSettingsStore } from "@/daemon/modules/model/provider-model-settings.js";
 
 export const DOUBAO_MIGRATION_FILES = [
   "doubao-voice.json",

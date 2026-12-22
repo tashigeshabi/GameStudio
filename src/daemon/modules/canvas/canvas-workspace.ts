@@ -1,36 +1,36 @@
-import {inspectWorkbench} from "../project/workbench.js";
-import { WorkflowEngine, type Handlers } from "../workflow/engine.js";
-import { mediaJobNotice, migratedMediaBoard, type MediaMigrationState } from "../media/media-model-migration.js";
+import {inspectWorkbench} from "@/daemon/modules/project/workbench.js";
+import { WorkflowEngine, type Handlers } from "@/daemon/modules/workflow/engine.js";
+import { mediaJobNotice, migratedMediaBoard, type MediaMigrationState } from "@/daemon/modules/media/media-model-migration.js";
 import { Compile } from "typebox/schema";
-import { canvasNodeSourceIds, canvasChainHasCycle, canvasChainTextStep, canvasDownstream, canvasUpstreamKeys } from "../../../shared/canvas/canvas-chains.js";
-import { tableValidator, layoutValidator } from "../../../shared/canvas/canvas-validators.js";
-import { CANVAS_TABLE_SCHEMA, createCanvasTable, isCanvasTable, canvasTablePath, type CanvasTable, type CanvasTableDetail } from "../../../shared/canvas/canvas-table.js";
+import { canvasNodeSourceIds, canvasChainHasCycle, canvasChainTextStep, canvasDownstream, canvasUpstreamKeys } from "@/shared/canvas/canvas-chains.js";
+import { tableValidator, layoutValidator } from "@/shared/canvas/canvas-validators.js";
+import { CANVAS_TABLE_SCHEMA, createCanvasTable, isCanvasTable, canvasTablePath, type CanvasTable, type CanvasTableDetail } from "@/shared/canvas/canvas-table.js";
 import { createHash, randomUUID } from "node:crypto";
-import { applyCanvasNodeLayout, canvasNodeLayout, contentNodeSizeIssue, isResizableCanvasNodeType } from "../../../shared/canvas/canvas-node-layout.js";
+import { applyCanvasNodeLayout, canvasNodeLayout, contentNodeSizeIssue, isResizableCanvasNodeType } from "@/shared/canvas/canvas-node-layout.js";
 import { lstat, readdir, readFile, rm, rmdir, stat } from "node:fs/promises";
 import path from "node:path";
-import type { AssetCanvasNode, AssetCanvasNodeLayout, AssetCanvasReference, ModelRef, ProjectState, RunToolRequest, ToolJob, ToolId } from "../../../shared/contracts/contracts.js";
-import { createCanvasBoard, fitCanvasLayout, isCanvasBoard, isCanvasIndex, CANVAS_INDEX_SCHEMA, CANVAS_BOARD_SCHEMA, CANVAS_LAYOUT_SCHEMA, type CanvasBoard, type CanvasBoardDetail, type CanvasNodeVersion, type CanvasOpsEvent, type CanvasWorkspaceDetail, type CanvasWorkspaceIndex } from "../../../shared/canvas/canvas-workspace.js";
-import { canvasNodeAssetIds } from "../../../shared/canvas/canvas-assets.js";
-import { migrateLegacyAudioNodes } from "../../../shared/media/audio-legacy.js";
-import { migrateNodeParams } from "../../../shared/canvas/canvas-node-params.js";
-import { migratePresetFields, migrateTemplateFields, presetLinkedNodeIds, textNodeText } from "../../../shared/canvas/canvas-preset-fields.js";
-import { createAssetCanvasDocument, resolveAssetCanvasAssetId, validateAssetCanvasDocument } from "../../../shared/canvas/asset-canvas.js";
-import { getWorkspaceMedia } from "../project/workspace.js";
-import { createCanvasDocument, canvasDocumentPath, type CanvasDocumentDetail, type CanvasMarkdownDocument } from "../../../shared/canvas/canvas-document.js";
-import { isCanvasDocument } from "../../../shared/canvas/canvas-document-schema.js";
-import type { ProjectManager } from "../project/project.service.js";
-import { GenerationShutdown } from "../media/media-task-journal.js";
-import type { ToolRunner } from "../../services/tools.js";
+import type { AssetCanvasNode, AssetCanvasNodeLayout, AssetCanvasReference, ModelRef, ProjectState, RunToolRequest, ToolJob, ToolId } from "@/shared/contracts/contracts.js";
+import { createCanvasBoard, fitCanvasLayout, isCanvasBoard, isCanvasIndex, CANVAS_INDEX_SCHEMA, CANVAS_BOARD_SCHEMA, CANVAS_LAYOUT_SCHEMA, type CanvasBoard, type CanvasBoardDetail, type CanvasNodeVersion, type CanvasOpsEvent, type CanvasWorkspaceDetail, type CanvasWorkspaceIndex } from "@/shared/canvas/canvas-workspace.js";
+import { canvasNodeAssetIds } from "@/shared/canvas/canvas-assets.js";
+import { migrateLegacyAudioNodes } from "@/shared/media/audio-legacy.js";
+import { migrateNodeParams } from "@/shared/canvas/canvas-node-params.js";
+import { migratePresetFields, migrateTemplateFields, presetLinkedNodeIds, textNodeText } from "@/shared/canvas/canvas-preset-fields.js";
+import { createAssetCanvasDocument, resolveAssetCanvasAssetId, validateAssetCanvasDocument } from "@/shared/canvas/asset-canvas.js";
+import { getWorkspaceMedia } from "@/daemon/modules/project/workspace.js";
+import { createCanvasDocument, canvasDocumentPath, type CanvasDocumentDetail, type CanvasMarkdownDocument } from "@/shared/canvas/canvas-document.js";
+import { isCanvasDocument } from "@/shared/canvas/canvas-document-schema.js";
+import type { ProjectManager } from "@/daemon/modules/project/project.service.js";
+import { GenerationShutdown } from "@/daemon/modules/media/media-task-journal.js";
+import type { ToolRunner } from "@/daemon/services/tools.js";
 import { CanvasError, canvasPath, parseCanvasJson, readCanvasFile, writeCanvasFile as writeAtomic, writeCanvasJson as writeJson } from "./canvas-files.js";
 import { addCanvasAsset, canvasAssetCatalog, inspectCanvasAssets, requireCanvasAssets } from "./canvas-assets.js";
-import { mediaRequest, nodeRecipe, saveGeneratedMedia, type CanvasTarget, type MediaNode, type MediaNodeData, type MediaNodeSettings, type MediaNodeType } from "../media/media-generation.js";
-import { readProjectAssets, registerProjectAsset } from "../project/project-assets.js";
-import { pruneMediaJobs, readMediaJobs, writeMediaJob, type StoredJob } from "../media/media-jobs.js";
-import { sameJson } from "../../../shared/utils/same-json.js";
-import { applyCanvasOps, CanvasOpError, type CanvasBoardContent, type CanvasOp } from "../../../shared/canvas-core/ops.js";
+import { mediaRequest, nodeRecipe, saveGeneratedMedia, type CanvasTarget, type MediaNode, type MediaNodeData, type MediaNodeSettings, type MediaNodeType } from "@/daemon/modules/media/media-generation.js";
+import { readProjectAssets, registerProjectAsset } from "@/daemon/modules/project/project-assets.js";
+import { pruneMediaJobs, readMediaJobs, writeMediaJob, type StoredJob } from "@/daemon/modules/media/media-jobs.js";
+import { sameJson } from "@/shared/utils/same-json.js";
+import { applyCanvasOps, CanvasOpError, type CanvasBoardContent, type CanvasOp } from "@/shared/canvas-core/ops.js";
 import { canvasViewStorage, readCanvasView, saveCanvasView, type CanvasView } from "./canvas-views.js";
-import type { ProjectWrites } from "../project/project-writes.js";
+import type { ProjectWrites } from "@/daemon/modules/project/project-writes.js";
 export { CanvasError } from "./canvas-files.js";
 
 const boardFileValidator = Compile(CANVAS_BOARD_SCHEMA);
@@ -483,11 +483,11 @@ export class CanvasStore {
     const project = this.#project(id), workspace = project.workspacePath;
     const {profile}=await inspectWorkbench(project);
     if(profile.native){
-      const {ensureWechatPlan}=await import("../platforms/wechat/plan.js");
+      const {ensureWechatPlan}=await import("@/daemon/modules/platforms/wechat/plan.js");
       await ensureWechatPlan(workspace,profile.unreal);
     }
     if (project.unreal) {
-      const { ensureSceneBoard } = await import("../engines/unreal/scene-init.js");
+      const { ensureSceneBoard } = await import("@/daemon/modules/engines/unreal/scene-init.js");
       await ensureSceneBoard(workspace,project.unreal.template === "third-person");
     }
     return withCanvasLock(workspace, async () => {

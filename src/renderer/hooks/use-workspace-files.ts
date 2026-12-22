@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import type { WorkspaceFile } from "@shared/contracts/contracts.js";
-import { listWorkspaceFiles } from "@/api/api.js";
+import type { WorkspaceFile } from "@/shared/contracts/contracts.js";
+import { listWorkspaceFiles } from "@/renderer/api/api.js";
 
 /** 代码加载根和打开目录，而搜索则明确要求完整索引。 */
 export function useWorkspaceFiles(projectId: string | undefined, revision: number, selectedPath?: string, enabled = true) {

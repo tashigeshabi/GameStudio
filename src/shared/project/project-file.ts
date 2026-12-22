@@ -1,7 +1,7 @@
 import { Type, type Static } from "typebox";
 import { Errors } from "typebox/value";
-import { isPluginVersion } from "../plugins/plugins.js";
-import { SKILL_NAME_MAX_LENGTH, SKILL_NAME_PATTERN } from "../agent/skills.js";
+import { isPluginVersion } from "@/shared/plugins/plugins.js";
+import { SKILL_NAME_MAX_LENGTH, SKILL_NAME_PATTERN } from "@/shared/agent/skills.js";
 
 // `ohmygame.json` 在项目根部：项目类型及其插件与人物对每个项目的选择有何不同： `true` 在安装的版本上，或 `false` 关闭； `skills`，关闭每个项目安装的技能。
 // 提供该类型的插件被写成它安装的版本，这也意味着在。

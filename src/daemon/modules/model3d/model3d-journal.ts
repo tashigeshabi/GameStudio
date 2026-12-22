@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
-import { replaceFile } from "../../storage/replace-file.js";
+import { replaceFile } from "@/daemon/storage/replace-file.js";
 import { Model3DGenerationError, Model3DRequestNotSent, type Model3DExecution } from "./model3d.js";
 
 type Entry = { fingerprint: string; credentials?: Record<string, string> };

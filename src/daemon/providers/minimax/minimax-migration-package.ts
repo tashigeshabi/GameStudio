@@ -1,4 +1,4 @@
-import { mediaMigrationPackageIssue } from "../../modules/media/media-migration-package.js";
+import { mediaMigrationPackageIssue } from "@/daemon/modules/media/media-migration-package.js";
 
 /** 已审查 npm 字节，而非预安装或许可授予。 */
 export const MINIMAX_MIGRATION_PACKAGES = [{

@@ -1,11 +1,11 @@
 import { randomUUID } from "node:crypto";
 import { mkdir, readFile } from "node:fs/promises";
 import path from "node:path";
-import type { ProjectState } from "../../../shared/contracts/contracts.js";
-import { writeAtomically } from "../history/checkpoint-objects.js";
-import type { CheckpointStore } from "../history/checkpoints.js";
-import type { ProjectWrites } from "../project/project-writes.js";
-import { writeWorkspaceNotice } from "../project/workspace-notice.js";
+import type { ProjectState } from "@/shared/contracts/contracts.js";
+import { writeAtomically } from "@/daemon/modules/history/checkpoint-objects.js";
+import type { CheckpointStore } from "@/daemon/modules/history/checkpoints.js";
+import type { ProjectWrites } from "@/daemon/modules/project/project-writes.js";
+import { writeWorkspaceNotice } from "@/daemon/modules/project/workspace-notice.js";
 
 // 插件在智能体轮次之外写：命令，然后是面板。
 // 一个智能体电话在轮次内部，轮次的快照之间写一个工具，所以轮次的反转会覆盖它。

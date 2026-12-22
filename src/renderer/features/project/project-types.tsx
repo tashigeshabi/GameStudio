@@ -1,8 +1,8 @@
-import type { CreationId } from "@shared/config/index.js";
-import { Gamepad2, GalleryWide, Globe2 } from "@/icons.js";
-import { PROJECT_TYPE_IDS, type ProjectType } from "@shared/contracts/contracts.js";
-import { t } from "@/i18n.js";
-export { defaultProjectName } from "@shared/project/project-names.js";
+import type { CreationId } from "@/shared/config/index.js";
+import { Gamepad2, GalleryWide, Globe2 } from "@/renderer/icons.js";
+import { PROJECT_TYPE_IDS, type ProjectType } from "@/shared/contracts/contracts.js";
+import { t } from "@/renderer/i18n.js";
+export { defaultProjectName } from "@/shared/project/project-names.js";
 
 export function creationLabel(id: CreationId) {
   return id === "wechat-game" ? t("wechat.title") : id === "unreal-game" ? t("unreal.title") : projectTypeLabel(id);

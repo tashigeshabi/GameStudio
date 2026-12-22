@@ -1,8 +1,8 @@
 import { defineTool } from "@earendil-works/pi-coding-agent";
 import { Type } from "typebox";
-import type { RuntimeEventData } from "../../../shared/contracts/contracts.js";
-import { PANEL_SCREENSHOT_CAPTURE_MS, type PanelCapture } from "../../../shared/plugins/plugin-setup.js";
-import { WindowClaims } from "../project/window-claims.js";
+import type { RuntimeEventData } from "@/shared/contracts/contracts.js";
+import { PANEL_SCREENSHOT_CAPTURE_MS, type PanelCapture } from "@/shared/plugins/plugin-setup.js";
+import { WindowClaims } from "@/daemon/modules/project/window-claims.js";
 
 /** 项目的窗口需要多久才能接受截图请求，其中之一通过声称。 */
 export const PANEL_SCREENSHOT_START_MS = 15_000;

@@ -3,10 +3,10 @@ import { mkdir, readFile, rename, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { Type, type Static } from "typebox";
 import { Check } from "typebox/value";
-import { isNewerPluginVersion, isOfficialRepository, isPluginVersion, PROVIDER_KINDS, type MarketPlugin, type PluginDownloadSource, type PluginMarketListing, type PluginOrigin } from "../../../shared/plugins/plugins.js";
-import { OHMYGAME_PUBLISHER, PLUGIN_CATEGORIES, PLUGIN_HOST_API_VERSION, PLUGIN_KEYWORDS_MAX, PLUGIN_SCREENSHOT_MAX_BYTES, pluginApiIssue, RESERVED_PUBLISHERS, satisfiesVersionRange, type PluginCategory } from "../../../shared/plugins/plugin-manifest.js";
-import { PLUGIN_ICON_MAX_BYTES, PLUGIN_ICON_MEDIA_TYPES } from "../../../shared/plugins/plugin-icons.js";
-import { sniffImageType } from "../media/image-format.js";
+import { isNewerPluginVersion, isOfficialRepository, isPluginVersion, PROVIDER_KINDS, type MarketPlugin, type PluginDownloadSource, type PluginMarketListing, type PluginOrigin } from "@/shared/plugins/plugins.js";
+import { OHMYGAME_PUBLISHER, PLUGIN_CATEGORIES, PLUGIN_HOST_API_VERSION, PLUGIN_KEYWORDS_MAX, PLUGIN_SCREENSHOT_MAX_BYTES, pluginApiIssue, RESERVED_PUBLISHERS, satisfiesVersionRange, type PluginCategory } from "@/shared/plugins/plugin-manifest.js";
+import { PLUGIN_ICON_MAX_BYTES, PLUGIN_ICON_MEDIA_TYPES } from "@/shared/plugins/plugin-icons.js";
+import { sniffImageType } from "@/daemon/modules/media/image-format.js";
 import { validatePluginIconImage } from "./plugin-icons.js";
 import { MARKET_RELEASE_KEYS, PluginReleaseError, Release, verifyReleaseSignature, type PluginRelease, type PluginReleaseKeys } from "./plugin-releases.js";
 

@@ -8,9 +8,9 @@ import {
   type AudioTranscriptionRequest,
   type AudioVoicePage,
   type GeneratedAudio,
-} from "../../../shared/media/audio.js";
-import { currentAudioModel } from "../../../shared/media/audio-legacy.js";
-import type { ModelRef } from "../../../shared/contracts/contracts.js";
+} from "@/shared/media/audio.js";
+import { currentAudioModel } from "@/shared/media/audio-legacy.js";
+import type { ModelRef } from "@/shared/contracts/contracts.js";
 import type { MediaTaskJournal } from "./media-task-journal.js";
 
 export class AudioGenerationError extends Error {

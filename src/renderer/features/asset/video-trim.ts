@@ -1,4 +1,4 @@
-import type { LibraryUploadMediaType } from "@shared/contracts/contracts.js";
+import type { LibraryUploadMediaType } from "@/shared/contracts/contracts.js";
 
 /** 视频中要保存的部分，从文件开始的几秒钟。 */
 export interface VideoTrim {

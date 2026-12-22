@@ -1,8 +1,8 @@
 import { readdir } from "node:fs/promises";
 import path from "node:path";
-import { isPluginId, type PluginManifestIssue } from "../../../shared/plugins/plugin-manifest.js";
-import { PROJECT_PLUGINS_DIRECTORY } from "../../../shared/project/project-layout.js";
-import { indexPluginPackage, type PluginIndexEntry } from "../plugin/plugin-index.js";
+import { isPluginId, type PluginManifestIssue } from "@/shared/plugins/plugin-manifest.js";
+import { PROJECT_PLUGINS_DIRECTORY } from "@/shared/project/project-layout.js";
+import { indexPluginPackage, type PluginIndexEntry } from "@/daemon/modules/plugin/plugin-index.js";
 import { realFolders } from "./project-layout.js";
 
 // 项目所携带的插件，在 `.ohmygame/plugins/<publisher>/<name>/` 中。

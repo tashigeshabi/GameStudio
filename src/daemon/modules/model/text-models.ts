@@ -1,13 +1,13 @@
 import type { ModelRuntime } from "@earendil-works/pi-coding-agent";
-import type { RuntimeModel } from "../agent/agent.js";
-import type { AgentRunRequest, AgentRunResult } from "../../agent-runtimes/service.js";
-import { isAgentRuntimeId, nativeEffort, type AgentRuntimeId } from "../../../shared/agent/agent-runtimes.js";
-import { findAgentModel } from "../../../shared/agent/agent-models.js";
-import type { AgentModel, AgentModelRef, AgentReasoningLevel, ThreadItemErrorCode } from "../../../shared/contracts/contracts.js";
-import { assistantMessageError, fixableModelError, thrownAgentError } from "../agent/agent-errors.js";
-import { clampReasoningLevel, supportedReasoningLevels } from "../../../shared/agent/reasoning.js";
-import { normalizeAssistantText } from "../agent/assistant-thinking.js";
-import { isOpenRouterModel, withOpenRouterAttribution } from "../../providers/openrouter-attribution.js";
+import type { RuntimeModel } from "@/daemon/modules/agent/agent.js";
+import type { AgentRunRequest, AgentRunResult } from "@/daemon/agent-runtimes/service.js";
+import { isAgentRuntimeId, nativeEffort, type AgentRuntimeId } from "@/shared/agent/agent-runtimes.js";
+import { findAgentModel } from "@/shared/agent/agent-models.js";
+import type { AgentModel, AgentModelRef, AgentReasoningLevel, ThreadItemErrorCode } from "@/shared/contracts/contracts.js";
+import { assistantMessageError, fixableModelError, thrownAgentError } from "@/daemon/modules/agent/agent-errors.js";
+import { clampReasoningLevel, supportedReasoningLevels } from "@/shared/agent/reasoning.js";
+import { normalizeAssistantText } from "@/daemon/modules/agent/assistant-thinking.js";
+import { isOpenRouterModel, withOpenRouterAttribution } from "@/daemon/providers/openrouter-attribution.js";
 
 // 语言模型 OhMyGame 的外在对话的特征回答是：画布文本，项目名称，游戏创意和插件的模型。A Pi 模型通过 Pi 解答；一个编码智能体的答案作为密封转折，没有它自己的工具（`AgentRuntimeService.run`）。
 

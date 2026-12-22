@@ -1,4 +1,4 @@
-import type { AssetCanvasNode } from "../contracts/contracts.js";
+import type { AssetCanvasNode } from "@/shared/contracts/contracts.js";
 
 // 画布节点如何互相供养：哪个节点读取一个节点，每个节点给出什么，哪些输出不再匹配一个运行读取的。
 

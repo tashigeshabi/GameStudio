@@ -1,16 +1,16 @@
 import type { ModelRuntime } from "@earendil-works/pi-coding-agent";
-import type { CustomModel3DSettings, CustomProviderDetails, MediaModelCatalog, Model3DDefinition, Model3DModel, Model3DModelRef, Model3DOperation, Model3DOptions } from "../../../shared/contracts/contracts.js";
-import { customModel3D, model3DModel } from "../../../shared/media/custom-models.js";
-import { resolveModel3D, resolveModel3DConnection } from "../../../shared/media/generation-config.js";
-import { isNative3DProvider, MODEL_3D_PRESETS, NATIVE_3D_PROVIDER_NAMES, type Native3DProviderId } from "../../../shared/media/model3d-presets.js";
-import { MODEL3D_CONNECTION_ID } from "../../../shared/media/model3d-operations.js";
-import { customMediaSource } from "../media/custom-media-source.js";
-import { TripoProvider } from "../../providers/tripo-provider.js";
-import { MeshyProvider } from "../../providers/meshy-provider.js";
-import { Hyper3DProvider } from "../../providers/hyper3d-provider.js";
-import { Model3DGenerationError, type Model3DGenerator, type Model3DGenerationInput, type Model3DAnimationInput } from "../model3d/model3d.js";
-import type { CloudModelsClient } from "../../clients/cloud-models.js";
-import type { PluginMediaProviders } from "../plugin/plugin-media-providers.js";
+import type { CustomModel3DSettings, CustomProviderDetails, MediaModelCatalog, Model3DDefinition, Model3DModel, Model3DModelRef, Model3DOperation, Model3DOptions } from "@/shared/contracts/contracts.js";
+import { customModel3D, model3DModel } from "@/shared/media/custom-models.js";
+import { resolveModel3D, resolveModel3DConnection } from "@/shared/media/generation-config.js";
+import { isNative3DProvider, MODEL_3D_PRESETS, NATIVE_3D_PROVIDER_NAMES, type Native3DProviderId } from "@/shared/media/model3d-presets.js";
+import { MODEL3D_CONNECTION_ID } from "@/shared/media/model3d-operations.js";
+import { customMediaSource } from "@/daemon/modules/media/custom-media-source.js";
+import { TripoProvider } from "@/daemon/providers/tripo-provider.js";
+import { MeshyProvider } from "@/daemon/providers/meshy-provider.js";
+import { Hyper3DProvider } from "@/daemon/providers/hyper3d-provider.js";
+import { Model3DGenerationError, type Model3DGenerator, type Model3DGenerationInput, type Model3DAnimationInput } from "@/daemon/modules/model3d/model3d.js";
+import type { CloudModelsClient } from "@/daemon/clients/cloud-models.js";
+import type { PluginMediaProviders } from "@/daemon/modules/plugin/plugin-media-providers.js";
 
 const PROVIDERS = { tripo: TripoProvider, meshy: MeshyProvider, hyper3d: Hyper3DProvider };
 type Connection = MeshyProvider | TripoProvider | Hyper3DProvider;

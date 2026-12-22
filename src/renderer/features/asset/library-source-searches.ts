@@ -2,8 +2,8 @@ import type {
   LibrarySourceItem,
   LibrarySourceResults,
   LibrarySourceSearchRequest,
-} from "@shared/contracts/contracts.js";
-import { searchLibrarySource } from "@/api/api.js";
+} from "@/shared/contracts/contracts.js";
+import { searchLibrarySource } from "@/renderer/api/api.js";
 
 /** 当一个源的表单不表示（`cacheSeconds`）时，再次显示一个源的浏览时间有多长。 */
 export const SOURCE_CACHE_SECONDS = 10 * 60;

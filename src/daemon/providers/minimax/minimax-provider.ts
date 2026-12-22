@@ -1,12 +1,12 @@
 import { readFile } from "node:fs/promises";
-import { videoReferenceAspectRatios } from "../../../shared/media/video-references.js";
-import type { VideoModel } from "../../../shared/contracts/contracts.js";
+import { videoReferenceAspectRatios } from "@/shared/media/video-references.js";
+import type { VideoModel } from "@/shared/contracts/contracts.js";
 import {
   VideoGenerationError,
   type GeneratedVideo,
   type VideoGenerationInput,
   type VideoReferenceAsset,
-} from "../../modules/media/video-generation.js";
+} from "@/daemon/modules/media/video-generation.js";
 import { MINIMAX_PROVIDERS, type MinimaxProviderId } from "./minimax-models.js";
 
 const DEFAULT_MAX_WAIT_MS = 15 * 60_000;

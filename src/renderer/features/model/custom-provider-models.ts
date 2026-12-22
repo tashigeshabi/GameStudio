@@ -1,7 +1,7 @@
-import { AGENT_REASONING_LEVELS, DISCOVERED_LANGUAGE_FIELDS, type DiscoveredProviderModel, type CustomProviderModel, type CustomThinkingLevelMap } from "@shared/contracts/contracts.js";
-import { automaticThinkingLevelMap, compatibleReasoningProtocols, supportedReasoningLevels } from "@shared/agent/reasoning.js";
-import { modelUsages, namedNotForChat, normalizeModelUsages } from "@shared/media/custom-models.js";
-import { t } from "@/i18n.js";
+import { AGENT_REASONING_LEVELS, DISCOVERED_LANGUAGE_FIELDS, type DiscoveredProviderModel, type CustomProviderModel, type CustomThinkingLevelMap } from "@/shared/contracts/contracts.js";
+import { automaticThinkingLevelMap, compatibleReasoningProtocols, supportedReasoningLevels } from "@/shared/agent/reasoning.js";
+import { modelUsages, namedNotForChat, normalizeModelUsages } from "@/shared/media/custom-models.js";
+import { t } from "@/renderer/i18n.js";
 
 export type ModelRow = { model: CustomProviderModel; enabled: boolean };
 

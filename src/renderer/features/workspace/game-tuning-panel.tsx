@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from "react";
-import { gameTuningValue, type GameTuningItem, type GameTuningScalar, type GameTuningState } from "@shared/contracts/game-tuning.js";
-import { getGameTuning, saveGameTuning, setGameTuningDraft, undoProjectPluginChange } from "@/api/api.js";
-import { t } from "@/i18n.js";
-import { RotateCcw, SlidersHorizontal, X } from "@/icons.js";
-import { Alert, Button, Empty, IconButton, Slider, Switch } from "@/ui/index.js";
+import { gameTuningValue, type GameTuningItem, type GameTuningScalar, type GameTuningState } from "@/shared/contracts/game-tuning.js";
+import { getGameTuning, saveGameTuning, setGameTuningDraft, undoProjectPluginChange } from "@/renderer/api/api.js";
+import { t } from "@/renderer/i18n.js";
+import { RotateCcw, SlidersHorizontal, X } from "@/renderer/icons.js";
+import { Alert, Button, Empty, IconButton, Slider, Switch } from "@/renderer/ui/index.js";
 
 const FILE_FORMAT = `{ "schemaVersion": 1, "values": [{ "id": "player.jumpHeight", "label": "<short name in the language this person uses>", "value": 420, "min": 100, "max": 800, "step": 10 }] }`;
 const CONTRACT = `The file is public/tuning.json when the project has a public folder, otherwise tuning.json. Its format is ${FILE_FORMAT}; a value of true or false makes a toggle and needs no range. The game reads it with fetch, not import, and defines window.__OHMYGAME_TUNING__ = { set(id, value) { ... } } so a new value takes effect at once, without restarting. Use the game-tuning skill when it is available.`;

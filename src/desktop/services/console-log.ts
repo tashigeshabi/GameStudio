@@ -1,8 +1,8 @@
 import { format } from "node:util";
-import type { DesktopRuntimeState } from "../../shared/contracts/desktop-runtime.js";
-import type { DesktopUpdateState } from "../../shared/types/desktop-update.js";
+import type { DesktopRuntimeState } from "@/shared/contracts/desktop-runtime.js";
+import type { DesktopUpdateState } from "@/shared/types/desktop-update.js";
 import type { LogWriter } from "./log-file.js";
-import { createLogRedactor } from "../../shared/utils/log-redaction.js";
+import { createLogRedactor } from "@/shared/utils/log-redaction.js";
 
 const LEVELS = ["debug", "log", "info", "warn", "error"] as const;
 const redact = createLogRedactor();

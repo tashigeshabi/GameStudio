@@ -1,18 +1,18 @@
-import { Bolt, BoltBold, Check, ChevronDown, ChevronLeft, ChevronRight, Plug, Search, Settings } from "@/icons.js";
+import { Bolt, BoltBold, Check, ChevronDown, ChevronLeft, ChevronRight, Plug, Search, Settings } from "@/renderer/icons.js";
 import { useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { createPortal } from "react-dom";
-import { AGENT_REASONING_LEVELS, type AgentModel, type AgentModelRef, type AgentReasoningLevel } from "@shared/contracts/contracts.js";
-import { clampReasoningLevel } from "@shared/agent/reasoning.js";
-import { isAgentRuntimeId, nativeEffort } from "@shared/agent/agent-runtimes.js";
-import { reasoningLabel } from "../agent/reasoning-label.js";
-import { t } from "@/i18n.js";
-import type { AgentModelCatalogStatus } from "../agent/agent-model-catalog.js";
-import { menuPlacement } from "@/utils/popover-placement.js";
-import { settingsHash } from "@/app/routes.js";
+import { AGENT_REASONING_LEVELS, type AgentModel, type AgentModelRef, type AgentReasoningLevel } from "@/shared/contracts/contracts.js";
+import { clampReasoningLevel } from "@/shared/agent/reasoning.js";
+import { isAgentRuntimeId, nativeEffort } from "@/shared/agent/agent-runtimes.js";
+import { reasoningLabel } from "@/renderer/features/agent/reasoning-label.js";
+import { t } from "@/renderer/i18n.js";
+import type { AgentModelCatalogStatus } from "@/renderer/features/agent/agent-model-catalog.js";
+import { menuPlacement } from "@/renderer/utils/popover-placement.js";
+import { settingsHash } from "@/renderer/app/routes.js";
 import { PROVIDER_ICONS } from "./provider-icons.js";
-import { isPluginMarkId, usePluginIcon } from "../plugin/plugin-mark-icon.js";
+import { isPluginMarkId, usePluginIcon } from "@/renderer/features/plugin/plugin-mark-icon.js";
 import { loadRecentModels, rememberModels, type RecentModel } from "./model-recents.js";
-import { Button, IconButton, SegmentedControl } from "@/ui/index.js";
+import { Button, IconButton, SegmentedControl } from "@/renderer/ui/index.js";
 import "./model-selector.css";
 
 interface ModelSelectorProps {
@@ -400,7 +400,7 @@ export function ModelSelector({ models, status = "ready", value, reasoningLevel,
   );
 }
 
-export { useAgentModels, useTextModels, type AgentModelCatalogState, type AgentModelCatalogStatus } from "../agent/agent-model-catalog.js";
+export { useAgentModels, useTextModels, type AgentModelCatalogState, type AgentModelCatalogStatus } from "@/renderer/features/agent/agent-model-catalog.js";
 
 /** 提供商的标志，或者在没有时的初始标志（海关提供商）。 */
 /** 一个模型的提供商在大小画布芯片上的标识，以及他们的组标题使用。 */

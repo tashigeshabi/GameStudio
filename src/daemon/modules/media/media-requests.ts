@@ -1,9 +1,9 @@
-import { preferredImageOption } from "../../../shared/canvas/asset-canvas.js";
-import type { ImageAspectRatio, ImageModel, ImageResolution, MediaModelCatalog, ModelRef, RunImageToolRequest, RunVideoToolRequest, VideoModel } from "../../../shared/contracts/contracts.js";
-import { videoReferenceAspectRatios } from "../../../shared/media/video-references.js";
-import { DEFAULT_IMAGE_NODE_CONFIG } from "../../../shared/media/generation-config.js";
-import { defaultSeedanceReferenceMode, isSeedanceProviderId } from "../../providers/volcengine/seedance-models.js";
-import { ToolRunError } from "../../services/tools.js";
+import { preferredImageOption } from "@/shared/canvas/asset-canvas.js";
+import type { ImageAspectRatio, ImageModel, ImageResolution, MediaModelCatalog, ModelRef, RunImageToolRequest, RunVideoToolRequest, VideoModel } from "@/shared/contracts/contracts.js";
+import { videoReferenceAspectRatios } from "@/shared/media/video-references.js";
+import { DEFAULT_IMAGE_NODE_CONFIG } from "@/shared/media/generation-config.js";
+import { defaultSeedanceReferenceMode, isSeedanceProviderId } from "@/daemon/providers/volcengine/seedance-models.js";
+import { ToolRunError } from "@/daemon/services/tools.js";
 
 type Models = { image: ImageModel; video: VideoModel };
 export type GenerationMedia = keyof Models;

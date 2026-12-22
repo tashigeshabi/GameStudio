@@ -1,5 +1,5 @@
-import type { ImageAspectRatio, ImageModel, ImageResolution } from "../../../shared/contracts/contracts.js";
-import { SEEDREAM_REFERENCE_LIMITS } from "../../../shared/media/image-reference-limits.js";
+import type { ImageAspectRatio, ImageModel, ImageResolution } from "@/shared/contracts/contracts.js";
+import { SEEDREAM_REFERENCE_LIMITS } from "@/shared/media/image-reference-limits.js";
 
 export const SEEDREAM_PROVIDER_ID = "volcengine-ark";
 export const SEEDREAM_PROVIDER_NAME = "Volcengine Ark";

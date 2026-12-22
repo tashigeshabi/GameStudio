@@ -14,10 +14,10 @@ import {
   type Edge,
   type NodeProps,
 } from "@xyflow/react";
-import { sceneIds } from "@shared/contracts/scene-flow.js";
-import type { ForestRun } from "@shared/contracts/forest.js";
-import { Button, Dialog } from "@/ui/index.js";
-import { t } from "@/i18n.js";
+import { sceneIds } from "@/shared/contracts/scene-flow.js";
+import type { ForestRun } from "@/shared/contracts/forest.js";
+import { Button, Dialog } from "@/renderer/ui/index.js";
+import { t } from "@/renderer/i18n.js";
 import "./scene-flow.css";
 
 const names = [

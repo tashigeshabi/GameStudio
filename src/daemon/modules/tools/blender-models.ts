@@ -2,7 +2,7 @@ import {
   meshName,
   type Builtin,
   type Model,
-} from "../../../shared/contracts/scene.js";
+} from "@/shared/contracts/scene.js";
 
 // 仅内置发电机供应 Python。计划选择名称和计数。
 const generators: Record<Builtin, string> = {

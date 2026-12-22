@@ -2,8 +2,8 @@ import {
   snapshot as readSnapshot,
   same as sameSnapshot,
   type Snapshot as MediaSnapshot,
-} from "../../modules/media/media-settings-snapshot.js";
-export { equal } from "../../modules/media/media-settings-snapshot.js";
+} from "@/daemon/modules/media/media-settings-snapshot.js";
+export { equal } from "@/daemon/modules/media/media-settings-snapshot.js";
 
 import { DOUBAO_MIGRATION_FILES } from "./doubao-migration-settings.js";
 export const FILES = DOUBAO_MIGRATION_FILES;

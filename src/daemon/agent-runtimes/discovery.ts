@@ -11,13 +11,13 @@ import {
 } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import type { AgentModel, AgentUsageLimit } from "../../shared/contracts/contracts.js";
+import type { AgentModel, AgentUsageLimit } from "@/shared/contracts/contracts.js";
 import type {
   AgentRuntimeAuthStatus,
   AgentRuntimeBilling,
   AgentRuntimeBinarySource,
   AgentRuntimeId,
-} from "../../shared/agent/agent-runtimes.js";
+} from "@/shared/agent/agent-runtimes.js";
 import {
   agentRuntimeDefinition,
   parseVersion,

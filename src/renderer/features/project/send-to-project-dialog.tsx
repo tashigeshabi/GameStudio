@@ -1,11 +1,11 @@
-import { Check, ChevronRight, FolderOpen, Spinner, Search, X } from "@/icons.js";
+import { Check, ChevronRight, FolderOpen, Spinner, Search, X } from "@/renderer/icons.js";
 import { useEffect, useState } from "react";
-import type { ProjectState } from "@shared/contracts/contracts.js";
-import { copyProjectMedia, listProjects } from "@/api/api.js";
+import type { ProjectState } from "@/shared/contracts/contracts.js";
+import { copyProjectMedia, listProjects } from "@/renderer/api/api.js";
 import { ProjectTypeIcon, projectTypeLabel } from "./project-types.js";
-import { projectHash } from "@/app/routes.js";
-import { t, tNodes } from "@/i18n.js";
-import { Button, IconButton } from "@/ui/index.js";
+import { projectHash } from "@/renderer/app/routes.js";
+import { t, tNodes } from "@/renderer/i18n.js";
+import { Button, IconButton } from "@/renderer/ui/index.js";
 
 type Phase =
   | { kind: "loading" }

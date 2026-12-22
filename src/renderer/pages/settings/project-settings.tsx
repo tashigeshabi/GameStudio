@@ -1,10 +1,10 @@
 import { useId, useState, type Ref } from "react";
 import { createPortal } from "react-dom";
-import type { ProjectState } from "@shared/contracts/contracts.js";
-import { t } from "@/i18n.js";
-import { X } from "@/icons.js";
+import type { ProjectState } from "@/shared/contracts/contracts.js";
+import { t } from "@/renderer/i18n.js";
+import { X } from "@/renderer/icons.js";
 import { ProjectGeneralSettings } from "./project-appearance-settings.js";
-import { IconButton, Tabs, useModal } from "@/ui/index.js";
+import { IconButton, Tabs, useModal } from "@/renderer/ui/index.js";
 
 export type ProjectSettingsTab = "general" | "workspace";
 

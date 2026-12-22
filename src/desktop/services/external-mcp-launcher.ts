@@ -6,7 +6,7 @@ import {
   EXTERNAL_MCP_SERVER_NAME,
   type ExternalMcpCatalog,
   type ExternalMcpEndpoint,
-} from "../../shared/contracts/external-mcp.js";
+} from "@/shared/contracts/external-mcp.js";
 
 const MCP_PROTOCOL_VERSION = "2025-06-18";
 const START_TIMEOUT_MS = 30_000;
