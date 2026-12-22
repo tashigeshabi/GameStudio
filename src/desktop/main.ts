@@ -617,7 +617,8 @@ handle("ohmygame:select-project-directory", async (event) => {
     buttonLabel: "Use this folder",
     properties: ["openDirectory", "createDirectory"],
   });
-  return result.canceled ? undefined : result.filePaths[0];
+  const selected = result.canceled ? undefined : result.filePaths[0];
+  return selected;
 });
 handle("ohmygame:capture-page", async (event, rectangle: unknown) => {
   const window = mainWindow && event.sender === mainWindow.webContents ? mainWindow : undefined;

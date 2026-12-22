@@ -10,11 +10,13 @@ import { generateGameIdea, getHomeComposerCapabilities, updateAgentDefaults, wai
 import { AttachmentStrip, appendAttachments, attachmentFiles, type ComposerAttachment } from "@/renderer/features/chat/composer-attachments.js";
 import { composerDrafts, homeDraftScope, type SavedComposerDraft } from "@/renderer/features/chat/composer-drafts.js";
 import { ModelSelector, useAgentModels } from "@/renderer/features/model/model-selector.js";
+import { OptionRow } from "@/renderer/ui/option-row.js";
+import { Code as AgentIcon, Layers3 as PlanIcon, ChevronDown as ModeArrow } from "@/renderer/icons.js";
 import { matchesPlanCommand, PlanModeIndicator } from "@/renderer/features/agent/plan-mode-control.js";
 import { PromptBox, type DroppedFile, type PromptInput, type PromptSelection } from "@/renderer/features/chat/prompt-box.js";
 import type { FirstMessage } from "./project-create-dialog.js";
 import { newProjectKind } from "./project-type-choices.js";
-import { Button } from "@/renderer/ui/index.js";
+import { Button, Popover } from "@/renderer/ui/index.js";
 import { useComposerContextMenu } from "@/renderer/features/chat/composer-context-menu.js";
 import { activePluginMentions, insertMention, type ComposerMention, type ComposerMentionQuery } from "@/renderer/features/chat/composer-mentions.js";
 import { createPromptHistory, loadHomePromptHistory, nextPrompt, previousPrompt } from "@/renderer/features/chat/prompt-history.js";
@@ -76,6 +78,8 @@ export function ProjectPromptCreator({ below, draftKey, placeholder, disabled: c
   }
   const setPrompt = draftSetter("prompt");
   const setPluginMentions = draftSetter("mentions");
+  const modeAnchor = useRef<HTMLButtonElement>(null);
+  const [modeOpen, setModeOpen] = useState(false);
   const setPlanning = draftSetter("planning");
   const setAttachments = draftSetter("attachments");
   const [capabilities, setCapabilities] = useState(EMPTY_CAPABILITIES);
@@ -333,8 +337,18 @@ export function ProjectPromptCreator({ below, draftKey, placeholder, disabled: c
               title={t("home.randomIdea")}
               onClick={() => void randomIdea()}
             >{ideaLoading ? <Spinner size="md" /> : <Lightbulb size="md" />}</button>
-            {below&&!planning&&<Button size="sm" variant="ghost" disabled={creating} title={t("agentHome.plan")} onClick={()=>togglePlanning()}>Agent</Button>}
-            {planning ? <PlanModeIndicator disabled={creating} onExit={() => togglePlanning()} /> : null}
+            {below ? <>
+              <button type="button" className="home-mode-button" ref={modeAnchor} disabled={creating}
+                aria-label={t("agentHome.modeLabel")} aria-expanded={modeOpen} onClick={()=>setModeOpen(!modeOpen)}>
+                {planning ? t("planMode.mode") : "Agent"} <ModeArrow size="sm"/>
+              </button>
+              <Popover open={modeOpen} fitSide label={t("agentHome.modeLabel")} anchor={modeAnchor}
+                className="agent-options agent-options-mode" onClose={()=>setModeOpen(false)}>
+                {[false,true].map(plan=><OptionRow key={String(plan)} selected={plan===planning}
+                  label={plan?t("planMode.mode"):"Agent"} icon={plan?<PlanIcon size="sm"/>:<AgentIcon size="sm"/>}
+                  onSelect={()=>{setModeOpen(false); if(plan!==planning)togglePlanning(false); else modeAnchor.current?.focus()}}/>)}
+              </Popover>
+            </> : planning ? <PlanModeIndicator disabled={creating} onExit={() => togglePlanning()} /> : null}
           </>
         )}
         onChange={changePrompt}

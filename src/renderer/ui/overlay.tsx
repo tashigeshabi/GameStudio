@@ -39,6 +39,7 @@ export function useAnchoredPosition(
   floating: RefObject<HTMLElement | null>,
   placement: Placement,
   offset = 6,
+  fitSide = false,
 ) {
   // 置放，面板透明而非隐藏，因此菜单可以在位置着陆前将第一个项目聚焦（在油漆前就这样做）。
   const [style, setStyle] = useState<React.CSSProperties>({ opacity: 0 });
@@ -46,7 +47,12 @@ export function useAnchoredPosition(
     const a = anchor.current?.getBoundingClientRect();
     const f = floating.current;
     if (!a || !f) return;
-    const { width, height } = f.getBoundingClientRect();
+    // 在触发器两侧都放不下时，给较宽裕的一侧留出滚动空间。
+    if (fitSide) {
+      const available = Math.max(a.top, innerHeight - a.bottom) - offset - 8;
+      f.style.setProperty("--available-height", Math.max(0, Math.floor(available)) + "px");
+    }
+    const { width, height } = fitSide ? {width:f.offsetWidth,height:f.offsetHeight} : f.getBoundingClientRect();
     let top = placement.startsWith("top")
       ? a.top - height - offset
       : placement === "right"
@@ -64,7 +70,7 @@ export function useAnchoredPosition(
     if (
       placement.startsWith("bottom") &&
       top + height > innerHeight - 8 &&
-      a.top - height - offset > 8
+      a.top - height - offset >= 8
     )
       top = a.top - height - offset;
     if (placement.startsWith("top") && top < 8) top = a.bottom + offset;
@@ -74,7 +80,7 @@ export function useAnchoredPosition(
     const originX = Math.min(Math.max(0, a.left + a.width / 2 - left), width);
     const originY = Math.min(Math.max(0, a.top + a.height / 2 - top), height);
     setStyle({ top, left, transformOrigin: `${Math.round(originX)}px ${Math.round(originY)}px` });
-  }, [anchor, floating, placement, offset]);
+  }, [anchor, floating, placement, offset, fitSide]);
   useLayoutEffect(() => {
     if (!open) {
       setStyle({ opacity: 0 });
@@ -133,6 +139,7 @@ export function Popover({
   onClose,
   anchor,
   placement = "bottom-start",
+  fitSide = false,
   matchWidth = false,
   className = "",
   children,
@@ -142,13 +149,14 @@ export function Popover({
   onClose: () => void;
   anchor: RefObject<HTMLElement | null>;
   placement?: Placement;
+  fitSide?: boolean;
   matchWidth?: boolean;
   className?: string;
   label?: string;
   children: ReactNode;
 }) {
   const panel = useRef<HTMLDivElement>(null);
-  const style = useAnchoredPosition(open, anchor, panel, placement);
+  const style = useAnchoredPosition(open, anchor, panel, placement, 6, fitSide);
   const refs = useRef([anchor, panel]).current;
   useDismiss(open, onClose, refs);
   if (!open) return null;

@@ -52,10 +52,11 @@ export function useExamples() {
 /**
  * 一行例牌：点击一卡弹出一例，Remix将其复制到新项目中并打开。 `children` 是该行的额外牌，卡片显示该例名； `showType` 为混合类型行添加了项目类型。
  */
-export function ExampleShelf({ examples, covers, showType = false, startOnClick=false,onBusy,onOpenProject, children }: {
+export function ExampleShelf({ blockCreation=false, examples, covers, showType = false, startOnClick=false,onBusy,onOpenProject, children }: {
   examples: readonly ExampleSummary[];
   covers: Record<string, string>;
   showType?: boolean;
+  blockCreation?: boolean;
   startOnClick?:boolean;
   onBusy?:(busy:boolean)=>void;
   onOpenProject: (projectId: string) => void;
@@ -68,6 +69,7 @@ export function ExampleShelf({ examples, covers, showType = false, startOnClick=
 
   const creating=useRef(false);
   async function remix(example: ExampleSummary) {
+    if (blockCreation) { setRemixError({id:example.id,message:t("agentHome.remoteDisconnected")}); return; }
     if (creating.current) return;
     creating.current=true;onBusy?.(true);
     setRemixingId(example.id);
@@ -88,11 +90,11 @@ export function ExampleShelf({ examples, covers, showType = false, startOnClick=
       <div className="home-whats-new-grid">
         {examples.map((example) => (
           <div className="home-explore-card" key={example.id}>
-            <button className="home-whats-new-item" type="button" disabled={startOnClick&&!!remixingId} aria-busy={startOnClick&&remixingId===example.id} onClick={(event) => {
+            <button className="home-whats-new-item" type="button" disabled={startOnClick&&(blockCreation||!!remixingId)} aria-busy={startOnClick&&remixingId===example.id} onClick={(event) => {
               if(startOnClick)return void remix(example);
               playTrigger.current = event.currentTarget;
               setPlaying(example);
-            }} aria-label={t(startOnClick?"home.createTemplate":"examples.playName", { name: example.name })} title={example.description}>
+            }} aria-label={t(startOnClick?"home.createTemplate":"examples.playName", { name: example.name })} title={blockCreation?t("agentHome.remoteDisconnected"):example.description}>
               <span className="home-whats-new-icon home-explore-cover" aria-hidden="true">
                 {covers[example.id] ? <img src={covers[example.id]} alt="" /> : null}
                 <span className="home-explore-play">{startOnClick?<>{remixingId===example.id?<Spinner size="sm"/>:<Pencil size="sm"/>}{t(remixingId===example.id?"examples.preparingRemix":"home.startFromTemplate")}</>:<><Play size="sm"/>{t("examples.play")}</>}</span>

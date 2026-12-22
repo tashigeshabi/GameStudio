@@ -1,0 +1,33 @@
+{
+  "default": "local",
+  "environments": [
+    {
+      "id": "local",
+      "labelKey": "agentHome.local",
+      "icon": "monitor",
+      "enabled": true,
+      "order": 1
+    },
+    {
+      "id": "remote",
+      "labelKey": "agentHome.remote",
+      "icon": "cloud",
+      "enabled": true,
+      "order": 2
+    },
+    {
+      "id": "docker",
+      "labelKey": "agentHome.docker",
+      "icon": "container",
+      "enabled": false,
+      "order": 3
+    },
+    {
+      "id": "wsl",
+      "labelKey": "agentHome.wsl",
+      "icon": "terminal",
+      "enabled": false,
+      "order": 4
+    }
+  ]
+}

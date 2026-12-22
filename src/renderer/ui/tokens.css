@@ -123,6 +123,8 @@
   --text-title: 17px;
   --text-xl: 20px;
   --text-2xl: 24px;
+  --text-home-prompt: 14px;
+  --text-picker: var(--text-md);
   --weight-regular: 400;
   --weight-medium: 500;
   --weight-semibold: 600;

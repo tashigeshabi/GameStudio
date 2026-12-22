@@ -33,8 +33,6 @@
 .agent-environment,
 .agent-environment > div,
 .agent-environment button,
-.agent-environment span,
-.agent-secondary,
 .agent-shortcuts,
 .agent-options button {
   display: flex;
@@ -46,13 +44,12 @@
   flex-wrap: wrap;
   padding: calc(var(--space-4) + var(--space-2)) var(--space-3) var(--space-2);
   margin-top: calc(-1 * var(--space-4));
-  background: var(--color-surface-raised);
+  background: var(--color-hover);
   border-radius: 0 0 var(--radius-xl) var(--radius-xl);
-  font-size: var(--text-md);
+  font-size: var(--text-picker);
 }
 .agent-environment button,
-.agent-options button,
-.agent-environment span {
+.agent-options button {
   padding: var(--space-2);
   border: 0;
   color: var(--color-text);
@@ -64,9 +61,8 @@
 .agent-options button {
   cursor: pointer;
 }
-.agent-environment button:hover,
-.agent-environment button[aria-expanded="true"],
-.agent-options button:hover {
+.agent-environment button:not(:disabled):hover,
+.agent-options button:not(:disabled):hover {
   background: var(--color-hover);
 }
 .agent-environment bdi {
@@ -75,21 +71,7 @@
   overflow: hidden;
   white-space: nowrap;
 }
-.agent-options {
-  min-width: 214px;
-  padding: var(--space-2);
-}
-.agent-options button {
-  width: 100%;
-  justify-content: space-between;
-}
-.agent-options small {
-  display: block;
-  color: var(--color-text-secondary);
-  padding: var(--space-2);
-}
-.agent-shortcuts,
-.agent-secondary {
+.agent-shortcuts {
   justify-content: center;
   flex-wrap: wrap;
 }
@@ -105,9 +87,7 @@
 .agent-shortcuts .ui-button:hover {
   background: var(--color-hover);
 }
-.agent-secondary {
-  margin-top: var(--space-3);
-}
+
 @media (max-width: 650px) {
   .agent-environment > div {
     flex-wrap: wrap;
@@ -127,3 +107,127 @@
 .agent-environment button:disabled {
   cursor: default;
 }
+
+
+.agent-environment > div {
+  flex-wrap: wrap;
+  min-width: 0;
+}
+.agent-environment button[aria-expanded="true"] {
+  color: var(--color-text-secondary);
+}
+.agent-composer .prompt-box-home .prompt-editor,
+.agent-composer .prompt-editor-placeholder {
+  font-size: var(--text-home-prompt);
+  line-height: 1.5;
+}
+.agent-environment, .ui-popover.agent-options {
+  font-size: var(--text-picker);
+  line-height: 1.5;
+}
+.ui-popover.agent-options {
+  box-sizing: border-box;
+  width: min(228px, calc(100vw - 16px));
+  max-height: min(420px, var(--available-height, 70vh), calc(100vh - 16px));
+  padding: var(--space-2);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  overscroll-behavior: contain;
+  overflow: auto;
+}
+.agent-options button {
+  font: inherit;
+  width: 100%;
+  min-height: calc(var(--space-4) * 2 + var(--space-1));
+  text-align: start;
+  padding: var(--space-2) var(--space-3);
+  gap: var(--space-2);
+}
+.agent-options .option-row {
+  display: grid;
+  grid-template-columns: auto minmax(0,1fr) auto;
+}
+.agent-options .option-row > span[aria-hidden] {
+  display: grid;
+  place-items: center;
+}
+.agent-options .option-row[aria-pressed="true"] > span:last-child {
+  color: var(--color-accent);
+}
+.agent-options button:disabled { cursor: not-allowed; opacity: .5; }
+.agent-options .option-label, .project-result bdi {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.agent-options small {
+  display: block;
+  padding: var(--space-2) var(--space-3);
+  color: var(--color-text-secondary);
+  font: inherit;
+  border-top: 1px solid var(--color-border);
+}
+.ui-popover.agent-options-directory {
+  width: min(324px, calc(100vw - 16px));
+  display: flex;
+  flex-direction: column;
+  padding-block: var(--space-1);
+}
+.project-search, .project-footer {
+  flex: none;
+  padding-block: var(--space-1);
+}
+.project-search {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding-inline-start: var(--space-3);
+  border-bottom: 1px solid var(--color-border);
+}
+.ui-popover.agent-options-mode { width: min(168px, calc(100vw - 16px)); }
+.project-search input {
+  flex: 1;
+  min-width: 0;
+  color: inherit;
+  background: transparent;
+  font: inherit;
+  border: none;
+  outline: none;
+}
+.project-search:focus-within { border-color: var(--color-text-secondary); }
+.project-results {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  max-height: calc(var(--space-4) * 17);
+  padding-block: var(--space-1);
+}
+.project-results [role="status"] {
+  margin: var(--space-3);
+  color: var(--color-text-secondary);
+}
+.project-result svg { flex: none; }
+.project-footer { border-top: 1px solid var(--color-border); }
+
+.agent-options button:focus-visible, .agent-environment button:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: -2px;
+}
+@media (max-height: 360px) {
+  .agent-options-directory .project-results { flex: none; }
+}
+
+.home-mode-button {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: var(--space-1) var(--space-2);
+  border: none;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--color-text);
+  font-size: var(--text-picker);
+  cursor: pointer;
+}
+.home-mode-button:hover { background: var(--color-hover); }
+.home-mode-button[aria-expanded="true"] svg { transform: rotate(180deg); }

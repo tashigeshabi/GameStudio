@@ -1,3 +1,4 @@
+import {getDefaultEnvironment} from "@/shared/config/environments.js";
 import {ExampleShelf,useExamples} from "@/renderer/features/project/examples.js";
 import { features } from "@/shared/config/index.js";
 import {AgentStart} from "./agent-start.js";
@@ -29,6 +30,7 @@ interface HomeProps {
 }
 
 export function Home({ onNavigate, onOpen, onOpenGame }: HomeProps) {
+  const [environment,setEnvironment] = useState(()=>getDefaultEnvironment()?.id);
   const serviceGeneration = useReadyRuntimeGeneration();
   const [projects, setProjects] = useState<ProjectState[]>([]);
   const [phase, setPhase] = useState<"loading" | "ready" | "error">("loading");
@@ -78,7 +80,7 @@ export function Home({ onNavigate, onOpen, onOpenGame }: HomeProps) {
           </p> : null}
 
           <section ref={sectionRef} className="home-section home-new" aria-labelledby="home-new-heading">
-            <AgentStart/>
+            <AgentStart environment={environment} setEnvironment={setEnvironment} projects={projects} onOpen={onOpen}/>
           </section>
 
           <section className={showRecent?"home-section home-continue":"home-section home-explore"} aria-label={showRecent?t("home.continue"):t("home.startFromTemplate")}>
@@ -89,7 +91,7 @@ export function Home({ onNavigate, onOpen, onOpenGame }: HomeProps) {
             </header>
             {showRecent ? <ContinueSection projects={projects} columns={columns} activity={activity} actionsFor={projectActions.actionsFor} onOpen={onOpen}/> :
               templates.loading ? <div className="home-continue-skeleton" role="status" aria-label={t("projects.loading")}/> :
-              templates.examples.length ? <ExampleShelf examples={templates.examples} covers={templates.covers} showType onOpenProject={onOpen} startOnClick onBusy={setCopying}/> :
+              templates.examples.length ? <ExampleShelf blockCreation={environment!=="local"} examples={templates.examples} covers={templates.covers} showType onOpenProject={onOpen} startOnClick onBusy={setCopying}/> :
               <div className="home-notice">{t("home.noTemplates")} <Button size="sm" onClick={templates.retry}>{t("common.retry")}</Button></div>}
           </section>
           {projectActions.error ? <p className="home-notice" role="alert">{projectActions.error}</p> : null}

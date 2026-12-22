@@ -225,18 +225,18 @@ it("saves once and creates one playable WeChat project", async () => {
 });
 
 it("configures a third-person Unreal project without a WeChat flag", async () => {
-  const onOpen = vi.fn();
-  await renderHome({ onOpen });
+  const onCreate = vi.fn();
+  await renderHome({ onCreate });
   await act(async()=>container!.querySelector<HTMLButtonElement>('[aria-label="Game engine"]')!.click());
-  await act(async()=>[...document.querySelectorAll<HTMLButtonElement>(".agent-options button")].find(b=>b.textContent==="Unreal Engine")!.click());
+  await act(async()=>[...document.querySelectorAll<HTMLButtonElement>(".agent-options button")].find(b=>b.querySelector(".option-label")?.textContent==="Unreal Engine")!.click());
   expect(container!.querySelector(".agent-environment")?.textContent).toContain("Windows PC");
-  await act(async()=>[...document.querySelectorAll<HTMLButtonElement>(".agent-options button")].find(b=>b.getAttribute("aria-pressed")==="true"&&b.textContent!=="Unreal Engine")!.click());
+  await act(async()=>[...document.querySelectorAll<HTMLButtonElement>(".agent-options button")].find(b=>b.getAttribute("aria-pressed")==="true"&&b.querySelector(".option-label")?.textContent!=="Unreal Engine")!.click());
   const button=(text:string)=>[...document.querySelectorAll<HTMLButtonElement>("button")].find(b=>b.textContent===text)!;
-  await act(async()=>container!.querySelector<HTMLButtonElement>(".agent-secondary button")!.click());
+  await act(async()=>button("Send prompt").click());
   expect(document.body.textContent).toContain("UE 5.8");
-  await act(async () => button("Create").click());
+  await act(async () => button("Create and start").click());
   expect(createProject).toHaveBeenCalledWith({ type: "general", unreal: { version: "5.8", template: "third-person", projectName: "MyGame" } });
-  expect(onOpen).toHaveBeenCalledOnce();
+  expect(onCreate).toHaveBeenCalledOnce();
 });
 
 it("starts a native WeChat project with the user's prompt", async () => {
@@ -306,4 +306,53 @@ it.each([
   expect([...section.querySelectorAll("button")].some((item) => item.textContent === "All projects")).toBe(allProjects);
   await act(async () => section.querySelector<HTMLButtonElement>(".project-card-open")!.click());
   expect(onOpen).toHaveBeenCalledWith("p0");
+});
+
+it("blocks local creation while remote is selected and restores the directory on return", async () => {
+  await renderHome({});
+  const switchTo = async (label:string) => {
+    await act(async()=>container!.querySelector<HTMLButtonElement>(".agent-environment button")!.click());
+    const row = [...document.querySelectorAll<HTMLButtonElement>(".agent-options button")].find(b=>b.querySelector(".option-label")?.textContent===label);
+    await act(async()=>row!.click());
+  };
+  await switchTo("Remote");
+  expect(container!.querySelector<HTMLButtonElement>(".home-whats-new-item")?.disabled).toBe(true);
+  expect([...container!.querySelectorAll("button")].find(b=>b.textContent==="Send prompt")!.disabled).toBe(true);
+  expect(container!.querySelector('[aria-label="Working directory"]')).toBeNull();
+  await switchTo("Local");
+  expect([...container!.querySelectorAll("button")].find(b=>b.textContent==="Send prompt")!.disabled).toBe(false);
+  await act(async()=>container!.querySelector<HTMLButtonElement>('[aria-label="Working directory"]')!.click());
+  const input = document.querySelector<HTMLInputElement>(".project-search input")!;
+  expect(input.placeholder).toBe("Search projects");
+  expect(document.querySelector(".agent-options-directory")?.textContent).toContain("Open a folder");
+  expect(document.querySelector(".agent-secondary")).toBeNull();
+});
+
+it("filters the full project list and opens the matching project", async () => {
+  projects = Array.from({length:8}, (_, i) => ({...created, name:"Demo "+i, id:"p"+i}));
+  const onOpen = vi.fn();
+  await renderHome({onOpen});
+  await act(async()=>container!.querySelector<HTMLButtonElement>('[aria-label="Working directory"]')!.click());
+  const input = document.querySelector<HTMLInputElement>(".project-search input")!;
+  await act(async()=>{
+    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,"value")!.set!.call(input,"demo 7");
+    input.dispatchEvent(new Event("input",{bubbles:true}));
+  });
+  expect(document.querySelectorAll(".project-result")).toHaveLength(1);
+  await act(async()=>document.querySelector<HTMLButtonElement>(".project-result")!.click());
+  expect(onOpen).toHaveBeenCalledWith("p7");
+  expect(document.querySelector(".agent-options-directory")).toBeNull();
+});
+
+it("flips the project picker above a bottom-right anchor", async () => {
+  await renderHome();
+  const trigger=container!.querySelector<HTMLButtonElement>('[aria-label="Working directory"]')!;
+  trigger.getBoundingClientRect=()=>new DOMRect(innerWidth-80,innerHeight-44,80,36);
+  await act(async()=>trigger.click());
+  const panel=document.querySelector<HTMLElement>(".agent-options-directory")!;
+  Object.defineProperties(panel,{offsetHeight:{value:200},offsetWidth:{value:300}});
+  await act(async()=>{window.dispatchEvent(new Event("resize"))});
+  expect(parseFloat(panel.style.top)+200).toBeLessThan(innerHeight-44);
+  expect(parseFloat(panel.style.left)+300).toBeLessThanOrEqual(innerWidth-8);
+  expect(panel.style.getPropertyValue("--available-height")).toBe((innerHeight-58)+"px");
 });

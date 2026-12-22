@@ -1,3 +1,4 @@
+import environments from "../config/environments.json" with { type: "json" };
 import { describe, expect, it } from "vitest";
 import { resolveLanguage, t } from "../src/renderer/i18n.js";
 import en from "../src/renderer/locales/en.js";
@@ -24,6 +25,13 @@ function placeholders(message: string): string[] {
 describe("UI translations", () => {
   const english = flatten(en);
   const chinese = flatten(zhCN);
+
+  it("provides labels for every configured development environment in both languages", () => {
+    for (const { labelKey } of environments.environments) {
+      expect(english.get(labelKey)).toBeTruthy();
+      expect(chinese.get(labelKey)).toBeTruthy();
+    }
+  });
 
   it("translates every English message into Simplified Chinese", () => {
     expect([...chinese.keys()].sort()).toEqual([...english.keys()].sort());
